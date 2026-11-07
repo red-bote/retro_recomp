@@ -1,0 +1,11 @@
+# galagao CPU1 (sub) hints. Format: SPEC.md section 5a.
+code  0x0000            # reset
+code  0x0038            # IRQ (IM 1 set at 0x059a), VBLANK
+label 0x0000 RESET
+label 0x0038 RST38_IRQ
+
+# Task dispatcher (IRQ handler): RAM 0x9020+n nonzero enables task n;
+# handler address from word table at 0x003b indexed by n (8 entries).
+jtab  0x003b 0x004a
+label 0x003b task_table
+label 0x0034 jp_hl         # call target: indirect call via HL

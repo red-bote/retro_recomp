@@ -1,0 +1,34 @@
+;;=============================================================================
+;; hw.inc: Galaga hardware equates, common to all three CPUs.
+;; Source: MAME src/mame/namco/galaga.cpp (address map, memory map notes).
+;;=============================================================================
+
+;; DIP switches (read): offset n returns bit0 = DSW B bit n, bit1 = DSW A bit n
+DSW_BASE        = 0x6800
+
+;; Namco WSG sound registers (write)
+WSG_BASE        = 0x6800
+
+;; Misc latch LS259 at 3C (write, D0)
+LATCH_IRQ1      = 0x6820        ; CPU0 IRQ enable/acknowledge
+LATCH_IRQ2      = 0x6821        ; CPU1 IRQ enable/acknowledge
+LATCH_NMION     = 0x6822        ; CPU2 NMI enable
+LATCH_RESET     = 0x6823        ; 0 = hold CPU1, CPU2, 51xx, 54xx in reset
+WATCHDOG        = 0x6830        ; watchdog reset
+
+;; Namco 06xx custom I/O interface
+IO_06XX_DATA    = 0x7000        ; 0x7000-0x70FF
+IO_06XX_CTRL    = 0x7100
+
+;; Video
+TILE_RAM        = 0x8000        ; 0x8000-0x83FF codes, 0x8400-0x87FF colors
+RAM1            = 0x8800        ; 0x8800-0x8BFF shared work RAM
+RAM2            = 0x9000        ; 0x9000-0x93FF shared work RAM
+RAM3            = 0x9800        ; 0x9800-0x9BFF shared work RAM
+SPRITE_CODE     = 0x8B80        ; +0 sprite code (b0-6), +1 color (b0-5)
+SPRITE_POSN     = 0x9380        ; +0 Y (256-y), +1 X low
+SPRITE_CTRL     = 0x9B80        ; +0 b0 flipx b1 flipy b2 dblw b3 dblh, +1 X msb (b0-1)
+
+;; Video latch LS259 at 5K (write, D0)
+STAR_CTRL       = 0xA000        ; 0xA000-0xA005 05xx starfield control
+FLIP_SCREEN     = 0xA007

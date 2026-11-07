@@ -1,0 +1,5 @@
+# galagao CPU2 (sub2) hints. Format: SPEC.md section 5a.
+code  0x0000            # reset
+code  0x0066            # NMI, scanlines 64 and 192 (enable via 0x6822)
+label 0x0000 RESET
+label 0x0066 NMI

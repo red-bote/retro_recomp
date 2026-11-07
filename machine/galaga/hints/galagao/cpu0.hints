@@ -1,0 +1,25 @@
+# galagao CPU0 (maincpu) hints. Format: SPEC.md section 5a.
+code  0x0000            # reset
+code  0x0038            # IRQ (IM 1 set at 0x02c4), VBLANK
+label 0x0000 RESET
+label 0x0038 RST38_IRQ
+
+# Task dispatcher (IRQ handler 0x0237): RAM 0x9000+n nonzero enables task n;
+# handler address from word table at 0x0096 indexed by n (32 entries).
+jtab  0x0096 0x00d5
+label 0x0096 task_table
+label 0x003b jp_hl         # call target: indirect call via HL
+
+# 0x3180: (0x8a11)-1 indexes 5 tilemap RAM pointers
+word  0x3197 0x31a0
+label 0x3197 d_3197_vram_ptrs
+# 0x304d: (0x8a11)-1 indexes 5 handlers, dispatched via 0x3118
+jtab  0x31a6 0x31af
+# 0x37fe: table of 2 data pointers
+ptr   0x3acc 0x3acf
+
+# Inline jump tables following "rst 0x08 (HL+=2A) / ld (hl) / jp (hl)" sequences
+jtab  0x1713 0x171e        # index (x>>5)&7, 6 used entries; 0x171f is code
+jtab  0x17c3 auto          # index (0x9203)
+jtab  0x1bd1 0x1bd6        # index b-1, 3 entries
+jtab  0x23ff auto          # rst 0x10 (HL+=A), A=2*index

@@ -1,0 +1,53 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Purpose
+
+Reverse engineering of arcade machine program ROMs: commented assembly that rebuilds the ROMs byte-identically, as the basis for C ports. Target selection rationale: `SPEC-decompilation-candidates.md`.
+
+## Workspace boundaries
+
+- Work only inside `~/Documents/recomp-retro/retro_recomp` (git repo).
+- `~/Documents/recomp-retro/mame/` (shallow MAME clone in `mame/mame`, user `readme`) is a read-only reference. Write nothing there.
+- ROM sets: `~/roms` (read-only input). Never commit ROMs or ROM-derived binaries (`ref/`, `build/` are git-ignored per machine).
+- Each machine has a `SPEC.md`; create one before starting work on a new machine and keep it current (decisions table, status, change log).
+
+## Layout
+
+- `tooling/z80/`: machine-agnostic Z80 tools (Python 3.10 stdlib only). Each tool loads `machine.py` from `MACHINE_DIR` (default: cwd) via `machine_loader.py`.
+  - `z80dis.py` decoder emitting ASxxxx syntax; `gen.py` tracer + source emitter driven by hints files; `analyze.py` finds indirect jumps / table references / unknown ranges; `romtool.py` extract, split Intel HEX, verify SHA1 + chip checksums, MAME staging; `selftest_dis.py` decoder vs. assembler encoding test.
+- `tooling/mame/rank_candidates.py`: ranks `~/roms` sets by MAME driver metadata.
+- `machine/<name>/`: `machine.py` (ROM sets, chips, CPUs, equate files, I/O ranges), `hints/<set>/<cpu>.hints`, `src/<set>/<cpu>/<chip>.s`, `src/inc/*.inc`, `Makefile`, `SPEC.md`.
+
+## Commands (run in `machine/galaga`)
+
+```
+make                         # assemble, link per CPU, split chips, SHA1-verify vs ref/ (default SET=galagao)
+make gen [BYTES=1]           # regenerate src/<set> from ROM + hints (overwrites .s files);
+                             # BYTES=1 adds opcode bytes to instruction comments (default: address only)
+make coverage                # code/data/unknown bytes per chip
+make analyze CPU=cpu0 [ARGS="--list 0x1700 0x1720"]
+make selftest                # decoder self-test (all documented Z80 forms through asez80)
+make mameverify              # MAME -verifyroms against isolated staging dir (no ~/roms on rompath)
+make build/galagao/cpu0/gg1_2.rel   # assemble one module
+```
+
+After any hints or generator change: `make gen && make` must still report OK for every chip.
+
+## Toolchain notes (ASxxxx V05.40, `/usr/local/bin/asez80`, `/usr/local/bin/aslink`)
+
+- `.include` resolves against the working directory: assemble from the source directory.
+- Long file specs fail (`filspc to long`): pass relative output paths.
+- `asez80` writes a `.rel` even on error: Makefiles use `.DELETE_ON_ERROR`.
+- `jr`/`djnz` with numeric absolute targets mis-encode: always use labels.
+- `ld b,b`/`ld c,c`/`ld d,d`/`ld e,e` and undocumented forms are rejected or re-encoded: emit as `.db` with the mnemonic in a comment.
+- Immediates use `#`; index form `(ix+d)`.
+- One `aslink` run per CPU (separate 64K spaces); areas placed with `-b <AREA>=<addr>` from `romtool.py linkargs`.
+
+## MAME reference (`~/Documents/recomp-retro/mame/mame`)
+
+- Drivers: `src/mame/<manufacturer>/<driver>.cpp`; `ROM_START` gives chip names, load addresses, CRC/SHA1; `*_map()` functions give address maps; machine config gives CPUs, clocks, interrupt wiring. Galaga: `src/mame/namco/galaga.cpp`.
+- Driver-to-source index: `src/mame/mame.lst` (`@source:` lines).
+- Devices: `src/devices/` (CPU cores, sound, support chips); core: `src/emu/`.
+- Installed binary: `/usr/games/mame` (0.242), used for `-verifyroms` and running built sets.

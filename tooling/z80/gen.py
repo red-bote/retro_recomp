@@ -1,0 +1,372 @@
+#!/usr/bin/env python3
+"""Bootstrap generator: ROM + hints -> ASxxxx source, one module per chip.
+
+  gen.py <set> [--bytes] [cpu ...]  write src/<set>/<cpu>/<module>.s
+  gen.py <set> --coverage [cpu]     print code/data/unknown byte counts
+
+  --bytes  append opcode bytes to instruction comments ("; 0000 3e 10");
+           default is address only ("; 0000")
+
+Used during spec phases P1-P2 only (SPEC.md D6).
+"""
+import os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import machine_loader
+sets = machine_loader.load()
+from z80dis import decode, Ref
+
+ROOT = sets.ROOT
+
+UNK, HEAD, TAIL, DATA = 0, 1, 2, 3
+
+HW = {}  # value -> first equate name defined for it
+for inc in sets.EQUATE_FILES:
+    for line in open(os.path.join(ROOT, inc)):
+        m = re.match(r"^\s*([A-Za-z_]\w*)\s*=\s*(0x[0-9A-Fa-f]+)", line)
+        if m:
+            HW.setdefault(int(m.group(2), 16), m.group(1))
+IO_RANGES = sets.IO_RANGES
+
+
+def in_io(v):
+    return any(a <= v < b for a, b in IO_RANGES)
+
+
+class Hints:
+    def __init__(self, path):
+        self.code, self.labels, self.data = [], {}, []
+        self.comments, self.eol, self.nofall = {}, {}, set()
+        if not os.path.exists(path):
+            return
+        for n, line in enumerate(open(path), 1):
+            line = line.split("#", 1)[0].strip() if not line.lstrip().startswith(("comment", "eol")) else line.strip()
+            if not line:
+                continue
+            f = line.split(None, 2)
+            d = f[0]
+            try:
+                if d == "code":
+                    self.code.append(int(f[1], 0))
+                elif d == "label":
+                    self.labels[int(f[1], 0)] = f[2].strip()
+                elif d in ("byte", "word", "ptr", "jtab", "text"):
+                    a = int(f[1], 0)
+                    e = f[2].split()[0]
+                    b = None if e == "auto" else int(e, 0)
+                    if b is None and d != "jtab":
+                        raise ValueError("'auto' end only valid for jtab")
+                    self.data.append((d, a, b))
+                elif d == "comment":
+                    self.comments.setdefault(int(f[1], 0), []).append(f[2] if len(f) > 2 else "")
+                elif d == "eol":
+                    self.eol[int(f[1], 0)] = f[2]
+                elif d == "nofall":
+                    self.nofall.add(int(f[1], 0))
+                else:
+                    raise ValueError("unknown directive")
+            except (ValueError, IndexError) as e:
+                sys.exit("%s:%d: %s: %s" % (path, n, e, line))
+
+
+class Cpu:
+    def __init__(self, setname, cpu, show_bytes=False):
+        self.setname, self.cpu = setname, cpu
+        self.show_bytes = show_bytes   # opcode bytes in instruction comments
+        self.chips = sets.chips(setname, cpu)
+        self.mem = bytearray(0x10000)
+        self.rom = bytearray(0x10000)  # 1 where ROM present
+        for _, mod, romfile, base, size in self.chips:
+            d = open(sets.ref_path(ROOT, setname, romfile), "rb").read()
+            assert len(d) == size, romfile
+            self.mem[base:base + size] = d
+            self.rom[base:base + size] = b"\x01" * size
+        self.hints = Hints(os.path.join(ROOT, "hints", setname, cpu + ".hints"))
+        self.cls = bytearray(0x10000)
+        self.dtype = {}            # addr -> (kind, start, end) for hinted data
+        self.insn = {}
+        self.labels = {}           # addr -> name
+        self.label_kind = {}       # addr -> 'code'|'data'
+        self.warn = []
+        self.xref = {}             # target addr -> set of referencing addrs
+
+    def module_of(self, a):
+        for _, mod, _, base, size in self.chips:
+            if base <= a < base + size:
+                return mod
+        return None
+
+    def add_label(self, a, kind):
+        if a not in self.labels:
+            self.labels[a] = self.hints.labels.get(a) or ("%s_%04x" % ("l" if kind == "code" else "d", a))
+            self.label_kind[a] = kind
+
+    def run(self):
+        h = self.hints
+        # checksum byte of each chip is data
+        for _, mod, _, base, size in self.chips:
+            self.mark_data("byte", base + size - 1, base + size - 1)
+        # resolve "jtab <start> auto": entries continue up to the lowest
+        # target that lies after the table start (table immediately precedes
+        # its first handler), stopping at any non-ROM target.
+        resolved = []
+        for kind, a, b in h.data:
+            if b is None:
+                limit, p = 0x10000, a
+                while p + 1 < limit:
+                    t = self.mem[p] | (self.mem[p + 1] << 8)
+                    if not self.rom[t] or not self.rom[p + 1]:
+                        break
+                    if t > a:
+                        limit = min(limit, t)
+                    p += 2
+                b = p - 1
+                self.warn.append("jtab 0x%04x auto -> 0x%04x (%d entries)" % (a, b, (b - a + 1) // 2))
+            resolved.append((kind, a, b))
+        h.data = resolved
+        for kind, a, b in h.data:
+            self.mark_data(kind, a, b)
+        work = list(h.code)
+        for kind, a, b in h.data:
+            if kind in ("ptr", "jtab"):
+                for p in range(a, b + 1, 2):
+                    t = self.mem[p] | (self.mem[p + 1] << 8)
+                    if self.rom[t]:
+                        self.add_label(t, "code" if kind == "jtab" else "data")
+                        if kind == "jtab":
+                            work.append(t)
+            self.add_label(a, "data")
+        for a in h.code:
+            self.add_label(a, "code")
+        while work:
+            self.trace(work.pop(), work)
+        for a, name in h.labels.items():
+            if a not in self.labels:
+                self.labels[a] = name
+                self.label_kind[a] = "data" if self.cls[a] in (DATA, UNK) else "code"
+        # labels must sit on item boundaries
+        for a in list(self.labels):
+            if self.cls[a] == TAIL:
+                self.warn.append("label %s at 0x%04x is inside an instruction; dropped" % (self.labels[a], a))
+                del self.labels[a]
+
+    def mark_data(self, kind, a, b):
+        for x in range(a, b + 1):
+            if self.cls[x] in (HEAD, TAIL):
+                self.warn.append("data hint 0x%04x-0x%04x overlaps code at 0x%04x" % (a, b, x))
+            self.cls[x] = DATA
+            self.dtype[x] = (kind, a, b)
+
+    def trace(self, a, work):
+        while True:
+            if not self.rom[a]:
+                return
+            c = self.cls[a]
+            if c == HEAD:
+                return
+            if c in (TAIL, DATA):
+                self.warn.append("trace into %s at 0x%04x" % ("instruction tail" if c == TAIL else "data", a))
+                return
+            ins = decode(self.mem, a)
+            for i in range(ins.size):
+                if not self.rom[a + i] or self.cls[a + i] != UNK:
+                    self.warn.append("instruction at 0x%04x overlaps 0x%04x" % (a, a + i))
+                    return
+            self.cls[a] = HEAD
+            for i in range(1, ins.size):
+                self.cls[a + i] = TAIL
+            self.insn[a] = ins
+            t = ins.target
+            if t is not None:
+                self.xref.setdefault(t, set()).add(a)
+                if self.rom[t]:
+                    self.add_label(t, "code")
+                    work.append(t)
+            for o in ins.ops:
+                if isinstance(o, Ref) and o.kind == "mem" and self.rom[o.value]:
+                    self.xref.setdefault(o.value, set()).add(a)
+            if a in self.hints.nofall:
+                return
+            if ins.flow in ("next", "call") or ins.cond:
+                a += ins.size
+                continue
+            return
+
+    def finish_labels(self):
+        # data labels for ROM memory operands that land on a data/unknown boundary
+        for a, ins in self.insn.items():
+            for o in ins.ops:
+                if isinstance(o, Ref) and o.kind == "mem" and self.rom[o.value] \
+                        and self.cls[o.value] in (DATA, UNK):
+                    self.add_label(o.value, "data")
+
+    def sym(self, ref, here):
+        v = ref.value
+        if ref.kind in ("jump", "call", "rel"):
+            if self.rom[v] and v in self.labels:
+                return self.labels[v]
+            if in_io(v) and v in HW:
+                return HW[v]
+            return None
+        if ref.kind == "mem":
+            if self.rom[v] and v in self.labels:
+                return self.labels[v]
+            if v in HW:
+                return HW[v]
+            return None
+        # imm16: only named hint labels, data labels, or I/O equates
+        if self.rom[v] and v in self.labels and (v in self.hints.labels or self.label_kind.get(v) == "data"):
+            return self.labels[v]
+        if in_io(v) and v in HW:
+            return HW[v]
+        return None
+
+    # ---------------------------------------------------------------- emit
+    def emit(self, outdir):
+        os.makedirs(outdir, exist_ok=True)
+        # symbol references per module for .globl
+        refs = {c[1]: set() for c in self.chips}
+        for a, ins in self.insn.items():
+            m = self.module_of(a)
+            for o in ins.ops:
+                if isinstance(o, Ref):
+                    s = self.sym(o, a)
+                    if s and self.rom[o.value] and self.module_of(o.value) != m:
+                        refs[m].add(o.value)
+        for kind, a, b in self.hints.data:
+            if kind in ("ptr", "jtab"):
+                m = self.module_of(a)
+                for p in range(a, b + 1, 2):
+                    t = self.mem[p] | (self.mem[p + 1] << 8)
+                    if self.rom[t] and t in self.labels and self.module_of(t) != m:
+                        refs[m].add(t)
+        exported = {}
+        for m, targets in refs.items():
+            for t in targets:
+                exported.setdefault(self.module_of(t), set()).add(t)
+        for _, mod, romfile, base, size in self.chips:
+            path = os.path.join(outdir, mod + ".s")
+            with open(path, "w") as f:
+                self.emit_chip(f, mod, romfile, base, size,
+                               sorted(refs[mod] | exported.get(mod, set())))
+            print("wrote %s" % os.path.relpath(path, ROOT))
+
+    def emit_chip(self, f, mod, romfile, base, size, globls):
+        W = f.write
+        W(";;=============================================================================\n")
+        W(";; %s  %s (%s)  %s  0x%04x-0x%04x\n" % (self.setname, self.cpu,
+          sets.CPUS[self.cpu]["tag"], romfile, base, base + size - 1))
+        W(";; Generated by tooling/z80/gen.py from ROM + hints/%s/%s.hints\n" % (self.setname, self.cpu))
+        W(";;=============================================================================\n")
+        W("\t.module\t%s\n\t.z80\n%s\n\n" % (mod, sets.MODULE_INCLUDE))
+        for t in globls:
+            W("\t.globl\t%s\n" % self.labels[t])
+        W("\n\t.area\t%s\t(REL,CON)\n\n" % mod.upper())
+        a, end = base, base + size
+        while a < end:
+            for c in self.hints.comments.get(a, []):
+                W(";; %s\n" % c)
+            if a in self.labels:
+                W("%s:\n" % self.labels[a])
+            c = self.cls[a]
+            if c == HEAD:
+                ins = self.insn[a]
+                raw = self.mem[a:a + ins.size]
+                if ins.mnem is not None:
+                    line = "\t%s" % self.ins_text(ins)
+                else:
+                    line = "\t.db\t%s" % ",".join("0x%02x" % x for x in raw)
+                    note = ins.note or "undecodable/undocumented"
+                    self.hints.eol.setdefault(a, note)
+                # opcode bytes in the comment only with --bytes (default off)
+                ob = (" " + raw.hex(" ")) if self.show_bytes and ins.mnem is not None else ""
+                W(self.pad(line) + "; %04x%s%s\n" % (a, ob,
+                  ("  " + self.hints.eol[a]) if a in self.hints.eol else ""))
+                a += ins.size
+                continue
+            # data run: up to next label/code/type boundary
+            kind = self.dtype[a][0] if c == DATA else "byte"
+            if kind in ("word", "ptr", "jtab") and a + 1 < end and self.cls[a + 1] == DATA \
+                    and self.dtype.get(a + 1, (None,))[0] == kind and (a + 1) not in self.labels:
+                v = self.mem[a] | (self.mem[a + 1] << 8)
+                if kind in ("ptr", "jtab") and v in self.labels and self.rom[v]:
+                    sv = self.labels[v]
+                else:
+                    sv = "0x%04x" % v
+                W(self.pad("\t.dw\t%s" % sv) + "; %04x%s\n" % (a,
+                  ("  " + self.hints.eol[a]) if a in self.hints.eol else ""))
+                a += 2
+                continue
+            n = 1
+            while n < 8 and a + n < end and (a + n) not in self.labels \
+                    and (a + n) not in self.hints.comments and (a + n) not in self.hints.eol \
+                    and self.cls[a + n] == c and (c != DATA or self.dtype[a + n] == self.dtype[a]):
+                n += 1
+            raw = self.mem[a:a + n]
+            tag = "" if c == DATA else "  ?"
+            if a == end - 1 and n == 1:
+                tag = "  checksum"
+            W(self.pad("\t.db\t%s" % ",".join("0x%02x" % x for x in raw)) + "; %04x%s%s\n" % (
+                a, tag, ("  " + self.hints.eol[a]) if a in self.hints.eol else ""))
+            a += n
+
+    def ins_text(self, ins):
+        return ins.text(lambda v, _ins=ins: self._symfor(_ins, v))
+
+    def _symfor(self, ins, v):
+        for o in ins.ops:
+            if isinstance(o, Ref) and o.value == v:
+                return self.sym(o, ins.addr)
+        return None
+
+    @staticmethod
+    def pad(s, col=40):
+        n = len(s.expandtabs(8))
+        return s + "\t" * max(1, (col - n + 7) // 8)
+
+    def coverage(self):
+        out = []
+        for _, mod, romfile, base, size in self.chips:
+            cnt = [0, 0, 0, 0]
+            for x in range(base, base + size):
+                cnt[self.cls[x]] += 1
+            unk = []
+            x = base
+            while x < base + size:
+                if self.cls[x] == UNK:
+                    y = x
+                    while y < base + size and self.cls[y] == UNK:
+                        y += 1
+                    unk.append((x, y - 1))
+                    x = y
+                else:
+                    x += 1
+            out.append("%-6s %-10s code %5d  data %5d  unknown %5d  (%d ranges)" % (
+                self.cpu, romfile, cnt[HEAD] + cnt[TAIL], cnt[DATA], cnt[UNK], len(unk)))
+            for s, e in unk:
+                out.append("        unknown 0x%04x-0x%04x (%d)" % (s, e, e - s + 1))
+        return out
+
+
+def main(argv):
+    if not argv:
+        sys.exit(__doc__)
+    setname = argv[0]
+    cov = "--coverage" in argv
+    show_bytes = "--bytes" in argv
+    cpus = [x for x in argv[1:] if not x.startswith("--")] or list(sets.CPUS)
+    rc = 0
+    for cpu in cpus:
+        c = Cpu(setname, cpu, show_bytes=show_bytes)
+        c.run()
+        c.finish_labels()
+        for w in c.warn:
+            print("WARN %s: %s" % (cpu, w), file=sys.stderr)
+        if cov:
+            print("\n".join(c.coverage()))
+        else:
+            c.emit(os.path.join(ROOT, "src", setname, cpu))
+    return rc
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
