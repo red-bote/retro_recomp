@@ -160,13 +160,14 @@ Findings recorded in hints:
 
 - O1: Resolved: CPU0 `im 1` at 0x02C4, CPU1 `im 1` at 0x059A; CPU2 entered by NMI at 0x0066.
 - O2: Module split finer than per chip (P4).
-- O3: Version control: `git init` for this directory pending user confirmation.
+- O3: Resolved 2026-11-07: repo `~/Documents/recomp-retro/retro_recomp`, remote private GitHub `red-bote/retro_recomp` (branch `master`).
 - O5: Output modes. "Authored" mode (final form, section 1) vs. "development" mode (addresses, opcode bytes, classification markers). Comment verbosity levels to be defined with the user. Current state: `gen.py` always emits address comments; `--bytes` (D19) adds opcode bytes.
-- O4: Generated `.s` files contain ROM-derived bytes (instructions, `.db` data, byte comments). Publication policy for `src/` pending user decision (D8 covers `ref/`, `build/`).
+- O4: Resolved 2026-11-07: generated `src/` committed to the private repo; `ref/` and `build/` excluded (D8).
 
 ## 8. Change Log
 
 - 2026-11-07: Initial spec.
+- 2026-11-07: O3, O4 resolved (private repo `red-bote/retro_recomp`, `src/` included).
 - 2026-11-07: Added target source form (section 1) and O5 (authored vs. development output modes, comment verbosity).
 - 2026-11-07: Added D19 (opcode bytes in comments optional, default off); both modes 6/6 SHA1-identical.
 - 2026-11-07: Relocated to `~/Documents/recomp-retro/retro_recomp/machine/galaga`; tools split to `tooling/z80` (D16-D18). Regenerated source identical; 6/6 chips SHA1-identical; `mameverify` good.
