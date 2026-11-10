@@ -1,8 +1,9 @@
 # Galaga Z80 disassembly build. See SPEC.md section 5.
 #
-#   make [SET=galagao]   assemble, link per CPU, split to chips, build gfx/PROM
+#   make [SET=galagao|galaga]  assemble src/shared (REVB=0|1), link per CPU, split, build gfx/PROM
 #                        chips from gfx/, verify SHA1 of all
-#   make gen [BYTES=1]   regenerate src/$(SET) from ROM + hints (P1-P2 only);
+#   make gen [BYTES=1]   regenerate src/shared: port hints galagao -> galaga, generate both
+#                        sets into build/gen/, merge with .if REVB (SPEC.md D25-D27);
 #                        BYTES=1 adds opcode bytes to instruction comments
 #   make coverage        code/data/unknown byte report
 #   make refs            extract reference ROMs from $(ROMDIR) into ref/
@@ -29,7 +30,12 @@ export MACHINE_DIR := $(CURDIR)
 export ROMDIR
 
 CPUS    := cpu0 cpu1 cpu2
-SRC     := src/$(SET)
+# Shared conditional source (SPEC.md D26); REVB selects the set.
+SRC     := src/shared
+REVB_galagao := 0
+REVB_galaga  := 1
+REVB    ?= $(REVB_$(SET))
+GEN     := build/gen
 BLD     := build/$(SET)
 ROMOUT  := $(BLD)/roms
 INC     := $(sort $(wildcard src/inc/*.inc) src/inc/gfx.inc)
@@ -54,7 +60,7 @@ $(1)_OBJS := $$(patsubst $(SRC)/$(1)/%.s,$(BLD)/$(1)/%.rel,$$($(1)_SRCS))
 # file specs ("filspc to long").
 $(BLD)/$(1)/%.rel: $(SRC)/$(1)/%.s $(INC)
 	@mkdir -p $$(@D)
-	cd $$(<D) && $(ASEZ80) -l -o -s -c -p -w ../../../$$(basename $$@) $$(<F)
+	cd $$(<D) && $(ASEZ80) -i "REVB=$(REVB)" -l -o -s -c -p -w ../../../$$(basename $$@) $$(<F)
 
 # Link order follows machine.py chip order (area placement is by -b, not order).
 $(BLD)/$(1)/$(1).ihx: $$($(1)_OBJS)
@@ -98,15 +104,20 @@ gfxsheet:
 
 all: verify
 
-ref/$(SET):
-	$(ROMTOOL) extract $(SET)
+ref/%:
+	$(ROMTOOL) extract $*
 
 refs:
 	$(ROMTOOL) extract galagao
 	$(ROMTOOL) extract galaga
 
-gen: src/inc/gfx.inc | ref/$(SET)
-	$(PYTHON) $(TOOLS)/gen.py $(SET) $(if $(BYTES),--bytes)
+gen: src/inc/gfx.inc | ref/galagao ref/galaga
+	$(PYTHON) $(TOOLS)/porthints.py galagao galaga
+	$(PYTHON) $(TOOLS)/gen.py galagao --out $(GEN)/galagao $(if $(BYTES),--bytes)
+	$(PYTHON) $(TOOLS)/gen.py galaga --labelmap galagao --out $(GEN)/galaga $(if $(BYTES),--bytes)
+	rm -rf src/shared.new
+	$(PYTHON) $(TOOLS)/merge.py galagao galaga $(GEN)/galagao $(GEN)/galaga src/shared.new REVB
+	rm -rf src/shared && mv src/shared.new src/shared
 
 coverage: | ref/$(SET)
 	$(PYTHON) $(TOOLS)/gen.py $(SET) --coverage

@@ -143,8 +143,13 @@ class Hints:
 
 
 class Cpu:
-    def __init__(self, setname, cpu, show_bytes=False):
+    def __init__(self, setname, cpu, show_bytes=False, labelmap=None):
         self.setname, self.cpu = setname, cpu
+        # --labelmap <set>: auto labels named by the address in <set> (SPEC D25)
+        self.lmap = {}
+        if labelmap:
+            import align
+            self.lmap = {b: a for a, b in align.amap(sets, labelmap, setname, cpu).items()}
         self.show_bytes = show_bytes   # opcode bytes in instruction comments
         self.chips = sets.chips(setname, cpu)
         self.mem = bytearray(0x10000)
@@ -171,7 +176,16 @@ class Cpu:
 
     def add_label(self, a, kind):
         if a not in self.labels:
-            self.labels[a] = self.hints.labels.get(a) or ("%s_%04x" % ("l" if kind == "code" else "d", a))
+            pre = "l" if kind == "code" else "d"
+            if self.hints.labels.get(a):
+                name = self.hints.labels[a]
+            elif not self.lmap:
+                name = "%s_%04x" % (pre, a)
+            elif a in self.lmap:
+                name = "%s_%04x" % (pre, self.lmap[a])
+            else:
+                name = "%s_%04x_b" % (pre, a)        # no counterpart in the labelmap set
+            self.labels[a] = name
             self.label_kind[a] = kind
 
     def run(self):
@@ -620,10 +634,18 @@ def main(argv):
     setname = argv[0]
     cov = "--coverage" in argv
     show_bytes = "--bytes" in argv
-    cpus = [x for x in argv[1:] if not x.startswith("--")] or list(sets.CPUS)
+    opt = {}
+    rest = []
+    it = iter(argv[1:])
+    for x in it:
+        if x in ("--labelmap", "--out"):
+            opt[x] = next(it)
+        elif not x.startswith("--"):
+            rest.append(x)
+    cpus = rest or list(sets.CPUS)
     rc = 0
     for cpu in cpus:
-        c = Cpu(setname, cpu, show_bytes=show_bytes)
+        c = Cpu(setname, cpu, show_bytes=show_bytes, labelmap=opt.get("--labelmap"))
         c.run()
         c.finish_labels()
         for w in c.warn:
@@ -631,7 +653,8 @@ def main(argv):
         if cov:
             print("\n".join(c.coverage()))
         else:
-            c.emit(os.path.join(ROOT, "src", setname, cpu))
+            out = opt.get("--out", os.path.join(ROOT, "src", setname))
+            c.emit(os.path.join(out if os.path.isabs(out) else os.path.join(ROOT, out), cpu))
     return rc
 
 

@@ -1,0 +1,4 @@
+# Hand-ported hints for galaga rev. B (SPEC.md O12).
+# galagao 0x1184 'ld a,#CHR_SPACE; rst 0x18' became a loop that clears only
+# chars < 0x4a (cp #0x4a at 0x1185): ld (hl),#0x24 at 0x1189.
+sym 0x1189 CHR_SPACE   # ld (hl),#; HL=0x8002 loop, keeps chars >= 0x4a

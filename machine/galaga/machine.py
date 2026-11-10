@@ -23,6 +23,7 @@ CPUS = {
 }
 
 # chip tuple: (cpu, module name, rom file name in zip, base address, size)
+# Module names are shared by all sets (SPEC.md D26): src/shared/<cpu>/<module>.s
 SETS = {
     "galagao": {
         "zip": "galagao.zip",
@@ -40,12 +41,12 @@ SETS = {
         "zip": "galaga.zip",
         "parent_zip": None,
         "chips": [
-            ("cpu0", "gg1_1b", "gg1_1b.3p", 0x0000, 0x1000),
-            ("cpu0", "gg1_2b", "gg1_2b.3m", 0x1000, 0x1000),
+            ("cpu0", "gg1_1", "gg1_1b.3p", 0x0000, 0x1000),
+            ("cpu0", "gg1_2", "gg1_2b.3m", 0x1000, 0x1000),
             ("cpu0", "gg1_3", "gg1_3.2m", 0x2000, 0x1000),
-            ("cpu0", "gg1_4b", "gg1_4b.2l", 0x3000, 0x1000),
-            ("cpu1", "gg1_5b", "gg1_5b.3f", 0x0000, 0x1000),
-            ("cpu2", "gg1_7b", "gg1_7b.2c", 0x0000, 0x1000),
+            ("cpu0", "gg1_4", "gg1_4b.2l", 0x3000, 0x1000),
+            ("cpu1", "gg1_5", "gg1_5b.3f", 0x0000, 0x1000),
+            ("cpu2", "gg1_7", "gg1_7b.2c", 0x0000, 0x1000),
         ],
     },
 }
