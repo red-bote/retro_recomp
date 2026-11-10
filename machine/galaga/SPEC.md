@@ -165,6 +165,7 @@ One directive per line; `#` starts a comment.
 | `text <start> <end>` | Character data, emitted as `CHR_*` names where named (D23) |
 | `sym16 <addr> <LO> [<HI>]` | 16-bit immediate of the instruction at `<addr>` emitted as `#(HI<<8)\|LO` (`HI` a symbol or the ROM high byte in hex); both values checked (D23) |
 | `script <entry> <kind>` | Bytecode entry point; instructions decoded per `BYTECODE[kind]` in `machine.py`, gotos followed (D24) |
+| `ascii <start> <end>` | Printable ASCII bytes as `.ascii "..."` (no `"` or `\\`) |
 | `rec <start> <end> <fields>` | Fixed-size records, one `.db`/`.dw` line per record. Fields comma-separated: `b` byte (hex), `w` word, `s:<sheet>` byte as entry name, `s:<sheet>:<mask>` name of `value & mask` with remaining bits as `\|0xNN`. Range length must be a multiple of the record size (D23) |
 
 ## 6. Verification
@@ -177,18 +178,18 @@ One directive per line; `#` starts a comment.
 
 - P1 complete: all 6 `galagao` chips SHA1-identical; checksums valid; `mame -verifyroms` (MAME 0.242, isolated staging) reports set good. Decoder self-test: 754 forms, 0 failures.
 - Graphics G1-G2 complete (2026-11-10): 6/6 gfx and color PROM chips rebuilt from `gfx/`, SHA1-identical for `galagao` and `galaga`; `mameverify` good with built program + gfx chips.
-- P2 in progress. Coverage (bytes):
+- P2 classification complete (2026-11-10): every program byte typed as code or data except 0xFF fill and 4 single bytes (CPU0 0x3B19, 0x3B7D = 0x24; CPU1 0x0FFD = 0x32; CPU2 0x0F2E = 0xFA). Coverage (bytes):
 
-| Chip | Code | Data | Unknown |
-|---|---|---|---|
-| gg1-1 (CPU0 0x0000) | 2392 | 65 | 1639 |
-| gg1-2 (CPU0 0x1000) | 2829 | 49 | 1218 |
-| gg1-3 (CPU0 0x2000) | 2218 | 21 | 1857 |
-| gg1-4 (CPU0 0x3000) | 2332 | 25 | 1739 |
-| gg1-5 (CPU1) | 2001 | 17 | 2078 |
-| gg1-7 (CPU2) | 1625 | 1 | 2470 |
+| Chip | Code | Data | Unknown | of which non-0xFF |
+|---|---|---|---|---|
+| gg1-1 (CPU0 0x0000) | 2436 | 361 | 1299 | 0 |
+| gg1-2 (CPU0 0x1000) | 2919 | 872 | 305 | 0 |
+| gg1-3 (CPU0 0x2000) | 2218 | 1209 | 669 | 0 |
+| gg1-4 (CPU0 0x3000) | 2332 | 629 | 1135 | 2 |
+| gg1-5 (CPU1) | 2733 | 1336 | 27 | 1 |
+| gg1-7 (CPU2) | 1625 | 2182 | 289 | 1 |
 
-Unknown includes 0xFF fill and data tables not yet typed.
+Open within typed data: record layouts of the stage tables (0x26A8-0x2895), stream header fields (CPU2), several motion and demo command meanings. P4 (names, comments, removal of auto labels) not started.
 
 Findings recorded in hints:
 - CPU0 string records (2026-11-10): print routines `l_331b` (`[addr lo][addr hi][len]` + chars, `rst 0x20` per char) and `l_3328` (`[addr lo][addr hi][len][color]` + chars; color written to attribute RAM via `set 2,h`). Records at 0x327F-0x32C4, 0x3345-0x336B, 0x3A47, 0x3AD0-0x3B91; format of each confirmed by its caller's routine, except 0x3AD0 / 0x3ADA (no direct reference; contiguous with referenced records, plain). Pointer table 0x3B1A-0x3B1D (`.dw` 0x3B1E, 0x3B36; indexed with `rst 0x10`). Bytes 0x3B19, 0x3B7D (0x24) unclassified. gg1-4 unknown bytes 1739 -> 1430.
@@ -218,10 +219,17 @@ Findings recorded in hints:
   - Command lengths (incl. command byte) and known effects: FF 1 end (object removed); FE 9 (8-byte duration table indexed by angle to player); FD 3 goto; FC 2; FB 1 (enter formation: target from formation map); FA 3 conditional goto; F9 1; F8 1; F7 3 conditional goto (slot & 0x38 == 0x38); F6 2; F5 1; F4 1 (aim at player x); F3 9 (8-byte table); F2 3 spawn child object with script; F1 1; F0 3, EF 3 conditional gotos (flags 0x99C8, 0x99C9).
   - Heading to sprite: `l_0c81` sets code bits 2-0 (rotation frame) and flip flags from the heading.
   - Entries: CPU0 table 0x2A3C (20 packed entries: low byte, high byte & 0x1F; upper bits flags), CPU0 0x1B5F (3), DE/IY immediates (0x034F, 0x03A9, 0x0444, 0x046B, 0x0454, 0x0411, 0x00F1). Walk from 30 entries: 61 targets, 1142 bytes 0x001D-0x0512, no overlaps.
-  - Unreferenced script-shaped blocks at 0x0FDA-0x0FEF and 0x0FF0-0x0FFC (typed as scripts; no reference found). CPU1 0x0FD5-0x0FD9: 5 low-address bytes for reads at 0x10xx (above the 4 KB ROM), loop 0x0EF2 (purpose unresolved). CPU1 0x05B7-0x05BD: initial task enables copied to 0x9021. CPU1 0x0018: `rst 0x18` fill routine, no caller.
+  - Script blocks 0x0FDA-0x0FEF and 0x0FF0-0x0FFC: referenced by CPU0 `motion_start_tab` 0x2A3C entries 20, 21 (table has 24 entries; earlier 20-entry reading corrected 2026-11-10). CPU1 0x0FD5-0x0FD9: 5 low-address bytes for reads at 0x10xx (above the 4 KB ROM), loop 0x0EF2 (purpose unresolved). CPU1 0x05B7-0x05BD: initial task enables copied to 0x9021. CPU1 0x0018: `rst 0x18` fill routine, no caller.
   - CPU1 coverage after typing: unknown 2078 -> 27 bytes (0xFF fill and 0x0FFD-0x0FFE).
   - CPU1 0x0100-0x015F: formation map, 2 bytes per slot, read at (0x0100 + slot), (0x0101 + slot) (`l_0aa0`, `l_0b5f`). CPU1 0x0066: `ret` (NMI stub).
-- CPU0 0x09C6-0x09D9: char codes in reverse order ("FREE PLAY", "CREDIT" read backwards; drawn right to left); untyped.
+- CPU0 0x09CA-0x09D8: "CREDIT" / "FREE PLAY" reversed, copied with `lddr`; typed as `text`.
+- CPU0 data typing pass (2026-11-10):
+  - NMI 0x0066: Namco 06xx data transfer (`ldi` to 0x7000, retn); data 0x0092-0x0095, command bytes 0x0725, 0x35A5, 0x35A9.
+  - Messages (`rst 0x30` -> `l_139a`, index C): table 0x13D6 (entries 1-30), records `[color]` + ASCII to '/', tilemap address in the word before the record when called via `rst 0x30`. ASCII mapping confirms char names: '`' -> 0x29 %, ']' -> 0x26 -, 'c' -> 0x2C !, 'e' -> 0x2E (c), 'a' -> 0x2A ., 'f'-'l' -> 0x2F-0x35 logo. Typed with hint `ascii`.
+  - Attract demo control streams 0x181F, 0x1887, 0x1928 (pointer 0x9282; interpreter 0x1700-0x1785): bits 7-5 handler, 2-byte form when (b & 0xC0) == 0x80, 0xC0 end. Typed with `script ... demo`.
+  - `angle_to_target` 0x1012: same code as CPU1 0x0E5B (relocated call); no CPU0 caller found.
+  - Tables: formation map copy 0x0100 (= CPU1), hiscore init 0x02B9, difficulty 0x08CD-0x0934 and rows 0x2C65/0x2C6D, score digit table 0x07FB, task enable init 0x1249, formation coordinates 0x130F, stage tables 0x26A8-0x2895 (layouts not decoded), stage selectors 0x2900-0x2915, motion start table 0x2A3C (24), start positions 0x2A6C, high score entry/display 0x31A1/0x31ED/0x32C5, input sequence 0x3782 + column bitmap 0x3798 (purpose unresolved), sound triggers 0x3A4F, service tables 0x3A68-0x3ACB.
+  - Tractor beam tile layout 0x23A1-0x23DC (chars 0x4E-0x7F); renders as the beam cone; reader not found.
 - CPU0 IRQ handler 0x0237: task scheduler; RAM 0x9000+n enables task n (32 tasks), handler table 0x0096.
 - CPU1 IRQ handler: task scheduler; RAM 0x9020+n enables task n (8 tasks), handler table 0x003B.
 - Helpers: CPU0 `rst 0x08` = HL += 2*A; `rst 0x10` = HL += A; `rst 0x18` = fill B bytes at HL with A; `call 0x003b` (CPU0) / `call 0x0034` (CPU1) = `jp (hl)` indirect call.
@@ -239,13 +247,14 @@ Findings recorded in hints:
 - O9: Resolved 2026-11-10: proposed entry names accepted by the user; `proposed;` prefixes removed.
 - O11: Resolved 2026-11-10: shots renamed by direction from code evidence: 0x30 `SPR_SHOT_V`, 0x31 `SPR_SHOT_DIAG`, 0x33 `SPR_SHOT_H`; 0x32 `SPR_SHOT_2` (role unknown).
 - O10: Color set names (X16): sprite sets 0x00-0x0E and char sets 0x00-0x1F are defined in the lookup PROMs; names assigned from code analysis. Accepted 2026-11-10: sprites 0x09 `CS_SPR_FIGHTER`, 0x0B `CS_SPR_ENEMY_SHOT`, 0x00 `CS_SPR_BOSS`, 0x02 `CS_SPR_BUTTERFLY`, 0x03 `CS_SPR_BEE` (evidence in `gfx/colorsets.txt`; boss/butterfly/bee from one table only; revisit if other tables contradict). Remaining sets unnamed.
-- O8: `chars` entries 0x40-0x7F (and their 0xC0-0xFF counterparts) show no recognizable glyphs under display set 1; content unidentified (possible fragments of larger images, or unused). Identify during code analysis. Entries 0x30-0x3F contain the Namco logo.
+- O8: Partly resolved 2026-11-10: chars 0x4E-0x7F are tractor beam pieces (layout 0x23A1). Chars 0x40-0x4D unidentified. Entries 0x30-0x3F contain the Namco logo.
 
 ## 8. Change Log
 
 - 2026-11-07: Initial spec.
 - 2026-11-10: Added graphics re-authoring: D20-D22, section 3a, layout entries, O6-O7; D8 and D15 amended. Generic design in `tooling/gfx/SPEC.md`.
 - 2026-11-10: G1: `machine.py` graphics definitions; `gfx/` extracted from `galagao` (`make gfxextract`); display sets: chars 1, sprites 0. O6, O7 resolved; O8 added.
+- 2026-11-10: CPU0 data typing pass (messages, demo streams, tables); hint `ascii`; `BYTECODE["demo"]`; motion start table 24 entries (CPU1 0x0FDA/0x0FF0 referenced); O8 partly resolved; P2 classification complete.
 - 2026-11-10: CPU2 sound data decoded and typed (note table, sweeps, sound/stream/tempo tables, 46 streams); `BYTECODE` gains optional `header` and `describe`.
 - 2026-11-10: CPU1 motion script interpreter decoded; D24 (`script` hint, `BYTECODE` in `machine.py`); scripts, formation map, NMI stub typed.
 - 2026-11-10: O9, O10, O11 resolved (user accepted names; shots renamed `SPR_SHOT_V`/`_DIAG`/`_H`); D18 wording. 12/12 SHA1-identical; `mameverify` good.

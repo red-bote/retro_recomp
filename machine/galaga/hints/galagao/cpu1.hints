@@ -67,6 +67,6 @@ label 0x05b7 task_enable_init
 # Low address bytes for reads at 0x10xx (above the 4 KB ROM), loop at 0x0ef2
 byte  0x0fd5 0x0fd9
 label 0x0fd5 read10_offsets
-# Script-shaped data after it; no reference found (SPEC.md 6a)
+# Scripts referenced by CPU0 motion_start_tab 0x2a3c entries 20, 21
 script 0x0fda motion
-script 0x0ff0 motion        # second unreferenced script-shaped block
+script 0x0ff0 motion

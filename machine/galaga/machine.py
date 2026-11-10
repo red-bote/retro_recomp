@@ -161,7 +161,20 @@ def _note(raw):
     return ("rest" if n == 12 else "note %d shr %d" % (n, o)) + " dur %d" % raw[1]
 
 
+def _demo(raw):
+    """CPU0 attract-mode demo stream element: bits 7-5 = handler (tables
+    0x1713 / 0x1786), bits 4-0 = argument; 2-byte form has a second byte."""
+    t = "demo op %d arg 0x%02x" % (raw[0] >> 5, raw[0] & 0x1F)
+    return t + (" 0x%02x" % raw[1] if len(raw) > 1 else "")
+
+
 BYTECODE = {
+    "demo": {     # CPU0 attract demo control stream (pointer 0x9282), 0x1700-0x1785
+        "default": ("demo", 1, None, True),
+        "describe": _demo,
+        "cmds": dict([(b, ("demo", 2, None, True)) for b in range(0x80, 0xC0)]
+                     + [(0xC0, ("end", 1, None, False))]),
+    },
     "music": {    # CPU2 sound streams (stream_table 0x0748), played at 0x0560
         "header": ("stream header (3 bytes, copied to 0x9a88)", 3),
         "default": ("note", 2, None, True),

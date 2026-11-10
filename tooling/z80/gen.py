@@ -505,7 +505,7 @@ class Cpu:
         kind, mn, n, go = self.bcins[a]
         raw = self.mem[a:a + n]
         desc = sets.BYTECODE[kind].get("describe")
-        if desc and mn == sets.BYTECODE[kind]["default"][0]:
+        if desc and mn in (sets.BYTECODE[kind]["default"][0], "demo"):
             mn = desc(bytes(raw))
         parts = []
         if go is None:
