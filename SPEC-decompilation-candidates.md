@@ -8,7 +8,7 @@ Identify a short list (3-6) of machines whose program code has the most existing
 
 | Input | Location |
 |---|---|
-| MAME source (shallow clone, read-only reference) | `~/Documents/recomp-retro/mame/mame` |
+| MAME source (shallow clone, read-only reference) | `~/Documents/recomp-retro/mame` |
 | User ROM sets | `~/roms` (1321 zip sets) |
 | External knowledge (released original source, published commented disassemblies) | Model knowledge; requires user confirmation |
 
@@ -72,3 +72,4 @@ Secondary: `galaga` (3x Z80, partial public disassemblies), `scramble`, `frogger
 - 2026-11-06: Prior work found: `~/src/arcade/galag` (git `neiderm/arcade`; commented `galagao` ASxxxx source + partial C port) and `~/Documents/ga_dissasembly` (z80dasm-generated per-chip sources for 5 variants, `SPEC.md`, Ghidra project). `galagao_ASxxx` fresh build (from `distclean`, in scratch copy) with installed `asez80` V05.40 reproduces all 6 `galagao` program ROMs byte-identically. Base for continuation pending user decision.
 - 2026-11-07: Relocated to `~/Documents/recomp-retro/retro_recomp/`; Galaga project at `machine/galaga`, generic tools at `tooling/z80`. Earlier paths `~/Documents/mame/...` in this log refer to the pre-move location.
 - 2026-11-07: User decision: fresh project, target `galagao` + `galaga` rev. B. Project at `~/Documents/mame/galaga` (spec `galaga/SPEC.md`).
+- 2026-11-10: MAME clone relocated from `mame/mame` to `mame/` (user); paths updated in this spec and `rank_candidates.py`.

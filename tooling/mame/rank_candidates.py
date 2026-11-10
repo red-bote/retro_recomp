@@ -2,7 +2,7 @@
 """Rank ~/roms sets by MAME-derived knowledge metrics (spec C1-C5, C7)."""
 import os, re, sys, collections
 
-MAME = os.path.expanduser(os.environ.get("MAME_SRC", "~/Documents/recomp-retro/mame/mame"))
+MAME = os.path.expanduser(os.environ.get("MAME_SRC", "~/Documents/recomp-retro/mame"))
 ROMS = os.path.expanduser(os.environ.get("ROMDIR", "~/roms"))
 
 # name -> source

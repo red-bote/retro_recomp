@@ -25,7 +25,7 @@ Target form of the final source: reads as newly authored assembly. Symbolic name
 | D5 | Immediate operands written with `#`; index form `(ix+d)` | ASxxxx convention; verified accepted by `asez80` |
 | D6 | Bootstrap generator (`tooling/z80/gen.py`) + hints files (`hints/<set>/<cpu>.hints`) produce source in P1-P2. After P2, generated `.s` files become hand-maintained source of truth and the generator is retired | Allows regeneration while code/data partition changes; avoids lossy round trips once comments accumulate |
 | D7 | Checksum byte (last byte of each chip) kept as literal data in source; `tooling/z80/romtool.py` verifies and optionally patches it | Byte-identical output now; valid checksums after future edits |
-| D8 | No ROM content or ROM-derived binaries committed to version control | Copyright; ROMs read from `~/roms` |
+| D8 | No ROM images or ROM-derived binaries (`ref/`, `build/`) committed to version control. Exceptions (private repo only): generated assembly source (O4); graphics sheets and PROM tables (D20) | Copyright; ROMs read from `~/roms` |
 | D9 | Ghidra 12.1.2 (`~/applic/ghidra_12.1.2_PUBLIC`) optional, for analysis only; not in build path | Build reproducibility |
 | D10 | Python 3.10, stdlib only | Installed version; no external dependencies |
 | D11 | Assemble from the source directory (`cd <dir> && asez80 ...`) | `asez80` V05.40 resolves `.include` paths against the working directory, not the source file |
@@ -36,7 +36,10 @@ Target form of the final source: reads as newly authored assembly. Symbolic name
 | D17 | Object output path passed to `asez80` relative to the source directory (`../../../build/...`) | ASxxxx rejects long file specs (`filspc to long`) |
 | D18 | No files written into `~/Documents/recomp-retro/mame/` (MAME clone and user notes); it is a read-only reference | User instruction 2026-11-07 |
 | D19 | Instruction comments carry the address only (`; 0000`) by default; opcode bytes (`; 0000 3e 10`) only with `make gen BYTES=1` (`gen.py --bytes`). Data (`.db`/`.dw`) and checksum lines unchanged | User request 2026-11-07; bytes duplicate assembler output; option kept for comparison against hex dumps / MAME debugger |
-| D15 | MAME verification uses an isolated staging directory (`build/<set>/mame/<set>/`): built program chips + gfx/PROM files from the set and parent zips; `~/roms` not on the rompath | Prevents MAME from satisfying the set with original program ROMs; verified by negative test (corrupted chip rejected) |
+| D15 | MAME verification uses an isolated staging directory (`build/<set>/mame/<set>/`): built program chips + gfx/PROM files from the set and parent zips; `~/roms` not on the rompath. From G2: built gfx and color PROM chips replace the zip copies | Prevents MAME from satisfying the set with original program ROMs; verified by negative test (corrupted chip rejected) |
+| D20 | Graphics and color PROMs re-authored per `tooling/gfx/SPEC.md`: indexed PNG sheets + text tables in `machine/galaga/gfx/`, committed (private repo); rebuilt and SHA1-verified by `make` | User decision 2026-11-10 |
+| D21 | One graphics source tree for both sets: `galagao` and `galaga` rev. B gfx and color PROM chips are identical (same CRC/SHA1 in MAME `ROM_START`); only file names differ (`gg1-9.4l` vs `gg1_9.4l`) | No per-set duplication |
+| D22 | Tile, sprite and color set names from sheet metadata emitted to `src/inc/gfx.inc` and used as operands in program source (P4) | User decision 2026-11-10 |
 
 ## 3. Hardware Summary (source: MAME `src/mame/namco/galaga.cpp`)
 
@@ -70,6 +73,23 @@ Checksums (verified on both sets): CPU0 chips sum to 0x00 mod 256; CPU1/CPU2 chi
 
 Chip differences `galaga` (rev. B) vs `galagao`: gg1-1 41 bytes, gg1-2 2611, gg1-3 0, gg1-4 1983, gg1-5 314, gg1-7 3746. Differences in gg1-2/4/7 indicate code relocation, not patches.
 
+## 3a. Graphics and Color PROMs (source: MAME `src/mame/namco/galaga.cpp:360-470, 520-540, 726-751`)
+
+| Sheet / table | Chip(s) (`galagao` names) | Layout | Entries | Colors |
+|---|---|---|---|---|
+| `chars` | `gg1-9.4l` (0x1000) | 8x8, 2 bpp, planes at bit 0/4, x `STEP4(64,1), STEP4(0,1)`, y `STEP8(0,8)`, 128 bits/entry | 256 | 64 sets x 4 pens via `prom-4.2n`; palette entries 16-31 (`(lut & 0x0f) \| 0x10`) |
+| `sprites` | `gg1-11.4d` (region 0x0000), `gg1-10.4f` (region 0x1000) | 16x16, 2 bpp, planes at bit 0/4, x `STEP4(0,1), STEP4(64,1), STEP4(128,1), STEP4(192,1)`, y `STEP8(0,8), STEP8(256,8)`, 512 bits/entry | 128 | 64 sets x 4 pens via `prom-3.1c`; palette entries 0-15 (`lut & 0x0f`) |
+| `palette` | `prom-5.5n` (32 bytes) | RGB 3-3-2: R bits 0-2, G bits 3-5, B bits 6-7; resistors 1000/470/220 ohm | 32 | - |
+| `clut_chars` | `prom-4.2n` (256 bytes) | 1 byte per pen; low nibble used | 256 | - |
+| `clut_sprites` | `prom-3.1c` (256 bytes) | 1 byte per pen; low nibble used | 256 | - |
+
+- Both sheets use X2 indexing (64 sets x 4 pens = 256 PNG palette entries).
+- Tilemap attributes: tile code 7 bits from video RAM; bit 7 of the code selects the second half of `chars`, described by MAME (`galaga.cpp:448`) as an x-flipped copy used for flip screen. Color set: 6 bits from video RAM + 0x400.
+- Sprite attributes: color set 6 bits; flip x/y; size x/y bits combine 2x1, 1x2, 2x2 entries (metadata groups, X11).
+- Starfield (05xx) colors are generated by hardware, not ROM: out of scope.
+- `prom-1.1d` (sound waveforms) and `prom-2.5c` (timing, unused by MAME): out of scope for D20; sound waveforms candidate for a later sound spec.
+- Display color set per entry at extraction: first set whose 4 pens map to 4 distinct colors (G1 default), corrected in metadata as code analysis identifies usage.
+
 ## 4. Project Layout
 
 ```
@@ -87,6 +107,8 @@ retro_recomp/                     git repo (~/Documents/recomp-retro/retro_recom
   machine.py               ROM set / chip / CPU definitions, equate files, I/O ranges
   hints/galagao/*.hints    code/data partition, labels, comments for generator
   src/inc/hw.inc           hardware equates (section 3)
+  src/inc/gfx.inc          tile/sprite/color set equates (generated from gfx/*.txt, committed; D22)
+  gfx/                     chars.png, sprites.png, chars.txt, sprites.txt, palette.txt, clut_chars.txt, clut_sprites.txt (D20)
   src/galagao/{cpu0,cpu1,cpu2}/*.s
   build/                   objects, link output, ROM images (generated)
   ref/                     reference ROMs extracted from ~/roms (generated, not committed)
@@ -163,10 +185,13 @@ Findings recorded in hints:
 - O3: Resolved 2026-11-07: repo `~/Documents/recomp-retro/retro_recomp`, remote private GitHub `red-bote/retro_recomp` (branch `master`).
 - O5: Output modes. "Authored" mode (final form, section 1) vs. "development" mode (addresses, opcode bytes, classification markers). Comment verbosity levels to be defined with the user. Current state: `gen.py` always emits address comments; `--bytes` (D19) adds opcode bytes.
 - O4: Resolved 2026-11-07: generated `src/` committed to the private repo; `ref/` and `build/` excluded (D8).
+- O6: Verify at G1 that `chars` entries 128-255 are exact x-flips of 0-127 (section 3a). If so, keep both halves in the sheet (byte identity) and add a lint check; generating the second half from the first is a later option.
+- O7: Upper nibbles of `prom-3.1c` / `prom-4.2n` bytes: values unknown until extraction; preserved in text tables (X5) regardless.
 
 ## 8. Change Log
 
 - 2026-11-07: Initial spec.
+- 2026-11-10: Added graphics re-authoring: D20-D22, section 3a, layout entries, O6-O7; D8 and D15 amended. Generic design in `tooling/gfx/SPEC.md`.
 - 2026-11-07: O3, O4 resolved (private repo `red-bote/retro_recomp`, `src/` included).
 - 2026-11-07: Added target source form (section 1) and O5 (authored vs. development output modes, comment verbosity).
 - 2026-11-07: Added D19 (opcode bytes in comments optional, default off); both modes 6/6 SHA1-identical.

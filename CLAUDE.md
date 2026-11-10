@@ -8,8 +8,10 @@ Reverse engineering of arcade machine program ROMs: commented assembly that rebu
 
 ## Workspace boundaries
 
-- Work only inside `~/Documents/recomp-retro/retro_recomp` (git repo).
-- `~/Documents/recomp-retro/mame/` (shallow MAME clone in `mame/mame`, user `readme`) is a read-only reference. Write nothing there.
+- Sandbox: `~/Documents/recomp-retro`. Read, search or act outside it only with explicit user approval per occasion; state the source path of any information used. Approval in one context does not carry to the next.
+- Approved outside paths (standing): `~/roms` (read-only, via Makefile/`romtool.py`), `/usr/local/bin/asez80`, `/usr/local/bin/aslink`, `/usr/games/mame` (execute only).
+- Write only inside `~/Documents/recomp-retro/retro_recomp` (git repo).
+- `~/Documents/recomp-retro/mame/` (shallow MAME clone) is a read-only reference: free to read and search, write nothing there.
 - ROM sets: `~/roms` (read-only input). Never commit ROMs or ROM-derived binaries (`ref/`, `build/` are git-ignored per machine).
 - Each machine has a `SPEC.md`; create one before starting work on a new machine and keep it current (decisions table, status, change log).
 
@@ -18,6 +20,7 @@ Reverse engineering of arcade machine program ROMs: commented assembly that rebu
 - `tooling/z80/`: machine-agnostic Z80 tools (Python 3.10 stdlib only). Each tool loads `machine.py` from `MACHINE_DIR` (default: cwd) via `machine_loader.py`.
   - `z80dis.py` decoder emitting ASxxxx syntax; `gen.py` tracer + source emitter driven by hints files; `analyze.py` finds indirect jumps / table references / unknown ranges; `romtool.py` extract, split Intel HEX, verify SHA1 + chip checksums, MAME staging; `selftest_dis.py` decoder vs. assembler encoding test.
 - `tooling/mame/rank_candidates.py`: ranks `~/roms` sets by MAME driver metadata.
+- `tooling/gfx/` (planned, spec `tooling/gfx/SPEC.md`): graphics ROM / color PROM re-authoring as indexed PNG sheets + text tables, rebuilt and SHA1-verified at build time; tile/sprite names emitted to `src/inc/gfx.inc`.
 - `machine/<name>/`: `machine.py` (ROM sets, chips, CPUs, equate files, I/O ranges), `hints/<set>/<cpu>.hints`, `src/<set>/<cpu>/<chip>.s`, `src/inc/*.inc`, `Makefile`, `SPEC.md`.
 
 ## Commands (run in `machine/galaga`)
@@ -45,9 +48,9 @@ After any hints or generator change: `make gen && make` must still report OK for
 - Immediates use `#`; index form `(ix+d)`.
 - One `aslink` run per CPU (separate 64K spaces); areas placed with `-b <AREA>=<addr>` from `romtool.py linkargs`.
 
-## MAME reference (`~/Documents/recomp-retro/mame/mame`)
+## MAME reference (`~/Documents/recomp-retro/mame`)
 
 - Drivers: `src/mame/<manufacturer>/<driver>.cpp`; `ROM_START` gives chip names, load addresses, CRC/SHA1; `*_map()` functions give address maps; machine config gives CPUs, clocks, interrupt wiring. Galaga: `src/mame/namco/galaga.cpp`.
 - Driver-to-source index: `src/mame/mame.lst` (`@source:` lines).
 - Devices: `src/devices/` (CPU cores, sound, support chips); core: `src/emu/`.
-- Installed binary: `/usr/games/mame` (0.242), used for `-verifyroms` and running built sets.
+- Installed binary: `/usr/games/mame` (0.242), used for `-verifyroms` and running built sets. The clone is a shallow clone of upstream master and is newer than the binary; `ROM_START`/address-map differences between the two are possible.
