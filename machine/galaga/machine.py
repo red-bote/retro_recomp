@@ -133,3 +133,15 @@ def prom_comment(table, index, value):
     if table == "clut_sprites":
         return "set %2d pen %d -> palette 0x%02x" % (index >> 2, index & 3, value & 0x0F)
     return ""
+
+
+def gfx_lint(regions):
+    """Machine checks for gfxtool lint (SPEC.md O6): chars 0x80-0xFF equal
+    chars 0x00-0x7F with bit order reversed within each nibble."""
+    rev = lambda b: (b & 0x88) >> 3 | (b & 0x44) >> 1 | (b & 0x22) << 1 | (b & 0x11) << 3
+    d, out = regions["gfx1"], []
+    for i in range(0x80):
+        lo_, hi_ = d[i * 16:(i + 1) * 16], d[(i + 0x80) * 16:(i + 0x81) * 16]
+        if bytes(rev(b) for b in lo_) != bytes(hi_):
+            out.append("chars 0x%02x / 0x%02x: O6 nibble-reversal relation broken" % (i, i + 0x80))
+    return out

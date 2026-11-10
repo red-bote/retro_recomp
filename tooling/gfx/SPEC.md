@@ -75,9 +75,10 @@ Implementation (G1):
 | `gfxtool.py extract <set> [--force]` | ROMs -> `gfx/<sheet>.png`, `gfx/<sheet>.txt`, `gfx/<prom>.txt` (one-time) |
 | `gfxtool.py build <set> <outdir>` | sheets + tables -> chip images |
 | `gfxtool.py verify <set> <dir>` | SHA1 vs `ref/<set>/` (via `tooling/common/romset.py`) |
-| `gfxtool.py sheet` | rewrite PLTE of existing sheets from PROM tables (after table edits); pixels unchanged |
+| `gfxtool.py sheet` | rewrite PLTE of existing sheets from PROM tables and re-base pixel indices to the metadata color set of each entry (after table or colorset edits); pens unchanged |
+| `gfxtool.py chips <set>` | print gfx/PROM chip file names (MAME staging) |
 | `gfxtool.py inc` | metadata -> `src/inc/gfx.inc` |
-| `gfxtool.py lint` | entries drawn with indices from more than one color set; names not valid assembler symbols; duplicate names |
+| `gfxtool.py lint` | entries drawn with indices from more than one color set, or from a set other than the metadata colorset; names not valid assembler symbols; duplicate names; optional machine hook `gfx_lint(regions) -> [str]`. Exit 1 on any warning |
 
 ## 5. Verification
 
@@ -90,14 +91,16 @@ Implementation (G1):
 - XO1: Resolved 2026-11-10: `mame/src/emu/video/resnet.cpp` is BSD-3-Clause (copyright-holders: Couriersud). Port keeps the license notice and attribution in `tooling/gfx/resnet.py`.
 - XO2: X3 fallback design validated only when a machine needs it (G4).
 - XO3: Resolved 2026-11-10: screen orientation (X14).
-- XO4: `layout.encode` writes only bits addressed by the layout. Layouts that leave bits unaddressed need the reference bytes as a base or an explicit fill value; G2 `build` reports unaddressed bits. Not applicable to Galaga (full coverage).
+- XO4: `layout.encode` writes only bits addressed by the layout. Layouts that leave bits unaddressed need the reference bytes as a base or an explicit fill value. G2: `build` exits with an error when `layout.unaddressed()` > 0; fill design deferred to the first machine that needs it. Galaga: full coverage.
 
 ## 6a. Status (2026-11-10)
 
 - G1 complete for Galaga (`galagao`): sheets and tables in `machine/galaga/gfx/`, screen orientation (X14). Verified: PNG -> ROM round trip byte-identical for both regions (scratch script; `verify` command is G2); `from_screen(to_screen(x)) == x` for all four orientations. Sheets visually upright: glyphs read normally, Namco logo in chars 0x30-0x3F, ships point up.
+- G2 complete for Galaga: `build`/`verify` give 6/6 gfx and color PROM chips SHA1-identical for `galagao` and `galaga` (SHA1 values equal MAME `ROM_START`); `make` builds and verifies program + gfx chips; `make mameverify` good with 12 built files staged. Negative tests (scratch copies): one-pen-bit edit in `chars.png` -> `verify` FAIL and `lint` O6 warning; corrupted staged `gg1-9.4l` -> MAME `-verifyroms` bad. `sheet` is a no-op on unchanged metadata; colorset change in metadata -> `lint` warning, cleared by `sheet`, built chips unchanged.
 
 ## 7. Change Log
 
 - 2026-11-10: Initial spec. User decisions: sheets committed to the private repo (amends galaga D8); tile/sprite names emitted as assembler equates (X10).
 - 2026-11-10: G1 implemented. X13 refactor done (`romtool.py` uses `romset`; build, `make gen`, `mameverify`, selftest unchanged). Section 3 interface fixed; XO3, XO4 added.
 - 2026-11-10: X14 (screen orientation) added; XO3 resolved; Galaga sheets re-extracted.
+- 2026-11-10: G2 implemented: `build`, `verify`, `chips`, `lint` (with machine hook), `sheet` re-basing; XO4 check in `build`.

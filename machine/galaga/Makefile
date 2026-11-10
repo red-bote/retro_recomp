@@ -1,6 +1,7 @@
 # Galaga Z80 disassembly build. See SPEC.md section 5.
 #
-#   make [SET=galagao]   assemble, link per CPU, split to chips, verify SHA1
+#   make [SET=galagao]   assemble, link per CPU, split to chips, build gfx/PROM
+#                        chips from gfx/, verify SHA1 of all
 #   make gen [BYTES=1]   regenerate src/$(SET) from ROM + hints (P1-P2 only);
 #                        BYTES=1 adds opcode bytes to instruction comments
 #   make coverage        code/data/unknown byte report
@@ -9,6 +10,9 @@
 #   make analyze CPU=cpu0 [ARGS=...]  P2 analysis report / listing
 #   make mame            run MAME on the built ROMs
 #   make gfxextract [FORCE=1]  one-time: gfx ROMs/PROMs -> gfx/ sheets + tables
+#   make gfx             build + verify gfx/PROM chips only
+#   make gfxlint         sheet/metadata checks (tooling/gfx/SPEC.md)
+#   make gfxsheet        rewrite sheet palettes/color sets from gfx/*.txt
 
 SET     ?= galagao
 ROMDIR  ?= $(HOME)/roms
@@ -30,8 +34,10 @@ ROMOUT  := $(BLD)/roms
 INC     := $(wildcard src/inc/*.inc)
 
 ROMTOOL := $(PYTHON) $(TOOLS)/romtool.py
+GFXTOOL := $(PYTHON) $(GFXTOOLS)/gfxtool.py
+GFXSRC  := $(wildcard gfx/*.png gfx/*.txt) machine.py $(wildcard $(GFXTOOLS)/*.py)
 
-.PHONY: all verify roms gen coverage refs selftest analyze stage mameverify mame clean gfxextract
+.PHONY: all verify roms gen coverage refs selftest analyze stage mameverify mame clean gfxextract gfx gfxlint gfxsheet
 # asez80 writes a .rel even when it reports errors; never keep it.
 .DELETE_ON_ERROR:
 .DEFAULT_GOAL := verify
@@ -64,8 +70,24 @@ $(foreach c,$(CPUS),$(eval $(call CPU_RULES,$(c))))
 
 roms: $(foreach c,$(CPUS),$(ROMOUT)/.$(c).stamp)
 
-verify: roms | ref/$(SET)
+# Graphics and color PROM chips from gfx/ (SPEC.md D20; tooling/gfx/SPEC.md).
+$(ROMOUT)/.gfx.stamp: $(GFXSRC)
+	@mkdir -p $(ROMOUT)
+	$(GFXTOOL) build $(SET) $(ROMOUT)
+	@touch $@
+
+verify: roms $(ROMOUT)/.gfx.stamp | ref/$(SET)
 	$(ROMTOOL) verify $(SET) $(ROMOUT)
+	$(GFXTOOL) verify $(SET) $(ROMOUT)
+
+gfx: $(ROMOUT)/.gfx.stamp
+	$(GFXTOOL) verify $(SET) $(ROMOUT)
+
+gfxlint:
+	$(GFXTOOL) lint
+
+gfxsheet:
+	$(GFXTOOL) sheet
 
 all: verify
 
@@ -90,13 +112,13 @@ CPU ?= cpu0
 analyze: | ref/$(SET)
 	$(PYTHON) $(TOOLS)/analyze.py $(SET) $(CPU) $(ARGS)
 
-# MAME staging dir: built program chips + gfx/PROM files copied from the set
-# and parent zips. ROMDIR is not on the rompath, so MAME cannot fall back to
-# the original program ROMs.
+# MAME staging dir: built program and gfx/PROM chips + remaining files copied
+# from the set and parent zips. ROMDIR is not on the rompath, so MAME cannot
+# fall back to the original ROMs for built chips.
 STAGE := $(BLD)/mame
 
 stage: verify
-	$(ROMTOOL) stage $(SET) $(ROMOUT) $(STAGE)
+	$(ROMTOOL) stage $(SET) $(ROMOUT) $(STAGE) $(shell $(GFXTOOL) chips $(SET))
 
 mameverify: stage
 	$(MAME) $(SET) -rompath $(STAGE) -verifyroms

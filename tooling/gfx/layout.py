@@ -85,3 +85,15 @@ def from_screen(rows, orient):
 def cell_size(lo, orient):
     """(w, h) of one entry on the sheet."""
     return (lo["h"], lo["w"]) if ORIENTATIONS[orient] & 4 else (lo["w"], lo["h"])
+
+
+def unaddressed(lo, region_size):
+    """Number of region bits not written by encode() for any entry (XO4)."""
+    hit = bytearray(region_size * 8)
+    for i in range(count(lo, region_size)):
+        base = i * lo["increment"]
+        for yo in lo["yoffset"]:
+            for xo in lo["xoffset"]:
+                for po in lo["planeoffset"]:
+                    hit[base + yo + xo + po] = 1
+    return len(hit) - sum(hit)

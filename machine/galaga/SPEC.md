@@ -121,7 +121,7 @@ retro_recomp/                     git repo (~/Documents/recomp-retro/retro_recom
 
 | Target | Action |
 |---|---|
-| `make` / `make verify` | assemble, link per CPU, emit chip images to `build/<set>/`, compare SHA1 against `ref/<set>/` |
+| `make` / `make verify` | assemble, link per CPU, emit chip images to `build/<set>/`; build gfx/PROM chips from `gfx/`; compare SHA1 of all against `ref/<set>/` |
 | `make gen [BYTES=1]` | regenerate `src/<set>/` from ROMs + hints (P1-P2 only); `BYTES=1` adds opcode bytes to instruction comments (D19) |
 | `make coverage` | report bytes classified as code / data / unknown per chip |
 | `make refs` | extract reference program ROMs for `galagao` and `galaga` into `ref/` |
@@ -130,6 +130,9 @@ retro_recomp/                     git repo (~/Documents/recomp-retro/retro_recom
 | `make mameverify` | stage built chips, run `mame <set> -verifyroms` against the staging dir only |
 | `make mame` | stage and run MAME |
 | `make gfxextract [FORCE=1]` | one-time graphics extraction to `gfx/` (D20); refuses to overwrite without `FORCE=1` |
+| `make gfx` | build gfx/PROM chips from `gfx/` and verify SHA1 (also part of `make`) |
+| `make gfxlint` | sheet/metadata checks incl. O6 relation (`gfx_lint` in `machine.py`) |
+| `make gfxsheet` | rewrite sheet palettes/color sets after edits to `gfx/*.txt` |
 | `make clean` | remove `build/` |
 
 Single-module assembly: `make build/galagao/cpu0/gg1_2.rel`. Analysis: `make analyze CPU=cpu0 [ARGS="--list <start> <end>"]`.
@@ -163,6 +166,7 @@ One directive per line; `#` starts a comment.
 ## 6a. Status (2026-11-07)
 
 - P1 complete: all 6 `galagao` chips SHA1-identical; checksums valid; `mame -verifyroms` (MAME 0.242, isolated staging) reports set good. Decoder self-test: 754 forms, 0 failures.
+- Graphics G1-G2 complete (2026-11-10): 6/6 gfx and color PROM chips rebuilt from `gfx/`, SHA1-identical for `galagao` and `galaga`; `mameverify` good with built program + gfx chips.
 - P2 in progress. Coverage (bytes):
 
 | Chip | Code | Data | Unknown |
@@ -198,6 +202,7 @@ Findings recorded in hints:
 - 2026-11-07: Initial spec.
 - 2026-11-10: Added graphics re-authoring: D20-D22, section 3a, layout entries, O6-O7; D8 and D15 amended. Generic design in `tooling/gfx/SPEC.md`.
 - 2026-11-10: G1: `machine.py` graphics definitions; `gfx/` extracted from `galagao` (`make gfxextract`); display sets: chars 1, sprites 0. O6, O7 resolved; O8 added.
+- 2026-11-10: G2: gfx/PROM chips built from `gfx/` in `make`; `make gfx`, `gfxlint`, `gfxsheet`; MAME staging uses built gfx (D15). Both sets 6/6 gfx chips SHA1-identical.
 - 2026-11-10: Sheets re-extracted in screen orientation (`ORIENTATION = "ROT90"` in `machine.py`; tooling/gfx/SPEC.md X14).
 - 2026-11-07: O3, O4 resolved (private repo `red-bote/retro_recomp`, `src/` included).
 - 2026-11-07: Added target source form (section 1) and O5 (authored vs. development output modes, comment verbosity).
