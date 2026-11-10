@@ -106,12 +106,16 @@ def default_set(sheet, rgb):
     return 0
 
 
+def orientation():
+    return getattr(m, "ORIENTATION", "ROT0")
+
+
 def write_meta(sheet, n, dset):
     g = m.GFX[sheet]
-    lo = g["layout"]
+    cw, ch = layout.cell_size(g["layout"], orientation())
     with open(meta_path(sheet), "w") as f:
-        f.write("# %s: %d entries, %dx%d, %d bpp, region %s, %d per sheet row\n"
-                % (sheet, n, lo["w"], lo["h"], bpp(sheet), g["region"], g["columns"]))
+        f.write("# %s: %d entries, %dx%d, %d bpp, region %s, %d per sheet row, %s (screen orientation)\n"
+                % (sheet, n, cw, ch, bpp(sheet), g["region"], g["columns"], orientation()))
         f.write("# Columns: index  colorset  name  [note]\n")
         f.write("#   colorset: display color set; PNG index = colorset * %d + pen\n" % (1 << bpp(sheet)))
         f.write("#   name: assembler symbol for src/inc/gfx.inc, '-' if unnamed\n")
@@ -125,12 +129,13 @@ def write_sheet(sheet, data, sets_, plte):
     n = layout.count(lo, len(data))
     cols = g["columns"]
     rows_n = (n + cols - 1) // cols
-    w, h = cols * lo["w"], rows_n * lo["h"]
+    cw, ch = layout.cell_size(lo, orientation())
+    w, h = cols * cw, rows_n * ch
     img = [bytearray(w) for _ in range(h)]
     np_ = 1 << bpp(sheet)
     for i in range(n):
-        ox, oy = (i % cols) * lo["w"], (i // cols) * lo["h"]
-        for y, row in enumerate(layout.decode(lo, data, i)):
+        ox, oy = (i % cols) * cw, (i // cols) * ch
+        for y, row in enumerate(layout.to_screen(layout.decode(lo, data, i), orientation())):
             for x, pen in enumerate(row):
                 img[oy + y][ox + x] = sets_[i] * np_ + pen
     png.write(png_path(sheet), w, h, img, plte)

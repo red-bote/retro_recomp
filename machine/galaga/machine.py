@@ -64,6 +64,10 @@ def _step(start, step, n):
     return [start + i * step for i in range(n)]
 
 
+# Screen orientation from the GAME() macro (galaga.cpp:1325); sheets are stored
+# in screen orientation (tooling/gfx/SPEC.md X14).
+ORIENTATION = "ROT90"
+
 GFX_REGIONS = {"gfx1": 0x1000, "gfx2": 0x2000}
 
 GFX = {

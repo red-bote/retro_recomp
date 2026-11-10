@@ -1,4 +1,4 @@
-# chars: 256 entries, 8x8, 2 bpp, region gfx1, 16 per sheet row
+# chars: 256 entries, 8x8, 2 bpp, region gfx1, 16 per sheet row, ROT90 (screen orientation)
 # Columns: index  colorset  name  [note]
 #   colorset: display color set; PNG index = colorset * 4 + pen
 #   name: assembler symbol for src/inc/gfx.inc, '-' if unnamed

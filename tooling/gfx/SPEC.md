@@ -31,6 +31,7 @@ Machine-agnostic tooling that:
 | X10 | `gfxtool.py inc` emits `src/inc/gfx.inc`: `<NAME> = 0x<nn>` for named entries and color sets. Generated file committed; Makefile regenerates it when metadata changes | Symbolic tile/sprite/color operands in program source (galaga P4) |
 | X11 | Sheet grid: fixed columns (default 16), no gutters; multi-part objects (e.g. 2x2 sprites) are entries in metadata, not sheet layout | Grid maps 1:1 to ROM order; editors provide grid overlays |
 | X12 | `extract` refuses to overwrite existing sheets/tables unless `--force` | One-time process; protects edits and names |
+| X14 | Sheets stored in screen orientation: each entry transformed by the machine's MAME orientation (`ORIENTATION` in `machine.py`, from the `GAME()` macro; flags per `mame/src/emu/emucore.h`: ROT90 = SWAP_XY then FLIP_X) at extract; inverse applied at build. Grid order unchanged (index order); cell size swaps for SWAP_XY | User decision 2026-11-10: easier editing; transform is lossless |
 | X13 | Refactor: `tooling/z80/machine_loader.py` moves to `tooling/common/`; zip lookup (set zip, then parent zip), reference extraction, SHA1 verify and MAME staging move from `tooling/z80/romtool.py` into shared `tooling/common/romset.py`, used by `romtool.py` and `gfxtool.py`. `machine.py` gains non-CPU chip lists | Avoids a second copy of zip/verify logic; staging must use built gfx chips. Chosen for maintainability over the smaller change of duplicating code in gfxtool |
 
 ## 3. machine.py Additions (interface)
@@ -51,6 +52,7 @@ PROMS = {"<table>": <size>, ...}
 GFX_CHIPS = {"<set>": [("<region>|<table>", "<romfile>", <offset>, <size>, <crc32>), ...]}
 def palette_rgb(tables) -> {"<sheet>": [(r,g,b)] * (colorsets * 2^bpp)}
 def prom_comment(table, index, value) -> str              # optional; decoded-field comments
+ORIENTATION = "ROT0" | "ROT90" | "ROT180" | "ROT270"   # optional, default ROT0 (X14)
 ```
 
 CRC32 in `GFX_CHIPS` lets `romset.read_members` find a chip stored under another set's file name. Fixed in G1 (2026-11-10).
@@ -60,7 +62,7 @@ Implementation (G1):
 | File | Content |
 |---|---|
 | `tooling/gfx/gfxtool.py` | CLI: `extract`, `sheet` |
-| `tooling/gfx/layout.py` | `decode`/`encode`/`count`; MAME `readbit` semantics (`mame/src/emu/drawgfx.cpp:24, 297-313`) |
+| `tooling/gfx/layout.py` | `decode`/`encode`/`count`; MAME `readbit` semantics (`mame/src/emu/drawgfx.cpp:24, 297-313`); `to_screen`/`from_screen`/`cell_size` (X14) |
 | `tooling/gfx/png.py` | indexed PNG writer and reader (X9) |
 | `tooling/gfx/resnet.py` | port of `compute_resistor_weights` / `combine_weights` (X8) |
 | `tooling/common/machine_loader.py` | moved from `tooling/z80/` (X13) |
@@ -87,14 +89,15 @@ Implementation (G1):
 
 - XO1: Resolved 2026-11-10: `mame/src/emu/video/resnet.cpp` is BSD-3-Clause (copyright-holders: Couriersud). Port keeps the license notice and attribution in `tooling/gfx/resnet.py`.
 - XO2: X3 fallback design validated only when a machine needs it (G4).
-- XO3: Sheet orientation. G1 stores entries in ROM orientation (MAME decode, before screen rotation); ROT90 games appear rotated 90 degrees on the sheet. Option: store in screen orientation (rotation applied at extract, inverted at build; lossless). Pending user decision.
+- XO3: Resolved 2026-11-10: screen orientation (X14).
 - XO4: `layout.encode` writes only bits addressed by the layout. Layouts that leave bits unaddressed need the reference bytes as a base or an explicit fill value; G2 `build` reports unaddressed bits. Not applicable to Galaga (full coverage).
 
 ## 6a. Status (2026-11-10)
 
-- G1 complete for Galaga (`galagao`): sheets and tables in `machine/galaga/gfx/`. Verified: decode/encode round trip and PNG read-back round trip byte-identical for both regions (in-memory check, scratch script; `verify` command is G2). Sprites visually correct; chars glyphs correct.
+- G1 complete for Galaga (`galagao`): sheets and tables in `machine/galaga/gfx/`, screen orientation (X14). Verified: PNG -> ROM round trip byte-identical for both regions (scratch script; `verify` command is G2); `from_screen(to_screen(x)) == x` for all four orientations. Sheets visually upright: glyphs read normally, Namco logo in chars 0x30-0x3F, ships point up.
 
 ## 7. Change Log
 
 - 2026-11-10: Initial spec. User decisions: sheets committed to the private repo (amends galaga D8); tile/sprite names emitted as assembler equates (X10).
 - 2026-11-10: G1 implemented. X13 refactor done (`romtool.py` uses `romset`; build, `make gen`, `mameverify`, selftest unchanged). Section 3 interface fixed; XO3, XO4 added.
+- 2026-11-10: X14 (screen orientation) added; XO3 resolved; Galaga sheets re-extracted.

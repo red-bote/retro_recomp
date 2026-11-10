@@ -50,3 +50,38 @@ def encode(layout, data, index, rows):
                     data[n >> 3] |= m
                 else:
                     data[n >> 3] &= ~m & 0xFF
+
+
+# ---- screen orientation (tooling/gfx/SPEC.md X14) ----------------------------
+# MAME src/emu/emucore.h: ORIENTATION_FLIP_X 1, FLIP_Y 2, SWAP_XY 4;
+# ROT90 = SWAP_XY|FLIP_X, ROT180 = FLIP_X|FLIP_Y, ROT270 = SWAP_XY|FLIP_Y.
+ORIENTATIONS = {"ROT0": 0, "ROT90": 5, "ROT180": 3, "ROT270": 6}
+
+
+def to_screen(rows, orient):
+    """Decoded entry (ROM orientation) -> screen orientation."""
+    f = ORIENTATIONS[orient]
+    if f & 4:
+        rows = [list(c) for c in zip(*rows)]
+    if f & 1:
+        rows = [r[::-1] for r in rows]
+    if f & 2:
+        rows = rows[::-1]
+    return rows
+
+
+def from_screen(rows, orient):
+    """Inverse of to_screen."""
+    f = ORIENTATIONS[orient]
+    if f & 2:
+        rows = rows[::-1]
+    if f & 1:
+        rows = [r[::-1] for r in rows]
+    if f & 4:
+        rows = [list(c) for c in zip(*rows)]
+    return rows
+
+
+def cell_size(lo, orient):
+    """(w, h) of one entry on the sheet."""
+    return (lo["h"], lo["w"]) if ORIENTATIONS[orient] & 4 else (lo["w"], lo["h"])

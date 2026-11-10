@@ -1,4 +1,4 @@
-# sprites: 128 entries, 16x16, 2 bpp, region gfx2, 16 per sheet row
+# sprites: 128 entries, 16x16, 2 bpp, region gfx2, 16 per sheet row, ROT90 (screen orientation)
 # Columns: index  colorset  name  [note]
 #   colorset: display color set; PNG index = colorset * 4 + pen
 #   name: assembler symbol for src/inc/gfx.inc, '-' if unnamed

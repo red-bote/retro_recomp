@@ -191,13 +191,14 @@ Findings recorded in hints:
 - O4: Resolved 2026-11-07: generated `src/` committed to the private repo; `ref/` and `build/` excluded (D8).
 - O6: Resolved 2026-11-10: `chars` 0x80-0xFF are not plain x-flips of 0x00-0x7F in MAME decode orientation. Verified relation (all 128 pairs): entry n+0x80 = entry n with each 4-pixel group reversed in place; byte level: bit order reversed within each nibble. Both halves kept in the sheet (byte identity); lint check for the relation planned (G2); generating the second half from the first is a later option.
 - O7: Resolved 2026-11-10: upper nibbles of `prom-3.1c` and `prom-4.2n` are all 0. `prom-5.5n` uses all 8 bits (3-3-2).
-- O8: `chars` sheet rows 4-7 and 12-15 (entries 0x40-0x7F, 0xC0-0xFF) show no recognizable glyphs under display set 1; content unidentified (possible fragments of larger images, or unused). Identify during code analysis.
+- O8: `chars` entries 0x40-0x7F (and their 0xC0-0xFF counterparts) show no recognizable glyphs under display set 1; content unidentified (possible fragments of larger images, or unused). Identify during code analysis. Entries 0x30-0x3F contain the Namco logo.
 
 ## 8. Change Log
 
 - 2026-11-07: Initial spec.
 - 2026-11-10: Added graphics re-authoring: D20-D22, section 3a, layout entries, O6-O7; D8 and D15 amended. Generic design in `tooling/gfx/SPEC.md`.
 - 2026-11-10: G1: `machine.py` graphics definitions; `gfx/` extracted from `galagao` (`make gfxextract`); display sets: chars 1, sprites 0. O6, O7 resolved; O8 added.
+- 2026-11-10: Sheets re-extracted in screen orientation (`ORIENTATION = "ROT90"` in `machine.py`; tooling/gfx/SPEC.md X14).
 - 2026-11-07: O3, O4 resolved (private repo `red-bote/retro_recomp`, `src/` included).
 - 2026-11-07: Added target source form (section 1) and O5 (authored vs. development output modes, comment verbosity).
 - 2026-11-07: Added D19 (opcode bytes in comments optional, default off); both modes 6/6 SHA1-identical.
