@@ -23,3 +23,36 @@ jtab  0x1713 0x171e        # index (x>>5)&7, 6 used entries; 0x171f is code
 jtab  0x17c3 auto          # index (0x9203)
 jtab  0x1bd1 0x1bd6        # index b-1, 3 entries
 jtab  0x23ff auto          # rst 0x10 (HL+=A), A=2*index
+
+# String records (SPEC.md 6a, D23). plain: printed by l_331b; color: l_3328.
+str 0x327f color       # ENTER YOUR INITIALS !
+str 0x3298 plain       # SCORE       NAME
+str 0x32ab color       # TOP 5
+str 0x32b4 plain       # SCORE     NAME
+str 0x3345 color       # THE GALACTIC HEROES
+str 0x335c color       # -- BEST 5 --
+str 0x3a47 plain       # SOUND
+str 0x3ad0 plain       # UPRIGHT (no direct reference; contiguous)
+str 0x3ada plain       # TABLE   (no direct reference; contiguous)
+str 0x3ae4 plain       # RANK
+str 0x3aeb plain       # SHIPS
+str 0x3af3 plain       #  COIN
+str 0x3afb plain       # CREDIT
+str 0x3b04 plain       # FREE PLAY
+ptr 0x3b1a 0x3b1d      # -> 1ST BONUS, 2ND BONUS records; indexed with rst 0x10
+str 0x3b1e plain       # 1ST BONUS
+str 0x3b2b plain       # 0000 PTS
+str 0x3b36 plain       # 2ND BONUS
+str 0x3b42 plain       # 0000 PTS
+str 0x3b4d plain       # AND EVERY
+str 0x3b59 plain       # 0000 PTS
+str 0x3b64 plain       # BONUS NOTHING
+str 0x3b7e plain       # RAM  OK
+str 0x3b88 plain       # ROM  OK
+
+# Char code immediates in tilemap context (SPEC.md D23). rst 0x18 = fill B bytes at HL with A.
+sym 0x0169 CHR_SPACE   # ld (hl),#; HL=0x8040, ldir: clear tilemap
+sym 0x02fd CHR_SPACE   # rst 0x18 fill, HL=0x83c0
+sym 0x1184 CHR_SPACE   # rst 0x18 fill, HL=0x8002
+sym 0x1333 CHR_SPACE   # cp after ld a,(0x8270) (tilemap read)
+sym 0x388b CHR_SPACE   # ld (0x8208),a

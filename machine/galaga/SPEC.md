@@ -39,6 +39,7 @@ Target form of the final source: reads as newly authored assembly. Symbolic name
 | D15 | MAME verification uses an isolated staging directory (`build/<set>/mame/<set>/`): built program chips + gfx/PROM files from the set and parent zips; `~/roms` not on the rompath. From G2: built gfx and color PROM chips replace the zip copies | Prevents MAME from satisfying the set with original program ROMs; verified by negative test (corrupted chip rejected) |
 | D20 | Graphics and color PROMs re-authored per `tooling/gfx/SPEC.md`: indexed PNG sheets + text tables in `machine/galaga/gfx/`, committed (private repo); rebuilt and SHA1-verified by `make` | User decision 2026-11-10 |
 | D21 | One graphics source tree for both sets: `galagao` and `galaga` rev. B gfx and color PROM chips are identical (same CRC/SHA1 in MAME `ROM_START`); only file names differ (`gg1-9.4l` vs `gg1_9.4l`) | No per-set duplication |
+| D23 | Symbolic graphics operands enter the source through hints, not hand edits, while the generator is active (P2): `sym` (8-bit immediate of one instruction), `dbsym` (data bytes as entry names of one sheet), `str` (string record), `text` (char data as `CHR_*`). `gen.py` reads symbol values from `SYMBOL_FILES` in `machine.py` (`src/inc/gfx.inc`) and exits on a value mismatch. Generated modules include `gfx.inc` (`MODULE_INCLUDE`) | `make gen` overwrites `.s` files (D6); value check prevents a wrong name from changing the binary silently, and SHA1 verify catches the rest |
 | D22 | Tile, sprite and color set names from sheet metadata emitted to `src/inc/gfx.inc` and used as operands in program source (P4) | User decision 2026-11-10 |
 
 ## 3. Hardware Summary (source: MAME `src/mame/namco/galaga.cpp`)
@@ -157,6 +158,10 @@ One directive per line; `#` starts a comment.
 | `text <start> <end>` | Character data |
 | `comment <addr> <text>` | Comment line emitted before the address |
 | `eol <addr> <text>` | End-of-line comment |
+| `sym <addr> <NAME>` | 8-bit immediate operand of the instruction at `<addr>` emitted as `#NAME`; value must equal `NAME` in `SYMBOL_FILES` (D23) |
+| `dbsym <start> <end> <sheet>` | Byte data; each byte emitted as the entry name of `<sheet>` where named, else hex (D23) |
+| `str <addr> plain\|color` | String record: `.dw` tilemap address, `.db` length [, color], chars as `CHR_*` with decoded text comment. `plain` = 3-byte header (CPU0 `l_331b`), `color` = 4-byte header (CPU0 `l_3328`) (D23) |
+| `text <start> <end>` | Character data, emitted as `CHR_*` names where named (D23) |
 
 ## 6. Verification
 
@@ -182,9 +187,12 @@ One directive per line; `#` starts a comment.
 Unknown includes 0xFF fill and data tables not yet typed.
 
 Findings recorded in hints:
+- CPU0 string records (2026-11-10): print routines `l_331b` (`[addr lo][addr hi][len]` + chars, `rst 0x20` per char) and `l_3328` (`[addr lo][addr hi][len][color]` + chars; color written to attribute RAM via `set 2,h`). Records at 0x327F-0x32C4, 0x3345-0x336B, 0x3A47, 0x3AD0-0x3B91; format of each confirmed by its caller's routine, except 0x3AD0 / 0x3ADA (no direct reference; contiguous with referenced records, plain). Pointer table 0x3B1A-0x3B1D (`.dw` 0x3B1E, 0x3B36; indexed with `rst 0x10`). Bytes 0x3B19, 0x3B7D (0x24) unclassified. gg1-4 unknown bytes 1739 -> 1430.
+- CPU0 char-code immediates confirmed by tilemap context (`sym ... CHR_SPACE`): 0x0169, 0x02FD, 0x1184, 0x1333, 0x388B. Candidates not annotated (pointer target unresolved): `cp #0x24` at 0x0794, 0x07A3, 0x07DB, 0x07EC, 0x0A2E (score digit blanking?).
+- CPU0 0x09C6-0x09D9: char codes in reverse order ("FREE PLAY", "CREDIT" read backwards; drawn right to left); untyped.
 - CPU0 IRQ handler 0x0237: task scheduler; RAM 0x9000+n enables task n (32 tasks), handler table 0x0096.
 - CPU1 IRQ handler: task scheduler; RAM 0x9020+n enables task n (8 tasks), handler table 0x003B.
-- Helpers: CPU0 `rst 0x08` = HL += 2*A; `rst 0x10` = HL += A; `call 0x003b` (CPU0) / `call 0x0034` (CPU1) = `jp (hl)` indirect call.
+- Helpers: CPU0 `rst 0x08` = HL += 2*A; `rst 0x10` = HL += A; `rst 0x18` = fill B bytes at HL with A; `call 0x003b` (CPU0) / `call 0x0034` (CPU1) = `jp (hl)` indirect call.
 - CPU0 0x23EB: undocumented `ld ixl,a` (DD 6F).
 
 ## 7. Open Items
@@ -205,6 +213,7 @@ Findings recorded in hints:
 - 2026-11-07: Initial spec.
 - 2026-11-10: Added graphics re-authoring: D20-D22, section 3a, layout entries, O6-O7; D8 and D15 amended. Generic design in `tooling/gfx/SPEC.md`.
 - 2026-11-10: G1: `machine.py` graphics definitions; `gfx/` extracted from `galagao` (`make gfxextract`); display sets: chars 1, sprites 0. O6, O7 resolved; O8 added.
+- 2026-11-10: D23 symbolic operands: hints `sym`, `dbsym`, `str`; `text` emits `CHR_*`; CPU0 string records typed (24 records, 1 pointer table); 5 `sym` sites. 12/12 chips SHA1-identical; value-mismatch test stops `make gen`.
 - 2026-11-10: G3: proposed entry names (150 symbols) in `gfx/*.txt`; `src/inc/gfx.inc` generated (`make gfxinc`, dependency of all modules); `gfx/colorsets.txt` created without names; O9, O10 added.
 - 2026-11-10: G2: gfx/PROM chips built from `gfx/` in `make`; `make gfx`, `gfxlint`, `gfxsheet`; MAME staging uses built gfx (D15). Both sets 6/6 gfx chips SHA1-identical.
 - 2026-11-10: Sheets re-extracted in screen orientation (`ORIENTATION = "ROT90"` in `machine.py`; tooling/gfx/SPEC.md X14).

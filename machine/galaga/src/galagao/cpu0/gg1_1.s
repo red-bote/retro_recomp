@@ -5,6 +5,7 @@
 	.module	gg1_1
 	.z80
 	.include	"../../inc/hw.inc"
+	.include	"../../inc/gfx.inc"
 
 	.globl	RESET
 	.globl	l_0010
@@ -183,7 +184,7 @@ l_0160:
 	ld	hl,#0x8040		; 0160
 	ld	de,#0x8041		; 0163
 	ld	bc,#0x037f		; 0166
-	ld	(hl),#0x24		; 0169
+	ld	(hl),#CHR_SPACE		; 0169
 	ldir				; 016b
 	ld	hl,#0x8440		; 016d
 	ld	de,#0x8441		; 0170
@@ -402,7 +403,7 @@ l_02d3:
 	ld	(LATCH_IRQ1),a		; 02f5
 	ld	hl,#0x83c0		; 02f8
 	ld	b,#0x40			; 02fb
-	ld	a,#0x24			; 02fd
+	ld	a,#CHR_SPACE		; 02fd
 	rst	0x18			; 02ff
 	ld	h,#0x80			; 0300
 	ld	b,#0x40			; 0302

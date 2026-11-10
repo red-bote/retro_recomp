@@ -5,6 +5,7 @@
 	.module	gg1_2
 	.z80
 	.include	"../../inc/hw.inc"
+	.include	"../../inc/gfx.inc"
 
 	.globl	RESET
 	.globl	l_003c
@@ -271,7 +272,7 @@ l_1171:
 l_117f:
 	ld	hl,#0x8002		; 117f
 	ld	b,#0x12			; 1182
-	ld	a,#0x24			; 1184
+	ld	a,#CHR_SPACE		; 1184
 	rst	0x18			; 1186
 	ld	l,#0x22			; 1187
 	ld	b,#0x12			; 1189
@@ -538,7 +539,7 @@ l_132b:
 	ld	a,#0x01			; 132b
 	ld	(0x9014),a		; 132d
 	ld	a,(0x8270)		; 1330
-	cp	#0x24			; 1333
+	cp	#CHR_SPACE		; 1333
 	jr	nz,l_133a		; 1335
 	ld	c,#0x03			; 1337
 	rst	0x30			; 1339

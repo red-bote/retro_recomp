@@ -5,6 +5,7 @@
 	.module	gg1_3
 	.z80
 	.include	"../../inc/hw.inc"
+	.include	"../../inc/gfx.inc"
 
 	.globl	l_1000
 	.globl	l_104e

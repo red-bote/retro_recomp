@@ -105,7 +105,7 @@ refs:
 	$(ROMTOOL) extract galagao
 	$(ROMTOOL) extract galaga
 
-gen: | ref/$(SET)
+gen: src/inc/gfx.inc | ref/$(SET)
 	$(PYTHON) $(TOOLS)/gen.py $(SET) $(if $(BYTES),--bytes)
 
 coverage: | ref/$(SET)

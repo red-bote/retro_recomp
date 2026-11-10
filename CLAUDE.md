@@ -42,6 +42,8 @@ make gfx | gfxinc | gfxlint | gfxsheet   # gfx build+verify | regen gfx.inc | sh
 
 After any hints or generator change: `make gen && make` must still report OK for every chip.
 
+Graphics symbols enter the `.s` files only through hints (`sym`, `dbsym`, `str`, `text`; format in `machine/galaga/SPEC.md` 5a), never by hand-editing generated source while `gen.py` is active (P2). `gen.py` checks each `sym` value against `src/inc/gfx.inc`. Renaming an entry in `gfx/*.txt` requires `make gen` (and updating any `sym` hints that use the old name).
+
 ## Toolchain notes (ASxxxx V05.40, `/usr/local/bin/asez80`, `/usr/local/bin/aslink`)
 
 - `.include` resolves against the working directory: assemble from the source directory.

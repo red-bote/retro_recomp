@@ -28,6 +28,27 @@ for inc in sets.EQUATE_FILES:
             HW.setdefault(int(m.group(2), 16), m.group(1))
 IO_RANGES = sets.IO_RANGES
 
+# Symbol files (galaga SPEC D23), e.g. src/inc/gfx.inc: SYMS name -> value;
+# SHEETSYM sheet -> {value: name} from ";; <sheet> (region ..." sections.
+SYMS, SHEETSYM = {}, {}
+for inc in getattr(sets, "SYMBOL_FILES", []):
+    sheet = None
+    for line in open(os.path.join(ROOT, inc)):
+        h = re.match(r"^;;\s+(\w+)\s+\(region", line)
+        if h:
+            sheet = h.group(1)
+            continue
+        if line.startswith(";;"):
+            sheet = None if "color sets" in line else sheet
+            continue
+        m = re.match(r"^\s*([A-Za-z_]\w*)\s*=\s*(0x[0-9A-Fa-f]+)", line)
+        if m:
+            v = int(m.group(2), 16)
+            SYMS[m.group(1)] = v
+            if sheet:
+                SHEETSYM.setdefault(sheet, {}).setdefault(v, m.group(1))
+TEXT_SHEET = getattr(sets, "TEXT_SHEET", None)
+
 
 def in_io(v):
     return any(a <= v < b for a, b in IO_RANGES)
@@ -37,6 +58,7 @@ class Hints:
     def __init__(self, path):
         self.code, self.labels, self.data = [], {}, []
         self.comments, self.eol, self.nofall = {}, {}, set()
+        self.sym, self.dbsheet, self.strs = {}, {}, []
         if not os.path.exists(path):
             return
         for n, line in enumerate(open(path), 1):
@@ -63,6 +85,23 @@ class Hints:
                     self.eol[int(f[1], 0)] = f[2]
                 elif d == "nofall":
                     self.nofall.add(int(f[1], 0))
+                elif d == "sym":
+                    name = f[2].split()[0]
+                    if name not in SYMS:
+                        raise ValueError("symbol %s not in SYMBOL_FILES" % name)
+                    self.sym[int(f[1], 0)] = name
+                elif d == "dbsym":
+                    a = int(f[1], 0)
+                    e, sheet = f[2].split()[:2]
+                    if sheet not in SHEETSYM:
+                        raise ValueError("no symbols for sheet %s" % sheet)
+                    self.data.append(("dbsym", a, int(e, 0)))
+                    self.dbsheet[a] = sheet
+                elif d == "str":
+                    fmt = f[2].split()[0]
+                    if fmt not in ("plain", "color"):
+                        raise ValueError("str format must be plain or color")
+                    self.strs.append((int(f[1], 0), fmt))
                 else:
                     raise ValueError("unknown directive")
             except (ValueError, IndexError) as e:
@@ -124,6 +163,12 @@ class Cpu:
                 self.warn.append("jtab 0x%04x auto -> 0x%04x (%d entries)" % (a, b, (b - a + 1) // 2))
             resolved.append((kind, a, b))
         h.data = resolved
+        # string records: [addr lo][addr hi][len][color if 'color'] chars
+        self.strfmt = {}
+        for a, fmt in h.strs:
+            end = a + (3 if fmt == "plain" else 4) + self.mem[a + 2] - 1
+            h.data.append(("str", a, end))
+            self.strfmt[a] = fmt
         for kind, a, b in h.data:
             self.mark_data(kind, a, b)
         work = list(h.code)
@@ -274,6 +319,8 @@ class Cpu:
                 raw = self.mem[a:a + ins.size]
                 if ins.mnem is not None:
                     line = "\t%s" % self.ins_text(ins)
+                    if a in self.hints.sym:
+                        line = self.subst_imm8(line, ins, self.hints.sym[a])
                 else:
                     line = "\t.db\t%s" % ",".join("0x%02x" % x for x in raw)
                     note = ins.note or "undecodable/undocumented"
@@ -286,6 +333,9 @@ class Cpu:
                 continue
             # data run: up to next label/code/type boundary
             kind = self.dtype[a][0] if c == DATA else "byte"
+            if kind == "str" and a == self.dtype[a][1]:
+                a = self.emit_str(W, a, self.dtype[a][2])
+                continue
             if kind in ("word", "ptr", "jtab") and a + 1 < end and self.cls[a + 1] == DATA \
                     and self.dtype.get(a + 1, (None,))[0] == kind and (a + 1) not in self.labels:
                 v = self.mem[a] | (self.mem[a + 1] << 8)
@@ -306,9 +356,55 @@ class Cpu:
             tag = "" if c == DATA else "  ?"
             if a == end - 1 and n == 1:
                 tag = "  checksum"
-            W(self.pad("\t.db\t%s" % ",".join("0x%02x" % x for x in raw)) + "; %04x%s%s\n" % (
+            names = {}
+            if c == DATA and kind == "dbsym":
+                names = SHEETSYM[self.hints.dbsheet[self.dtype[a][1]]]
+            elif c == DATA and kind == "text" and TEXT_SHEET:
+                names = SHEETSYM.get(TEXT_SHEET, {})
+            W(self.pad("\t.db\t%s" % ",".join(names.get(x, "0x%02x" % x) for x in raw)) + "; %04x%s%s\n" % (
                 a, tag, ("  " + self.hints.eol[a]) if a in self.hints.eol else ""))
             a += n
+
+    def subst_imm8(self, line, ins, name):
+        """Replace the 8-bit immediate equal to SYMS[name] (hint 'sym')."""
+        v = SYMS[name]
+        imm = "#0x%02x" % v
+        hits = [o for o in ins.ops if isinstance(o, str) and o == imm]
+        if len(hits) != 1:
+            sys.exit("sym 0x%04x %s: instruction '%s' has no unique immediate %s"
+                     % (ins.addr, name, line.strip(), imm))
+        head, sep, tail = line.rpartition(imm)
+        return head + "#" + name + tail
+
+    GLYPH = {"SPACE": " ", "EXCLAIM": "!", "DASH": "-", "PERIOD": ".", "PERCENT": "%",
+             "COPYRIGHT": "(c)"}
+
+    def glyph(self, name):
+        """Comment text for a char symbol CHR_<x>; '?' if unknown."""
+        if not name or not name.startswith("CHR_"):
+            return "?"
+        t = name[4:]
+        return t if len(t) == 1 else self.GLYPH.get(t, "?")
+
+    def emit_str(self, W, a, end):
+        """String record (hint 'str'); returns next address."""
+        fmt = self.strfmt[a]
+        n = self.mem[a + 2]
+        hdr = 3 if fmt == "plain" else 4
+        dst = self.mem[a] | (self.mem[a + 1] << 8)
+        W(self.pad("\t.dw\t0x%04x" % dst) + "; %04x  tilemap address\n" % a)
+        if fmt == "plain":
+            W(self.pad("\t.db\t%d" % n) + "; %04x  length\n" % (a + 2))
+        else:
+            W(self.pad("\t.db\t%d,0x%02x" % (n, self.mem[a + 3])) + "; %04x  length, color set\n" % (a + 2))
+        names = SHEETSYM.get(TEXT_SHEET, {})
+        chars = self.mem[a + hdr:end + 1]
+        txt = "".join(self.glyph(names.get(x)) for x in chars)
+        for i in range(0, len(chars), 8):
+            part = chars[i:i + 8]
+            W(self.pad("\t.db\t%s" % ",".join(names.get(x, "0x%02x" % x) for x in part), 72)
+              + "; %04x%s\n" % (a + hdr + i, ("  \"%s\"" % txt) if i == 0 else ""))
+        return end + 1
 
     def ins_text(self, ins):
         return ins.text(lambda v, _ins=ins: self._symfor(_ins, v))

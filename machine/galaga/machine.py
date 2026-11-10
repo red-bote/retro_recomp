@@ -9,7 +9,10 @@ ROMDIR = os.path.expanduser(os.environ.get("ROMDIR", "~/roms"))
 EQUATE_FILES = ["src/inc/hw.inc"]
 IO_RANGES = [(0x6800, 0x6831), (0x7000, 0x7101), (0xA000, 0xA008)]
 # Generated modules live in src/<set>/<cpu>/ and are assembled from there.
-MODULE_INCLUDE = '\t.include\t"../../inc/hw.inc"'
+MODULE_INCLUDE = '\t.include\t"../../inc/hw.inc"\n\t.include\t"../../inc/gfx.inc"'
+# Symbol files for gen.py hints sym/dbsym/str/text (SPEC.md D23); text sheet.
+SYMBOL_FILES = ["src/inc/gfx.inc"]
+TEXT_SHEET = "chars"
 
 # checksum kinds: "sum00" -> sum of chip bytes == 0x00 mod 256
 #                 "sumFF" -> sum of chip bytes == 0xFF mod 256

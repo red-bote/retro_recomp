@@ -5,6 +5,7 @@
 	.module	gg1_5
 	.z80
 	.include	"../../inc/hw.inc"
+	.include	"../../inc/gfx.inc"
 
 
 	.area	GG1_5	(REL,CON)

@@ -5,6 +5,7 @@
 	.module	gg1_4
 	.z80
 	.include	"../../inc/hw.inc"
+	.include	"../../inc/gfx.inc"
 
 	.globl	RESET
 	.globl	l_0010
@@ -76,7 +77,7 @@ l_3073:
 	djnz	l_3073			; 3075
 	ld	a,#0x49			; 3077
 	ld	(0x8a10),a		; 3079
-	ld	hl,#0x327f		; 307c
+	ld	hl,#d_327f		; 307c
 	call	l_3328			; 307f
 	call	l_331b			; 3082
 	call	l_3328			; 3085
@@ -309,11 +310,11 @@ l_320e:
 	xor	a			; 3211
 	jr	l_3206			; 3212
 l_3214:
-	ld	hl,#0x3345		; 3214
+	ld	hl,#d_3345		; 3214
 	call	l_3328			; 3217
 	call	l_3328			; 321a
 l_321d:
-	ld	hl,#0x32b4		; 321d
+	ld	hl,#d_32b4		; 321d
 	call	l_331b			; 3220
 	ld	b,#0x01			; 3223
 	call	l_3231			; 3225
@@ -380,20 +381,31 @@ l_3277:
 	dec	c			; 327b
 	jr	nz,l_3277		; 327c
 	ret				; 327e
-	.db	0x24,0x83,0x15,0x04,0x0e,0x17,0x1d,0x0e	; 327f  ?
-	.db	0x1b,0x24,0x22,0x18,0x1e,0x1b,0x24,0x12	; 3287  ?
-	.db	0x17,0x12,0x1d,0x12,0x0a,0x15,0x1c,0x24	; 328f  ?
-	.db	0x2c,0xe7,0x82,0x10,0x1c,0x0c,0x18,0x1b	; 3297  ?
-	.db	0x0e,0x24,0x24,0x24,0x24,0x24,0x24,0x24	; 329f  ?
-	.db	0x17,0x0a,0x16,0x0e,0x50,0x82,0x05,0x04	; 32a7  ?
-	.db	0x1d,0x18,0x19,0x24,0x05,0x92,0x82,0x0e	; 32af  ?
-	.db	0x1c,0x0c,0x18,0x1b,0x0e,0x24,0x24,0x24	; 32b7  ?
-	.db	0x24,0x24,0x17,0x0a,0x16,0x0e,0x54,0x83	; 32bf  ?
-	.db	0x1c,0x1d,0x25,0x8a,0x3e,0x8a,0x56,0x83	; 32c7  ?
-	.db	0x17,0x0d,0x2b,0x8a,0x41,0x8a,0x58,0x83	; 32cf  ?
-	.db	0x1b,0x0d,0x31,0x8a,0x44,0x8a,0x5a,0x83	; 32d7  ?
-	.db	0x1d,0x11,0x37,0x8a,0x47,0x8a,0x5c,0x83	; 32df  ?
-	.db	0x1d,0x11,0x3d,0x8a,0x4a,0x8a	; 32e7  ?
+d_327f:
+	.dw	0x8324			; 327f  tilemap address
+	.db	21,0x04			; 3281  length, color set
+	.db	CHR_E,CHR_N,CHR_T,CHR_E,CHR_R,CHR_SPACE,CHR_Y,CHR_O	; 3283  "ENTER YOUR INITIALS !"
+	.db	CHR_U,CHR_R,CHR_SPACE,CHR_I,CHR_N,CHR_I,CHR_T,CHR_I	; 328b
+	.db	CHR_A,CHR_L,CHR_S,CHR_SPACE,CHR_EXCLAIM			; 3293
+d_3298:
+	.dw	0x82e7			; 3298  tilemap address
+	.db	16			; 329a  length
+	.db	CHR_S,CHR_C,CHR_O,CHR_R,CHR_E,CHR_SPACE,CHR_SPACE,CHR_SPACE	; 329b  "SCORE       NAME"
+	.db	CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_N,CHR_A,CHR_M,CHR_E	; 32a3
+d_32ab:
+	.dw	0x8250			; 32ab  tilemap address
+	.db	5,0x04			; 32ad  length, color set
+	.db	CHR_T,CHR_O,CHR_P,CHR_SPACE,CHR_5			; 32af  "TOP 5"
+d_32b4:
+	.dw	0x8292			; 32b4  tilemap address
+	.db	14			; 32b6  length
+	.db	CHR_S,CHR_C,CHR_O,CHR_R,CHR_E,CHR_SPACE,CHR_SPACE,CHR_SPACE	; 32b7  "SCORE     NAME"
+	.db	CHR_SPACE,CHR_SPACE,CHR_N,CHR_A,CHR_M,CHR_E		; 32bf
+	.db	0x54,0x83,0x1c,0x1d,0x25,0x8a,0x3e,0x8a	; 32c5  ?
+	.db	0x56,0x83,0x17,0x0d,0x2b,0x8a,0x41,0x8a	; 32cd  ?
+	.db	0x58,0x83,0x1b,0x0d,0x31,0x8a,0x44,0x8a	; 32d5  ?
+	.db	0x5a,0x83,0x1d,0x11,0x37,0x8a,0x47,0x8a	; 32dd  ?
+	.db	0x5c,0x83,0x1d,0x11,0x3d,0x8a,0x4a,0x8a	; 32e5  ?
 l_32ed:
 	ld	a,(0x99b5)		; 32ed
 	cp	#0xa0			; 32f0
@@ -466,11 +478,17 @@ l_3340:
 	djnz	l_3331			; 3341
 	ex	de,hl			; 3343
 	ret				; 3344
-	.db	0x25,0x83,0x13,0x02,0x1d,0x11,0x0e,0x24	; 3345  ?
-	.db	0x10,0x0a,0x15,0x0a,0x0c,0x1d,0x12,0x0c	; 334d  ?
-	.db	0x24,0x11,0x0e,0x1b,0x18,0x0e,0x1c,0xcc	; 3355  ?
-	.db	0x82,0x0c,0x04,0x26,0x26,0x24,0x0b,0x0e	; 335d  ?
-	.db	0x1c,0x1d,0x24,0x05,0x24,0x26,0x26	; 3365  ?
+d_3345:
+	.dw	0x8325			; 3345  tilemap address
+	.db	19,0x02			; 3347  length, color set
+	.db	CHR_T,CHR_H,CHR_E,CHR_SPACE,CHR_G,CHR_A,CHR_L,CHR_A	; 3349  "THE GALACTIC HEROES"
+	.db	CHR_C,CHR_T,CHR_I,CHR_C,CHR_SPACE,CHR_H,CHR_E,CHR_R	; 3351
+	.db	CHR_O,CHR_E,CHR_S					; 3359
+d_335c:
+	.dw	0x82cc			; 335c  tilemap address
+	.db	12,0x04			; 335e  length, color set
+	.db	CHR_DASH,CHR_DASH,CHR_SPACE,CHR_B,CHR_E,CHR_S,CHR_T,CHR_SPACE	; 3360  "-- BEST 5 --"
+	.db	CHR_5,CHR_SPACE,CHR_DASH,CHR_DASH			; 3368
 l_336c:
 	xor	a			; 336c
 	ld	(LATCH_RESET),a		; 336d
@@ -616,7 +634,7 @@ l_3411:
 	ld	de,#0x8000		; 345f
 	call	l_347f			; 3462
 	call	l_3958			; 3465
-	ld	hl,#0x3b7e		; 3468
+	ld	hl,#d_3b7e		; 3468
 	call	l_331b			; 346b
 	ld	(WATCHDOG),a		; 346e
 	call	l_3a3c			; 3471
@@ -752,7 +770,7 @@ l_3527:
 	cp	c			; 3533
 	ret	z			; 3534
 l_3535:
-	ld	hl,#0x3b88		; 3535
+	ld	hl,#d_3b88		; 3535
 	call	l_331b			; 3538
 	ld	de,#0x8244		; 353b
 	ld	hl,#0x9102		; 353e
@@ -813,7 +831,7 @@ l_3592:
 	.db	0x05,0x05,0x05,0x05,0x30,0x40,0x00,0x02	; 35a5  ?
 	.db	0xdf,0x40,0x30,0x30,0x03,0xdf,0x10,0x20	; 35ad  ?
 l_35b5:
-	ld	hl,#0x3b88		; 35b5
+	ld	hl,#d_3b88		; 35b5
 	call	l_331b			; 35b8
 	call	l_37f4			; 35bb
 	ld	hl,#0x9100		; 35be
@@ -1117,7 +1135,7 @@ l_380f:
 	rst	0x10			; 3826
 	ld	de,#0x822c		; 3827
 	ldi				; 382a
-	ld	hl,#0x3ae4		; 382c
+	ld	hl,#d_3ae4		; 382c
 	call	l_331b			; 382f
 	ld	hl,#0x6806		; 3832
 	ld	a,(hl)			; 3835
@@ -1130,7 +1148,7 @@ l_380f:
 	ld	(0x9982),a		; 383e
 	inc	a			; 3841
 	ld	(0x82ea),a		; 3842
-	ld	hl,#0x3aeb		; 3845
+	ld	hl,#d_3aeb		; 3845
 	call	l_331b			; 3848
 	ld	hl,#0x3ac4		; 384b
 	ld	de,#0x9280		; 384e
@@ -1164,9 +1182,9 @@ l_385c:
 	ldi				; 3884
 	ld	de,#0x80e8		; 3886
 	ldi				; 3889
-	ld	a,#0x24			; 388b
+	ld	a,#CHR_SPACE		; 388b
 	ld	(0x8208),a		; 388d
-	ld	hl,#0x3af3		; 3890
+	ld	hl,#d_3af3		; 3890
 	call	l_331b			; 3893
 	call	l_331b			; 3896
 	jr	l_38ab			; 3899
@@ -1177,7 +1195,7 @@ l_38a0:
 	ld	(hl),#0x00		; 38a0
 	inc	hl			; 38a2
 	djnz	l_38a0			; 38a3
-	ld	hl,#0x3b04		; 38a5
+	ld	hl,#d_3b04		; 38a5
 	call	l_331b			; 38a8
 l_38ab:
 	ld	hl,#0x6803		; 38ab
@@ -1214,7 +1232,7 @@ l_38da:
 	ld	a,c			; 38df
 	add	a,a			; 38e0
 	push	hl			; 38e1
-	ld	hl,#0x3b1a		; 38e2
+	ld	hl,#d_3b1a		; 38e2
 	rst	0x10			; 38e5
 	ld	a,(hl)			; 38e6
 	inc	hl			; 38e7
@@ -1245,7 +1263,7 @@ l_38ff:
 	ld	hl,#0x81f4		; 390c
 	call	l_391e			; 390f
 	push	de			; 3912
-	ld	hl,#0x3b4d		; 3913
+	ld	hl,#d_3b4d		; 3913
 	call	l_331b			; 3916
 	call	l_331b			; 3919
 	pop	hl			; 391c
@@ -1262,7 +1280,7 @@ l_3928:
 	ld	(hl),a			; 392b
 	ret				; 392c
 l_392d:
-	ld	hl,#0x3b64		; 392d
+	ld	hl,#d_3b64		; 392d
 	call	l_331b			; 3930
 	ld	hl,#0x9980		; 3933
 	ld	(hl),#0xff		; 3936
@@ -1408,7 +1426,7 @@ l_3a11:
 	ld	(hl),c			; 3a14
 	ld	l,#0x0e			; 3a15
 	ld	(hl),a			; 3a17
-	ld	hl,#0x3a47		; 3a18
+	ld	hl,#d_3a47		; 3a18
 	call	l_331b			; 3a1b
 	pop	hl			; 3a1e
 	pop	bc			; 3a1f
@@ -1438,7 +1456,10 @@ l_3a41:
 	inc	hl			; 3a43
 	djnz	l_3a41			; 3a44
 	ret				; 3a46
-	.db	0xee,0x82,0x05,0x1c,0x18,0x1e,0x17,0x0d	; 3a47  ?
+d_3a47:
+	.dw	0x82ee			; 3a47  tilemap address
+	.db	5			; 3a49  length
+	.db	CHR_S,CHR_O,CHR_U,CHR_N,CHR_D				; 3a4a  "SOUND"
 	.db	0xa1,0xa2,0xa3,0xa4,0xa7,0xaa,0xab,0xac	; 3a4f  ?
 	.db	0xad,0xae,0xaf,0xb0,0xb2,0xb3,0xb4,0xb5	; 3a57  ?
 	.db	0xb6,0xb9		; 3a5f  ?
@@ -1465,32 +1486,81 @@ d_3acc:
 	.dw	d_3ad0			; 3acc
 	.dw	d_3ada			; 3ace
 d_3ad0:
-	.db	0xe6,0x82,0x07,0x1e,0x19,0x1b,0x12,0x10	; 3ad0  ?
-	.db	0x11,0x1d		; 3ad8  ?
+	.dw	0x82e6			; 3ad0  tilemap address
+	.db	7			; 3ad2  length
+	.db	CHR_U,CHR_P,CHR_R,CHR_I,CHR_G,CHR_H,CHR_T		; 3ad3  "UPRIGHT"
 d_3ada:
-	.db	0xe6,0x82,0x07,0x1d,0x0a,0x0b,0x15,0x0e	; 3ada  ?
-	.db	0x24,0x24,0xec,0x82,0x04,0x1b,0x0a,0x17	; 3ae2  ?
-	.db	0x14,0xaa,0x82,0x05,0x1c,0x11,0x12,0x19	; 3aea  ?
-	.db	0x1c,0xc8,0x82,0x05,0x24,0x0c,0x18,0x12	; 3af2  ?
-	.db	0x17,0xa8,0x81,0x06,0x0c,0x1b,0x0e,0x0d	; 3afa  ?
-	.db	0x12,0x1d,0xe8,0x82,0x12,0x0f,0x1b,0x0e	; 3b02  ?
-	.db	0x0e,0x24,0x19,0x15,0x0a,0x22,0x24,0x24	; 3b0a  ?
-	.db	0x24,0x24,0x24,0x24,0x24,0x24,0x24,0x24	; 3b12  ?
-	.db	0x1e,0x3b,0x36,0x3b,0x30,0x83,0x0a,0x01	; 3b1a  ?
-	.db	0x1c,0x1d,0x24,0x0b,0x18,0x17,0x1e,0x1c	; 3b22  ?
-	.db	0x24,0xb0,0x81,0x08,0x00,0x00,0x00,0x00	; 3b2a  ?
-	.db	0x24,0x19,0x1d,0x1c,0x32,0x83,0x09,0x02	; 3b32  ?
-	.db	0x17,0x0d,0x24,0x0b,0x18,0x17,0x1e,0x1c	; 3b3a  ?
-	.db	0xb2,0x81,0x08,0x00,0x00,0x00,0x00,0x24	; 3b42  ?
-	.db	0x19,0x1d,0x1c,0x34,0x83,0x09,0x0a,0x17	; 3b4a  ?
-	.db	0x0d,0x24,0x0e,0x1f,0x0e,0x1b,0x22,0xb4	; 3b52  ?
-	.db	0x81,0x08,0x00,0x00,0x00,0x00,0x24,0x19	; 3b5a  ?
-	.db	0x1d,0x1c,0x30,0x83,0x16,0x0b,0x18,0x17	; 3b62  ?
-	.db	0x1e,0x1c,0x24,0x17,0x18,0x1d,0x11,0x12	; 3b6a  ?
-	.db	0x17,0x10,0x24,0x24,0x24,0x24,0x24,0x24	; 3b72  ?
-	.db	0x24,0x24,0x24,0x24,0xe2,0x82,0x07,0x1b	; 3b7a  ?
-	.db	0x0a,0x16,0x24,0x24,0x18,0x14,0xe4,0x82	; 3b82  ?
-	.db	0x07,0x1b,0x18,0x16,0x24,0x24,0x18,0x14	; 3b8a  ?
+	.dw	0x82e6			; 3ada  tilemap address
+	.db	7			; 3adc  length
+	.db	CHR_T,CHR_A,CHR_B,CHR_L,CHR_E,CHR_SPACE,CHR_SPACE	; 3add  "TABLE  "
+d_3ae4:
+	.dw	0x82ec			; 3ae4  tilemap address
+	.db	4			; 3ae6  length
+	.db	CHR_R,CHR_A,CHR_N,CHR_K					; 3ae7  "RANK"
+d_3aeb:
+	.dw	0x82aa			; 3aeb  tilemap address
+	.db	5			; 3aed  length
+	.db	CHR_S,CHR_H,CHR_I,CHR_P,CHR_S				; 3aee  "SHIPS"
+d_3af3:
+	.dw	0x82c8			; 3af3  tilemap address
+	.db	5			; 3af5  length
+	.db	CHR_SPACE,CHR_C,CHR_O,CHR_I,CHR_N			; 3af6  " COIN"
+d_3afb:
+	.dw	0x81a8			; 3afb  tilemap address
+	.db	6			; 3afd  length
+	.db	CHR_C,CHR_R,CHR_E,CHR_D,CHR_I,CHR_T			; 3afe  "CREDIT"
+d_3b04:
+	.dw	0x82e8			; 3b04  tilemap address
+	.db	18			; 3b06  length
+	.db	CHR_F,CHR_R,CHR_E,CHR_E,CHR_SPACE,CHR_P,CHR_L,CHR_A	; 3b07  "FREE PLAY         "
+	.db	CHR_Y,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE	; 3b0f
+	.db	CHR_SPACE,CHR_SPACE					; 3b17
+	.db	0x24			; 3b19  ?
+d_3b1a:
+	.dw	d_3b1e			; 3b1a
+	.dw	d_3b36			; 3b1c
+d_3b1e:
+	.dw	0x8330			; 3b1e  tilemap address
+	.db	10			; 3b20  length
+	.db	CHR_1,CHR_S,CHR_T,CHR_SPACE,CHR_B,CHR_O,CHR_N,CHR_U	; 3b21  "1ST BONUS "
+	.db	CHR_S,CHR_SPACE						; 3b29
+d_3b2b:
+	.dw	0x81b0			; 3b2b  tilemap address
+	.db	8			; 3b2d  length
+	.db	CHR_0,CHR_0,CHR_0,CHR_0,CHR_SPACE,CHR_P,CHR_T,CHR_S	; 3b2e  "0000 PTS"
+d_3b36:
+	.dw	0x8332			; 3b36  tilemap address
+	.db	9			; 3b38  length
+	.db	CHR_2,CHR_N,CHR_D,CHR_SPACE,CHR_B,CHR_O,CHR_N,CHR_U	; 3b39  "2ND BONUS"
+	.db	CHR_S							; 3b41
+d_3b42:
+	.dw	0x81b2			; 3b42  tilemap address
+	.db	8			; 3b44  length
+	.db	CHR_0,CHR_0,CHR_0,CHR_0,CHR_SPACE,CHR_P,CHR_T,CHR_S	; 3b45  "0000 PTS"
+d_3b4d:
+	.dw	0x8334			; 3b4d  tilemap address
+	.db	9			; 3b4f  length
+	.db	CHR_A,CHR_N,CHR_D,CHR_SPACE,CHR_E,CHR_V,CHR_E,CHR_R	; 3b50  "AND EVERY"
+	.db	CHR_Y							; 3b58
+d_3b59:
+	.dw	0x81b4			; 3b59  tilemap address
+	.db	8			; 3b5b  length
+	.db	CHR_0,CHR_0,CHR_0,CHR_0,CHR_SPACE,CHR_P,CHR_T,CHR_S	; 3b5c  "0000 PTS"
+d_3b64:
+	.dw	0x8330			; 3b64  tilemap address
+	.db	22			; 3b66  length
+	.db	CHR_B,CHR_O,CHR_N,CHR_U,CHR_S,CHR_SPACE,CHR_N,CHR_O	; 3b67  "BONUS NOTHING         "
+	.db	CHR_T,CHR_H,CHR_I,CHR_N,CHR_G,CHR_SPACE,CHR_SPACE,CHR_SPACE	; 3b6f
+	.db	CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE	; 3b77
+	.db	0x24			; 3b7d  ?
+d_3b7e:
+	.dw	0x82e2			; 3b7e  tilemap address
+	.db	7			; 3b80  length
+	.db	CHR_R,CHR_A,CHR_M,CHR_SPACE,CHR_SPACE,CHR_O,CHR_K	; 3b81  "RAM  OK"
+d_3b88:
+	.dw	0x82e4			; 3b88  tilemap address
+	.db	7			; 3b8a  length
+	.db	CHR_R,CHR_O,CHR_M,CHR_SPACE,CHR_SPACE,CHR_O,CHR_K	; 3b8b  "ROM  OK"
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 3b92  ?
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 3b9a  ?
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 3ba2  ?
