@@ -148,3 +148,32 @@ def gfx_lint(regions):
         if bytes(rev(b) for b in lo_) != bytes(hi_):
             out.append("chars 0x%02x / 0x%02x: O6 nibble-reversal relation broken" % (i, i + 0x80))
     return out
+
+
+# Bytecode formats for gen.py hint 'script' (SPEC.md D24, section 6a).
+# command byte -> (mnemonic, length incl. command, goto field offset or None,
+# continues to next instruction); "default" = any byte not in "cmds".
+BYTECODE = {
+    "motion": {   # CPU1 motion script interpreter 0x0902
+        "default": ("step speed/heading/duration", 3, None, True),
+        "cmds": {
+            0xFF: ("end", 1, None, False),
+            0xFE: ("cmd_fe +8 duration table (angle to player)", 9, None, True),
+            0xFD: ("goto", 3, 1, False),
+            0xFC: ("cmd_fc", 2, None, True),
+            0xFB: ("cmd_fb (formation target)", 1, None, True),
+            0xFA: ("goto if (0x901d-1) & (0x92aa)", 3, 1, True),
+            0xF9: ("cmd_f9", 1, None, True),
+            0xF8: ("cmd_f8", 1, None, True),
+            0xF7: ("goto if slot & 0x38 == 0x38", 3, 1, True),
+            0xF6: ("cmd_f6", 2, None, True),
+            0xF5: ("cmd_f5", 1, None, True),
+            0xF4: ("cmd_f4 (aim at player x)", 1, None, True),
+            0xF3: ("cmd_f3 +8 table (player x)", 9, None, True),
+            0xF2: ("spawn child with script", 3, 1, True),
+            0xF1: ("cmd_f1", 1, None, True),
+            0xF0: ("goto if (0x99c8)", 3, 1, True),
+            0xEF: ("goto if (0x99c9)", 3, 1, True),
+        },
+    },
+}

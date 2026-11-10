@@ -40,6 +40,7 @@ Target form of the final source: reads as newly authored assembly. Symbolic name
 | D20 | Graphics and color PROMs re-authored per `tooling/gfx/SPEC.md`: indexed PNG sheets + text tables in `machine/galaga/gfx/`, committed (private repo); rebuilt and SHA1-verified by `make` | User decision 2026-11-10 |
 | D21 | One graphics source tree for both sets: `galagao` and `galaga` rev. B gfx and color PROM chips are identical (same CRC/SHA1 in MAME `ROM_START`); only file names differ (`gg1-9.4l` vs `gg1_9.4l`) | No per-set duplication |
 | D23 | Symbolic graphics operands enter the source through hints, not hand edits, while the generator is active (P2): `sym` (8-bit immediate of one instruction), `dbsym` (data bytes as entry names of one sheet), `str` (string record), `text` (char data as `CHR_*`). `gen.py` reads symbol values from `SYMBOL_FILES` in `machine.py` (`src/inc/gfx.inc`) and exits on a value mismatch. Generated modules include `gfx.inc` (`MODULE_INCLUDE`) | `make gen` overwrites `.s` files (D6); value check prevents a wrong name from changing the binary silently, and SHA1 verify catches the rest |
+| D24 | Bytecode data (CPU1 motion scripts) typed by hint `script <entry> <kind>`; instruction format per kind in `machine.py` `BYTECODE` (command byte -> length, goto field offset, continues). `gen.py` walks from entries, follows goto fields, labels targets, emits one line per instruction with mnemonic comment. Overlaps with code or other data stop generation | Scripts are variable-length; per-range `byte` hints cannot express instruction boundaries or targets; walker gives coverage evidence |
 | D22 | Tile, sprite and color set names from sheet metadata emitted to `src/inc/gfx.inc` and used as operands in program source (P4) | User decision 2026-11-10 |
 
 ## 3. Hardware Summary (source: MAME `src/mame/namco/galaga.cpp`)
@@ -163,6 +164,7 @@ One directive per line; `#` starts a comment.
 | `str <addr> plain\|color` | String record: `.dw` tilemap address, `.db` length [, color], chars as `CHR_*` with decoded text comment. `plain` = 3-byte header (CPU0 `l_331b`), `color` = 4-byte header (CPU0 `l_3328`) (D23) |
 | `text <start> <end>` | Character data, emitted as `CHR_*` names where named (D23) |
 | `sym16 <addr> <LO> [<HI>]` | 16-bit immediate of the instruction at `<addr>` emitted as `#(HI<<8)\|LO` (`HI` a symbol or the ROM high byte in hex); both values checked (D23) |
+| `script <entry> <kind>` | Bytecode entry point; instructions decoded per `BYTECODE[kind]` in `machine.py`, gotos followed (D24) |
 | `rec <start> <end> <fields>` | Fixed-size records, one `.db`/`.dw` line per record. Fields comma-separated: `b` byte (hex), `w` word, `s:<sheet>` byte as entry name, `s:<sheet>:<mask>` name of `value & mask` with remaining bits as `\|0xNN`. Range length must be a multiple of the record size (D23) |
 
 ## 6. Verification
@@ -200,6 +202,15 @@ Findings recorded in hints:
   - Shot code from shooter frame (0x1F43-0x1F56): frames 5-7 -> 0x30 (vertical), 2-4 -> 0x31 (diagonal), 0-1 -> 0x33 (horizontal).
   - Spawn records (`l_128c`, pointer 0x9280): `[slot][type][y][x]`, type bits 6-3 family, bits 2-0 color set, bit 7 color set +8. Tables 0x0452-0x045D (3 records: fighters, slots 0x00-0x04) and 0x195C-0x1983 (10 records: bee, butterflies, bosses); typed with `rec`.
   - Not annotated (meaning unresolved): 0x1DCC `ld (hl),#0x0a` (code 0x0A on slots from 0x9200 list), 0x19F4/0x19F7 `ld (hl),#0x07`, 0x1A48 `ld a,#0x06` (slot byte parity unknown), 0x269F code 0x87 (bit 7 set) to slot 0x04, 0x2146 color set 7 to slot 0x62.
+- CPU1 motion scripts (2026-11-10):
+  - Interpreter at CPU1 0x0902 (`l_08e4` per object): IX = object record (20 bytes, 12 records at 0x9100-0x91EF, shared RAM; started by CPU0 `l_1079`/`l_1083`, DE = script address in CPU1 space). Record +8/+9 script pointer, +10/+11 speed nibbles, +12 heading delta, +13 step duration, +16 slot, +19 flags.
+  - Script byte < 0xEF: movement step, 3 bytes `[speed hi:lo nibbles][heading delta][duration]`. Byte >= 0xEF: command, handler `motion_cmd_table` 0x0920 indexed by `~byte`.
+  - Command lengths (incl. command byte) and known effects: FF 1 end (object removed); FE 9 (8-byte duration table indexed by angle to player); FD 3 goto; FC 2; FB 1 (enter formation: target from formation map); FA 3 conditional goto; F9 1; F8 1; F7 3 conditional goto (slot & 0x38 == 0x38); F6 2; F5 1; F4 1 (aim at player x); F3 9 (8-byte table); F2 3 spawn child object with script; F1 1; F0 3, EF 3 conditional gotos (flags 0x99C8, 0x99C9).
+  - Heading to sprite: `l_0c81` sets code bits 2-0 (rotation frame) and flip flags from the heading.
+  - Entries: CPU0 table 0x2A3C (20 packed entries: low byte, high byte & 0x1F; upper bits flags), CPU0 0x1B5F (3), DE/IY immediates (0x034F, 0x03A9, 0x0444, 0x046B, 0x0454, 0x0411, 0x00F1). Walk from 30 entries: 61 targets, 1142 bytes 0x001D-0x0512, no overlaps.
+  - Unreferenced script-shaped blocks at 0x0FDA-0x0FEF and 0x0FF0-0x0FFC (typed as scripts; no reference found). CPU1 0x0FD5-0x0FD9: 5 low-address bytes for reads at 0x10xx (above the 4 KB ROM), loop 0x0EF2 (purpose unresolved). CPU1 0x05B7-0x05BD: initial task enables copied to 0x9021. CPU1 0x0018: `rst 0x18` fill routine, no caller.
+  - CPU1 coverage after typing: unknown 2078 -> 27 bytes (0xFF fill and 0x0FFD-0x0FFE).
+  - CPU1 0x0100-0x015F: formation map, 2 bytes per slot, read at (0x0100 + slot), (0x0101 + slot) (`l_0aa0`, `l_0b5f`). CPU1 0x0066: `ret` (NMI stub).
 - CPU0 0x09C6-0x09D9: char codes in reverse order ("FREE PLAY", "CREDIT" read backwards; drawn right to left); untyped.
 - CPU0 IRQ handler 0x0237: task scheduler; RAM 0x9000+n enables task n (32 tasks), handler table 0x0096.
 - CPU1 IRQ handler: task scheduler; RAM 0x9020+n enables task n (8 tasks), handler table 0x003B.
@@ -225,6 +236,7 @@ Findings recorded in hints:
 - 2026-11-07: Initial spec.
 - 2026-11-10: Added graphics re-authoring: D20-D22, section 3a, layout entries, O6-O7; D8 and D15 amended. Generic design in `tooling/gfx/SPEC.md`.
 - 2026-11-10: G1: `machine.py` graphics definitions; `gfx/` extracted from `galagao` (`make gfxextract`); display sets: chars 1, sprites 0. O6, O7 resolved; O8 added.
+- 2026-11-10: CPU1 motion script interpreter decoded; D24 (`script` hint, `BYTECODE` in `machine.py`); scripts, formation map, NMI stub typed.
 - 2026-11-10: O9, O10, O11 resolved (user accepted names; shots renamed `SPR_SHOT_V`/`_DIAG`/`_H`); D18 wording. 12/12 SHA1-identical; `mameverify` good.
 - 2026-11-10: Sprite object analysis (6a); hints `sym16`, `rec`; 7 sprite/color `sym`/`sym16` sites, 2 spawn tables; 5 proposed color set names; O11.
 - 2026-11-10: D23 symbolic operands: hints `sym`, `dbsym`, `str`; `text` emits `CHR_*`; CPU0 string records typed (24 records, 1 pointer table); 5 `sym` sites. 12/12 chips SHA1-identical; value-mismatch test stops `make gen`.

@@ -60,6 +60,7 @@ class Hints:
         self.comments, self.eol, self.nofall = {}, {}, set()
         self.sym, self.dbsheet, self.strs = {}, {}, []
         self.sym16, self.recspec = {}, {}
+        self.scripts = []          # (entry, kind) for hint 'script'
         if not os.path.exists(path):
             return
         for n, line in enumerate(open(path), 1):
@@ -118,6 +119,11 @@ class Hints:
                         raise ValueError("rec range not a multiple of record size %d" % size)
                     self.data.append(("rec", a, int(e, 0)))
                     self.recspec[a] = fields
+                elif d == "script":
+                    kind = f[2].split()[0]
+                    if kind not in getattr(sets, "BYTECODE", {}):
+                        raise ValueError("bytecode kind %s not in machine.py BYTECODE" % kind)
+                    self.scripts.append((int(f[1], 0), kind))
                 elif d == "dbsym":
                     a = int(f[1], 0)
                     e, sheet = f[2].split()[:2]
@@ -199,6 +205,7 @@ class Cpu:
             self.strfmt[a] = fmt
         for kind, a, b in h.data:
             self.mark_data(kind, a, b)
+        self.walk_scripts()
         work = list(h.code)
         for kind, a, b in h.data:
             if kind in ("ptr", "jtab"):
@@ -222,6 +229,36 @@ class Cpu:
             if self.cls[a] == TAIL:
                 self.warn.append("label %s at 0x%04x is inside an instruction; dropped" % (self.labels[a], a))
                 del self.labels[a]
+
+    def walk_scripts(self):
+        """Hint 'script' (galaga SPEC D24): decode bytecode from entries,
+        following goto fields; each instruction becomes a DATA item."""
+        self.bcins = {}            # addr -> (kind, mnemonic, length, goto offset)
+        work = list(self.hints.scripts)
+        for a, kind in work:
+            self.add_label(a, "data")
+        while work:
+            a, kind = work.pop()
+            bc = sets.BYTECODE[kind]
+            while True:
+                if a in self.bcins:
+                    break
+                op = self.mem[a]
+                mn, n, go, cont = bc["cmds"].get(op, bc["default"])
+                for x in range(a, a + n):
+                    if not self.rom[x] or self.cls[x] != UNK:
+                        sys.exit("script %s at 0x%04x: instruction overlaps 0x%04x (class %d)" % (kind, a, x, self.cls[x]))
+                self.mark_data("bc", a, a + n - 1)
+                self.bcins[a] = (kind, mn, n, go)
+                if go is not None:
+                    t = self.mem[a + go] | (self.mem[a + go + 1] << 8)
+                    if not self.rom[t]:
+                        sys.exit("script %s at 0x%04x: target 0x%04x outside ROM" % (kind, a, t))
+                    self.add_label(t, "data")
+                    work.append((t, kind))
+                if not cont:
+                    break
+                a += n
 
     def mark_data(self, kind, a, b):
         for x in range(a, b + 1):
@@ -366,6 +403,9 @@ class Cpu:
             if kind == "str" and a == self.dtype[a][1]:
                 a = self.emit_str(W, a, self.dtype[a][2])
                 continue
+            if kind == "bc" and a in self.bcins:
+                a = self.emit_bc(W, a)
+                continue
             if kind == "rec" and a == self.dtype[a][1]:
                 a = self.emit_rec(W, a, self.dtype[a][2])
                 continue
@@ -433,6 +473,28 @@ class Cpu:
         if imm not in line:
             sys.exit("sym16 0x%04x: operand %s not found in '%s'" % (ins.addr, imm, line.strip()))
         return line.replace(imm, "#(%s<<8)|%s" % (hs, lo), 1)
+
+    def emit_bc(self, W, a):
+        """One bytecode instruction (hint 'script'); returns next address."""
+        kind, mn, n, go = self.bcins[a]
+        raw = self.mem[a:a + n]
+        parts = []
+        if go is None:
+            parts.append(("db", list(raw)))
+        else:
+            parts.append(("db", list(raw[:go])))
+            t = raw[go] | (raw[go + 1] << 8)
+            parts.append(("dw", [self.labels.get(t, "0x%04x" % t)]))
+            if go + 2 < n:
+                parts.append(("db", list(raw[go + 2:])))
+        first = True
+        for d, vals in parts:
+            if not vals:
+                continue
+            txt = "\t.%s\t%s" % (d, ",".join(v if isinstance(v, str) else "0x%02x" % v for v in vals))
+            W(self.pad(txt) + ("; %04x  %s\n" % (a, mn) if first else "\n"))
+            first = False
+        return a + n
 
     def emit_rec(self, W, a, end):
         """Hint 'rec': fixed-size records, one line each; returns next address."""
