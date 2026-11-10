@@ -153,7 +153,21 @@ def gfx_lint(regions):
 # Bytecode formats for gen.py hint 'script' (SPEC.md D24, section 6a).
 # command byte -> (mnemonic, length incl. command, goto field offset or None,
 # continues to next instruction); "default" = any byte not in "cmds".
+def _note(raw):
+    """CPU2 note event: low nibble = note index into note_freq (12 = rest),
+    high nibble = right shift of the frequency (larger = lower pitch),
+    second byte = duration (scaled by sound_tempo)."""
+    n, o = raw[0] & 0x0F, raw[0] >> 4
+    return ("rest" if n == 12 else "note %d shr %d" % (n, o)) + " dur %d" % raw[1]
+
+
 BYTECODE = {
+    "music": {    # CPU2 sound streams (stream_table 0x0748), played at 0x0560
+        "header": ("stream header (3 bytes, copied to 0x9a88)", 3),
+        "default": ("note", 2, None, True),
+        "describe": _note,
+        "cmds": {0xFF: ("end", 1, None, False)},
+    },
     "motion": {   # CPU1 motion script interpreter 0x0902
         "default": ("step speed/heading/duration", 3, None, True),
         "cmds": {

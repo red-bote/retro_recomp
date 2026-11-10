@@ -237,6 +237,18 @@ class Cpu:
         work = list(self.hints.scripts)
         for a, kind in work:
             self.add_label(a, "data")
+        # optional per-entry header: BYTECODE[kind]["header"] = (mnemonic, length)
+        for a, kind in list(work):
+            hdr = sets.BYTECODE[kind].get("header")
+            if hdr:
+                mn, n = hdr
+                for x in range(a, a + n):
+                    if not self.rom[x] or self.cls[x] != UNK:
+                        sys.exit("script %s at 0x%04x: header overlaps 0x%04x" % (kind, a, x))
+                self.mark_data("bc", a, a + n - 1)
+                self.bcins[a] = (kind, mn, n, None)
+                work.remove((a, kind))
+                work.append((a + n, kind))
         while work:
             a, kind = work.pop()
             bc = sets.BYTECODE[kind]
@@ -478,6 +490,9 @@ class Cpu:
         """One bytecode instruction (hint 'script'); returns next address."""
         kind, mn, n, go = self.bcins[a]
         raw = self.mem[a:a + n]
+        desc = sets.BYTECODE[kind].get("describe")
+        if desc and mn == sets.BYTECODE[kind]["default"][0]:
+            mn = desc(bytes(raw))
         parts = []
         if go is None:
             parts.append(("db", list(raw)))

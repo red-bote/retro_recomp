@@ -40,7 +40,7 @@ Target form of the final source: reads as newly authored assembly. Symbolic name
 | D20 | Graphics and color PROMs re-authored per `tooling/gfx/SPEC.md`: indexed PNG sheets + text tables in `machine/galaga/gfx/`, committed (private repo); rebuilt and SHA1-verified by `make` | User decision 2026-11-10 |
 | D21 | One graphics source tree for both sets: `galagao` and `galaga` rev. B gfx and color PROM chips are identical (same CRC/SHA1 in MAME `ROM_START`); only file names differ (`gg1-9.4l` vs `gg1_9.4l`) | No per-set duplication |
 | D23 | Symbolic graphics operands enter the source through hints, not hand edits, while the generator is active (P2): `sym` (8-bit immediate of one instruction), `dbsym` (data bytes as entry names of one sheet), `str` (string record), `text` (char data as `CHR_*`). `gen.py` reads symbol values from `SYMBOL_FILES` in `machine.py` (`src/inc/gfx.inc`) and exits on a value mismatch. Generated modules include `gfx.inc` (`MODULE_INCLUDE`) | `make gen` overwrites `.s` files (D6); value check prevents a wrong name from changing the binary silently, and SHA1 verify catches the rest |
-| D24 | Bytecode data (CPU1 motion scripts) typed by hint `script <entry> <kind>`; instruction format per kind in `machine.py` `BYTECODE` (command byte -> length, goto field offset, continues). `gen.py` walks from entries, follows goto fields, labels targets, emits one line per instruction with mnemonic comment. Overlaps with code or other data stop generation | Scripts are variable-length; per-range `byte` hints cannot express instruction boundaries or targets; walker gives coverage evidence |
+| D24 | Bytecode data (CPU1 motion scripts, CPU2 sound streams) typed by hint `script <entry> <kind>`; instruction format per kind in `machine.py` `BYTECODE` (command byte -> length, goto field offset, continues; optional per-entry `header` and `describe(raw)` comment function). `gen.py` walks from entries, follows goto fields, labels targets, emits one line per instruction with mnemonic comment. Overlaps with code or other data stop generation | Scripts are variable-length; per-range `byte` hints cannot express instruction boundaries or targets; walker gives coverage evidence |
 | D22 | Tile, sprite and color set names from sheet metadata emitted to `src/inc/gfx.inc` and used as operands in program source (P4) | User decision 2026-11-10 |
 
 ## 3. Hardware Summary (source: MAME `src/mame/namco/galaga.cpp`)
@@ -202,6 +202,16 @@ Findings recorded in hints:
   - Shot code from shooter frame (0x1F43-0x1F56): frames 5-7 -> 0x30 (vertical), 2-4 -> 0x31 (diagonal), 0-1 -> 0x33 (horizontal).
   - Spawn records (`l_128c`, pointer 0x9280): `[slot][type][y][x]`, type bits 6-3 family, bits 2-0 color set, bit 7 color set +8. Tables 0x0452-0x045D (3 records: fighters, slots 0x00-0x04) and 0x195C-0x1983 (10 records: bee, butterflies, bosses); typed with `rec`.
   - Not annotated (meaning unresolved): 0x1DCC `ld (hl),#0x0a` (code 0x0A on slots from 0x9200 list), 0x19F4/0x19F7 `ld (hl),#0x07`, 0x1A48 `ld a,#0x06` (slot byte parity unknown), 0x269F code 0x87 (bit 7 set) to slot 0x04, 0x2146 color set 7 to slot 0x62.
+- CPU2 sound data (2026-11-10):
+  - Code 0x0000-0x06A8; data 0x06A9-0x0F2D; 0xFF fill to 0x0FFE (one 0xFA byte at 0x0F2E).
+  - `note_freq` 0x06A9-0x06C2: 13 words, 12 notes (ratio 2^(1/12) per step, 0x8150-0xF41C) + 0 (rest, index 12).
+  - `sweep_a`/`sweep_b` 0x06C3/0x06D3: word arrays used via pointer 0x9A82 (code 0x00E8-0x0145): delta at base+2i, start value at base+0x20+2i; block 0x06C3-0x0702. Selected by CPU0 variable 0x9211.
+  - `sound_table` 0x0703-0x0747: 23 sounds (index 0x9A74), 3 bytes each: first stream index, stream count, third byte (flags/voice, unresolved); copied to 0x9A75-0x9A77.
+  - `stream_table` 0x0748-0x07A5: 47 stream pointers; 0x08A0 used 4 times, 0x0C08 twice.
+  - `sound_tempo` 0x07A6-0x07BC: 23 bytes, duration multiplier per sound (0x063A).
+  - Stream (played at 0x0560): 3-byte header (copied to 0x9A88; fields unresolved), then 2-byte events `[note][duration]` until 0xFF. Note byte: low nibble = `note_freq` index (12 = rest), high nibble = right shift of the frequency (observed 5-9). Frequency computed at 0x0580-0x059D.
+  - Stream 0 (`stream_table[0]` = 0x07BD) begins on the last tempo byte (0xFF) and overlaps stream 3 (0x07BE) by one byte; not decoded. Sound 0 (uses stream 0) is likely silence/stop; unverified.
+  - Typed with `script ... music` (D24; `BYTECODE["music"]` with per-entry header and note description). 46 entries, 42 stream terminators, note indices all 0-12. CPU2 unknown 2470 -> 289 bytes (fill).
 - CPU1 motion scripts (2026-11-10):
   - Interpreter at CPU1 0x0902 (`l_08e4` per object): IX = object record (20 bytes, 12 records at 0x9100-0x91EF, shared RAM; started by CPU0 `l_1079`/`l_1083`, DE = script address in CPU1 space). Record +8/+9 script pointer, +10/+11 speed nibbles, +12 heading delta, +13 step duration, +16 slot, +19 flags.
   - Script byte < 0xEF: movement step, 3 bytes `[speed hi:lo nibbles][heading delta][duration]`. Byte >= 0xEF: command, handler `motion_cmd_table` 0x0920 indexed by `~byte`.
@@ -236,6 +246,7 @@ Findings recorded in hints:
 - 2026-11-07: Initial spec.
 - 2026-11-10: Added graphics re-authoring: D20-D22, section 3a, layout entries, O6-O7; D8 and D15 amended. Generic design in `tooling/gfx/SPEC.md`.
 - 2026-11-10: G1: `machine.py` graphics definitions; `gfx/` extracted from `galagao` (`make gfxextract`); display sets: chars 1, sprites 0. O6, O7 resolved; O8 added.
+- 2026-11-10: CPU2 sound data decoded and typed (note table, sweeps, sound/stream/tempo tables, 46 streams); `BYTECODE` gains optional `header` and `describe`.
 - 2026-11-10: CPU1 motion script interpreter decoded; D24 (`script` hint, `BYTECODE` in `machine.py`); scripts, formation map, NMI stub typed.
 - 2026-11-10: O9, O10, O11 resolved (user accepted names; shots renamed `SPR_SHOT_V`/`_DIAG`/`_H`); D18 wording. 12/12 SHA1-identical; `mameverify` good.
 - 2026-11-10: Sprite object analysis (6a); hints `sym16`, `rec`; 7 sprite/color `sym`/`sym16` sites, 2 spawn tables; 5 proposed color set names; O11.
