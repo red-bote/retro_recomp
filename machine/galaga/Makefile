@@ -8,6 +8,7 @@
 #   make selftest        decoder vs. asez80 encoding test
 #   make analyze CPU=cpu0 [ARGS=...]  P2 analysis report / listing
 #   make mame            run MAME on the built ROMs
+#   make gfxextract [FORCE=1]  one-time: gfx ROMs/PROMs -> gfx/ sheets + tables
 
 SET     ?= galagao
 ROMDIR  ?= $(HOME)/roms
@@ -16,6 +17,7 @@ ASLINK  ?= /usr/local/bin/aslink
 MAME    ?= mame
 PYTHON  ?= python3 -I
 TOOLS   ?= ../../tooling/z80
+GFXTOOLS ?= ../../tooling/gfx
 
 # Tools load ./machine.py via MACHINE_DIR; ROMDIR read by machine.py.
 export MACHINE_DIR := $(CURDIR)
@@ -29,7 +31,7 @@ INC     := $(wildcard src/inc/*.inc)
 
 ROMTOOL := $(PYTHON) $(TOOLS)/romtool.py
 
-.PHONY: all verify roms gen coverage refs selftest analyze stage mameverify mame clean
+.PHONY: all verify roms gen coverage refs selftest analyze stage mameverify mame clean gfxextract
 # asez80 writes a .rel even when it reports errors; never keep it.
 .DELETE_ON_ERROR:
 .DEFAULT_GOAL := verify
@@ -101,6 +103,11 @@ mameverify: stage
 
 mame: stage
 	$(MAME) $(SET) -rompath $(STAGE) -window -skip_gameinfo
+
+# One-time extraction (tooling/gfx/SPEC.md X12): refuses to overwrite gfx/
+# unless FORCE=1.
+gfxextract:
+	$(PYTHON) $(GFXTOOLS)/gfxtool.py extract $(SET) $(if $(FORCE),--force)
 
 clean:
 	rm -rf build

@@ -7,32 +7,21 @@
   romtool.py fixsum <set> <dir>             patch last byte of each chip to a valid checksum
   romtool.py linkargs <set> <cpu>           print aslink -b area placement options
   romtool.py modules <set> <cpu>            print module names for a CPU
-  romtool.py stage <set> <romsdir> <stage>  MAME rompath dir: built chips + non-program files
+  romtool.py stage <set> <romsdir> <stage> [<file>...]
+                                            MAME rompath dir: built program chips (+ listed
+                                            extra built files, e.g. gfx) + other zip members
 """
-import hashlib, os, sys, zipfile
+import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import machine_loader
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
+import machine_loader, romset
 sets = machine_loader.load()
 
 ROOT = sets.ROOT
 
 
 def extract(setname):
-    s = sets.SETS[setname]
-    out = os.path.join(ROOT, "ref", setname)
-    os.makedirs(out, exist_ok=True)
-    zips = [os.path.join(sets.ROMDIR, s["zip"])]
-    want = {c[2] for c in s["chips"]}
-    for zp in zips:
-        with zipfile.ZipFile(zp) as z:
-            for n in z.namelist():
-                if n in want:
-                    with open(os.path.join(out, n), "wb") as f:
-                        f.write(z.read(n))
-                    want.discard(n)
-    if want:
-        sys.exit("missing in %s: %s" % (zips, sorted(want)))
-    print("extracted %s -> %s" % (setname, out))
+    romset.extract(sets, setname, [c[2] for c in sets.SETS[setname]["chips"]])
 
 
 def read_ihx(path):
@@ -96,48 +85,15 @@ def checksum_ok(cpu, data):
 
 
 def verify(setname, dirpath):
-    rc = 0
-    for cpu, mod, romfile, base, size in sets.chips(setname):
-        p = os.path.join(dirpath, romfile)
-        r = sets.ref_path(ROOT, setname, romfile)
-        if not os.path.exists(p):
-            print("FAIL %-12s missing" % romfile)
-            rc = 1
-            continue
-        d = open(p, "rb").read()
-        ref = open(r, "rb").read()
-        h, hr = hashlib.sha1(d).hexdigest(), hashlib.sha1(ref).hexdigest()
-        cs = "csum-ok" if checksum_ok(cpu, d) else "CSUM-BAD"
-        if h == hr:
-            print("OK   %-12s %s %s %s" % (romfile, cpu, h, cs))
-        else:
-            ndiff = sum(1 for a, b in zip(d, ref) if a != b)
-            first = next((i for i, (a, b) in enumerate(zip(d, ref)) if a != b), None)
-            print("FAIL %-12s %s %s %s  %d bytes differ, first at 0x%04x"
-                  % (romfile, cpu, h, cs, ndiff, base + (first or 0)))
-            rc = 1
-    return rc
+    items = [(romfile, cpu, base, lambda d, c=cpu: "csum-ok" if checksum_ok(c, d) else "CSUM-BAD")
+             for cpu, mod, romfile, base, size in sets.chips(setname)]
+    return romset.verify(sets, setname, dirpath, items)
 
 
-def stage(setname, romsdir, stagedir):
-    """MAME rompath staging: <stagedir>/<set>/ = built program chips plus all
-    non-program files from the set zip and parent zip. No path to ~/roms is
-    given to MAME, so only built program chips can satisfy the set."""
-    s = sets.SETS[setname]
-    out = os.path.join(stagedir, setname)
-    os.makedirs(out, exist_ok=True)
-    prog = {c[2] for c in s["chips"]}
-    for zname in [z for z in (s.get("parent_zip"), s["zip"]) if z]:
-        with zipfile.ZipFile(os.path.join(sets.ROMDIR, zname)) as z:
-            for n in z.namelist():
-                if n not in prog:
-                    with open(os.path.join(out, n), "wb") as f:
-                        f.write(z.read(n))
-    for n in prog:
-        with open(os.path.join(romsdir, n), "rb") as src, open(os.path.join(out, n), "wb") as f:
-            f.write(src.read())
-    print("staged %s -> %s" % (setname, out))
-    return 0
+def stage(setname, romsdir, stagedir, extra=()):
+    """Program chips from romsdir plus extra built files (same dir)."""
+    built = [c[2] for c in sets.SETS[setname]["chips"]] + list(extra)
+    return romset.stage(sets, setname, romsdir, built, stagedir)
 
 
 def fixsum(setname, dirpath):
@@ -168,6 +124,6 @@ if __name__ == "__main__":
     elif a[0] == "fixsum":
         sys.exit(fixsum(a[1], a[2]))
     elif a[0] == "stage":
-        sys.exit(stage(a[1], a[2], a[3]))
+        sys.exit(stage(a[1], a[2], a[3], a[4:]))
     else:
         sys.exit(__doc__)

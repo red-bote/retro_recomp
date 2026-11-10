@@ -2,6 +2,7 @@
 
 machine.py provides:
   ROMDIR, CPUS, SETS, chips(set, cpu=None), ref_path(root, set, romfile)
+  GFX, PROMS, GFX_CHIPS, palette_rgb(tables)   (optional; tooling/gfx/SPEC.md)
   EQUATE_FILES  list of .inc paths (relative to machine dir) parsed for symbols
   IO_RANGES     list of (start, end_exclusive) where equates replace numbers
   MODULE_INCLUDE  include line text emitted in generated modules

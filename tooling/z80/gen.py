@@ -11,6 +11,7 @@ Used during spec phases P1-P2 only (SPEC.md D6).
 """
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
 import machine_loader
 sets = machine_loader.load()
 from z80dis import decode, Ref

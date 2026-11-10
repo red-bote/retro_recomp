@@ -1,0 +1,105 @@
+"""Shared ROM set access (tooling/gfx/SPEC.md X13).
+
+Machine object `m` is the module returned by machine_loader.load().
+Set entries in m.SETS carry "zip" and optional "parent_zip"; members are
+looked up in the set zip first, then the parent zip (MAME clone semantics).
+"""
+import hashlib, os, sys, zipfile
+
+
+def zip_paths(m, setname):
+    s = m.SETS[setname]
+    return [os.path.join(m.ROMDIR, z) for z in (s["zip"], s.get("parent_zip")) if z]
+
+
+def read_members(m, setname, names, crcs=None):
+    """Return {name: bytes} for names; exit if any is missing.
+    crcs: optional {name: crc32}; a member with a matching CRC is used when
+    no member has the name (zip stores the chip under another set's name)."""
+    want, out = set(names), {}
+    crcs = crcs or {}
+    for zp in zip_paths(m, setname):
+        with zipfile.ZipFile(zp) as z:
+            for n in z.namelist():
+                if n in want and n not in out:
+                    out[n] = z.read(n)
+    for zp in zip_paths(m, setname):
+        with zipfile.ZipFile(zp) as z:
+            by_crc = {i.CRC: i.filename for i in z.infolist()}
+            for n in want - set(out):
+                if n in crcs and crcs[n] in by_crc:
+                    out[n] = z.read(by_crc[crcs[n]])
+    missing = sorted(want - set(out))
+    if missing:
+        sys.exit("missing in %s: %s" % (zip_paths(m, setname), missing))
+    return out
+
+
+def ref_dir(m, setname):
+    return os.path.join(m.ROOT, "ref", setname)
+
+
+def extract(m, setname, names, crcs=None):
+    """Copy named members into ref/<set>/."""
+    out = ref_dir(m, setname)
+    os.makedirs(out, exist_ok=True)
+    for n, d in read_members(m, setname, names, crcs).items():
+        with open(os.path.join(out, n), "wb") as f:
+            f.write(d)
+    print("extracted %s (%d files) -> %s" % (setname, len(names), out))
+
+
+def read_ref(m, setname, name, crc=None):
+    """Reference file from ref/<set>/; extracted on demand."""
+    p = os.path.join(ref_dir(m, setname), name)
+    if not os.path.exists(p):
+        extract(m, setname, [name], {name: crc} if crc is not None else None)
+    with open(p, "rb") as f:
+        return f.read()
+
+
+def verify(m, setname, dirpath, items):
+    """SHA1-compare built files against ref/<set>/.
+    items: list of (romfile, label, base, extra) where extra(data) -> str
+    or None. Returns 0 if all match."""
+    rc = 0
+    for romfile, label, base, extra in items:
+        p = os.path.join(dirpath, romfile)
+        if not os.path.exists(p):
+            print("FAIL %-12s missing" % romfile)
+            rc = 1
+            continue
+        with open(p, "rb") as f:
+            d = f.read()
+        ref = read_ref(m, setname, romfile)
+        h, hr = hashlib.sha1(d).hexdigest(), hashlib.sha1(ref).hexdigest()
+        tail = (" " + extra(d)) if extra else ""
+        if h == hr:
+            print("OK   %-12s %s %s%s" % (romfile, label, h, tail))
+        else:
+            ndiff = sum(1 for a, b in zip(d, ref) if a != b) + abs(len(d) - len(ref))
+            first = next((i for i, (a, b) in enumerate(zip(d, ref)) if a != b), min(len(d), len(ref)))
+            print("FAIL %-12s %s %s%s  %d bytes differ, first at 0x%04x"
+                  % (romfile, label, h, tail, ndiff, base + first))
+            rc = 1
+    return rc
+
+
+def stage(m, setname, builtdir, built, stagedir):
+    """MAME rompath staging: <stagedir>/<set>/ = files in `built` (from
+    builtdir) plus every other member of the set and parent zips. ROMDIR is
+    not given to MAME, so only built files can satisfy those entries."""
+    out = os.path.join(stagedir, setname)
+    os.makedirs(out, exist_ok=True)
+    built = set(built)
+    for zp in reversed(zip_paths(m, setname)):     # set zip overrides parent
+        with zipfile.ZipFile(zp) as z:
+            for n in z.namelist():
+                if n not in built:
+                    with open(os.path.join(out, n), "wb") as f:
+                        f.write(z.read(n))
+    for n in sorted(built):
+        with open(os.path.join(builtdir, n), "rb") as src, open(os.path.join(out, n), "wb") as f:
+            f.write(src.read())
+    print("staged %s -> %s (%d built files)" % (setname, out, len(built)))
+    return 0

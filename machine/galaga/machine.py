@@ -54,3 +54,78 @@ def chips(setname, cpu=None):
 
 def ref_path(root, setname, romfile):
     return os.path.join(root, "ref", setname, romfile)
+
+
+# --- Graphics and color PROMs (tooling/gfx/SPEC.md; SPEC.md section 3a) ---
+# Source: MAME src/mame/namco/galaga.cpp (gfx layouts 726-751, palette 360-424,
+# ROM_START). Bit offsets follow MAME gfx_layout: bit n = byte n/8, mask 0x80>>(n%8).
+
+def _step(start, step, n):
+    return [start + i * step for i in range(n)]
+
+
+GFX_REGIONS = {"gfx1": 0x1000, "gfx2": 0x2000}
+
+GFX = {
+    "chars": {
+        "region": "gfx1",
+        "layout": {"w": 8, "h": 8, "planeoffset": [0, 4],
+                   "xoffset": _step(64, 1, 4) + _step(0, 1, 4),
+                   "yoffset": _step(0, 8, 8), "increment": 16 * 8},
+        "colorsets": 64, "clut": "clut_chars", "columns": 16,
+    },
+    "sprites": {
+        "region": "gfx2",
+        "layout": {"w": 16, "h": 16, "planeoffset": [0, 4],
+                   "xoffset": _step(0, 1, 4) + _step(64, 1, 4) + _step(128, 1, 4) + _step(192, 1, 4),
+                   "yoffset": _step(0, 8, 8) + _step(256, 8, 8), "increment": 64 * 8},
+        "colorsets": 64, "clut": "clut_sprites", "columns": 16,
+    },
+}
+
+PROMS = {"palette": 0x20, "clut_chars": 0x100, "clut_sprites": 0x100}
+
+# (target region or PROM table, rom file, offset in target, size, CRC32).
+# CRC allows lookup when a zip stores the chip under the parent set's name.
+_GFX_COMMON = [
+    ("gfx1", "9.4l", 0x0000, 0x1000, 0x58b2f47c),
+    ("gfx2", "11.4d", 0x0000, 0x1000, 0xad447c80),
+    ("gfx2", "10.4f", 0x1000, 0x1000, 0xdd6f1afc),
+]
+_PROM_CHIPS = [
+    ("palette", "prom-5.5n", 0, 0x20, 0x54603c6b),
+    ("clut_chars", "prom-4.2n", 0, 0x100, 0x59b6edab),
+    ("clut_sprites", "prom-3.1c", 0, 0x100, 0x4a04bb6b),
+]
+GFX_CHIPS = {
+    "galagao": [(t, "gg1-" + f, o, n, c) for t, f, o, n, c in _GFX_COMMON] + _PROM_CHIPS,
+    "galaga": [(t, "gg1_" + f, o, n, c) for t, f, o, n, c in _GFX_COMMON] + _PROM_CHIPS,
+}
+
+
+def palette_rgb(tables):
+    """{sheet: [(r,g,b)] * colorsets*4} from PROM tables (galaga_palette)."""
+    import resnet          # tooling/gfx, on sys.path when called from gfxtool
+    res = [1000, 470, 220]
+    rw = resnet.compute_resistor_weights(0, 255, -1.0, [(res, 0, 0), (res, 0, 0), (res[1:], 0, 0)])
+    core = []
+    for v in tables["palette"]:
+        bits = [(v >> i) & 1 for i in range(8)]
+        core.append((resnet.combine_weights(rw[0], bits[0:3]),
+                     resnet.combine_weights(rw[1], bits[3:6]),
+                     resnet.combine_weights(rw[2], bits[6:8])))
+    return {
+        "chars": [core[(b & 0x0F) | 0x10] for b in tables["clut_chars"]],
+        "sprites": [core[b & 0x0F] for b in tables["clut_sprites"]],
+    }
+
+
+def prom_comment(table, index, value):
+    """Decoded fields for PROM text tables."""
+    if table == "palette":
+        return "r=%d g=%d b=%d" % (value & 7, (value >> 3) & 7, value >> 6)
+    if table == "clut_chars":
+        return "set %2d pen %d -> palette 0x%02x" % (index >> 2, index & 3, (value & 0x0F) | 0x10)
+    if table == "clut_sprites":
+        return "set %2d pen %d -> palette 0x%02x" % (index >> 2, index & 3, value & 0x0F)
+    return ""

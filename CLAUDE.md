@@ -17,11 +17,12 @@ Reverse engineering of arcade machine program ROMs: commented assembly that rebu
 
 ## Layout
 
-- `tooling/z80/`: machine-agnostic Z80 tools (Python 3.10 stdlib only). Each tool loads `machine.py` from `MACHINE_DIR` (default: cwd) via `machine_loader.py`.
+- `tooling/common/`: `machine_loader.py` (loads `machine.py` from `MACHINE_DIR`, default cwd) and `romset.py` (zip lookup by name then CRC, `ref/` extraction, SHA1 verify, MAME staging). Shared by all tools.
+- `tooling/z80/`: machine-agnostic Z80 tools (Python 3.10 stdlib only).
   - `z80dis.py` decoder emitting ASxxxx syntax; `gen.py` tracer + source emitter driven by hints files; `analyze.py` finds indirect jumps / table references / unknown ranges; `romtool.py` extract, split Intel HEX, verify SHA1 + chip checksums, MAME staging; `selftest_dis.py` decoder vs. assembler encoding test.
 - `tooling/mame/rank_candidates.py`: ranks `~/roms` sets by MAME driver metadata.
-- `tooling/gfx/` (planned, spec `tooling/gfx/SPEC.md`): graphics ROM / color PROM re-authoring as indexed PNG sheets + text tables, rebuilt and SHA1-verified at build time; tile/sprite names emitted to `src/inc/gfx.inc`.
-- `machine/<name>/`: `machine.py` (ROM sets, chips, CPUs, equate files, I/O ranges), `hints/<set>/<cpu>.hints`, `src/<set>/<cpu>/<chip>.s`, `src/inc/*.inc`, `Makefile`, `SPEC.md`.
+- `tooling/gfx/` (spec `tooling/gfx/SPEC.md`; G1 done, G2-G3 pending): graphics ROM / color PROM re-authoring. Sheets are 8-bit indexed PNG with index = `colorset * 2^bpp + pen`; build uses only `index & (2^bpp-1)`, so editors must stay in indexed mode. PNG palettes are generated from the PROM text tables (`gfxtool.py sheet`), never read as source.
+- `machine/<name>/`: `machine.py` (ROM sets, chips, CPUs, equate files, I/O ranges, gfx layouts/PROMs/palette decode), `gfx/` (sheets + tables, committed), `hints/<set>/<cpu>.hints`, `src/<set>/<cpu>/<chip>.s`, `src/inc/*.inc`, `Makefile`, `SPEC.md`.
 
 ## Commands (run in `machine/galaga`)
 
@@ -34,6 +35,7 @@ make analyze CPU=cpu0 [ARGS="--list 0x1700 0x1720"]
 make selftest                # decoder self-test (all documented Z80 forms through asez80)
 make mameverify              # MAME -verifyroms against isolated staging dir (no ~/roms on rompath)
 make build/galagao/cpu0/gg1_2.rel   # assemble one module
+make gfxextract [FORCE=1]    # one-time gfx extraction to gfx/ (refuses overwrite)
 ```
 
 After any hints or generator change: `make gen && make` must still report OK for every chip.

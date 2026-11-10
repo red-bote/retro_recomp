@@ -36,22 +36,35 @@ Machine-agnostic tooling that:
 ## 3. machine.py Additions (interface)
 
 ```
+GFX_REGIONS = {"<region>": <size>, ...}
 GFX = {
   "<sheet>": {
-    "region": [("<romfile>", <offset>, <size>), ...],   # per set: see GFX_CHIPS
-    "layout": {"w":8, "h":8, "planes":2, "planeoffset":[0,4],
+    "region": "<region>",
+    "layout": {"w":8, "h":8, "planeoffset":[0,4],          # bpp = len(planeoffset)
                "xoffset":[...], "yoffset":[...], "increment":128},
     "colorsets": 64,
     "clut": "<prom table name>",
     "columns": 16,
   },
 }
-PROMS   = {"<table>": {"romfile": "<name>", "size": <n>}, ...}
-GFX_CHIPS = {"<set>": [("<sheet>|<prom>", "<romfile>", <offset>, <size>), ...]}
-def palette_rgb(proms) -> {"<sheet>": [(r,g,b)] * (colorsets * 2^bpp)}
+PROMS = {"<table>": <size>, ...}
+GFX_CHIPS = {"<set>": [("<region>|<table>", "<romfile>", <offset>, <size>, <crc32>), ...]}
+def palette_rgb(tables) -> {"<sheet>": [(r,g,b)] * (colorsets * 2^bpp)}
+def prom_comment(table, index, value) -> str              # optional; decoded-field comments
 ```
 
-Exact field names are fixed in G1 and recorded here.
+CRC32 in `GFX_CHIPS` lets `romset.read_members` find a chip stored under another set's file name. Fixed in G1 (2026-11-10).
+
+Implementation (G1):
+
+| File | Content |
+|---|---|
+| `tooling/gfx/gfxtool.py` | CLI: `extract`, `sheet` |
+| `tooling/gfx/layout.py` | `decode`/`encode`/`count`; MAME `readbit` semantics (`mame/src/emu/drawgfx.cpp:24, 297-313`) |
+| `tooling/gfx/png.py` | indexed PNG writer and reader (X9) |
+| `tooling/gfx/resnet.py` | port of `compute_resistor_weights` / `combine_weights` (X8) |
+| `tooling/common/machine_loader.py` | moved from `tooling/z80/` (X13) |
+| `tooling/common/romset.py` | zip lookup (name, then CRC), `extract`, `read_ref`, `verify`, `stage` (X13) |
 
 ## 4. Commands
 
@@ -74,7 +87,14 @@ Exact field names are fixed in G1 and recorded here.
 
 - XO1: Resolved 2026-11-10: `mame/src/emu/video/resnet.cpp` is BSD-3-Clause (copyright-holders: Couriersud). Port keeps the license notice and attribution in `tooling/gfx/resnet.py`.
 - XO2: X3 fallback design validated only when a machine needs it (G4).
+- XO3: Sheet orientation. G1 stores entries in ROM orientation (MAME decode, before screen rotation); ROT90 games appear rotated 90 degrees on the sheet. Option: store in screen orientation (rotation applied at extract, inverted at build; lossless). Pending user decision.
+- XO4: `layout.encode` writes only bits addressed by the layout. Layouts that leave bits unaddressed need the reference bytes as a base or an explicit fill value; G2 `build` reports unaddressed bits. Not applicable to Galaga (full coverage).
+
+## 6a. Status (2026-11-10)
+
+- G1 complete for Galaga (`galagao`): sheets and tables in `machine/galaga/gfx/`. Verified: decode/encode round trip and PNG read-back round trip byte-identical for both regions (in-memory check, scratch script; `verify` command is G2). Sprites visually correct; chars glyphs correct.
 
 ## 7. Change Log
 
 - 2026-11-10: Initial spec. User decisions: sheets committed to the private repo (amends galaga D8); tile/sprite names emitted as assembler equates (X10).
+- 2026-11-10: G1 implemented. X13 refactor done (`romtool.py` uses `romset`; build, `make gen`, `mameverify`, selftest unchanged). Section 3 interface fixed; XO3, XO4 added.
