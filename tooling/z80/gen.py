@@ -59,6 +59,7 @@ class Hints:
         self.code, self.labels, self.data = [], {}, []
         self.comments, self.eol, self.nofall = {}, {}, set()
         self.sym, self.dbsheet, self.strs = {}, {}, []
+        self.sym16, self.recspec = {}, {}
         if not os.path.exists(path):
             return
         for n, line in enumerate(open(path), 1):
@@ -90,6 +91,33 @@ class Hints:
                     if name not in SYMS:
                         raise ValueError("symbol %s not in SYMBOL_FILES" % name)
                     self.sym[int(f[1], 0)] = name
+                elif d == "sym16":
+                    parts = f[2].split()
+                    lo = parts[0]
+                    hi = parts[1] if len(parts) > 1 and not parts[1].startswith("#") else None
+                    for nm in [lo] + ([hi] if hi and not hi.startswith("0x") else []):
+                        if nm not in SYMS:
+                            raise ValueError("symbol %s not in SYMBOL_FILES" % nm)
+                    self.sym16[int(f[1], 0)] = (lo, hi)
+                elif d == "rec":
+                    a = int(f[1], 0)
+                    e, spec = f[2].split()[:2]
+                    fields = []
+                    for fld in spec.split(","):
+                        q = fld.split(":")
+                        if q[0] in ("b", "w") and len(q) == 1:
+                            fields.append((q[0], None, None))
+                        elif q[0] == "s" and len(q) in (2, 3):
+                            if q[1] not in SHEETSYM:
+                                raise ValueError("no symbols for sheet %s" % q[1])
+                            fields.append(("s", q[1], int(q[2], 0) if len(q) == 3 else 0xFF))
+                        else:
+                            raise ValueError("bad rec field %r" % fld)
+                    size = sum(2 if t == "w" else 1 for t, _, _ in fields)
+                    if (int(e, 0) - a + 1) % size:
+                        raise ValueError("rec range not a multiple of record size %d" % size)
+                    self.data.append(("rec", a, int(e, 0)))
+                    self.recspec[a] = fields
                 elif d == "dbsym":
                     a = int(f[1], 0)
                     e, sheet = f[2].split()[:2]
@@ -321,6 +349,8 @@ class Cpu:
                     line = "\t%s" % self.ins_text(ins)
                     if a in self.hints.sym:
                         line = self.subst_imm8(line, ins, self.hints.sym[a])
+                    if a in self.hints.sym16:
+                        line = self.subst_imm16(line, ins, *self.hints.sym16[a])
                 else:
                     line = "\t.db\t%s" % ",".join("0x%02x" % x for x in raw)
                     note = ins.note or "undecodable/undocumented"
@@ -335,6 +365,9 @@ class Cpu:
             kind = self.dtype[a][0] if c == DATA else "byte"
             if kind == "str" and a == self.dtype[a][1]:
                 a = self.emit_str(W, a, self.dtype[a][2])
+                continue
+            if kind == "rec" and a == self.dtype[a][1]:
+                a = self.emit_rec(W, a, self.dtype[a][2])
                 continue
             if kind in ("word", "ptr", "jtab") and a + 1 < end and self.cls[a + 1] == DATA \
                     and self.dtype.get(a + 1, (None,))[0] == kind and (a + 1) not in self.labels:
@@ -385,6 +418,52 @@ class Cpu:
             return "?"
         t = name[4:]
         return t if len(t) == 1 else self.GLYPH.get(t, "?")
+
+    def subst_imm16(self, line, ins, lo, hi):
+        """Hint 'sym16': 16-bit immediate as #(HI<<8)|LO, values checked."""
+        refs = [o for o in ins.ops if isinstance(o, Ref) and o.kind == "imm16"]
+        if len(refs) != 1:
+            sys.exit("sym16 0x%04x: instruction '%s' has no unique 16-bit immediate" % (ins.addr, line.strip()))
+        v = refs[0].value
+        hv = (v >> 8) if hi is None else (int(hi, 16) if hi.startswith("0x") else SYMS[hi])
+        hs = "0x%02x" % (v >> 8) if hi is None else hi
+        if SYMS[lo] != (v & 0xFF) or hv != (v >> 8):
+            sys.exit("sym16 0x%04x %s %s: value 0x%04x does not match" % (ins.addr, lo, hi or "", v))
+        imm = "#0x%04x" % v
+        if imm not in line:
+            sys.exit("sym16 0x%04x: operand %s not found in '%s'" % (ins.addr, imm, line.strip()))
+        return line.replace(imm, "#(%s<<8)|%s" % (hs, lo), 1)
+
+    def emit_rec(self, W, a, end):
+        """Hint 'rec': fixed-size records, one line each; returns next address."""
+        fields = self.hints.recspec[a]
+        while a <= end:
+            out, p = [], a
+            for t, sheet, mask in fields:
+                if t == "w":
+                    out.append(("w", "0x%04x" % (self.mem[p] | (self.mem[p + 1] << 8))))
+                    p += 2
+                    continue
+                v = self.mem[p]
+                p += 1
+                if t == "s":
+                    base, rest = v & mask, v & ~mask & 0xFF
+                    nm = SHEETSYM[sheet].get(base)
+                    out.append(("b", (nm + ("|0x%02x" % rest if rest else "")) if nm else "0x%02x" % v))
+                else:
+                    out.append(("b", "0x%02x" % v))
+            # one directive per run of same width
+            parts, q = [], 0
+            while q < len(out):
+                r = q
+                while r < len(out) and out[r][0] == out[q][0]:
+                    r += 1
+                parts.append("\t.%s\t%s" % ("dw" if out[q][0] == "w" else "db", ",".join(x[1] for x in out[q:r])))
+                q = r
+            for i, txt in enumerate(parts):
+                W(self.pad(txt) + ("; %04x\n" % a if i == 0 else "\n"))
+            a = p
+        return a
 
     def emit_str(self, W, a, end):
         """String record (hint 'str'); returns next address."""

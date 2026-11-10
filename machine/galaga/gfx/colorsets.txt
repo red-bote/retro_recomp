@@ -2,3 +2,8 @@
 # Columns: sheet  set  name  [note]   ('-' = unnamed; names pending code analysis)
 # clut_sprites: sets 0x00-0x0E defined, 0x0F-0x3F all pens -> palette 0x00.
 # clut_chars:   sets 0x00-0x1F defined, 0x20-0x3F all pens -> palette 0x10.
+sprites  0x09  CS_SPR_FIGHTER       proposed; player fighter slot 0x62 (cpu0 0x1343), player shots (0x126c), spawn table 0x0452
+sprites  0x0b  CS_SPR_ENEMY_SHOT    proposed; enemy shot slots 0x68-0x76 (cpu0 0x1287)
+sprites  0x00  CS_SPR_BOSS          proposed; spawn table 0x195c, SPR_BOSS_6 records
+sprites  0x02  CS_SPR_BUTTERFLY     proposed; spawn table 0x195c, SPR_BUTTERFLY_6 records
+sprites  0x03  CS_SPR_BEE           proposed; spawn table 0x195c, SPR_BEE_6 record

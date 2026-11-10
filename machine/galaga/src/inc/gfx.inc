@@ -156,3 +156,10 @@ SPR_ENEMY_D_3           = 0x7b        ; proposed; rotation frame 3 (6 upright)
 SPR_ENEMY_D_4           = 0x7c        ; proposed; rotation frame 4 (6 upright)
 SPR_ENEMY_D_5           = 0x7d        ; proposed; rotation frame 5 (6 upright)
 SPR_ENEMY_D_6           = 0x7e        ; proposed; rotation frame 6 (6 upright)
+
+;; color sets
+CS_SPR_FIGHTER          = 0x09        ; sprites: proposed; player fighter slot 0x62 (cpu0 0x1343), player shots (0x126c), spawn table 0x0452
+CS_SPR_ENEMY_SHOT       = 0x0b        ; sprites: proposed; enemy shot slots 0x68-0x76 (cpu0 0x1287)
+CS_SPR_BOSS             = 0x00        ; sprites: proposed; spawn table 0x195c, SPR_BOSS_6 records
+CS_SPR_BUTTERFLY        = 0x02        ; sprites: proposed; spawn table 0x195c, SPR_BUTTERFLY_6 records
+CS_SPR_BEE              = 0x03        ; sprites: proposed; spawn table 0x195c, SPR_BEE_6 record

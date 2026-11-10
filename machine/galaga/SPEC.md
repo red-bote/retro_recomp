@@ -162,6 +162,8 @@ One directive per line; `#` starts a comment.
 | `dbsym <start> <end> <sheet>` | Byte data; each byte emitted as the entry name of `<sheet>` where named, else hex (D23) |
 | `str <addr> plain\|color` | String record: `.dw` tilemap address, `.db` length [, color], chars as `CHR_*` with decoded text comment. `plain` = 3-byte header (CPU0 `l_331b`), `color` = 4-byte header (CPU0 `l_3328`) (D23) |
 | `text <start> <end>` | Character data, emitted as `CHR_*` names where named (D23) |
+| `sym16 <addr> <LO> [<HI>]` | 16-bit immediate of the instruction at `<addr>` emitted as `#(HI<<8)\|LO` (`HI` a symbol or the ROM high byte in hex); both values checked (D23) |
+| `rec <start> <end> <fields>` | Fixed-size records, one `.db`/`.dw` line per record. Fields comma-separated: `b` byte (hex), `w` word, `s:<sheet>` byte as entry name, `s:<sheet>:<mask>` name of `value & mask` with remaining bits as `\|0xNN`. Range length must be a multiple of the record size (D23) |
 
 ## 6. Verification
 
@@ -189,6 +191,15 @@ Unknown includes 0xFF fill and data tables not yet typed.
 Findings recorded in hints:
 - CPU0 string records (2026-11-10): print routines `l_331b` (`[addr lo][addr hi][len]` + chars, `rst 0x20` per char) and `l_3328` (`[addr lo][addr hi][len][color]` + chars; color written to attribute RAM via `set 2,h`). Records at 0x327F-0x32C4, 0x3345-0x336B, 0x3A47, 0x3AD0-0x3B91; format of each confirmed by its caller's routine, except 0x3AD0 / 0x3ADA (no direct reference; contiguous with referenced records, plain). Pointer table 0x3B1A-0x3B1D (`.dw` 0x3B1E, 0x3B36; indexed with `rst 0x10`). Bytes 0x3B19, 0x3B7D (0x24) unclassified. gg1-4 unknown bytes 1739 -> 1430.
 - CPU0 char-code immediates confirmed by tilemap context (`sym ... CHR_SPACE`): 0x0169, 0x02FD, 0x1184, 0x1333, 0x388B. Candidates not annotated (pointer target unresolved): `cp #0x24` at 0x0794, 0x07A3, 0x07DB, 0x07EC, 0x0A2E (score digit blanking?).
+- Sprite objects (2026-11-10; source MAME `galaga.cpp:508-550, 595-598` + code):
+  - Hardware sprite RAM: 64 sprites; code/color at 0x8B80+2n, position at 0x9380+2n (y, x), flags at 0x9B80+2n (flip x/y, size x/y; x bit 8). 2x2 parts = code + 0..3.
+  - Game code writes shadow buffers 0x8B00-0x8B7F / 0x9300-0x937F / 0x9B00-0x9B7F (slot = even offset 0x00-0x7E). CPU1 `l_05bf` copies slots 0x00-0x3E to sprite RAM, CPU0 `l_0828` slots 0x40-0x7E; busy flags 0x92D7 (CPU1), 0x92D6 (CPU0) synchronize the two copies.
+  - Object state byte per slot at 0x8800+slot (`l_128c` sets 1 on spawn).
+  - Sprite code structure: bits 6-3 family, bits 2-0 rotation frame (CPU0 0x1297 `and #0x78`); spawned objects use frame 6 (`l_128c`: code = family + 6), confirming frame 6 = upright.
+  - Slots: 0x62 player fighter (code `SPR_FIGHTER_6`, color set 9: 0x1343; x moved and bounded in `l_1f85`); 0x64, 0x66 player shots; 0x68-0x76 enemy shots (color set 0x0B), initialized by `l_1269`.
+  - Shot code from shooter frame (0x1F43-0x1F56): frames 5-7 -> 0x30 (vertical), 2-4 -> 0x31 (diagonal), 0-1 -> 0x33 (horizontal).
+  - Spawn records (`l_128c`, pointer 0x9280): `[slot][type][y][x]`, type bits 6-3 family, bits 2-0 color set, bit 7 color set +8. Tables 0x0452-0x045D (3 records: fighters, slots 0x00-0x04) and 0x195C-0x1983 (10 records: bee, butterflies, bosses); typed with `rec`.
+  - Not annotated (meaning unresolved): 0x1DCC `ld (hl),#0x0a` (code 0x0A on slots from 0x9200 list), 0x19F4/0x19F7 `ld (hl),#0x07`, 0x1A48 `ld a,#0x06` (slot byte parity unknown), 0x269F code 0x87 (bit 7 set) to slot 0x04, 0x2146 color set 7 to slot 0x62.
 - CPU0 0x09C6-0x09D9: char codes in reverse order ("FREE PLAY", "CREDIT" read backwards; drawn right to left); untyped.
 - CPU0 IRQ handler 0x0237: task scheduler; RAM 0x9000+n enables task n (32 tasks), handler table 0x0096.
 - CPU1 IRQ handler: task scheduler; RAM 0x9020+n enables task n (8 tasks), handler table 0x003B.
@@ -205,7 +216,8 @@ Findings recorded in hints:
 - O6: Resolved 2026-11-10: `chars` 0x80-0xFF are not plain x-flips of 0x00-0x7F in MAME decode orientation. Verified relation (all 128 pairs): entry n+0x80 = entry n with each 4-pixel group reversed in place; byte level: bit order reversed within each nibble. Both halves kept in the sheet (byte identity); lint check for the relation planned (G2); generating the second half from the first is a later option.
 - O7: Resolved 2026-11-10: upper nibbles of `prom-3.1c` and `prom-4.2n` are all 0. `prom-5.5n` uses all 8 bits (3-3-2).
 - O9: Review entry names marked `proposed;` in `gfx/chars.txt` / `gfx/sprites.txt` (tooling/gfx/SPEC.md X15): enemy family names (`BOSS`, `BUTTERFLY`, `BEE`, `SCORPION`, `DRAGONFLY`, `ENEMY_A`-`ENEMY_D`), rotation frame numbering, `SPR_FIGHTER_EXPL_*`, `SPR_EXPL_*`, `SPR_SHOT_*`, `CHR_PERCENT`. Identification is by shape only.
-- O10: Color set names (X16): sprite sets 0x00-0x0E and char sets 0x00-0x1F are defined in the lookup PROMs; names to be assigned from code analysis (P2/P4).
+- O11: Proposed sprite renames from code evidence: `SPR_SHOT_0` -> vertical, `SPR_SHOT_1` -> diagonal, `SPR_SHOT_3` -> horizontal (0x1F43-0x1F56); `SPR_SHOT_2` role unknown. Pending user decision.
+- O10: Color set names (X16): sprite sets 0x00-0x0E and char sets 0x00-0x1F are defined in the lookup PROMs; names assigned from code analysis. Proposed 2026-11-10: sprites 0x09 `CS_SPR_FIGHTER`, 0x0B `CS_SPR_ENEMY_SHOT`, 0x00 `CS_SPR_BOSS`, 0x02 `CS_SPR_BUTTERFLY`, 0x03 `CS_SPR_BEE` (evidence in `gfx/colorsets.txt`; boss/butterfly/bee from one table only).
 - O8: `chars` entries 0x40-0x7F (and their 0xC0-0xFF counterparts) show no recognizable glyphs under display set 1; content unidentified (possible fragments of larger images, or unused). Identify during code analysis. Entries 0x30-0x3F contain the Namco logo.
 
 ## 8. Change Log
@@ -213,6 +225,7 @@ Findings recorded in hints:
 - 2026-11-07: Initial spec.
 - 2026-11-10: Added graphics re-authoring: D20-D22, section 3a, layout entries, O6-O7; D8 and D15 amended. Generic design in `tooling/gfx/SPEC.md`.
 - 2026-11-10: G1: `machine.py` graphics definitions; `gfx/` extracted from `galagao` (`make gfxextract`); display sets: chars 1, sprites 0. O6, O7 resolved; O8 added.
+- 2026-11-10: Sprite object analysis (6a); hints `sym16`, `rec`; 7 sprite/color `sym`/`sym16` sites, 2 spawn tables; 5 proposed color set names; O11.
 - 2026-11-10: D23 symbolic operands: hints `sym`, `dbsym`, `str`; `text` emits `CHR_*`; CPU0 string records typed (24 records, 1 pointer table); 5 `sym` sites. 12/12 chips SHA1-identical; value-mismatch test stops `make gen`.
 - 2026-11-10: G3: proposed entry names (150 symbols) in `gfx/*.txt`; `src/inc/gfx.inc` generated (`make gfxinc`, dependency of all modules); `gfx/colorsets.txt` created without names; O9, O10 added.
 - 2026-11-10: G2: gfx/PROM chips built from `gfx/` in `make`; `make gfx`, `gfxlint`, `gfxsheet`; MAME staging uses built gfx (D15). Both sets 6/6 gfx chips SHA1-identical.

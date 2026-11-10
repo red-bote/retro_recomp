@@ -89,7 +89,7 @@ l_2059:
 l_205e:
 	ld	hl,#0x8b62		; 205e
 	ld	a,(hl)			; 2061
-	sub	#0x06			; 2062
+	sub	#SPR_FIGHTER_6		; 2062
 	ld	c,a			; 2064
 	ld	h,#0x93			; 2065
 	jr	nz,l_2075		; 2067

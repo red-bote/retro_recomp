@@ -411,7 +411,7 @@ l_1230:
 	.db	0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x0a	; 1261  ?
 l_1269:
 	ld	hl,#0x8b64		; 1269
-	ld	de,#0x0930		; 126c
+	ld	de,#(CS_SPR_FIGHTER<<8)|SPR_SHOT_0	; 126c
 	ld	c,#0x00			; 126f
 	ld	b,#0x0a			; 1271
 l_1273:
@@ -428,7 +428,7 @@ l_1273:
 	cp	#0x09			; 1281
 	jr	nz,l_1289		; 1283
 	ld	c,#0x01			; 1285
-	ld	d,#0x0b			; 1287
+	ld	d,#CS_SPR_ENEMY_SHOT	; 1287
 l_1289:
 	djnz	l_1273			; 1289
 	ret				; 128b
@@ -548,7 +548,7 @@ l_133a:
 	and	a			; 133d
 	jr	nz,l_133a		; 133e
 	call	l_136c			; 1340
-	ld	hl,#0x0906		; 1343
+	ld	hl,#(CS_SPR_FIGHTER<<8)|SPR_FIGHTER_6	; 1343
 	ld	(0x8b62),hl		; 1346
 	ld	hl,#0x9362		; 1349
 	ld	a,(0x9215)		; 134c
@@ -1012,7 +1012,7 @@ l_1940:
 	call	l_003c			; 1943
 	jr	l_19a7			; 1946
 l_1948:
-	ld	hl,#0x195c		; 1948
+	ld	hl,#d_195c		; 1948
 	ld	(0x9280),hl		; 194b
 	xor	a			; 194e
 	ld	(0x9205),a		; 194f
@@ -1020,11 +1020,17 @@ l_1948:
 	ld	a,#0x02			; 1955
 	ld	(0x92ae),a		; 1957
 	jr	l_19a7			; 195a
-	.db	0x08,0x1b,0x44,0x3a,0x0a,0x12,0x44,0x42	; 195c  ?
-	.db	0x0c,0x08,0x7c,0x50,0x34,0x08,0x34,0x5c	; 1964  ?
-	.db	0x30,0x08,0x64,0x5c,0x32,0x08,0x94,0x5c	; 196c  ?
-	.db	0x4a,0x12,0xa4,0x64,0x36,0x08,0xc4,0x5c	; 1974  ?
-	.db	0x58,0x12,0xb4,0x64,0x52,0x12,0xd4,0x64	; 197c  ?
+d_195c:
+	.db	0x08,SPR_BEE_0|0x03,0x44,0x3a	; 195c
+	.db	0x0a,SPR_BUTTERFLY_0|0x02,0x44,0x42	; 1960
+	.db	0x0c,SPR_BOSS_0,0x7c,0x50	; 1964
+	.db	0x34,SPR_BOSS_0,0x34,0x5c	; 1968
+	.db	0x30,SPR_BOSS_0,0x64,0x5c	; 196c
+	.db	0x32,SPR_BOSS_0,0x94,0x5c	; 1970
+	.db	0x4a,SPR_BUTTERFLY_0|0x02,0xa4,0x64	; 1974
+	.db	0x36,SPR_BOSS_0,0xc4,0x5c	; 1978
+	.db	0x58,SPR_BUTTERFLY_0|0x02,0xb4,0x64	; 197c
+	.db	0x52,SPR_BUTTERFLY_0|0x02,0xd4,0x64	; 1980
 l_1984:
 	ld	a,(0x92ae)		; 1984
 	and	a			; 1987
@@ -1304,7 +1310,7 @@ l_1b00:
 	rlca				; 1b3b
 	rlca				; 1b3c
 	rlca				; 1b3d
-	add	a,#0x56			; 1b3e
+	add	a,#SPR_ENEMY_A_6	; 1b3e
 	ld	c,(hl)			; 1b40
 	ld	(hl),a			; 1b41
 	ld	a,c			; 1b42
@@ -1880,7 +1886,7 @@ l_1eb5:
 l_1ebf:
 	ld	h,#0x8b			; 1ebf
 	ld	a,(hl)			; 1ec1
-	cp	#0x30			; 1ec2
+	cp	#SPR_SHOT_0		; 1ec2
 	jr	nz,l_1eff		; 1ec4
 	ld	h,#0x93			; 1ec6
 	ld	a,(hl)			; 1ec8
@@ -1981,7 +1987,7 @@ l_1f2b:
 	ld	a,(de)			; 1f45
 	ld	h,d			; 1f46
 	and	#0x07			; 1f47
-	ld	c,#0x30			; 1f49
+	ld	c,#SPR_SHOT_0		; 1f49
 	cp	#0x05			; 1f4b
 	jr	nc,l_1f56		; 1f4d
 	inc	c			; 1f4f
