@@ -11,6 +11,7 @@
 #   make mame            run MAME on the built ROMs
 #   make gfxextract [FORCE=1]  one-time: gfx ROMs/PROMs -> gfx/ sheets + tables
 #   make gfx             build + verify gfx/PROM chips only
+#   make gfxinc          regenerate src/inc/gfx.inc from gfx/*.txt names
 #   make gfxlint         sheet/metadata checks (tooling/gfx/SPEC.md)
 #   make gfxsheet        rewrite sheet palettes/color sets from gfx/*.txt
 
@@ -31,13 +32,13 @@ CPUS    := cpu0 cpu1 cpu2
 SRC     := src/$(SET)
 BLD     := build/$(SET)
 ROMOUT  := $(BLD)/roms
-INC     := $(wildcard src/inc/*.inc)
+INC     := $(sort $(wildcard src/inc/*.inc) src/inc/gfx.inc)
 
 ROMTOOL := $(PYTHON) $(TOOLS)/romtool.py
 GFXTOOL := $(PYTHON) $(GFXTOOLS)/gfxtool.py
 GFXSRC  := $(wildcard gfx/*.png gfx/*.txt) machine.py $(wildcard $(GFXTOOLS)/*.py)
 
-.PHONY: all verify roms gen coverage refs selftest analyze stage mameverify mame clean gfxextract gfx gfxlint gfxsheet
+.PHONY: all verify roms gen coverage refs selftest analyze stage mameverify mame clean gfxextract gfx gfxinc gfxlint gfxsheet
 # asez80 writes a .rel even when it reports errors; never keep it.
 .DELETE_ON_ERROR:
 .DEFAULT_GOAL := verify
@@ -82,6 +83,12 @@ verify: roms $(ROMOUT)/.gfx.stamp | ref/$(SET)
 
 gfx: $(ROMOUT)/.gfx.stamp
 	$(GFXTOOL) verify $(SET) $(ROMOUT)
+
+# Graphics symbols (tooling/gfx/SPEC.md X10); modules depend on $(INC).
+src/inc/gfx.inc: $(wildcard gfx/*.txt)
+	$(GFXTOOL) inc
+
+gfxinc: src/inc/gfx.inc
 
 gfxlint:
 	$(GFXTOOL) lint

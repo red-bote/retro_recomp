@@ -32,6 +32,8 @@ Machine-agnostic tooling that:
 | X11 | Sheet grid: fixed columns (default 16), no gutters; multi-part objects (e.g. 2x2 sprites) are entries in metadata, not sheet layout | Grid maps 1:1 to ROM order; editors provide grid overlays |
 | X12 | `extract` refuses to overwrite existing sheets/tables unless `--force` | One-time process; protects edits and names |
 | X14 | Sheets stored in screen orientation: each entry transformed by the machine's MAME orientation (`ORIENTATION` in `machine.py`, from the `GAME()` macro; flags per `mame/src/emu/emucore.h`: ROT90 = SWAP_XY then FLIP_X) at extract; inverse applied at build. Grid order unchanged (index order); cell size swaps for SWAP_XY | User decision 2026-11-10: easier editing; transform is lossless |
+| X15 | Names in metadata carry the note prefix `proposed;` until confirmed by the user; the prefix is removed on confirmation. Unidentified entries stay `-` with a descriptive note | Names from visual identification are unverified (org rule: confirm findings) |
+| X16 | Color set names in `gfx/colorsets.txt` (`<sheet> <set> <name> [note]`), separate from entry metadata; names assigned from code analysis (values the program writes), not from appearance | Color set use is a property of the code; appearance alone does not identify it |
 | X13 | Refactor: `tooling/z80/machine_loader.py` moves to `tooling/common/`; zip lookup (set zip, then parent zip), reference extraction, SHA1 verify and MAME staging move from `tooling/z80/romtool.py` into shared `tooling/common/romset.py`, used by `romtool.py` and `gfxtool.py`. `machine.py` gains non-CPU chip lists | Avoids a second copy of zip/verify logic; staging must use built gfx chips. Chosen for maintainability over the smaller change of duplicating code in gfxtool |
 
 ## 3. machine.py Additions (interface)
@@ -77,7 +79,7 @@ Implementation (G1):
 | `gfxtool.py verify <set> <dir>` | SHA1 vs `ref/<set>/` (via `tooling/common/romset.py`) |
 | `gfxtool.py sheet` | rewrite PLTE of existing sheets from PROM tables and re-base pixel indices to the metadata color set of each entry (after table or colorset edits); pens unchanged |
 | `gfxtool.py chips <set>` | print gfx/PROM chip file names (MAME staging) |
-| `gfxtool.py inc` | metadata -> `src/inc/gfx.inc` |
+| `gfxtool.py inc` | entry metadata + `gfx/colorsets.txt` names -> `src/inc/gfx.inc` (`NAME = 0xNN`, note as comment); generated, committed, not edited by hand |
 | `gfxtool.py lint` | entries drawn with indices from more than one color set, or from a set other than the metadata colorset; names not valid assembler symbols; duplicate names; optional machine hook `gfx_lint(regions) -> [str]`. Exit 1 on any warning |
 
 ## 5. Verification
@@ -97,10 +99,12 @@ Implementation (G1):
 
 - G1 complete for Galaga (`galagao`): sheets and tables in `machine/galaga/gfx/`, screen orientation (X14). Verified: PNG -> ROM round trip byte-identical for both regions (scratch script; `verify` command is G2); `from_screen(to_screen(x)) == x` for all four orientations. Sheets visually upright: glyphs read normally, Namco logo in chars 0x30-0x3F, ships point up.
 - G2 complete for Galaga: `build`/`verify` give 6/6 gfx and color PROM chips SHA1-identical for `galagao` and `galaga` (SHA1 values equal MAME `ROM_START`); `make` builds and verifies program + gfx chips; `make mameverify` good with 12 built files staged. Negative tests (scratch copies): one-pen-bit edit in `chars.png` -> `verify` FAIL and `lint` O6 warning; corrupted staged `gg1-9.4l` -> MAME `-verifyroms` bad. `sheet` is a no-op on unchanged metadata; colorset change in metadata -> `lint` warning, cleared by `sheet`, built chips unchanged.
+- G3 complete for Galaga: 150 symbols in `src/inc/gfx.inc` (chars 0x00-0x35, sprites); assembles with `asez80` alongside `hw.inc`; program build unchanged (12/12 OK). Names partly `proposed;` (X15); color set names pending (X16).
 
 ## 7. Change Log
 
 - 2026-11-10: Initial spec. User decisions: sheets committed to the private repo (amends galaga D8); tile/sprite names emitted as assembler equates (X10).
 - 2026-11-10: G1 implemented. X13 refactor done (`romtool.py` uses `romset`; build, `make gen`, `mameverify`, selftest unchanged). Section 3 interface fixed; XO3, XO4 added.
 - 2026-11-10: X14 (screen orientation) added; XO3 resolved; Galaga sheets re-extracted.
+- 2026-11-10: G3 implemented: `inc`, `colorsets.txt` (X16), lint covers color set names; X15, X16 added.
 - 2026-11-10: G2 implemented: `build`, `verify`, `chips`, `lint` (with machine hook), `sheet` re-basing; XO4 check in `build`.

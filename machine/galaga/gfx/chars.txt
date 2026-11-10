@@ -2,259 +2,259 @@
 # Columns: index  colorset  name  [note]
 #   colorset: display color set; PNG index = colorset * 4 + pen
 #   name: assembler symbol for src/inc/gfx.inc, '-' if unnamed
-0x00   1  -
-0x01   1  -
-0x02   1  -
-0x03   1  -
-0x04   1  -
-0x05   1  -
-0x06   1  -
-0x07   1  -
-0x08   1  -
-0x09   1  -
-0x0a   1  -
-0x0b   1  -
-0x0c   1  -
-0x0d   1  -
-0x0e   1  -
-0x0f   1  -
-0x10   1  -
-0x11   1  -
-0x12   1  -
-0x13   1  -
-0x14   1  -
-0x15   1  -
-0x16   1  -
-0x17   1  -
-0x18   1  -
-0x19   1  -
-0x1a   1  -
-0x1b   1  -
-0x1c   1  -
-0x1d   1  -
-0x1e   1  -
-0x1f   1  -
-0x20   1  -
-0x21   1  -
-0x22   1  -
-0x23   1  -
-0x24   1  -
-0x25   1  -
-0x26   1  -
-0x27   1  -
-0x28   1  -
-0x29   1  -
-0x2a   1  -
-0x2b   1  -
-0x2c   1  -
-0x2d   1  -
-0x2e   1  -
-0x2f   1  -
-0x30   1  -
-0x31   1  -
-0x32   1  -
-0x33   1  -
-0x34   1  -
-0x35   1  -
-0x36   1  -
-0x37   1  -
-0x38   1  -
-0x39   1  -
-0x3a   1  -
-0x3b   1  -
-0x3c   1  -
-0x3d   1  -
-0x3e   1  -
-0x3f   1  -
-0x40   1  -
-0x41   1  -
-0x42   1  -
-0x43   1  -
-0x44   1  -
-0x45   1  -
-0x46   1  -
-0x47   1  -
-0x48   1  -
-0x49   1  -
-0x4a   1  -
-0x4b   1  -
-0x4c   1  -
-0x4d   1  -
-0x4e   1  -
-0x4f   1  -
-0x50   1  -
-0x51   1  -
-0x52   1  -
-0x53   1  -
-0x54   1  -
-0x55   1  -
-0x56   1  -
-0x57   1  -
-0x58   1  -
-0x59   1  -
-0x5a   1  -
-0x5b   1  -
-0x5c   1  -
-0x5d   1  -
-0x5e   1  -
-0x5f   1  -
-0x60   1  -
-0x61   1  -
-0x62   1  -
-0x63   1  -
-0x64   1  -
-0x65   1  -
-0x66   1  -
-0x67   1  -
-0x68   1  -
-0x69   1  -
-0x6a   1  -
-0x6b   1  -
-0x6c   1  -
-0x6d   1  -
-0x6e   1  -
-0x6f   1  -
-0x70   1  -
-0x71   1  -
-0x72   1  -
-0x73   1  -
-0x74   1  -
-0x75   1  -
-0x76   1  -
-0x77   1  -
-0x78   1  -
-0x79   1  -
-0x7a   1  -
-0x7b   1  -
-0x7c   1  -
-0x7d   1  -
-0x7e   1  -
-0x7f   1  -
-0x80   1  -
-0x81   1  -
-0x82   1  -
-0x83   1  -
-0x84   1  -
-0x85   1  -
-0x86   1  -
-0x87   1  -
-0x88   1  -
-0x89   1  -
-0x8a   1  -
-0x8b   1  -
-0x8c   1  -
-0x8d   1  -
-0x8e   1  -
-0x8f   1  -
-0x90   1  -
-0x91   1  -
-0x92   1  -
-0x93   1  -
-0x94   1  -
-0x95   1  -
-0x96   1  -
-0x97   1  -
-0x98   1  -
-0x99   1  -
-0x9a   1  -
-0x9b   1  -
-0x9c   1  -
-0x9d   1  -
-0x9e   1  -
-0x9f   1  -
-0xa0   1  -
-0xa1   1  -
-0xa2   1  -
-0xa3   1  -
-0xa4   1  -
-0xa5   1  -
-0xa6   1  -
-0xa7   1  -
-0xa8   1  -
-0xa9   1  -
-0xaa   1  -
-0xab   1  -
-0xac   1  -
-0xad   1  -
-0xae   1  -
-0xaf   1  -
-0xb0   1  -
-0xb1   1  -
-0xb2   1  -
-0xb3   1  -
-0xb4   1  -
-0xb5   1  -
-0xb6   1  -
-0xb7   1  -
-0xb8   1  -
-0xb9   1  -
-0xba   1  -
-0xbb   1  -
-0xbc   1  -
-0xbd   1  -
-0xbe   1  -
-0xbf   1  -
-0xc0   1  -
-0xc1   1  -
-0xc2   1  -
-0xc3   1  -
-0xc4   1  -
-0xc5   1  -
-0xc6   1  -
-0xc7   1  -
-0xc8   1  -
-0xc9   1  -
-0xca   1  -
-0xcb   1  -
-0xcc   1  -
-0xcd   1  -
-0xce   1  -
-0xcf   1  -
-0xd0   1  -
-0xd1   1  -
-0xd2   1  -
-0xd3   1  -
-0xd4   1  -
-0xd5   1  -
-0xd6   1  -
-0xd7   1  -
-0xd8   1  -
-0xd9   1  -
-0xda   1  -
-0xdb   1  -
-0xdc   1  -
-0xdd   1  -
-0xde   1  -
-0xdf   1  -
-0xe0   1  -
-0xe1   1  -
-0xe2   1  -
-0xe3   1  -
-0xe4   1  -
-0xe5   1  -
-0xe6   1  -
-0xe7   1  -
-0xe8   1  -
-0xe9   1  -
-0xea   1  -
-0xeb   1  -
-0xec   1  -
-0xed   1  -
-0xee   1  -
-0xef   1  -
-0xf0   1  -
-0xf1   1  -
-0xf2   1  -
-0xf3   1  -
-0xf4   1  -
-0xf5   1  -
-0xf6   1  -
-0xf7   1  -
-0xf8   1  -
-0xf9   1  -
-0xfa   1  -
-0xfb   1  -
-0xfc   1  -
-0xfd   1  -
-0xfe   1  -
-0xff   1  -
+0x00   1  CHR_0
+0x01   1  CHR_1
+0x02   1  CHR_2
+0x03   1  CHR_3
+0x04   1  CHR_4
+0x05   1  CHR_5
+0x06   1  CHR_6
+0x07   1  CHR_7
+0x08   1  CHR_8
+0x09   1  CHR_9
+0x0a   1  CHR_A
+0x0b   1  CHR_B
+0x0c   1  CHR_C
+0x0d   1  CHR_D
+0x0e   1  CHR_E
+0x0f   1  CHR_F
+0x10   1  CHR_G
+0x11   1  CHR_H
+0x12   1  CHR_I
+0x13   1  CHR_J
+0x14   1  CHR_K
+0x15   1  CHR_L
+0x16   1  CHR_M
+0x17   1  CHR_N
+0x18   1  CHR_O
+0x19   1  CHR_P
+0x1a   1  CHR_Q
+0x1b   1  CHR_R
+0x1c   1  CHR_S
+0x1d   1  CHR_T
+0x1e   1  CHR_U
+0x1f   1  CHR_V
+0x20   1  CHR_W
+0x21   1  CHR_X
+0x22   1  CHR_Y
+0x23   1  CHR_Z
+0x24   1  CHR_SPACE              blank
+0x25   1  CHR_BLOCK              solid
+0x26   1  CHR_DASH
+0x27   1  -                      frame/border piece?
+0x28   1  -                      frame/border piece?
+0x29   1  CHR_PERCENT            proposed; glyph resembles %
+0x2a   1  CHR_PERIOD
+0x2b   1  -                      frame/border piece?
+0x2c   1  CHR_EXCLAIM
+0x2d   1  -                      frame/border piece?
+0x2e   1  CHR_COPYRIGHT
+0x2f   1  CHR_LOGO_0             Namco logo piece 1 of 7
+0x30   1  CHR_LOGO_1             Namco logo piece 2 of 7
+0x31   1  CHR_LOGO_2             Namco logo piece 3 of 7
+0x32   1  CHR_LOGO_3             Namco logo piece 4 of 7
+0x33   1  CHR_LOGO_4             Namco logo piece 5 of 7
+0x34   1  CHR_LOGO_5             Namco logo piece 6 of 7
+0x35   1  CHR_LOGO_6             Namco logo piece 7 of 7
+0x36   1  -                      badge piece? (red/white/blue)
+0x37   1  -                      badge piece? (red/white/blue)
+0x38   1  -                      badge piece? (red/white/blue)
+0x39   1  -                      badge piece? (red/white/blue)
+0x3a   1  -                      badge piece? (red/white/blue)
+0x3b   1  -                      badge piece? (red/white/blue)
+0x3c   1  -                      badge piece? (red/white/blue)
+0x3d   1  -                      badge piece? (red/white/blue)
+0x3e   1  -                      badge piece? (red/white/blue)
+0x3f   1  -                      badge piece? (red/white/blue)
+0x40   1  -                      unidentified (SPEC O8)
+0x41   1  -                      unidentified (SPEC O8)
+0x42   1  -                      unidentified (SPEC O8)
+0x43   1  -                      unidentified (SPEC O8)
+0x44   1  -                      unidentified (SPEC O8)
+0x45   1  -                      unidentified (SPEC O8)
+0x46   1  -                      unidentified (SPEC O8)
+0x47   1  -                      unidentified (SPEC O8)
+0x48   1  -                      unidentified (SPEC O8)
+0x49   1  -                      unidentified (SPEC O8)
+0x4a   1  -                      unidentified (SPEC O8)
+0x4b   1  -                      unidentified (SPEC O8)
+0x4c   1  -                      unidentified (SPEC O8)
+0x4d   1  -                      unidentified (SPEC O8)
+0x4e   1  -                      unidentified (SPEC O8)
+0x4f   1  -                      unidentified (SPEC O8)
+0x50   1  -                      unidentified (SPEC O8)
+0x51   1  -                      unidentified (SPEC O8)
+0x52   1  -                      unidentified (SPEC O8)
+0x53   1  -                      unidentified (SPEC O8)
+0x54   1  -                      unidentified (SPEC O8)
+0x55   1  -                      unidentified (SPEC O8)
+0x56   1  -                      unidentified (SPEC O8)
+0x57   1  -                      unidentified (SPEC O8)
+0x58   1  -                      unidentified (SPEC O8)
+0x59   1  -                      unidentified (SPEC O8)
+0x5a   1  -                      unidentified (SPEC O8)
+0x5b   1  -                      unidentified (SPEC O8)
+0x5c   1  -                      unidentified (SPEC O8)
+0x5d   1  -                      unidentified (SPEC O8)
+0x5e   1  -                      unidentified (SPEC O8)
+0x5f   1  -                      unidentified (SPEC O8)
+0x60   1  -                      unidentified (SPEC O8)
+0x61   1  -                      unidentified (SPEC O8)
+0x62   1  -                      unidentified (SPEC O8)
+0x63   1  -                      unidentified (SPEC O8)
+0x64   1  -                      unidentified (SPEC O8)
+0x65   1  -                      unidentified (SPEC O8)
+0x66   1  -                      unidentified (SPEC O8)
+0x67   1  -                      unidentified (SPEC O8)
+0x68   1  -                      unidentified (SPEC O8)
+0x69   1  -                      unidentified (SPEC O8)
+0x6a   1  -                      unidentified (SPEC O8)
+0x6b   1  -                      unidentified (SPEC O8)
+0x6c   1  -                      unidentified (SPEC O8)
+0x6d   1  -                      unidentified (SPEC O8)
+0x6e   1  -                      unidentified (SPEC O8)
+0x6f   1  -                      unidentified (SPEC O8)
+0x70   1  -                      unidentified (SPEC O8)
+0x71   1  -                      unidentified (SPEC O8)
+0x72   1  -                      unidentified (SPEC O8)
+0x73   1  -                      unidentified (SPEC O8)
+0x74   1  -                      unidentified (SPEC O8)
+0x75   1  -                      unidentified (SPEC O8)
+0x76   1  -                      unidentified (SPEC O8)
+0x77   1  -                      unidentified (SPEC O8)
+0x78   1  -                      unidentified (SPEC O8)
+0x79   1  -                      unidentified (SPEC O8)
+0x7a   1  -                      unidentified (SPEC O8)
+0x7b   1  -                      unidentified (SPEC O8)
+0x7c   1  -                      unidentified (SPEC O8)
+0x7d   1  -                      unidentified (SPEC O8)
+0x7e   1  -                      unidentified (SPEC O8)
+0x7f   1  -                      unidentified (SPEC O8)
+0x80   1  -                      nibble-reversed copy of 0x00 (SPEC O6)
+0x81   1  -                      nibble-reversed copy of 0x01 (SPEC O6)
+0x82   1  -                      nibble-reversed copy of 0x02 (SPEC O6)
+0x83   1  -                      nibble-reversed copy of 0x03 (SPEC O6)
+0x84   1  -                      nibble-reversed copy of 0x04 (SPEC O6)
+0x85   1  -                      nibble-reversed copy of 0x05 (SPEC O6)
+0x86   1  -                      nibble-reversed copy of 0x06 (SPEC O6)
+0x87   1  -                      nibble-reversed copy of 0x07 (SPEC O6)
+0x88   1  -                      nibble-reversed copy of 0x08 (SPEC O6)
+0x89   1  -                      nibble-reversed copy of 0x09 (SPEC O6)
+0x8a   1  -                      nibble-reversed copy of 0x0a (SPEC O6)
+0x8b   1  -                      nibble-reversed copy of 0x0b (SPEC O6)
+0x8c   1  -                      nibble-reversed copy of 0x0c (SPEC O6)
+0x8d   1  -                      nibble-reversed copy of 0x0d (SPEC O6)
+0x8e   1  -                      nibble-reversed copy of 0x0e (SPEC O6)
+0x8f   1  -                      nibble-reversed copy of 0x0f (SPEC O6)
+0x90   1  -                      nibble-reversed copy of 0x10 (SPEC O6)
+0x91   1  -                      nibble-reversed copy of 0x11 (SPEC O6)
+0x92   1  -                      nibble-reversed copy of 0x12 (SPEC O6)
+0x93   1  -                      nibble-reversed copy of 0x13 (SPEC O6)
+0x94   1  -                      nibble-reversed copy of 0x14 (SPEC O6)
+0x95   1  -                      nibble-reversed copy of 0x15 (SPEC O6)
+0x96   1  -                      nibble-reversed copy of 0x16 (SPEC O6)
+0x97   1  -                      nibble-reversed copy of 0x17 (SPEC O6)
+0x98   1  -                      nibble-reversed copy of 0x18 (SPEC O6)
+0x99   1  -                      nibble-reversed copy of 0x19 (SPEC O6)
+0x9a   1  -                      nibble-reversed copy of 0x1a (SPEC O6)
+0x9b   1  -                      nibble-reversed copy of 0x1b (SPEC O6)
+0x9c   1  -                      nibble-reversed copy of 0x1c (SPEC O6)
+0x9d   1  -                      nibble-reversed copy of 0x1d (SPEC O6)
+0x9e   1  -                      nibble-reversed copy of 0x1e (SPEC O6)
+0x9f   1  -                      nibble-reversed copy of 0x1f (SPEC O6)
+0xa0   1  -                      nibble-reversed copy of 0x20 (SPEC O6)
+0xa1   1  -                      nibble-reversed copy of 0x21 (SPEC O6)
+0xa2   1  -                      nibble-reversed copy of 0x22 (SPEC O6)
+0xa3   1  -                      nibble-reversed copy of 0x23 (SPEC O6)
+0xa4   1  -                      nibble-reversed copy of 0x24 (SPEC O6)
+0xa5   1  -                      nibble-reversed copy of 0x25 (SPEC O6)
+0xa6   1  -                      nibble-reversed copy of 0x26 (SPEC O6)
+0xa7   1  -                      nibble-reversed copy of 0x27 (SPEC O6)
+0xa8   1  -                      nibble-reversed copy of 0x28 (SPEC O6)
+0xa9   1  -                      nibble-reversed copy of 0x29 (SPEC O6)
+0xaa   1  -                      nibble-reversed copy of 0x2a (SPEC O6)
+0xab   1  -                      nibble-reversed copy of 0x2b (SPEC O6)
+0xac   1  -                      nibble-reversed copy of 0x2c (SPEC O6)
+0xad   1  -                      nibble-reversed copy of 0x2d (SPEC O6)
+0xae   1  -                      nibble-reversed copy of 0x2e (SPEC O6)
+0xaf   1  -                      nibble-reversed copy of 0x2f (SPEC O6)
+0xb0   1  -                      nibble-reversed copy of 0x30 (SPEC O6)
+0xb1   1  -                      nibble-reversed copy of 0x31 (SPEC O6)
+0xb2   1  -                      nibble-reversed copy of 0x32 (SPEC O6)
+0xb3   1  -                      nibble-reversed copy of 0x33 (SPEC O6)
+0xb4   1  -                      nibble-reversed copy of 0x34 (SPEC O6)
+0xb5   1  -                      nibble-reversed copy of 0x35 (SPEC O6)
+0xb6   1  -                      nibble-reversed copy of 0x36 (SPEC O6)
+0xb7   1  -                      nibble-reversed copy of 0x37 (SPEC O6)
+0xb8   1  -                      nibble-reversed copy of 0x38 (SPEC O6)
+0xb9   1  -                      nibble-reversed copy of 0x39 (SPEC O6)
+0xba   1  -                      nibble-reversed copy of 0x3a (SPEC O6)
+0xbb   1  -                      nibble-reversed copy of 0x3b (SPEC O6)
+0xbc   1  -                      nibble-reversed copy of 0x3c (SPEC O6)
+0xbd   1  -                      nibble-reversed copy of 0x3d (SPEC O6)
+0xbe   1  -                      nibble-reversed copy of 0x3e (SPEC O6)
+0xbf   1  -                      nibble-reversed copy of 0x3f (SPEC O6)
+0xc0   1  -                      nibble-reversed copy of 0x40 (SPEC O6)
+0xc1   1  -                      nibble-reversed copy of 0x41 (SPEC O6)
+0xc2   1  -                      nibble-reversed copy of 0x42 (SPEC O6)
+0xc3   1  -                      nibble-reversed copy of 0x43 (SPEC O6)
+0xc4   1  -                      nibble-reversed copy of 0x44 (SPEC O6)
+0xc5   1  -                      nibble-reversed copy of 0x45 (SPEC O6)
+0xc6   1  -                      nibble-reversed copy of 0x46 (SPEC O6)
+0xc7   1  -                      nibble-reversed copy of 0x47 (SPEC O6)
+0xc8   1  -                      nibble-reversed copy of 0x48 (SPEC O6)
+0xc9   1  -                      nibble-reversed copy of 0x49 (SPEC O6)
+0xca   1  -                      nibble-reversed copy of 0x4a (SPEC O6)
+0xcb   1  -                      nibble-reversed copy of 0x4b (SPEC O6)
+0xcc   1  -                      nibble-reversed copy of 0x4c (SPEC O6)
+0xcd   1  -                      nibble-reversed copy of 0x4d (SPEC O6)
+0xce   1  -                      nibble-reversed copy of 0x4e (SPEC O6)
+0xcf   1  -                      nibble-reversed copy of 0x4f (SPEC O6)
+0xd0   1  -                      nibble-reversed copy of 0x50 (SPEC O6)
+0xd1   1  -                      nibble-reversed copy of 0x51 (SPEC O6)
+0xd2   1  -                      nibble-reversed copy of 0x52 (SPEC O6)
+0xd3   1  -                      nibble-reversed copy of 0x53 (SPEC O6)
+0xd4   1  -                      nibble-reversed copy of 0x54 (SPEC O6)
+0xd5   1  -                      nibble-reversed copy of 0x55 (SPEC O6)
+0xd6   1  -                      nibble-reversed copy of 0x56 (SPEC O6)
+0xd7   1  -                      nibble-reversed copy of 0x57 (SPEC O6)
+0xd8   1  -                      nibble-reversed copy of 0x58 (SPEC O6)
+0xd9   1  -                      nibble-reversed copy of 0x59 (SPEC O6)
+0xda   1  -                      nibble-reversed copy of 0x5a (SPEC O6)
+0xdb   1  -                      nibble-reversed copy of 0x5b (SPEC O6)
+0xdc   1  -                      nibble-reversed copy of 0x5c (SPEC O6)
+0xdd   1  -                      nibble-reversed copy of 0x5d (SPEC O6)
+0xde   1  -                      nibble-reversed copy of 0x5e (SPEC O6)
+0xdf   1  -                      nibble-reversed copy of 0x5f (SPEC O6)
+0xe0   1  -                      nibble-reversed copy of 0x60 (SPEC O6)
+0xe1   1  -                      nibble-reversed copy of 0x61 (SPEC O6)
+0xe2   1  -                      nibble-reversed copy of 0x62 (SPEC O6)
+0xe3   1  -                      nibble-reversed copy of 0x63 (SPEC O6)
+0xe4   1  -                      nibble-reversed copy of 0x64 (SPEC O6)
+0xe5   1  -                      nibble-reversed copy of 0x65 (SPEC O6)
+0xe6   1  -                      nibble-reversed copy of 0x66 (SPEC O6)
+0xe7   1  -                      nibble-reversed copy of 0x67 (SPEC O6)
+0xe8   1  -                      nibble-reversed copy of 0x68 (SPEC O6)
+0xe9   1  -                      nibble-reversed copy of 0x69 (SPEC O6)
+0xea   1  -                      nibble-reversed copy of 0x6a (SPEC O6)
+0xeb   1  -                      nibble-reversed copy of 0x6b (SPEC O6)
+0xec   1  -                      nibble-reversed copy of 0x6c (SPEC O6)
+0xed   1  -                      nibble-reversed copy of 0x6d (SPEC O6)
+0xee   1  -                      nibble-reversed copy of 0x6e (SPEC O6)
+0xef   1  -                      nibble-reversed copy of 0x6f (SPEC O6)
+0xf0   1  -                      nibble-reversed copy of 0x70 (SPEC O6)
+0xf1   1  -                      nibble-reversed copy of 0x71 (SPEC O6)
+0xf2   1  -                      nibble-reversed copy of 0x72 (SPEC O6)
+0xf3   1  -                      nibble-reversed copy of 0x73 (SPEC O6)
+0xf4   1  -                      nibble-reversed copy of 0x74 (SPEC O6)
+0xf5   1  -                      nibble-reversed copy of 0x75 (SPEC O6)
+0xf6   1  -                      nibble-reversed copy of 0x76 (SPEC O6)
+0xf7   1  -                      nibble-reversed copy of 0x77 (SPEC O6)
+0xf8   1  -                      nibble-reversed copy of 0x78 (SPEC O6)
+0xf9   1  -                      nibble-reversed copy of 0x79 (SPEC O6)
+0xfa   1  -                      nibble-reversed copy of 0x7a (SPEC O6)
+0xfb   1  -                      nibble-reversed copy of 0x7b (SPEC O6)
+0xfc   1  -                      nibble-reversed copy of 0x7c (SPEC O6)
+0xfd   1  -                      nibble-reversed copy of 0x7d (SPEC O6)
+0xfe   1  -                      nibble-reversed copy of 0x7e (SPEC O6)
+0xff   1  -                      nibble-reversed copy of 0x7f (SPEC O6)

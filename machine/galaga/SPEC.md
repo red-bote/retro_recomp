@@ -111,7 +111,7 @@ retro_recomp/                     git repo (~/Documents/recomp-retro/retro_recom
   hints/galagao/*.hints    code/data partition, labels, comments for generator
   src/inc/hw.inc           hardware equates (section 3)
   src/inc/gfx.inc          tile/sprite/color set equates (generated from gfx/*.txt, committed; D22)
-  gfx/                     chars.png, sprites.png, chars.txt, sprites.txt, palette.txt, clut_chars.txt, clut_sprites.txt (D20)
+  gfx/                     chars.png, sprites.png, chars.txt, sprites.txt, colorsets.txt, palette.txt, clut_chars.txt, clut_sprites.txt (D20)
   src/galagao/{cpu0,cpu1,cpu2}/*.s
   build/                   objects, link output, ROM images (generated)
   ref/                     reference ROMs extracted from ~/roms (generated, not committed)
@@ -131,6 +131,7 @@ retro_recomp/                     git repo (~/Documents/recomp-retro/retro_recom
 | `make mame` | stage and run MAME |
 | `make gfxextract [FORCE=1]` | one-time graphics extraction to `gfx/` (D20); refuses to overwrite without `FORCE=1` |
 | `make gfx` | build gfx/PROM chips from `gfx/` and verify SHA1 (also part of `make`) |
+| `make gfxinc` | regenerate `src/inc/gfx.inc` from names in `gfx/*.txt` (D22; automatic in `make`) |
 | `make gfxlint` | sheet/metadata checks incl. O6 relation (`gfx_lint` in `machine.py`) |
 | `make gfxsheet` | rewrite sheet palettes/color sets after edits to `gfx/*.txt` |
 | `make clean` | remove `build/` |
@@ -195,6 +196,8 @@ Findings recorded in hints:
 - O4: Resolved 2026-11-07: generated `src/` committed to the private repo; `ref/` and `build/` excluded (D8).
 - O6: Resolved 2026-11-10: `chars` 0x80-0xFF are not plain x-flips of 0x00-0x7F in MAME decode orientation. Verified relation (all 128 pairs): entry n+0x80 = entry n with each 4-pixel group reversed in place; byte level: bit order reversed within each nibble. Both halves kept in the sheet (byte identity); lint check for the relation planned (G2); generating the second half from the first is a later option.
 - O7: Resolved 2026-11-10: upper nibbles of `prom-3.1c` and `prom-4.2n` are all 0. `prom-5.5n` uses all 8 bits (3-3-2).
+- O9: Review entry names marked `proposed;` in `gfx/chars.txt` / `gfx/sprites.txt` (tooling/gfx/SPEC.md X15): enemy family names (`BOSS`, `BUTTERFLY`, `BEE`, `SCORPION`, `DRAGONFLY`, `ENEMY_A`-`ENEMY_D`), rotation frame numbering, `SPR_FIGHTER_EXPL_*`, `SPR_EXPL_*`, `SPR_SHOT_*`, `CHR_PERCENT`. Identification is by shape only.
+- O10: Color set names (X16): sprite sets 0x00-0x0E and char sets 0x00-0x1F are defined in the lookup PROMs; names to be assigned from code analysis (P2/P4).
 - O8: `chars` entries 0x40-0x7F (and their 0xC0-0xFF counterparts) show no recognizable glyphs under display set 1; content unidentified (possible fragments of larger images, or unused). Identify during code analysis. Entries 0x30-0x3F contain the Namco logo.
 
 ## 8. Change Log
@@ -202,6 +205,7 @@ Findings recorded in hints:
 - 2026-11-07: Initial spec.
 - 2026-11-10: Added graphics re-authoring: D20-D22, section 3a, layout entries, O6-O7; D8 and D15 amended. Generic design in `tooling/gfx/SPEC.md`.
 - 2026-11-10: G1: `machine.py` graphics definitions; `gfx/` extracted from `galagao` (`make gfxextract`); display sets: chars 1, sprites 0. O6, O7 resolved; O8 added.
+- 2026-11-10: G3: proposed entry names (150 symbols) in `gfx/*.txt`; `src/inc/gfx.inc` generated (`make gfxinc`, dependency of all modules); `gfx/colorsets.txt` created without names; O9, O10 added.
 - 2026-11-10: G2: gfx/PROM chips built from `gfx/` in `make`; `make gfx`, `gfxlint`, `gfxsheet`; MAME staging uses built gfx (D15). Both sets 6/6 gfx chips SHA1-identical.
 - 2026-11-10: Sheets re-extracted in screen orientation (`ORIENTATION = "ROT90"` in `machine.py`; tooling/gfx/SPEC.md X14).
 - 2026-11-07: O3, O4 resolved (private repo `red-bote/retro_recomp`, `src/` included).

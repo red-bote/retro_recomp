@@ -1,0 +1,4 @@
+# colorsets: names for color set codes (tooling/gfx/SPEC.md X10).
+# Columns: sheet  set  name  [note]   ('-' = unnamed; names pending code analysis)
+# clut_sprites: sets 0x00-0x0E defined, 0x0F-0x3F all pens -> palette 0x00.
+# clut_chars:   sets 0x00-0x1F defined, 0x20-0x3F all pens -> palette 0x10.
