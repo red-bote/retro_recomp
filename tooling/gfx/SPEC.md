@@ -106,5 +106,6 @@ Implementation (G1):
 - 2026-11-10: Initial spec. User decisions: sheets committed to the private repo (amends galaga D8); tile/sprite names emitted as assembler equates (X10).
 - 2026-11-10: G1 implemented. X13 refactor done (`romtool.py` uses `romset`; build, `make gen`, `mameverify`, selftest unchanged). Section 3 interface fixed; XO3, XO4 added.
 - 2026-11-10: X14 (screen orientation) added; XO3 resolved; Galaga sheets re-extracted.
+- 2026-11-10: Galaga names confirmed by the user (galaga SPEC O9-O11); `proposed;` prefixes removed.
 - 2026-11-10: G3 implemented: `inc`, `colorsets.txt` (X16), lint covers color set names; X15, X16 added.
 - 2026-11-10: G2 implemented: `build`, `verify`, `chips`, `lint` (with machine hook), `sheet` re-basing; XO4 check in `build`.

@@ -34,7 +34,7 @@ Target form of the final source: reads as newly authored assembly. Symbolic name
 | D14 | Makefile uses `.DELETE_ON_ERROR` | `asez80` writes a `.rel` file even when it reports errors |
 | D16 | Generic Z80 tools live in `retro_recomp/tooling/z80/`; machine-specific data (ROM sets, equate files, I/O ranges, include line) in `machine/galaga/machine.py`, loaded via `MACHINE_DIR` (`tooling/z80/machine_loader.py`) | Refactor for reuse across machines (SPEC-decompilation-candidates ranks other Z80 targets: Pac-Man, Donkey Kong, Galaxian); chosen over keeping tools per machine despite migration effort |
 | D17 | Object output path passed to `asez80` relative to the source directory (`../../../build/...`) | ASxxxx rejects long file specs (`filspc to long`) |
-| D18 | No files written into `~/Documents/recomp-retro/mame/` (MAME clone and user notes); it is a read-only reference | User instruction 2026-11-07 |
+| D18 | No files written into `~/Documents/recomp-retro/mame/` (MAME clone); it is a read-only reference | User instruction 2026-11-07 |
 | D19 | Instruction comments carry the address only (`; 0000`) by default; opcode bytes (`; 0000 3e 10`) only with `make gen BYTES=1` (`gen.py --bytes`). Data (`.db`/`.dw`) and checksum lines unchanged | User request 2026-11-07; bytes duplicate assembler output; option kept for comparison against hex dumps / MAME debugger |
 | D15 | MAME verification uses an isolated staging directory (`build/<set>/mame/<set>/`): built program chips + gfx/PROM files from the set and parent zips; `~/roms` not on the rompath. From G2: built gfx and color PROM chips replace the zip copies | Prevents MAME from satisfying the set with original program ROMs; verified by negative test (corrupted chip rejected) |
 | D20 | Graphics and color PROMs re-authored per `tooling/gfx/SPEC.md`: indexed PNG sheets + text tables in `machine/galaga/gfx/`, committed (private repo); rebuilt and SHA1-verified by `make` | User decision 2026-11-10 |
@@ -215,9 +215,9 @@ Findings recorded in hints:
 - O4: Resolved 2026-11-07: generated `src/` committed to the private repo; `ref/` and `build/` excluded (D8).
 - O6: Resolved 2026-11-10: `chars` 0x80-0xFF are not plain x-flips of 0x00-0x7F in MAME decode orientation. Verified relation (all 128 pairs): entry n+0x80 = entry n with each 4-pixel group reversed in place; byte level: bit order reversed within each nibble. Both halves kept in the sheet (byte identity); lint check for the relation planned (G2); generating the second half from the first is a later option.
 - O7: Resolved 2026-11-10: upper nibbles of `prom-3.1c` and `prom-4.2n` are all 0. `prom-5.5n` uses all 8 bits (3-3-2).
-- O9: Review entry names marked `proposed;` in `gfx/chars.txt` / `gfx/sprites.txt` (tooling/gfx/SPEC.md X15): enemy family names (`BOSS`, `BUTTERFLY`, `BEE`, `SCORPION`, `DRAGONFLY`, `ENEMY_A`-`ENEMY_D`), rotation frame numbering, `SPR_FIGHTER_EXPL_*`, `SPR_EXPL_*`, `SPR_SHOT_*`, `CHR_PERCENT`. Identification is by shape only.
-- O11: Proposed sprite renames from code evidence: `SPR_SHOT_0` -> vertical, `SPR_SHOT_1` -> diagonal, `SPR_SHOT_3` -> horizontal (0x1F43-0x1F56); `SPR_SHOT_2` role unknown. Pending user decision.
-- O10: Color set names (X16): sprite sets 0x00-0x0E and char sets 0x00-0x1F are defined in the lookup PROMs; names assigned from code analysis. Proposed 2026-11-10: sprites 0x09 `CS_SPR_FIGHTER`, 0x0B `CS_SPR_ENEMY_SHOT`, 0x00 `CS_SPR_BOSS`, 0x02 `CS_SPR_BUTTERFLY`, 0x03 `CS_SPR_BEE` (evidence in `gfx/colorsets.txt`; boss/butterfly/bee from one table only).
+- O9: Resolved 2026-11-10: proposed entry names accepted by the user; `proposed;` prefixes removed.
+- O11: Resolved 2026-11-10: shots renamed by direction from code evidence: 0x30 `SPR_SHOT_V`, 0x31 `SPR_SHOT_DIAG`, 0x33 `SPR_SHOT_H`; 0x32 `SPR_SHOT_2` (role unknown).
+- O10: Color set names (X16): sprite sets 0x00-0x0E and char sets 0x00-0x1F are defined in the lookup PROMs; names assigned from code analysis. Accepted 2026-11-10: sprites 0x09 `CS_SPR_FIGHTER`, 0x0B `CS_SPR_ENEMY_SHOT`, 0x00 `CS_SPR_BOSS`, 0x02 `CS_SPR_BUTTERFLY`, 0x03 `CS_SPR_BEE` (evidence in `gfx/colorsets.txt`; boss/butterfly/bee from one table only; revisit if other tables contradict). Remaining sets unnamed.
 - O8: `chars` entries 0x40-0x7F (and their 0xC0-0xFF counterparts) show no recognizable glyphs under display set 1; content unidentified (possible fragments of larger images, or unused). Identify during code analysis. Entries 0x30-0x3F contain the Namco logo.
 
 ## 8. Change Log
@@ -225,6 +225,7 @@ Findings recorded in hints:
 - 2026-11-07: Initial spec.
 - 2026-11-10: Added graphics re-authoring: D20-D22, section 3a, layout entries, O6-O7; D8 and D15 amended. Generic design in `tooling/gfx/SPEC.md`.
 - 2026-11-10: G1: `machine.py` graphics definitions; `gfx/` extracted from `galagao` (`make gfxextract`); display sets: chars 1, sprites 0. O6, O7 resolved; O8 added.
+- 2026-11-10: O9, O10, O11 resolved (user accepted names; shots renamed `SPR_SHOT_V`/`_DIAG`/`_H`); D18 wording. 12/12 SHA1-identical; `mameverify` good.
 - 2026-11-10: Sprite object analysis (6a); hints `sym16`, `rec`; 7 sprite/color `sym`/`sym16` sites, 2 spawn tables; 5 proposed color set names; O11.
 - 2026-11-10: D23 symbolic operands: hints `sym`, `dbsym`, `str`; `text` emits `CHR_*`; CPU0 string records typed (24 records, 1 pointer table); 5 `sym` sites. 12/12 chips SHA1-identical; value-mismatch test stops `make gen`.
 - 2026-11-10: G3: proposed entry names (150 symbols) in `gfx/*.txt`; `src/inc/gfx.inc` generated (`make gfxinc`, dependency of all modules); `gfx/colorsets.txt` created without names; O9, O10 added.

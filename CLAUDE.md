@@ -9,7 +9,8 @@ Reverse engineering of arcade machine program ROMs: commented assembly that rebu
 ## Workspace boundaries
 
 - Sandbox: `~/Documents/recomp-retro`. Read, search or act outside it only with explicit user approval per occasion; state the source path of any information used. Approval in one context does not carry to the next.
-- Approved outside paths (standing): `~/roms` (read-only, via Makefile/`romtool.py`), `/usr/local/bin/asez80`, `/usr/local/bin/aslink`, `/usr/games/mame` (execute only).
+- Approved outside paths (standing, confirmed 2026-11-10): `~/roms` (read-only, via Makefile/`romtool.py`/`gfxtool.py`), `/usr/local/bin/asez80`, `/usr/local/bin/aslink`, `/usr/games/mame` (execute only).
+- Claude Code memory directory (`~/.claude/projects/...`) is not used; durable rules go in this file.
 - Write only inside `~/Documents/recomp-retro/retro_recomp` (git repo).
 - `~/Documents/recomp-retro/mame/` (shallow MAME clone) is a read-only reference: free to read and search, write nothing there.
 - ROM sets: `~/roms` (read-only input). Never commit ROMs or ROM-derived binaries (`ref/`, `build/` are git-ignored per machine).

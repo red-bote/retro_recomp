@@ -411,7 +411,7 @@ l_1230:
 	.db	0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x0a	; 1261  ?
 l_1269:
 	ld	hl,#0x8b64		; 1269
-	ld	de,#(CS_SPR_FIGHTER<<8)|SPR_SHOT_0	; 126c
+	ld	de,#(CS_SPR_FIGHTER<<8)|SPR_SHOT_V	; 126c
 	ld	c,#0x00			; 126f
 	ld	b,#0x0a			; 1271
 l_1273:
@@ -1886,7 +1886,7 @@ l_1eb5:
 l_1ebf:
 	ld	h,#0x8b			; 1ebf
 	ld	a,(hl)			; 1ec1
-	cp	#SPR_SHOT_0		; 1ec2
+	cp	#SPR_SHOT_V		; 1ec2
 	jr	nz,l_1eff		; 1ec4
 	ld	h,#0x93			; 1ec6
 	ld	a,(hl)			; 1ec8
@@ -1987,7 +1987,7 @@ l_1f2b:
 	ld	a,(de)			; 1f45
 	ld	h,d			; 1f46
 	and	#0x07			; 1f47
-	ld	c,#SPR_SHOT_0		; 1f49
+	ld	c,#SPR_SHOT_V		; 1f49
 	cp	#0x05			; 1f4b
 	jr	nc,l_1f56		; 1f4d
 	inc	c			; 1f4f

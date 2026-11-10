@@ -58,13 +58,13 @@ sym 0x1333 CHR_SPACE   # cp after ld a,(0x8270) (tilemap read)
 sym 0x388b CHR_SPACE   # ld (0x8208),a
 
 # Sprite codes (SPEC.md 6a sprite objects, D23). Sprite shadow buffers 0x8b00/0x9300/0x9b00.
-sym   0x1ec2 SPR_SHOT_0          # shot mover: cp code == shot
-sym   0x1f49 SPR_SHOT_0          # fire: shot code from shooter frame (+1 diagonal, +3 horizontal)
+sym   0x1ec2 SPR_SHOT_V          # shot mover: cp code == shot
+sym   0x1f49 SPR_SHOT_V          # fire: shot code from shooter frame (+1 diagonal, +3 horizontal)
 sym   0x2062 SPR_FIGHTER_6       # sub: fighter (slot 0x62) upright?
 sym   0x1b3e SPR_ENEMY_A_6       # add: 8*n + frame 6 of the 7-frame families
 sym   0x1287 CS_SPR_ENEMY_SHOT   # ld d,#: color of shot slots 0x68-0x76
 sym16 0x1343 SPR_FIGHTER_6 CS_SPR_FIGHTER   # ld hl,#: slot 0x62 code+color
-sym16 0x126c SPR_SHOT_0 CS_SPR_FIGHTER      # ld de,#: player shot code+color
+sym16 0x126c SPR_SHOT_V CS_SPR_FIGHTER      # ld de,#: player shot code+color
 # Spawn records read by l_128c: slot, type (family | color: bits 0-2 color, bit 7 +8), y, x
 rec   0x0452 0x045d b,s:sprites:0x78,b,b
 rec   0x195c 0x1983 b,s:sprites:0x78,b,b

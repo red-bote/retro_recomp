@@ -43,7 +43,7 @@
 0x26   1  CHR_DASH
 0x27   1  -                      frame/border piece?
 0x28   1  -                      frame/border piece?
-0x29   1  CHR_PERCENT            proposed; glyph resembles %
+0x29   1  CHR_PERCENT            glyph resembles %
 0x2a   1  CHR_PERIOD
 0x2b   1  -                      frame/border piece?
 0x2c   1  CHR_EXCLAIM
