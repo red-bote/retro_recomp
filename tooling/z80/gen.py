@@ -74,7 +74,7 @@ class Hints:
                     self.code.append(int(f[1], 0))
                 elif d == "label":
                     self.labels[int(f[1], 0)] = f[2].strip()
-                elif d in ("byte", "word", "ptr", "jtab", "text"):
+                elif d in ("byte", "word", "ptr", "jtab", "text", "ascii"):
                     a = int(f[1], 0)
                     e = f[2].split()[0]
                     b = None if e == "auto" else int(e, 0)
@@ -418,6 +418,9 @@ class Cpu:
             if kind == "bc" and a in self.bcins:
                 a = self.emit_bc(W, a)
                 continue
+            if kind == "ascii" and a == self.dtype[a][1]:
+                a = self.emit_ascii(W, a, self.dtype[a][2])
+                continue
             if kind == "rec" and a == self.dtype[a][1]:
                 a = self.emit_rec(W, a, self.dtype[a][2])
                 continue
@@ -485,6 +488,17 @@ class Cpu:
         if imm not in line:
             sys.exit("sym16 0x%04x: operand %s not found in '%s'" % (ins.addr, imm, line.strip()))
         return line.replace(imm, "#(%s<<8)|%s" % (hs, lo), 1)
+
+    def emit_ascii(self, W, a, end):
+        """Hint 'ascii': printable ASCII as .ascii "..." (32 chars per line)."""
+        raw = self.mem[a:end + 1]
+        bad = [i for i, v in enumerate(raw) if not 0x20 <= v < 0x7F or v in (0x22, 0x5C)]
+        if bad:
+            sys.exit("ascii 0x%04x-0x%04x: byte 0x%02x at 0x%04x not printable/quotable"
+                     % (a, end, raw[bad[0]], a + bad[0]))
+        for i in range(0, len(raw), 32):
+            W(self.pad('\t.ascii\t"%s"' % raw[i:i + 32].decode("ascii"), 48) + "; %04x\n" % (a + i))
+        return end + 1
 
     def emit_bc(self, W, a):
         """One bytecode instruction (hint 'script'); returns next address."""
