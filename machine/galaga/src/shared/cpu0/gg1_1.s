@@ -252,7 +252,7 @@ l_0185:
 	ld	a,(0x9821)		; 0196
 	ld	l,a			; 0199
 	ld	h,#0x00			; 019a
-	call	l_0a53			; 019c
+	call	print_number		; 019c
 	xor	a			; 019f
 	jr	l_01ac			; 01a0
 l_01a2:
@@ -280,7 +280,7 @@ l_01c5:
 	call	l_2896			; 01ca
 	call	l_25a2			; 01cd
 	ld	a,#0x02			; 01d0
-	ld	(0x92ac),a		; 01d2
+	ld	(TIMERS),a		; 01d2
 	xor	a			; 01d5
 	call	l_12c3			; 01d6
 	xor	a			; 01d9
@@ -429,7 +429,7 @@ l_02cc:
 l_02d3:
 	ld	sp,#STACK_CPU0		; 02d3
 	xor	a			; 02d6
-	ld	hl,#0x92ac		; 02d7
+	ld	hl,#TIMERS		; 02d7
 	ld	b,#0x04			; 02da
 	rst	0x18			; 02dc
 	ld	hl,#SND_TRIG		; 02dd
@@ -570,7 +570,7 @@ game_start:
 	ld	hl,#0xa005		; 03e8
 	ld	(hl),#0x00		; 03eb
 	ld	(hl),#0x01		; 03ed
-	ld	hl,#0x9820		; 03ef
+	ld	hl,#LIVES		; 03ef
 	xor	a			; 03f2
 	ld	b,#0xa0			; 03f3
 	rst	0x18			; 03f5
@@ -580,7 +580,7 @@ game_start:
 	ld	(0x9aab),a		; 03fd
 	ld	(0x9012),a		; 0400
 	ld	(0x98f2),a		; 0403
-	call	l_0466			; 0406
+	call	init_scores		; 0406
 	call	init_shot_slots		; 0409
 	ld	c,#MSG_PLAYER_1		; 040c
 	rst	0x30			; 040e
@@ -590,7 +590,7 @@ l_0414:
 	ld	a,(hl)			; 0414
 	and	a			; 0415
 	jr	nz,l_0414		; 0416
-	ld	hl,#0x9290		; 0418
+	ld	hl,#SCORE_PENDING	; 0418
 	ld	b,#0x10			; 041b
 	rst	0x18			; 041d
 	ld	b,#0x30			; 041e
@@ -614,7 +614,7 @@ show_bonus_line:
 	add	a,#0x40			; 0440
 	ld	e,a			; 0442
 	ld	h,#0x00			; 0443
-	call	l_0a53			; 0445
+	call	print_number		; 0445
 	ex	de,hl			; 0448
 	ld	c,#MSG_0000_PTS		; 0449
 	call	print_message_at	; 044b
@@ -624,14 +624,16 @@ d_0452:
 	.db	0x00,SPR_FIGHTER_0|0x81,0x19,0x56	; 0452
 	.db	0x02,SPR_FIGHTER_0|0x81,0x19,0x62	; 0456
 	.db	0x04,SPR_FIGHTER_0|0x81,0x19,0x6e	; 045a
-l_045e:
-	call	l_0728			; 045e
+;; game_loop: update_score, round check (0x080b); repeat.
+game_loop:
+	call	update_score		; 045e
 	call	l_080b			; 0461
-	jr	l_045e			; 0464
-l_0466:
-	ld	a,(0x9982)		; 0466
-	ld	(0x9820),a		; 0469
-	ld	(0x9860),a		; 046c
+	jr	game_loop		; 0464
+;; init_scores: LIVES and OTHER_LIVES from SHIPS_DIP; draw initial score fields (2 fields if TWO_PLAYERS).
+init_scores:
+	ld	a,(SHIPS_DIP)		; 0466
+	ld	(LIVES),a		; 0469
+	ld	(OTHER_LIVES),a		; 046c
 	ld	de,#0x83f8		; 046f
 	ld	hl,#d_0495		; 0472
 	call	l_0486			; 0475
@@ -667,7 +669,7 @@ l_04a4:
 	ld	(0x9025),a		; 04af
 	ld	a,(0x92a7)		; 04b2
 	and	a			; 04b5
-	jp	nz,l_045e		; 04b6
+	jp	nz,game_loop		; 04b6
 l_04b9:
 	ld	a,(0x901d)		; 04b9
 	and	a			; 04bc
@@ -677,34 +679,36 @@ l_04c1:
 	ld	a,(hl)			; 04c1
 	and	a			; 04c2
 	jr	nz,l_04a4		; 04c3
-	call	l_0728			; 04c5
+	call	update_score		; 04c5
 	ld	a,(0x92a7)		; 04c8
 	ld	(0x9843),a		; 04cb
 	ld	c,a			; 04ce
 	ld	a,(0x9213)		; 04cf
 	or	c			; 04d2
-	jr	nz,l_04e2		; 04d3
+	jr	nz,lose_life		; 04d3
 	ld	a,(0x9825)		; 04d5
 	and	a			; 04d8
 	jp	z,l_0650		; 04d9
 l_04dc:
 	call	l_0185			; 04dc
 	jp	l_0632			; 04df
-l_04e2:
-	ld	hl,#0x9820		; 04e2
+;; lose_life: LIVES -= 1; when no ships remain: game_over.
+lose_life:
+	ld	hl,#LIVES		; 04e2
 	ld	a,(hl)			; 04e5
 	dec	(hl)			; 04e6
 	and	a			; 04e7
 	jp	nz,l_0579		; 04e8
 	ld	a,(TWO_PLAYERS)		; 04eb
 	and	a			; 04ee
-	jr	z,l_04fd		; 04ef
+	jr	z,game_over		; 04ef
 	ld	hl,#0x824e		; 04f1
-	ld	a,(0x9840)		; 04f4
+	ld	a,(CUR_PLAYER)		; 04f4
 	add	a,#0x04			; 04f7
 	ld	c,a			; 04f9
 	call	print_message_at	; 04fa
-l_04fd:
+;; game_over: MSG_GAME_OVER, then the results screen (shots fired, hits, hit/miss ratio), then 0x3000.
+game_over:
 	ld	c,#MSG_GAME_OVER	; 04fd
 	rst	0x30			; 04ff
 	call	l_131f			; 0500
@@ -714,6 +718,7 @@ l_0509:
 	ld	a,(hl)			; 0509
 	and	a			; 050a
 	jr	nz,l_0509		; 050b
+show_results:
 	rst	0x28			; 050d
 	call	clear_sprite_bufs	; 050e
 	call	clear_screen		; 0511
@@ -722,16 +727,16 @@ l_0509:
 	ld	c,#MSG_SHOTS_FIRED	; 0517
 	rst	0x30			; 0519
 	ld	de,#0x8132		; 051a
-	ld	hl,(0x9846)		; 051d
-	call	l_0a53			; 0520
+	ld	hl,(SHOTS_FIRED)	; 051d
+	call	print_number		; 0520
 	ld	c,#MSG_NUMBER_OF_HITS_2	; 0523
 	rst	0x30			; 0525
 	ld	de,#0x8135		; 0526
-	ld	hl,(0x9844)		; 0529
-	call	l_0a53			; 052c
+	ld	hl,(HITS)		; 0529
+	call	print_number		; 052c
 	ld	c,#MSG_HIT_MISS_RATIO	; 052f
 	rst	0x30			; 0531
-	call	l_0a72			; 0532
+	call	hit_ratio		; 0532
 	ex	de,hl			; 0535
 	ld	c,#MSG_PERCENT		; 0536
 	call	print_message_at	; 0538
@@ -764,7 +769,7 @@ l_0562:
 	ld	a,(TWO_PLAYERS)		; 0565
 	and	a			; 0568
 	jp	z,l_06de		; 0569
-	ld	a,(0x9860)		; 056c
+	ld	a,(OTHER_LIVES)		; 056c
 	inc	a			; 056f
 	jp	z,l_06de		; 0570
 	ld	a,(0x9213)		; 0573
@@ -774,7 +779,7 @@ l_0579:
 	ld	a,(TWO_PLAYERS)		; 0579
 	and	a			; 057c
 	jp	z,l_0604		; 057d
-	ld	a,(0x9860)		; 0580
+	ld	a,(OTHER_LIVES)		; 0580
 	inc	a			; 0583
 	jp	z,l_0612		; 0584
 	ld	a,(0x9213)		; 0587
@@ -814,7 +819,7 @@ l_05a3:
 	jr	z,l_05d1		; 05cc
 	call	l_25a2			; 05ce
 l_05d1:
-	ld	a,(0x9840)		; 05d1
+	ld	a,(CUR_PLAYER)		; 05d1
 	ld	c,a			; 05d4
 	ld	a,(0x9983)		; 05d5
 	and	c			; 05d8
@@ -849,7 +854,7 @@ l_0604:
 l_060f:
 	call	l_0185			; 060f
 l_0612:
-	ld	a,(0x9840)		; 0612
+	ld	a,(CUR_PLAYER)		; 0612
 	add	a,#0x04			; 0615
 	ld	c,a			; 0617
 	ld	hl,#0x826e		; 0618
@@ -875,7 +880,7 @@ l_0632:
 	ld	c,#0x0b			; 0645
 	ld	hl,#0x83ae		; 0647
 	call	print_message_at	; 064a
-	jp	l_045e			; 064d
+	jp	game_loop		; 064d
 l_0650:
 	ld	a,(0x9288)		; 0650
 	ld	e,a			; 0653
@@ -892,7 +897,7 @@ l_065e:
 	ld	l,e			; 0669
 	ld	h,#0x00			; 066a
 	ld	de,#0x8110		; 066c
-	call	l_0a53			; 066f
+	call	print_number		; 066f
 	call	l_131f			; 0672
 	ld	a,(0x9288)		; 0675
 	cp	#0x28			; 0678
@@ -906,7 +911,7 @@ l_065e:
 	jr	z,l_0693		; 0687
 	ld	l,a			; 0689
 	ld	h,#0x00			; 068a
-	call	l_0a53			; 068c
+	call	print_number		; 068c
 	xor	a			; 068f
 	ld	(de),a			; 0690
 	rst	0x20			; 0691
@@ -941,7 +946,7 @@ l_06ba:
 	ld	hl,#0x929f		; 06ba
 	add	a,(hl)			; 06bd
 	ld	(hl),a			; 06be
-	call	l_0728			; 06bf
+	call	update_score		; 06bf
 	call	l_131f			; 06c2
 	call	l_131f			; 06c5
 	ld	hl,#0x83b0		; 06c8
@@ -993,8 +998,9 @@ l_06e0:
 	jp	l_035a			; 0722
 io06xx_init:
 	.db	0x02,0x02,0x02		; 0725
-l_0728:
-	ld	a,(0x9840)		; 0728
+;; update_score: apply SCORE_PENDING counters (score_digit_tab) to the current player's score on screen.
+update_score:
+	ld	a,(CUR_PLAYER)		; 0728
 	and	a			; 072b
 	ld	a,#0xf9			; 072c
 	jr	z,l_0732		; 072e
@@ -1003,7 +1009,7 @@ l_0732:
 	.db	0xdd			; 0732  undecodable/undocumented
 	ld	l,a			; 0733
 	ld	b,#0x10			; 0734
-	ld	hl,#0x9290		; 0736
+	ld	hl,#SCORE_PENDING	; 0736
 l_0739:
 	ex	de,hl			; 0739
 	ld	hl,#0x07fa		; 073a
@@ -1023,7 +1029,7 @@ l_0740:
 	ld	l,a			; 074b
 	ld	a,c			; 074c
 	and	#0x0f			; 074d
-	call	l_07d8			; 074f
+	call	add_score_digit		; 074f
 	.db	0xdd			; 0752  undecodable/undocumented
 	ld	a,l			; 0753
 	inc	a			; 0754
@@ -1034,7 +1040,7 @@ l_0740:
 	rlca				; 0759
 	rlca				; 075a
 	and	#0x0f			; 075b
-	call	l_07d8			; 075d
+	call	add_score_digit		; 075d
 	jr	l_0740			; 0760
 l_0762:
 	inc	l			; 0762
@@ -1108,7 +1114,7 @@ l_07bc:
 l_07bd:
 	ld	(hl),a			; 07bd
 	ld	(0x9aaa),a		; 07be
-	ld	hl,#0x9820		; 07c1
+	ld	hl,#LIVES		; 07c1
 	inc	(hl)			; 07c4
 	call	l_136c			; 07c5
 	ld	hl,#0x99eb		; 07c8
@@ -1123,7 +1129,8 @@ l_07bd:
 	daa				; 07d5
 	ld	(hl),a			; 07d6
 	ret				; 07d7
-l_07d8:
+;; add_score_digit: add digit A to the tilemap digit at HL with carry to the next digit (CHR_SPACE = 0).
+add_score_digit:
 	and	a			; 07d8
 	ret	z			; 07d9
 	add	a,(hl)			; 07da
@@ -1304,7 +1311,7 @@ l_093c:
 	ld	a,(GAME_MODE)		; 093d
 	cp	#0x03			; 0940
 	ret	nz			; 0942
-	ld	a,(0x9840)		; 0943
+	ld	a,(CUR_PLAYER)		; 0943
 	ld	b,a			; 0946
 	cpl				; 0947
 	and	c			; 0948
@@ -1467,7 +1474,8 @@ l_0a4a:
 	dec	l			; 0a4f
 	djnz	l_0a4a			; 0a50
 	ret				; 0a52
-l_0a53:
+;; print_number: draw the number in HL at tilemap address DE (bonus lines, results screen).
+print_number:
 	ld	b,#0x01			; 0a53
 l_0a55:
 	dec	h			; 0a55
@@ -1491,9 +1499,10 @@ l_0a68:
 l_0a6e:
 	ld	(de),a			; 0a6e
 	jp	rst20_de_sub_20		; 0a6f
-l_0a72:
-	ld	hl,(0x9844)		; 0a72
-	ld	de,(0x9846)		; 0a75
+;; hit_ratio: HITS / SHOTS_FIRED for the results screen (printed before MSG_PERCENT).
+hit_ratio:
+	ld	hl,(HITS)		; 0a72
+	ld	de,(SHOTS_FIRED)	; 0a75
 	ld	a,d			; 0a79
 	or	e			; 0a7a
 	jr	nz,l_0a82		; 0a7b

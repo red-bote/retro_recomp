@@ -1262,7 +1262,7 @@ task_08:
 	ld	b,a			; 2931
 	and	a			; 2932
 	jr	nz,l_2944		; 2933
-	ld	a,(0x92ac)		; 2935
+	ld	a,(TIMERS)		; 2935
 	cp	#0x01			; 2938
 	jr	nz,l_2942		; 293a
 	ld	a,#0x08			; 293c
@@ -1279,7 +1279,7 @@ l_2944:
 	ret				; 294c
 l_294d:
 	ld	a,#0x02			; 294d
-	ld	(0x92ac),a		; 294f
+	ld	(TIMERS),a		; 294f
 	ret				; 2952
 l_2953:
 	ld	c,a			; 2953

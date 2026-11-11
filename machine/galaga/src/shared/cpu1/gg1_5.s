@@ -1006,9 +1006,9 @@ l_07b4:
 	ret				; 07b8
 l_07b9:
 	ld	a,l			; 07b9
-	ld	hl,(0x9844)		; 07ba
+	ld	hl,(HITS)		; 07ba
 	inc	hl			; 07bd
-	ld	(0x9844),hl		; 07be
+	ld	(HITS),hl		; 07be
 	ld	l,a			; 07c1
 l_07c2:
 	ld	d,#0x93			; 07c2
@@ -1058,7 +1058,7 @@ l_07f8:
 	ld	hl,#0x982b		; 0803
 	ld	(hl),#0x00		; 0806
 l_0808:
-	ld	hl,#0x9290		; 0808
+	ld	hl,#SCORE_PENDING	; 0808
 	rst	0x10			; 080b
 	inc	(hl)			; 080c
 	ex	af,af'			; 080d

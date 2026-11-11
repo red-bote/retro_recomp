@@ -26,7 +26,7 @@
 
 l_3000:
 	ld	hl,#0x83fd		; 3000
-	ld	a,(0x9840)		; 3003
+	ld	a,(CUR_PLAYER)		; 3003
 	and	a			; 3006
 	jr	z,l_300c		; 3007
 	ld	hl,#0x83e8		; 3009
@@ -1184,7 +1184,7 @@ l_380f:
 	adc	a,a			; 383a
 	and	#0x03			; 383b
 	inc	a			; 383d
-	ld	(0x9982),a		; 383e
+	ld	(SHIPS_DIP),a		; 383e
 	inc	a			; 3841
 	ld	(0x82ea),a		; 3842
 	ld	hl,#d_3aeb		; 3845
@@ -1249,7 +1249,7 @@ l_38b1:
 	and	#0x07			; 38b8
 	jp	z,l_392d		; 38ba
 	ld	c,a			; 38bd
-	ld	a,(0x9982)		; 38be
+	ld	a,(SHIPS_DIP)		; 38be
 	and	#0x04			; 38c1
 	add	a,a			; 38c3
 	add	a,c			; 38c4

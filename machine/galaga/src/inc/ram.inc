@@ -63,3 +63,13 @@ MODE_GAME       = 0x03             ; start pressed, credits taken (0x0A14)
 ATTRACT_STEP    = 0x9203        ; attract sequencer step 0-14 (task_02, attract_next)
 CREDITS         = 0x99B8        ; credit count, BCD
 TWO_PLAYERS     = 0x99B3        ; nonzero: 2-player game (set at 0x0A0D)
+
+;; Players and scoring (CPU0)
+LIVES           = 0x9820        ; current player's remaining ships (from SHIPS_DIP; lose_life)
+CUR_PLAYER      = 0x9840        ; 0 = player 1, 1 = player 2 (MSG_PLAYER_1 + CUR_PLAYER)
+SHOTS_FIRED     = 0x9846        ; 16-bit, incremented by fire_shot; results "SHOTS FIRED" (0x051d)
+HITS            = 0x9844        ; 16-bit, results "NUMBER OF HITS" (0x0529)
+OTHER_LIVES     = 0x9860        ; other player's ships; 0xFF = other player out
+SHIPS_DIP       = 0x9982        ; ships per game from DIP switches
+SCORE_PENDING   = 0x9290        ; 16 counters of pending score adds (update_score, score_digit_tab)
+TIMERS          = 0x92AC        ; 4 countdown timers, decremented by dec_timers

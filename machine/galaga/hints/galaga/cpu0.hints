@@ -464,6 +464,24 @@ comment 0x03df init_shot_slots, MSG_PLAYER_1.
 label 0x043d show_bonus_line
 comment 0x043d show_bonus_line: message C, bonus value E (0x0a53), MSG_0000_PTS, spawn_object (fighter icon).
 comment 0x043d In: C = MSG_1ST_BONUS / MSG_2ND_BONUS / MSG_AND_FOR_EVERY, E = bonus setting.
+# In-game flow (SPEC.md 6a game flow)
+label 0x045e game_loop
+comment 0x045e game_loop: update_score, round check (0x080b); repeat.
+label 0x0466 init_scores
+comment 0x0466 init_scores: LIVES and OTHER_LIVES from SHIPS_DIP; draw initial score fields (2 fields if TWO_PLAYERS).
+label 0x0728 update_score
+comment 0x0728 update_score: apply SCORE_PENDING counters (score_digit_tab) to the current player's score on screen.
+label 0x07d8 add_score_digit
+comment 0x07d8 add_score_digit: add digit A to the tilemap digit at HL with carry to the next digit (CHR_SPACE = 0).
+label 0x04e2 lose_life
+comment 0x04e2 lose_life: LIVES -= 1; when no ships remain: game_over.
+label 0x04fd game_over
+comment 0x04fd game_over: MSG_GAME_OVER, then the results screen (shots fired, hits, hit/miss ratio), then 0x3000.
+label 0x050d show_results
+label 0x0a53 print_number
+comment 0x0a53 print_number: draw the number in HL at tilemap address DE (bonus lines, results screen).
+label 0x0a72 hit_ratio
+comment 0x0a72 hit_ratio: HITS / SHOTS_FIRED for the results screen (printed before MSG_PERCENT).
 
 # ---- hints/galaga/cpu0.extra.hints ----
 # Hand-ported hints for galaga rev. B (SPEC.md O12).

@@ -254,8 +254,8 @@ l_110c:
 	ld	a,#0x1f			; 110c
 	ld	(TASK_EN_CPU0),a	; 110e
 	ld	(0x98e0),a		; 1111
-	ld	hl,#0x9820		; 1114
-	ld	de,#0x9860		; 1117
+	ld	hl,#LIVES		; 1114
+	ld	de,#OTHER_LIVES		; 1117
 	ld	b,#0x40			; 111a
 l_111c:
 	ld	c,(hl)			; 111c
@@ -685,7 +685,7 @@ l_135a:
 	ld	(0x99b9),a		; 1368
 	ret				; 136b
 l_136c:
-	ld	a,(0x9820)		; 136c
+	ld	a,(LIVES)		; 136c
 	cpl				; 136f
 	.if	REVB				; galaga
 	add	a,#0x09			; 1382
@@ -1382,7 +1382,7 @@ l_18db:
 	call	spawn_object		; 18db
 	djnz	l_18db			; 18de
 	xor	a			; 18e0
-	ld	(0x9820),a		; 18e1
+	ld	(LIVES),a		; 18e1
 	ld	(0x9005),a		; 18e4
 	call	l_133a			; 18e7
 	ld	hl,#0xff0d		; 18ea
@@ -2253,7 +2253,7 @@ dec_timers:
 	ld	a,(0x92a2)		; 1dd2
 	and	#0x01			; 1dd5
 	ret	nz			; 1dd7
-	ld	hl,#0x92ac		; 1dd8
+	ld	hl,#TIMERS		; 1dd8
 	ld	b,#0x04			; 1ddb
 l_1ddd:
 	ld	a,(hl)			; 1ddd
@@ -2537,9 +2537,9 @@ l_1f71:
 	ld	(hl),#0x06		; 1f76
 	ld	a,#0x01			; 1f78
 	ld	(0x9aaf),a		; 1f7a
-	ld	hl,(0x9846)		; 1f7d
+	ld	hl,(SHOTS_FIRED)	; 1f7d
 	inc	hl			; 1f80
-	ld	(0x9846),hl		; 1f81
+	ld	(SHOTS_FIRED),hl	; 1f81
 	ret				; 1f84
 ;; move_fighter: move FIGHTER_POSN by the controls within bounds.
 ;; CPU0 task 20.
