@@ -1,0 +1,21 @@
+{
+  // Z80 sources (ASxxxx syntax): modules *.s, equates *.inc (CLAUDE.md, machine/galaga/SPEC.md).
+  // "z80-macroasm" is the language id of mborik.z80-macroasm; adjust if another extension is used.
+  "files.associations": {
+    "**/machine/**/*.s": "z80-macroasm",
+    "**/machine/**/*.inc": "z80-macroasm",
+    "**/machine/**/*.hints": "properties"
+  },
+  "editor.insertSpaces": false,
+  "editor.tabSize": 8,
+  "editor.rulers": [40],
+  // Generated / ROM-derived content (not in git)
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/ref": true
+  },
+  "search.exclude": {
+    "**/build": true,
+    "**/ref": true
+  }
+}

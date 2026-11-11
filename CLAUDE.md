@@ -50,6 +50,10 @@ P4 (naming, SPEC.md D28-D31): names and comments also enter only through hints (
 
 Graphics symbols enter the `.s` files only through hints (`sym`, `sym16`, `dbsym`, `rec`, `str`, `text`; format in `machine/galaga/SPEC.md` 5a), never by hand-editing generated source while `gen.py` is active (P2). `gen.py` checks each `sym` value against `src/inc/gfx.inc`. Renaming an entry in `gfx/*.txt` requires `make gen` (and updating any `sym` hints that use the old name).
 
+## Editor
+
+`.vscode/` (committed): recommended extensions (`mborik.z80-macroasm` highlighting, `maziac.asm-code-lens` label navigation), `*.s`/`*.inc` mapped to `z80-macroasm`, build tasks for the Makefile targets (cwd `machine/galaga`) with a problem matcher for `?ASxxxx-Error-<c> in line N of FILE` (file searched under `src/shared`).
+
 ## Toolchain notes (ASxxxx V05.40, `/usr/local/bin/asez80`, `/usr/local/bin/aslink`)
 
 - `.include` resolves against the working directory: assemble from the source directory.

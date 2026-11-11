@@ -1,0 +1,215 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "galaga: build + verify (galagao)",
+      "type": "shell",
+      "command": "make",
+      "args": [
+        "SET=galagao"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/machine/galaga"
+      },
+      "problemMatcher": [
+        {
+          "owner": "asez80",
+          "fileLocation": [
+            "search",
+            {
+              "include": [
+                "${workspaceFolder}/machine/galaga/src/shared"
+              ]
+            }
+          ],
+          "pattern": [
+            {
+              "regexp": "^\\?ASxxxx-Error-<(\\w)> in line (\\d+) of (\\S+)$",
+              "code": 1,
+              "line": 2,
+              "file": 3
+            },
+            {
+              "regexp": "^\\s+<\\w> '.*'$"
+            },
+            {
+              "regexp": "^\\s+<\\w> (.*)$",
+              "message": 1
+            }
+          ],
+          "severity": "error"
+        }
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "galaga: build + verify (galaga rev. B)",
+      "type": "shell",
+      "command": "make",
+      "args": [
+        "SET=galaga"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/machine/galaga"
+      },
+      "problemMatcher": [
+        {
+          "owner": "asez80",
+          "fileLocation": [
+            "search",
+            {
+              "include": [
+                "${workspaceFolder}/machine/galaga/src/shared"
+              ]
+            }
+          ],
+          "pattern": [
+            {
+              "regexp": "^\\?ASxxxx-Error-<(\\w)> in line (\\d+) of (\\S+)$",
+              "code": 1,
+              "line": 2,
+              "file": 3
+            },
+            {
+              "regexp": "^\\s+<\\w> '.*'$"
+            },
+            {
+              "regexp": "^\\s+<\\w> (.*)$",
+              "message": 1
+            }
+          ],
+          "severity": "error"
+        }
+      ],
+      "group": "build"
+    },
+    {
+      "label": "galaga: build + verify (both sets)",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "galaga: build + verify (galagao)",
+        "galaga: build + verify (galaga rev. B)"
+      ],
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "galaga: make gen (regenerate src/shared)",
+      "type": "shell",
+      "command": "make",
+      "args": [
+        "gen"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/machine/galaga"
+      },
+      "problemMatcher": [
+        {
+          "owner": "asez80",
+          "fileLocation": [
+            "search",
+            {
+              "include": [
+                "${workspaceFolder}/machine/galaga/src/shared"
+              ]
+            }
+          ],
+          "pattern": [
+            {
+              "regexp": "^\\?ASxxxx-Error-<(\\w)> in line (\\d+) of (\\S+)$",
+              "code": 1,
+              "line": 2,
+              "file": 3
+            },
+            {
+              "regexp": "^\\s+<\\w> '.*'$"
+            },
+            {
+              "regexp": "^\\s+<\\w> (.*)$",
+              "message": 1
+            }
+          ],
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "label": "galaga: mameverify (galagao)",
+      "type": "shell",
+      "command": "make",
+      "args": [
+        "mameverify",
+        "SET=galagao"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/machine/galaga"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "galaga: mameverify (galaga rev. B)",
+      "type": "shell",
+      "command": "make",
+      "args": [
+        "mameverify",
+        "SET=galaga"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/machine/galaga"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "galaga: run in MAME (galagao)",
+      "type": "shell",
+      "command": "make",
+      "args": [
+        "mame",
+        "SET=galagao"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/machine/galaga"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "galaga: coverage",
+      "type": "shell",
+      "command": "make",
+      "args": [
+        "coverage"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/machine/galaga"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "galaga: gfxlint",
+      "type": "shell",
+      "command": "make",
+      "args": [
+        "gfxlint"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/machine/galaga"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "galaga: selftest (decoder)",
+      "type": "shell",
+      "command": "make",
+      "args": [
+        "selftest"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/machine/galaga"
+      },
+      "problemMatcher": []
+    }
+  ]
+}
