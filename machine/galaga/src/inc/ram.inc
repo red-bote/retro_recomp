@@ -50,3 +50,7 @@ SND_STREAM_HDR  = 0x9A88        ; 3-byte stream header copy
 STACK_CPU0      = 0x90A0        ; CPU0 main (0x02D3)
 STACK_CPU1      = 0x9100        ; below MOT_RECS
 STACK_CPU2      = 0x9B00        ; below SPR_CTRL_BUF
+
+;; CPU2 reset handshake (cpu2_init); shares the address with MOT_RECS+1 (boot only)
+CPU2_ROM_STATUS = 0x9101        ; CPU2 writes 0xFF (ROM sum ok) or 0x11; CPU0 clears
+SND_RESET       = 0x9AB8        ; nonzero: sound_reset

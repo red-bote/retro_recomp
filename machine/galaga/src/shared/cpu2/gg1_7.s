@@ -13,7 +13,7 @@
 
 RESET:
 	ld	sp,#STACK_CPU2		; 0000
-	jp	l_0073			; 0003
+	jp	cpu2_init		; 0003
 	.db	0xff,0xff		; 0006  ?
 l_0008:
 	add	a,a			; 0008
@@ -48,6 +48,7 @@ l_0018:
 	.else					; galagao
 	.db	0xff			; 0065  ?
 	.endif
+;; NMI: pulse the NMI enable latch, run sound_update.
 NMI:
 	ld	a,#0x01			; 0066
 	ld	(LATCH_NMION),a		; 0068
@@ -57,7 +58,7 @@ NMI:
 	.endif
 	xor	a			; 006b
 	ld	(LATCH_NMION),a		; 006c
-	call	l_00a9			; 006f
+	call	sound_update		; 006f
 	.if	REVB				; galaga
 	xor	a			; 007f
 	ld	(0x9a8c),a		; 0080
@@ -65,10 +66,12 @@ NMI:
 	.else					; galagao
 	.endif
 	ret				; 0072
-l_0073:
+;; cpu2_init: wait for (CPU2_ROM_STATUS) == 0, sum ROM 0x0000-0x0FFF, report 0xFF (sum ok) or 0x11,
+;; wait for CPU0 to clear it, clear sound RAM 0x9A00-0x9AFF, then idle (sound runs in NMI).
+cpu2_init:
 	ld	a,#0x01			; 0073
 	ld	(LATCH_NMION),a		; 0075
-	ld	de,#0x9101		; 0078
+	ld	de,#CPU2_ROM_STATUS	; 0078
 l_007b:
 	ld	a,(de)			; 007b
 	and	a			; 007c
@@ -102,12 +105,14 @@ l_0092:
 	ld	de,#0x9a01		; 009f
 	ld	bc,#0x00ff		; 00a2
 	ldir				; 00a5
-l_00a7:
-	jr	l_00a7			; 00a7
-l_00a9:
-	ld	a,(0x9ab8)		; 00a9
+idle:
+	jr	idle			; 00a7
+;; sound_update: per NMI; SND_RESET != 0 -> sound_reset; frequency sweep (sweep_a/b),
+;; then trigger checks dispatching to sound_play_a..d.
+sound_update:
+	ld	a,(SND_RESET)		; 00a9
 	and	a			; 00ac
-	jp	nz,l_067a		; 00ad
+	jp	nz,sound_reset		; 00ad
 	ld	hl,#0x9a60		; 00b0
 	ld	(hl),#0x00		; 00b3
 	ld	de,#0x9a61		; 00b5
@@ -194,13 +199,13 @@ l_0148:
 	jr	z,l_015c		; 0151
 	xor	a			; 0153
 	ld	(0x9ab3),a		; 0154
-	call	l_03f4			; 0157
+	call	sound_play_b		; 0157
 	jr	l_0165			; 015a
 l_015c:
 	ld	a,(0x9ad3)		; 015c
 	and	a			; 015f
 	jr	z,l_0165		; 0160
-	call	l_044a			; 0162
+	call	sound_play_c		; 0162
 l_0165:
 	ld	hl,#SND_INDEX		; 0165
 	ld	(hl),#0x0f		; 0168
@@ -209,13 +214,13 @@ l_0165:
 	jr	z,l_0179		; 016e
 	xor	a			; 0170
 	ld	(0x9aaf),a		; 0171
-	call	l_03f4			; 0174
+	call	sound_play_b		; 0174
 	jr	l_0182			; 0177
 l_0179:
 	ld	a,(0x9acf)		; 0179
 	and	a			; 017c
 	jr	z,l_0182		; 017d
-	call	l_044a			; 017f
+	call	sound_play_c		; 017f
 l_0182:
 	ld	hl,#SND_INDEX		; 0182
 	ld	(hl),#0x03		; 0185
@@ -224,13 +229,13 @@ l_0182:
 	jr	z,l_0196		; 018b
 	xor	a			; 018d
 	ld	(0x9aa3),a		; 018e
-	call	l_03f4			; 0191
+	call	sound_play_b		; 0191
 	jr	l_019f			; 0194
 l_0196:
 	ld	a,(0x9ac3)		; 0196
 	and	a			; 0199
 	jr	z,l_019f		; 019a
-	call	l_044a			; 019c
+	call	sound_play_c		; 019c
 l_019f:
 	ld	hl,#SND_INDEX		; 019f
 	ld	(hl),#0x02		; 01a2
@@ -239,13 +244,13 @@ l_019f:
 	jr	z,l_01b3		; 01a8
 	xor	a			; 01aa
 	ld	(0x9aa2),a		; 01ab
-	call	l_03f4			; 01ae
+	call	sound_play_b		; 01ae
 	jr	l_01bc			; 01b1
 l_01b3:
 	ld	a,(0x9ac2)		; 01b3
 	and	a			; 01b6
 	jr	z,l_01bc		; 01b7
-	call	l_044a			; 01b9
+	call	sound_play_c		; 01b9
 l_01bc:
 	ld	hl,#SND_INDEX		; 01bc
 	ld	(hl),#0x04		; 01bf
@@ -254,13 +259,13 @@ l_01bc:
 	jr	z,l_01d0		; 01c5
 	xor	a			; 01c7
 	ld	(0x9aa4),a		; 01c8
-	call	l_03f4			; 01cb
+	call	sound_play_b		; 01cb
 	jr	l_01d9			; 01ce
 l_01d0:
 	ld	a,(0x9ac4)		; 01d0
 	and	a			; 01d3
 	jr	z,l_01d9		; 01d4
-	call	l_044a			; 01d6
+	call	sound_play_c		; 01d6
 l_01d9:
 	ld	hl,#SND_INDEX		; 01d9
 	ld	(hl),#0x01		; 01dc
@@ -269,27 +274,27 @@ l_01d9:
 	jr	z,l_01ed		; 01e2
 	xor	a			; 01e4
 	ld	(0x9aa1),a		; 01e5
-	call	l_03f4			; 01e8
+	call	sound_play_b		; 01e8
 	jr	l_01f6			; 01eb
 l_01ed:
 	ld	a,(0x9ac1)		; 01ed
 	and	a			; 01f0
 	jr	z,l_01f6		; 01f1
-	call	l_044a			; 01f3
+	call	sound_play_c		; 01f3
 l_01f6:
 	ld	a,(0x9ab2)		; 01f6
 	and	a			; 01f9
 	jr	z,l_0204		; 01fa
 	ld	hl,#SND_INDEX		; 01fc
 	ld	(hl),#0x12		; 01ff
-	call	l_04a2			; 0201
+	call	sound_play_d		; 0201
 l_0204:
 	ld	a,(0x9aa5)		; 0204
 	and	a			; 0207
 	jr	z,l_0236		; 0208
 	ld	hl,#SND_INDEX		; 020a
 	ld	(hl),#0x05		; 020d
-	call	l_0375			; 020f
+	call	sound_play_a		; 020f
 	ld	hl,#0x9a7e		; 0212
 	inc	(hl)			; 0215
 	ld	a,(0x9a7e)		; 0216
@@ -317,7 +322,7 @@ l_0239:
 	jr	z,l_0263		; 023d
 	ld	hl,#SND_INDEX		; 023f
 	ld	(hl),#0x06		; 0242
-	call	l_0375			; 0244
+	call	sound_play_a		; 0244
 	ld	hl,#0x9a7f		; 0247
 	inc	(hl)			; 024a
 	ld	a,(hl)			; 024b
@@ -344,7 +349,7 @@ l_0266:
 	jr	z,l_0276		; 026a
 	ld	hl,#SND_INDEX		; 026c
 	ld	(hl),#0x09		; 026f
-	call	l_0375			; 0271
+	call	sound_play_a		; 0271
 	jr	l_0279			; 0274
 l_0276:
 	ld	(0x9ac9),a		; 0276
@@ -354,7 +359,7 @@ l_0279:
 	jr	z,l_0287		; 027d
 	ld	hl,#SND_INDEX		; 027f
 	ld	(hl),#0x07		; 0282
-	call	l_04a2			; 0284
+	call	sound_play_d		; 0284
 	.if	REVB				; galaga
 	jp	l_032d			; 0299
 	.else					; galagao
@@ -365,7 +370,7 @@ l_0287:
 	jr	z,l_0297		; 028b
 	ld	hl,#SND_INDEX		; 028d
 	ld	(hl),#0x11		; 0290
-	call	l_0375			; 0292
+	call	sound_play_a		; 0292
 	jr	l_029a			; 0295
 l_0297:
 	ld	(0x9ad1),a		; 0297
@@ -375,7 +380,7 @@ l_029a:
 	jr	z,l_02a8		; 029e
 	ld	hl,#SND_INDEX		; 02a0
 	ld	(hl),#0x0d		; 02a3
-	call	l_04a2			; 02a5
+	call	sound_play_d		; 02a5
 l_02a8:
 	ld	a,(0x9aae)		; 02a8
 	and	a			; 02ab
@@ -386,7 +391,7 @@ l_02a8:
 	.endif
 	ld	hl,#SND_INDEX		; 02ae
 	ld	(hl),#0x0e		; 02b1
-	call	l_04a2			; 02b3
+	call	sound_play_d		; 02b3
 	.if	REVB				; galaga
 	.else					; galagao
 l_02b6:
@@ -404,35 +409,35 @@ l_02c6:
 	jr	z,l_02d4		; 02ca
 	ld	hl,#SND_INDEX		; 02cc
 	ld	(hl),#0x14		; 02cf
-	call	l_04a2			; 02d1
+	call	sound_play_d		; 02d1
 l_02d4:
 	ld	a,(0x9ab5)		; 02d4
 	and	a			; 02d7
 	jr	z,l_02e2		; 02d8
 	ld	hl,#SND_INDEX		; 02da
 	ld	(hl),#0x15		; 02dd
-	call	l_04a2			; 02df
+	call	sound_play_d		; 02df
 l_02e2:
 	ld	a,(0x9aaa)		; 02e2
 	and	a			; 02e5
 	jr	z,l_02f0		; 02e6
 	ld	hl,#SND_INDEX		; 02e8
 	ld	(hl),#0x0a		; 02eb
-	call	l_04a2			; 02ed
+	call	sound_play_d		; 02ed
 l_02f0:
 	ld	a,(0x9aab)		; 02f0
 	and	a			; 02f3
 	jr	z,l_02fe		; 02f4
 	ld	hl,#SND_INDEX		; 02f6
 	ld	(hl),#0x0b		; 02f9
-	call	l_04a2			; 02fb
+	call	sound_play_d		; 02fb
 l_02fe:
 	ld	a,(0x9ab0)		; 02fe
 	and	a			; 0301
 	jr	z,l_030e		; 0302
 	ld	hl,#SND_INDEX		; 0304
 	ld	(hl),#0x10		; 0307
-	call	l_0375			; 0309
+	call	sound_play_a		; 0309
 	jr	l_0311			; 030c
 l_030e:
 	ld	(0x9ad0),a		; 030e
@@ -442,21 +447,21 @@ l_0311:
 	jr	z,l_031f		; 0315
 	ld	hl,#SND_INDEX		; 0317
 	ld	(hl),#0x0c		; 031a
-	call	l_04a2			; 031c
+	call	sound_play_d		; 031c
 l_031f:
 	ld	a,(0x9ab6)		; 031f
 	and	a			; 0322
 	jr	z,l_032d		; 0323
 	ld	hl,#SND_INDEX		; 0325
 	ld	(hl),#0x16		; 0328
-	call	l_04a2			; 032a
+	call	sound_play_d		; 032a
 l_032d:
 	ld	a,(0x9aa8)		; 032d
 	and	a			; 0330
 	jr	z,l_033b		; 0331
 	ld	hl,#SND_INDEX		; 0333
 	ld	(hl),#0x08		; 0336
-	call	l_04a2			; 0338
+	call	sound_play_d		; 0338
 l_033b:
 	jr	l_0357			; 033b
 l_033d:
@@ -482,7 +487,9 @@ l_0357:
 	ld	a,(0x9a72)		; 036e
 	ld	(0x680f),a		; 0371
 	ret				; 0374
-l_0375:
+;; sound_play_a..d: copy sound_table[SND_INDEX] to SND_ENTRY (sound 0x0E: voice from 0x9A4C/0x9A4D),
+;; then run the sound's streams. sound_play_b also counts plays at 0x9AC0+index.
+sound_play_a:
 	ld	hl,#SND_INDEX		; 0375
 	ld	a,(hl)			; 0378
 	add	a,a			; 0379
@@ -536,7 +543,7 @@ l_03a6:
 	xor	a			; 03cb
 	rst	0x18			; 03cc
 l_03cd:
-	call	l_0550			; 03cd
+	call	stream_step		; 03cd
 	ld	hl,#0x9a76		; 03d0
 	dec	(hl)			; 03d3
 	jr	z,l_03e0		; 03d4
@@ -557,7 +564,7 @@ l_03e0:
 	ld	l,a			; 03f0
 	ld	(hl),#0x00		; 03f1
 	ret				; 03f3
-l_03f4:
+sound_play_b:
 	ld	hl,#0x9ac0		; 03f4
 	ld	a,(SND_INDEX)		; 03f7
 	add	a,l			; 03fa
@@ -608,7 +615,7 @@ l_042e:
 	xor	a			; 0446
 	rst	0x18			; 0447
 	jr	l_047b			; 0448
-l_044a:
+sound_play_c:
 	ld	hl,#SND_INDEX		; 044a
 	ld	a,(hl)			; 044d
 	add	a,a			; 044e
@@ -637,7 +644,7 @@ l_0476:
 l_0478:
 	ld	(0x9a76),a		; 0478
 l_047b:
-	call	l_0550			; 047b
+	call	stream_step		; 047b
 	ld	hl,#0x9a76		; 047e
 	dec	(hl)			; 0481
 	jr	z,l_048e		; 0482
@@ -658,7 +665,7 @@ l_048e:
 	ld	l,a			; 049e
 	ld	(hl),#0x00		; 049f
 	ret				; 04a1
-l_04a2:
+sound_play_d:
 	ld	hl,#SND_INDEX		; 04a2
 	ld	a,(hl)			; 04a5
 	add	a,a			; 04a6
@@ -712,7 +719,7 @@ l_04d3:
 	xor	a			; 04f8
 	rst	0x18			; 04f9
 l_04fa:
-	call	l_0550			; 04fa
+	call	stream_step		; 04fa
 	ld	hl,#0x9a76		; 04fd
 	dec	(hl)			; 0500
 	jr	z,l_050d		; 0501
@@ -792,7 +799,9 @@ l_0563_b:
 	ret				; 0580
 	.else					; galagao
 	.endif
-l_0550:
+;; stream_step: advance the current stream (stream_table[SND_ENTRY]) and set the voice frequency
+;; from note_freq >> shift, scaled duration from sound_tempo.
+stream_step:
 	ld	hl,#0x9a00		; 0550
 	ld	a,(SND_ENTRY)		; 0553
 	add	a,l			; 0556
@@ -823,7 +832,7 @@ l_0550:
 	ld	(SND_NOTE_PTR),hl	; 0578
 	ld	a,(hl)			; 057b
 	inc	a			; 057c
-	jp	z,l_068b		; 057d
+	jp	z,voice_off		; 057d
 	ld	de,#note_freq		; 0580
 	ld	hl,(SND_NOTE_PTR)	; 0583
 	ld	a,(hl)			; 0586
@@ -985,7 +994,8 @@ l_0653:
 	ld	l,a			; 0676
 	ld	(hl),#0x00		; 0677
 	ret				; 0679
-l_067a:
+;; sound_reset: clear sound RAM 0x9A00-0x9AFF, reset SP to STACK_CPU2.
+sound_reset:
 	ld	hl,#0x9a00		; 067a
 	ld	(hl),#0x00		; 067d
 	ld	de,#0x9a01		; 067f
@@ -993,7 +1003,8 @@ l_067a:
 	ldir				; 0685
 	ld	sp,#STACK_CPU2		; 0687
 	ret				; 068a
-l_068b:
+;; voice_off: zero the volume of voice (0x9A77), set 0x9A78 = 1.
+voice_off:
 	ld	a,(0x9a77)		; 068b
 	and	a			; 068e
 	jr	z,l_069e		; 068f

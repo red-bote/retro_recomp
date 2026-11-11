@@ -852,7 +852,7 @@ l_357f:
 	ld	(0x9102),a		; 358c
 	jp	l_3535			; 358f
 l_3592:
-	ld	a,(0x9101)		; 3592
+	ld	a,(CPU2_ROM_STATUS)	; 3592
 	ld	(WATCHDOG),a		; 3595
 	and	a			; 3598
 	jr	z,l_3592		; 3599
