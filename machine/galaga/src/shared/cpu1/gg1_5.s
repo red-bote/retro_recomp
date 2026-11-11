@@ -711,7 +711,8 @@ l_05e7:
 	dec	a			; 05ea
 	jr	z,l_05e7		; 05eb
 	ret				; 05ed
-;; task_05: CPU1 task 5; returns while (0x9014) == 0.
+;; task_05: CPU1 task 5; runs while move_fighter is enabled; sets the fighter 2x2 flags (0x0c) and
+;; FIGHTER_LOST = 1 (0x0668-0x067d).
 task_05:
 	ld	a,(TASKEN_MOVE_FIGHTER)	; 05ee
 	and	a			; 05f1
@@ -790,7 +791,7 @@ l_064f:
 	and	a			; 067a
 	ret	nz			; 067b
 	inc	a			; 067c
-	ld	(0x9213),a		; 067d
+	ld	(FIGHTER_LOST),a	; 067d
 	ret				; 0680
 l_0681:
 	xor	a			; 0681

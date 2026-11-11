@@ -340,8 +340,8 @@ comment 0x17b2 task_02: when (0x9201) == 1, dispatch by (0x9203) through table 0
 comment 0x1700 CPU0 task 3.
 label 0x1a80 task_04
 comment 0x1a80 task_04 (CPU0 task 4).
-label 0x0857 task_05
-comment 0x0857 task_05: load difficulty-dependent values from diff_tab_* by DIFF_PARAMS (0x0865-0x08a6).
+label 0x0857 difficulty_update
+comment 0x0857 difficulty_update: CPU0 task 5; load difficulty-dependent values from diff_tab_* by DIFF_PARAMS (0x0865-0x08a6).
 label 0x2916 wave_entry
 comment 0x2916 wave_entry: CPU0 task 8; enemy entry stream at WAVE_PTR. 0x7F: end (0x2a29). 0x7E: wave break,
 comment 0x2916 advance when conditions allow, WAVE_NUM += 1. Else [script index (bit 7: no 8-frame pacing)][slot]:
@@ -351,8 +351,9 @@ comment 0x1de6 formation_breathe: CPU0 task 9; every 4th frame step 0x920f betwe
 comment 0x1de6 copies a 16-byte block from 0x1e64 to 0x9920 and adjusts the position arrays 0x9800/0x9900.
 label 0x2a90 task_10
 comment 0x2a90 task_10 (CPU0 task 10).
-label 0x1db3 task_11
-comment 0x1db3 task_11: for list entries 0x9200+2n with bit 7 set: clear it, set OBJ_STATE 4/0x40 and code 0x0a.
+label 0x1db3 start_explosions
+comment 0x1db3 start_explosions: CPU0 task 11; for each slot with HIT_FLAGS bit 7 set: clear it, OBJ_STATE =
+comment 0x1db3 OBJST_EXPLODE with counter 0x40, code 0x0a.
 label 0x23dd object_states
 comment 0x23dd object_states: CPU0 task 12; 32 slots per frame (half by frame bit 1): OBJ_STATE bit 7 set = inactive,
 comment 0x23dd else dispatch state through obj_state_tab (1 = in formation, 7 = entering).
@@ -360,8 +361,9 @@ label 0x1d32 task_14
 comment 0x1d32 task_14 (CPU0 task 14).
 label 0x0935 blink_player_up
 comment 0x0935 blink_player_up: CPU0 task 15; draw "1UP"/"2UP" or blanks by frame counter bit (0x0944-0x096d).
-label 0x1b65 task_16
-comment 0x1b65 task_16: take queued entries at 0x92ca and start their motion (start_motion_alt).
+label 0x1b65 launch_queued_attacks
+comment 0x1b65 launch_queued_attacks: CPU0 task 16; start the motion of queued entries (4 x 3 bytes at 0x92ca)
+comment 0x1b65 with start_motion_alt; gated while the capture sequence runs (TASKEN_29).
 label 0x19b2 fighter_captured
 comment 0x19b2 fighter_captured: CPU0 task 17; when (0x928e) != 0 print MSG_FIGHTER_CAPTURED; capture sequence timer 0x92ad.
 label 0x1d76 task_18
@@ -377,8 +379,9 @@ comment 0x2222 block of color RAM at BEAM_COL (tractor beam animation).
 label 0x21cb beam_start
 comment 0x21cb beam_start: CPU0 task 25; when the boss at BEAM_BOSS_SLOT is in state 9 and stopped near the
 comment 0x21cb center column: clear BEAM_STATE, enable beam_colors (TASKEN_BEAM_COLORS), disable itself.
-label 0x20f2 task_28
-comment 0x20f2 task_28 (CPU0 task 28).
+label 0x20f2 pull_fighter
+comment 0x20f2 pull_fighter: CPU0 task 28; move the fighter (slot 0x62) toward the BEAM_BOSS_SLOT column and
+comment 0x20f2 vertically toward 0x7a / 0x80 (capture sequence with fighter_captured, task_29).
 label 0x2000 task_29
 comment 0x2000 task_29: CPU0 task 29; tractor beam sequence by BEAM_STATE: moves the object at BEAM_BOSS_SLOT
 comment 0x2000 toward position 0x80 and toggles its flip bit; disables move_fighter and check_fire
@@ -527,9 +530,9 @@ label 0x2590 obj_entering
 label 0x243c obj_big_explode
 label 0x2422 obj_to_formation
 label 0x080b round_check
-comment 0x080b round_check: round over when wave_entry is done and ENEMIES_LEFT == 0, or when (0x9213) != 0.
+comment 0x080b round_check: round over when wave_entry is done and ENEMIES_LEFT == 0, or when FIGHTER_LOST != 0.
 label 0x049e round_end
-comment 0x049e round_end: ENEMIES_LEFT or (0x9213) nonzero -> lose_life, else next_stage (stage cleared).
+comment 0x049e round_end: ENEMIES_LEFT or FIGHTER_LOST nonzero -> lose_life, else next_stage (stage cleared).
 comment 0x2416 obj_next: state 0 / loop tail: next slot (stride 4 bytes; other half on alternate frames).
 comment 0x2488 obj_formation: state 1; wing flap (code bit 0 from 0x92a2), position from the formation arrays.
 comment 0x245f obj_turn_upright: state 2; step the rotation frame toward 6 (upright), then OBJST_FORMATION.

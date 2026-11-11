@@ -14,7 +14,7 @@
 	.globl	l_104e
 	.globl	l_1061
 	.globl	task_29
-	.globl	task_28
+	.globl	pull_fighter
 	.globl	beam_start
 	.globl	beam_colors
 	.globl	object_states
@@ -182,8 +182,9 @@ l_20d1:
 	ld	a,#0x02			; 20ec
 	ld	(BEAM_STATE),a		; 20ee
 	ret				; 20f1
-;; task_28 (CPU0 task 28).
-task_28:
+;; pull_fighter: CPU0 task 28; move the fighter (slot 0x62) toward the BEAM_BOSS_SLOT column and
+;; vertically toward 0x7a / 0x80 (capture sequence with fighter_captured, task_29).
+pull_fighter:
 	ld	hl,#0x9b62		; 20f2
 	call	l_2188			; 20f5
 	bit	0,b			; 20f8
@@ -280,7 +281,7 @@ l_217d:
 	ret	nz			; 217e
 l_217f:
 	xor	a			; 217f
-	ld	(TASKEN_28),a		; 2180
+	ld	(TASKEN_PULL),a		; 2180
 	inc	a			; 2183
 	ld	(TASKEN_C1_05),a	; 2184
 	ret				; 2187
@@ -574,7 +575,7 @@ l_2352:
 	jr	z,l_236d		; 2360
 	ld	a,(TASKEN_MOVE_FIGHTER)	; 2362
 	ld	c,a			; 2365
-	ld	a,(0x9213)		; 2366
+	ld	a,(FIGHTER_LOST)	; 2366
 	xor	#0x01			; 2369
 	and	c			; 236b
 	ret	z			; 236c
@@ -583,9 +584,9 @@ l_236d:
 	ld	(TASKEN_MOVE_FIGHTER),a	; 236e
 	ld	(0x9aa5),a		; 2371
 	ld	(TASKEN_C1_05),a	; 2374
-	ld	(0x9213),a		; 2377
+	ld	(FIGHTER_LOST),a	; 2377
 	inc	a			; 237a
-	ld	(TASKEN_28),a		; 237b
+	ld	(TASKEN_PULL),a		; 237b
 	ld	(0x9aa6),a		; 237e
 	ld	(0x99ba),a		; 2381
 	ld	a,#0x0a			; 2384
@@ -1441,7 +1442,7 @@ l_2a29:
 	ld	(TASKEN_WAVE_ENTRY),a	; 2a2e
 	inc	a			; 2a31
 	ld	(TASKEN_PICK_ATTACK),a	; 2a32
-	ld	(TASKEN_16),a		; 2a35
+	ld	(TASKEN_LAUNCH),a	; 2a35
 	ld	(0x9824),a		; 2a38
 	ret				; 2a3b
 motion_start_tab:

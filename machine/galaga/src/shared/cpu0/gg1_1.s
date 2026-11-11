@@ -38,17 +38,17 @@
 	.globl	task_02
 	.globl	fighter_captured
 	.globl	pick_attacker
-	.globl	task_16
+	.globl	launch_queued_attacks
 	.globl	task_14
 	.globl	task_18
-	.globl	task_11
+	.globl	start_explosions
 	.globl	dec_timers
 	.globl	formation_breathe
 	.globl	move_enemy_shots
 	.globl	check_fire
 	.globl	move_fighter
 	.globl	task_29
-	.globl	task_28
+	.globl	pull_fighter
 	.globl	beam_start
 	.globl	beam_colors
 	.globl	object_states
@@ -164,18 +164,18 @@ task_table:
 	.dw	task_02			; 009a
 	.dw	demo_step		; 009c
 	.dw	pick_attacker		; 009e
-	.dw	task_05			; 00a0
+	.dw	difficulty_update	; 00a0
 	.dw	task_null		; 00a2
 	.dw	task_null		; 00a4
 	.dw	wave_entry		; 00a6
 	.dw	formation_breathe	; 00a8
 	.dw	formation_sway		; 00aa
-	.dw	task_11			; 00ac
+	.dw	start_explosions	; 00ac
 	.dw	object_states		; 00ae
 	.dw	move_enemy_shots	; 00b0
 	.dw	task_14			; 00b2
 	.dw	blink_player_up		; 00b4
-	.dw	task_16			; 00b6
+	.dw	launch_queued_attacks	; 00b6
 	.dw	fighter_captured	; 00b8
 	.dw	task_18			; 00ba
 	.dw	task_null		; 00bc
@@ -187,7 +187,7 @@ task_table:
 	.dw	beam_start		; 00c8
 	.dw	task_null		; 00ca
 	.dw	task_null		; 00cc
-	.dw	task_28			; 00ce
+	.dw	pull_fighter		; 00ce
 	.dw	task_29			; 00d0
 	.dw	task_null		; 00d2
 	.dw	coin_credit_task	; 00d4
@@ -287,14 +287,14 @@ l_01c5:
 	call	l_12c3			; 01d6
 	xor	a			; 01d9
 	ld	b,#0x30			; 01da
-	ld	hl,#0x9200		; 01dc
+	ld	hl,#HIT_FLAGS		; 01dc
 l_01df:
 	ld	(hl),a			; 01df
 	inc	l			; 01e0
 	inc	l			; 01e1
 	djnz	l_01df			; 01e2
 	ld	(TASKEN_BREATHE),a	; 01e4
-	ld	(TASKEN_16),a		; 01e7
+	ld	(TASKEN_LAUNCH),a	; 01e7
 	ld	(TASKEN_PICK_ATTACK),a	; 01ea
 	ld	(0x9288),a		; 01ed
 	ld	(0x982c),a		; 01f0
@@ -307,7 +307,7 @@ l_01df:
 	ld	(0x982d),a		; 0203
 	ld	(0x986d),a		; 0206
 	ld	(BEAM_BOSS_SLOT),a	; 0209
-	ld	(TASKEN_11),a		; 020c
+	ld	(TASKEN_EXPLODE),a	; 020c
 	ld	(TASKEN_WAVE_ENTRY),a	; 020f
 	ld	(TASKEN_SWAY),a		; 0212
 	call	l_2c00			; 0215
@@ -500,7 +500,7 @@ l_035a:
 	ld	(SCREEN_FLIPPED),a	; 035e
 	ld	(TASKEN_18),a		; 0361
 	ld	b,#0x80			; 0364
-	ld	hl,#0x9200		; 0366
+	ld	hl,#HIT_FLAGS		; 0366
 	rst	0x18			; 0369
 	ld	a,#0x06			; 036a
 	ld	(0x99be),a		; 036c
@@ -657,7 +657,7 @@ l_0486:
 d_0495:
 	.db	CHR_0,CHR_0,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE	; 0495
 	.db	CHR_SPACE		; 049d
-;; round_end: ENEMIES_LEFT or (0x9213) nonzero -> lose_life, else next_stage (stage cleared).
+;; round_end: ENEMIES_LEFT or FIGHTER_LOST nonzero -> lose_life, else next_stage (stage cleared).
 round_end:
 	pop	hl			; 049e
 	ld	hl,#0x92af		; 049f
@@ -667,7 +667,7 @@ l_04a4:
 	and	a			; 04a7
 	jr	z,l_04c1		; 04a8
 	xor	a			; 04aa
-	ld	(0x9213),a		; 04ab
+	ld	(FIGHTER_LOST),a	; 04ab
 	inc	a			; 04ae
 	ld	(TASKEN_C1_05),a	; 04af
 	ld	a,(ENEMIES_LEFT)	; 04b2
@@ -686,7 +686,7 @@ l_04c1:
 	ld	a,(ENEMIES_LEFT)	; 04c8
 	ld	(0x9843),a		; 04cb
 	ld	c,a			; 04ce
-	ld	a,(0x9213)		; 04cf
+	ld	a,(FIGHTER_LOST)	; 04cf
 	or	c			; 04d2
 	jr	nz,lose_life		; 04d3
 	ld	a,(STAGE_PHASE)		; 04d5
@@ -775,7 +775,7 @@ l_0562:
 	ld	a,(OTHER_LIVES)		; 056c
 	inc	a			; 056f
 	jp	z,l_06de		; 0570
-	ld	a,(0x9213)		; 0573
+	ld	a,(FIGHTER_LOST)	; 0573
 	dec	a			; 0576
 	jr	nz,l_058e		; 0577
 l_0579:
@@ -785,7 +785,7 @@ l_0579:
 	ld	a,(OTHER_LIVES)		; 0580
 	inc	a			; 0583
 	jp	z,show_player_msg	; 0584
-	ld	a,(0x9213)		; 0587
+	ld	a,(FIGHTER_LOST)	; 0587
 	dec	a			; 058a
 	jp	nz,show_player_msg	; 058b
 l_058e:
@@ -1169,7 +1169,7 @@ l_07f8:
 score_digit_tab:
 	.db	0x10,0x00,0x00,0x00,0x00,0x00,0x00,0x00	; 07fb
 	.db	0x50,0x08,0x08,0x08,0x05,0x08,0x15,0x00	; 0803
-;; round_check: round over when wave_entry is done and ENEMIES_LEFT == 0, or when (0x9213) != 0.
+;; round_check: round over when wave_entry is done and ENEMIES_LEFT == 0, or when FIGHTER_LOST != 0.
 round_check:
 	ld	a,(TASKEN_WAVE_ENTRY)	; 080b
 	ld	b,a			; 080e
@@ -1179,7 +1179,7 @@ round_check:
 	ld	(SND_TRIG),a		; 0815
 	jp	round_end		; 0818
 l_081b:
-	ld	a,(0x9213)		; 081b
+	ld	a,(FIGHTER_LOST)	; 081b
 	and	a			; 081e
 	ret	z			; 081f
 	xor	a			; 0820
@@ -1213,8 +1213,8 @@ l_0850:
 	dec	a			; 0853
 	jr	z,l_0850		; 0854
 	ret				; 0856
-;; task_05: load difficulty-dependent values from diff_tab_* by DIFF_PARAMS (0x0865-0x08a6).
-task_05:
+;; difficulty_update: CPU0 task 5; load difficulty-dependent values from diff_tab_* by DIFF_PARAMS (0x0865-0x08a6).
+difficulty_update:
 	ld	a,(0x92ae)		; 0857
 	ld	b,a			; 085a
 	cp	#0x3c			; 085b

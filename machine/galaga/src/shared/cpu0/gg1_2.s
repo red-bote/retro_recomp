@@ -37,10 +37,10 @@
 	.globl	task_02
 	.globl	fighter_captured
 	.globl	pick_attacker
-	.globl	task_16
+	.globl	launch_queued_attacks
 	.globl	task_14
 	.globl	task_18
-	.globl	task_11
+	.globl	start_explosions
 	.globl	dec_timers
 	.globl	formation_breathe
 	.globl	move_enemy_shots
@@ -680,7 +680,7 @@ l_135a:
 	dec	l			; 1361
 	xor	a			; 1362
 	ld	(hl),a			; 1363
-	ld	(0x9213),a		; 1364
+	ld	(FIGHTER_LOST),a	; 1364
 	inc	a			; 1367
 	ld	(0x99b9),a		; 1368
 	ret				; 136b
@@ -1256,7 +1256,7 @@ attract_07:
 	cp	#0x1f			; 17fa
 	ret	nz			; 17fc
 	ld	a,#0x01			; 17fd
-	ld	(TASKEN_05),a		; 17ff
+	ld	(TASKEN_DIFFIC),a	; 17ff
 	ld	c,#MSG_GAME_OVER	; 1802
 	rst	0x30			; 1804
 	jp	attract_next		; 1805
@@ -1296,7 +1296,7 @@ attract_reset:
 	rst	0x28			; 1840
 	call	init_tasks		; 1841
 	xor	a			; 1844
-	ld	(TASKEN_16),a		; 1845
+	ld	(TASKEN_LAUNCH),a	; 1845
 	ld	(0x920b),a		; 1848
 	inc	a			; 184b
 	ld	(TASKEN_ATTRACT),a	; 184c
@@ -1383,7 +1383,7 @@ l_18db:
 	djnz	l_18db			; 18de
 	xor	a			; 18e0
 	ld	(LIVES),a		; 18e1
-	ld	(TASKEN_05),a		; 18e4
+	ld	(TASKEN_DIFFIC),a	; 18e4
 	call	l_133a			; 18e7
 	ld	hl,#0xff0d		; 18ea
 	ld	(0x92c5),hl		; 18ed
@@ -1400,8 +1400,8 @@ l_18db:
 	ld	(0x920b),a		; 1909
 	inc	a			; 190c
 	ld	(0x982b),a		; 190d
-	ld	(TASKEN_16),a		; 1910
-	ld	(TASKEN_11),a		; 1913
+	ld	(TASKEN_LAUNCH),a	; 1910
+	ld	(TASKEN_EXPLODE),a	; 1913
 	ld	(TASKEN_DEMO),a		; 1916
 	ld	a,(0x6803)		; 1919
 	rrca				; 191c
@@ -1640,7 +1640,7 @@ l_1a6a:
 	ld	(BEAM_BOSS_SLOT),a	; 1a75
 	ld	(0x99b9),a		; 1a78
 	inc	a			; 1a7b
-	ld	(0x9213),a		; 1a7c
+	ld	(FIGHTER_LOST),a	; 1a7c
 	ret				; 1a7f
 ;; task_04 (CPU0 task 4).
 ;; pick_attacker: CPU0 task 4; while (0x92a7) < (0x99ca) and (0x9841) == 0: find an object in
@@ -1792,8 +1792,9 @@ d_1b5f:
 	.dw	0x04ea			; 1b5f
 	.dw	0x0473			; 1b61
 	.dw	0x04ab			; 1b63
-;; task_16: take queued entries at 0x92ca and start their motion (start_motion_alt).
-task_16:
+;; launch_queued_attacks: CPU0 task 16; start the motion of queued entries (4 x 3 bytes at 0x92ca)
+;; with start_motion_alt; gated while the capture sequence runs (TASKEN_29).
+launch_queued_attacks:
 	ld	a,(0x920b)		; 1b65
 	and	a			; 1b68
 	jr	z,l_1b75		; 1b69
@@ -2228,9 +2229,10 @@ l_1da8:
 	ld	(hl),a			; 1dae
 	ld	a,#0x07			; 1daf
 	jr	l_1da4			; 1db1
-;; task_11: for list entries 0x9200+2n with bit 7 set: clear it, set OBJ_STATE 4/0x40 and code 0x0a.
-task_11:
-	ld	hl,#0x9200		; 1db3
+;; start_explosions: CPU0 task 11; for each slot with HIT_FLAGS bit 7 set: clear it, OBJ_STATE =
+;; OBJST_EXPLODE with counter 0x40, code 0x0a.
+start_explosions:
+	ld	hl,#HIT_FLAGS		; 1db3
 	ld	b,#0x30			; 1db6
 l_1db8:
 	bit	7,(hl)			; 1db8
