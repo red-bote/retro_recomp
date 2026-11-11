@@ -6,6 +6,7 @@
 	.z80
 	.include	"../../inc/hw.inc"
 	.include	"../../inc/ram.inc"
+	.include	"../../inc/msg.inc"
 	.include	"../../inc/gfx.inc"
 
 	.globl	RESET
@@ -435,7 +436,7 @@ l_32ed:
 	cp	#0xa0			; 32f0
 	jr	z,l_32fb		; 32f2
 	ld	b,a			; 32f4
-	ld	a,(0x99b8)		; 32f5
+	ld	a,(CREDITS)		; 32f5
 	cp	b			; 32f8
 	jr	c,l_3300		; 32f9
 l_32fb:

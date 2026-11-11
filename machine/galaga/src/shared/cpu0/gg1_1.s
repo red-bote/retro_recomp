@@ -6,14 +6,15 @@
 	.z80
 	.include	"../../inc/hw.inc"
 	.include	"../../inc/ram.inc"
+	.include	"../../inc/msg.inc"
 	.include	"../../inc/gfx.inc"
 
 	.globl	RESET
 	.globl	rst08_add_hl_2a
 	.globl	rst10_add_hl_a
 	.globl	rst20_de_sub_20
-	.globl	l_003c
-	.globl	l_0160
+	.globl	clear_sprite_bufs
+	.globl	clear_screen
 	.globl	l_01c5
 	.globl	l_02d3
 	.if	REVB				; galaga
@@ -24,14 +25,14 @@
 	.globl	l_1061
 	.globl	l_110c
 	.globl	l_117f
-	.globl	l_1230
+	.globl	init_tasks
 	.globl	init_shot_slots
 	.globl	spawn_object
 	.globl	l_12c3
 	.globl	l_131f
 	.globl	l_132b
 	.globl	l_136c
-	.globl	l_1398
+	.globl	print_message_at
 	.globl	print_message
 	.globl	demo_step
 	.globl	task_02
@@ -113,7 +114,8 @@ RST38_IRQ:
 	jp	task_scheduler		; 0038
 jp_hl:
 	jp	(hl)			; 003b
-l_003c:
+;; clear_sprite_bufs: SPR_POSN_BUF, SPR_CTRL_BUF to 0; OBJ_STATE to 0x80 (0x80 bytes each).
+clear_sprite_bufs:
 	ld	hl,#SPR_POSN_BUF	; 003c
 	ld	b,#0x80			; 003f
 	xor	a			; 0041
@@ -217,7 +219,8 @@ formation_map:
 	.db	0x18,0x04,0x18,0x0e,0x1a,0x04,0x1a,0x0e	; 0148
 	.db	0x18,0x06,0x18,0x0c,0x1a,0x06,0x1a,0x0c	; 0150
 	.db	0x18,0x08,0x18,0x0a,0x1a,0x08,0x1a,0x0a	; 0158
-l_0160:
+;; clear_screen: tilemap codes 0x8040-0x83BF to CHR_SPACE, colors likewise.
+clear_screen:
 	ld	hl,#0x8040		; 0160
 	ld	de,#0x8041		; 0163
 	ld	bc,#0x037f		; 0166
@@ -243,7 +246,7 @@ l_0185:
 	and	#0x03			; 018b
 	ld	(0x9825),a		; 018d
 	jr	z,l_01a2		; 0190
-	ld	c,#0x06			; 0192
+	ld	c,#MSG_STAGE		; 0192
 	rst	0x30			; 0194
 	ex	de,hl			; 0195
 	ld	a,(0x9821)		; 0196
@@ -253,7 +256,7 @@ l_0185:
 	xor	a			; 019f
 	jr	l_01ac			; 01a0
 l_01a2:
-	ld	c,#0x07			; 01a2
+	ld	c,#MSG_CHALLENGING_STAGE	; 01a2
 	rst	0x30			; 01a4
 	ld	a,#0x01			; 01a5
 	ld	(0x9aad),a		; 01a7
@@ -320,7 +323,7 @@ l_0220:
 	ret	nz			; 022b
 	ld	c,#0x0b			; 022c
 	ld	hl,#0x83b0		; 022e
-	call	l_1398			; 0231
+	call	print_message_at	; 0231
 	jp	l_0185			; 0234
 ;; task_scheduler: IRQ (VBLANK) handler; runs task n from task_table for each nonzero TASK_EN_CPU0+n.
 task_scheduler:
@@ -452,7 +455,7 @@ l_02d3:
 	ld	b,#0x40			; 0308
 	ld	a,#0x03			; 030a
 	rst	0x18			; 030c
-	call	l_0160			; 030d
+	call	clear_screen		; 030d
 	ld	de,#0x8a20		; 0310
 	ld	a,#0x05			; 0313
 	ld	b,#0x00			; 0315
@@ -473,19 +476,19 @@ l_032a:
 	inc	e			; 032e
 	ldi				; 032f
 	djnz	l_032a			; 0331
-	ld	a,#0x01			; 0333
-	ld	(0x9201),a		; 0335
+	ld	a,#MODE_ATTRACT		; 0333
+	ld	(GAME_MODE),a		; 0335
 	ld	hl,#0xa005		; 0338
 	ld	(hl),#0x00		; 033b
 	ld	(hl),a			; 033d
-	call	l_003c			; 033e
+	call	clear_sprite_bufs	; 033e
 	call	l_00d6			; 0341
-	call	l_1230			; 0344
+	call	init_tasks		; 0344
 	rst	0x28			; 0347
 	ld	a,#0x20			; 0348
 	ld	(0x901e),a		; 034a
 	ld	a,(0x99b5)		; 034d
-	ld	(0x99b8),a		; 0350
+	ld	(CREDITS),a		; 0350
 	xor	a			; 0353
 	ld	(0x901e),a		; 0354
 	ld	(TASK_EN_CPU1),a	; 0357
@@ -500,64 +503,70 @@ l_035a:
 	ld	a,#0x06			; 036a
 	ld	(0x99be),a		; 036c
 	rst	0x28			; 036f
-	call	l_003c			; 0370
-	call	l_1230			; 0373
-	ld	a,(0x99b8)		; 0376
+	call	clear_sprite_bufs	; 0370
+	call	init_tasks		; 0373
+	ld	a,(CREDITS)		; 0376
 	and	a			; 0379
-	ld	a,#0x01			; 037a
+	ld	a,#MODE_ATTRACT		; 037a
 	jr	z,l_0380		; 037c
-	ld	a,#0x02			; 037e
+	ld	a,#MODE_CREDIT		; 037e
 l_0380:
-	ld	(0x9201),a		; 0380
-	jr	nz,l_039d		; 0383
+	ld	(GAME_MODE),a		; 0380
+	jr	nz,credit_screen	; 0383
 	xor	a			; 0385
-	ld	(0x9203),a		; 0386
+	ld	(ATTRACT_STEP),a	; 0386
 	inc	a			; 0389
 	ld	(0x9002),a		; 038a
-l_038d:
-	ld	a,(0x9201)		; 038d
+;; wait_credit: idle while GAME_MODE == MODE_ATTRACT (attract runs in task_02).
+wait_credit:
+	ld	a,(GAME_MODE)		; 038d
 	dec	a			; 0390
-	jr	z,l_038d		; 0391
-	call	l_1230			; 0393
-	call	l_0160			; 0396
+	jr	z,wait_credit		; 0391
+	call	init_tasks		; 0393
+	call	clear_screen		; 0396
 	rst	0x28			; 0399
-	call	l_003c			; 039a
-l_039d:
+	call	clear_sprite_bufs	; 039a
+;; credit_screen: copyright, PUSH START BUTTON, bonus lines (show_bonus_line) with fighter icons.
+credit_screen:
 	xor	a			; 039d
 	ld	(0x920b),a		; 039e
-	ld	c,#0x13			; 03a1
+	ld	c,#MSG_COPYRIGHT	; 03a1
 	rst	0x30			; 03a3
-	ld	c,#0x01			; 03a4
+	ld	c,#MSG_PUSH_START	; 03a4
 	rst	0x30			; 03a6
 	ld	hl,#d_0452		; 03a7
 	ld	(SPAWN_PTR),hl		; 03aa
 	ld	a,(0x9980)		; 03ad
 	cp	#0xff			; 03b0
-	jr	z,l_03d8		; 03b2
+	jr	z,wait_start		; 03b2
 	ld	e,a			; 03b4
-	ld	c,#0x1b			; 03b5
-	call	l_043d			; 03b7
+	ld	c,#MSG_1ST_BONUS	; 03b5
+	call	show_bonus_line		; 03b7
 	ld	a,(0x9981)		; 03ba
 	cp	#0xff			; 03bd
-	jr	z,l_03d8		; 03bf
+	jr	z,wait_start		; 03bf
 	and	#0x7f			; 03c1
 	ld	e,a			; 03c3
-	ld	c,#0x1c			; 03c4
-	call	l_043d			; 03c6
+	ld	c,#MSG_2ND_BONUS	; 03c4
+	call	show_bonus_line		; 03c6
 	ld	a,(0x9981)		; 03c9
 	bit	7,a			; 03cc
-	jr	nz,l_03d8		; 03ce
+	jr	nz,wait_start		; 03ce
 	and	#0x7f			; 03d0
 	ld	e,a			; 03d2
-	ld	c,#0x1d			; 03d3
-	call	l_043d			; 03d5
-l_03d8:
-	ld	a,(0x9201)		; 03d8
+	ld	c,#MSG_AND_FOR_EVERY	; 03d3
+	call	show_bonus_line		; 03d5
+;; wait_start: idle while GAME_MODE == MODE_CREDIT.
+wait_start:
+	ld	a,(GAME_MODE)		; 03d8
 	cp	#0x02			; 03db
-	jr	z,l_03d8		; 03dd
+	jr	z,wait_start		; 03dd
+;; game_start: clear screen and sprites, reset starfield (0xA005), clear 0x9820-0x98BF,
+;; init_shot_slots, MSG_PLAYER_1.
+game_start:
 	ld	(0x9ab7),a		; 03df
-	call	l_0160			; 03e2
-	call	l_003c			; 03e5
+	call	clear_screen		; 03e2
+	call	clear_sprite_bufs	; 03e5
 	ld	hl,#0xa005		; 03e8
 	ld	(hl),#0x00		; 03eb
 	ld	(hl),#0x01		; 03ed
@@ -573,7 +582,7 @@ l_03d8:
 	ld	(0x98f2),a		; 0403
 	call	l_0466			; 0406
 	call	init_shot_slots		; 0409
-	ld	c,#0x04			; 040c
+	ld	c,#MSG_PLAYER_1		; 040c
 	rst	0x30			; 040e
 	ld	hl,#0x92af		; 040f
 	ld	(hl),#0x08		; 0412
@@ -588,15 +597,17 @@ l_0414:
 	ld	hl,#0x98b0		; 0420
 	rst	0x18			; 0423
 	ld	hl,#0x83b0		; 0424
-	ld	c,#0x0b			; 0427
-	call	l_1398			; 0429
+	ld	c,#MSG_BLANK_LINE	; 0427
+	call	print_message_at	; 0429
 	ld	a,#0x01			; 042c
 	ld	(0x9880),a		; 042e
 	ld	a,(0x9980)		; 0431
 	ld	(0x983e),a		; 0434
 	ld	(0x987e),a		; 0437
 	jp	l_060f			; 043a
-l_043d:
+;; show_bonus_line: message C, bonus value E (0x0a53), MSG_0000_PTS, spawn_object (fighter icon).
+;; In: C = MSG_1ST_BONUS / MSG_2ND_BONUS / MSG_AND_FOR_EVERY, E = bonus setting.
+show_bonus_line:
 	rst	0x30			; 043d
 	ex	de,hl			; 043e
 	ld	a,e			; 043f
@@ -605,8 +616,8 @@ l_043d:
 	ld	h,#0x00			; 0443
 	call	l_0a53			; 0445
 	ex	de,hl			; 0448
-	ld	c,#0x1e			; 0449
-	call	l_1398			; 044b
+	ld	c,#MSG_0000_PTS		; 0449
+	call	print_message_at	; 044b
 	call	spawn_object		; 044e
 	ret				; 0451
 d_0452:
@@ -626,7 +637,7 @@ l_0466:
 	call	l_0486			; 0475
 	ld	de,#0x83e3		; 0478
 	ld	hl,#d_0495		; 047b
-	ld	a,(0x99b3)		; 047e
+	ld	a,(TWO_PLAYERS)		; 047e
 	and	a			; 0481
 	jr	nz,l_0486		; 0482
 	inc	hl			; 0484
@@ -685,16 +696,16 @@ l_04e2:
 	dec	(hl)			; 04e6
 	and	a			; 04e7
 	jp	nz,l_0579		; 04e8
-	ld	a,(0x99b3)		; 04eb
+	ld	a,(TWO_PLAYERS)		; 04eb
 	and	a			; 04ee
 	jr	z,l_04fd		; 04ef
 	ld	hl,#0x824e		; 04f1
 	ld	a,(0x9840)		; 04f4
 	add	a,#0x04			; 04f7
 	ld	c,a			; 04f9
-	call	l_1398			; 04fa
+	call	print_message_at	; 04fa
 l_04fd:
-	ld	c,#0x02			; 04fd
+	ld	c,#MSG_GAME_OVER	; 04fd
 	rst	0x30			; 04ff
 	call	l_131f			; 0500
 	call	l_131f			; 0503
@@ -704,33 +715,33 @@ l_0509:
 	and	a			; 050a
 	jr	nz,l_0509		; 050b
 	rst	0x28			; 050d
-	call	l_003c			; 050e
-	call	l_0160			; 0511
-	ld	c,#0x15			; 0514
+	call	clear_sprite_bufs	; 050e
+	call	clear_screen		; 0511
+	ld	c,#MSG_RESULTS		; 0514
 	rst	0x30			; 0516
-	ld	c,#0x16			; 0517
+	ld	c,#MSG_SHOTS_FIRED	; 0517
 	rst	0x30			; 0519
 	ld	de,#0x8132		; 051a
 	ld	hl,(0x9846)		; 051d
 	call	l_0a53			; 0520
-	ld	c,#0x18			; 0523
+	ld	c,#MSG_NUMBER_OF_HITS_2	; 0523
 	rst	0x30			; 0525
 	ld	de,#0x8135		; 0526
 	ld	hl,(0x9844)		; 0529
 	call	l_0a53			; 052c
-	ld	c,#0x19			; 052f
+	ld	c,#MSG_HIT_MISS_RATIO	; 052f
 	rst	0x30			; 0531
 	call	l_0a72			; 0532
 	ex	de,hl			; 0535
-	ld	c,#0x1a			; 0536
-	call	l_1398			; 0538
+	ld	c,#MSG_PERCENT		; 0536
+	call	print_message_at	; 0538
 	ld	hl,#0x92ae		; 053b
 	ld	(hl),#0x0e		; 053e
 l_0540:
 	ld	a,(hl)			; 0540
 	and	a			; 0541
 	jr	nz,l_0540		; 0542
-	call	l_0160			; 0544
+	call	clear_screen		; 0544
 	call	l_3000			; 0547
 	xor	a			; 054a
 	ld	(0x9ab0),a		; 054b
@@ -749,8 +760,8 @@ l_055f:
 	halt				; 055f
 	jr	l_0554			; 0560
 l_0562:
-	call	l_0160			; 0562
-	ld	a,(0x99b3)		; 0565
+	call	clear_screen		; 0562
+	ld	a,(TWO_PLAYERS)		; 0565
 	and	a			; 0568
 	jp	z,l_06de		; 0569
 	ld	a,(0x9860)		; 056c
@@ -760,7 +771,7 @@ l_0562:
 	dec	a			; 0576
 	jr	nz,l_058e		; 0577
 l_0579:
-	ld	a,(0x99b3)		; 0579
+	ld	a,(TWO_PLAYERS)		; 0579
 	and	a			; 057c
 	jp	z,l_0604		; 057d
 	ld	a,(0x9860)		; 0580
@@ -817,7 +828,7 @@ l_05d1:
 	ld	a,(0x9843)		; 05e9
 	and	a			; 05ec
 	jr	z,l_060f		; 05ed
-	ld	c,#0x03			; 05ef
+	ld	c,#MSG_READY		; 05ef
 	rst	0x30			; 05f1
 	ld	a,#0x80			; 05f2
 	ld	(0x99b4),a		; 05f4
@@ -842,7 +853,7 @@ l_0612:
 	add	a,#0x04			; 0615
 	ld	c,a			; 0617
 	ld	hl,#0x826e		; 0618
-	call	l_1398			; 061b
+	call	print_message_at	; 061b
 l_061e:
 	call	l_132b			; 061e
 	ld	a,(0x92ae)		; 0621
@@ -860,10 +871,10 @@ l_0632:
 	ld	(0x9842),a		; 063a
 	ld	c,#0x0b			; 063d
 	ld	hl,#0x83b0		; 063f
-	call	l_1398			; 0642
+	call	print_message_at	; 0642
 	ld	c,#0x0b			; 0645
 	ld	hl,#0x83ae		; 0647
-	call	l_1398			; 064a
+	call	print_message_at	; 064a
 	jp	l_045e			; 064d
 l_0650:
 	ld	a,(0x9288)		; 0650
@@ -875,7 +886,7 @@ l_0650:
 l_065e:
 	ld	(hl),#0x01		; 065e
 	call	l_131f			; 0660
-	ld	c,#0x08			; 0663
+	ld	c,#MSG_NUMBER_OF_HITS	; 0663
 	rst	0x30			; 0665
 	call	l_131f			; 0666
 	ld	l,e			; 0669
@@ -886,7 +897,7 @@ l_065e:
 	ld	a,(0x9288)		; 0675
 	cp	#0x28			; 0678
 	jr	z,l_0699		; 067a
-	ld	c,#0x09			; 067c
+	ld	c,#MSG_BONUS		; 067c
 	rst	0x30			; 067e
 	call	l_131f			; 067f
 	ex	de,hl			; 0682
@@ -923,7 +934,7 @@ l_06ac:
 	and	#0x0f			; 06af
 	jr	z,l_06ac		; 06b1
 	djnz	l_069b			; 06b3
-	ld	c,#0x0d			; 06b5
+	ld	c,#MSG_SPECIAL_BONUS	; 06b5
 	rst	0x30			; 06b7
 	ld	a,#0x64			; 06b8
 l_06ba:
@@ -934,12 +945,12 @@ l_06ba:
 	call	l_131f			; 06c2
 	call	l_131f			; 06c5
 	ld	hl,#0x83b0		; 06c8
-	ld	c,#0x0b			; 06cb
-	call	l_1398			; 06cd
+	ld	c,#MSG_BLANK_LINE	; 06cb
+	call	print_message_at	; 06cd
 	ld	hl,#0x83b3		; 06d0
-	ld	c,#0x0b			; 06d3
-	call	l_1398			; 06d5
-	ld	c,#0x0b			; 06d8
+	ld	c,#MSG_BLANK_LINE	; 06d3
+	call	print_message_at	; 06d5
+	ld	c,#MSG_BLANK_LINE	; 06d8
 	rst	0x30			; 06da
 	jp	l_04dc			; 06db
 l_06de:
@@ -967,7 +978,7 @@ l_06e0:
 	call	l_0a27			; 0706
 	ld	de,#0x83e4		; 0709
 	call	l_0a27			; 070c
-	ld	a,(0x99b3)		; 070f
+	ld	a,(TWO_PLAYERS)		; 070f
 	inc	a			; 0712
 	ld	hl,#0x99e1		; 0713
 	add	a,(hl)			; 0716
@@ -1290,7 +1301,7 @@ blink_player_up:
 	rlca				; 093b
 l_093c:
 	ld	c,a			; 093c
-	ld	a,(0x9201)		; 093d
+	ld	a,(GAME_MODE)		; 093d
 	cp	#0x03			; 0940
 	ret	nz			; 0942
 	ld	a,(0x9840)		; 0943
@@ -1300,7 +1311,7 @@ l_093c:
 	ld	hl,#d_096e		; 0949
 	ld	de,#0x83d9		; 094c
 	call	l_095f			; 094f
-	ld	a,(0x99b3)		; 0952
+	ld	a,(TWO_PLAYERS)		; 0952
 	and	a			; 0955
 	ret	z			; 0956
 	ld	a,b			; 0957
@@ -1325,7 +1336,7 @@ task_31:
 	ld	a,(0x99b5)		; 0977
 	cp	#0xbb			; 097a
 	jp	z,l_336c		; 097c
-	ld	a,(0x9201)		; 097f
+	ld	a,(GAME_MODE)		; 097f
 	cp	#0x03			; 0982
 	jr	nz,l_099f		; 0984
 	ld	hl,#0x99e9		; 0986
@@ -1347,7 +1358,7 @@ l_0995:
 	djnz	l_0995			; 099b
 	jr	l_09e1			; 099d
 l_099f:
-	ld	a,(0x99b8)		; 099f
+	ld	a,(CREDITS)		; 099f
 	cp	#0xa0			; 09a2
 	ld	de,#0x803c		; 09a4
 	jr	z,l_09d9		; 09a7
@@ -1381,7 +1392,7 @@ l_09d9:
 	ld	bc,#0x0009		; 09dc
 	lddr				; 09df
 l_09e1:
-	ld	a,(0x9201)		; 09e1
+	ld	a,(GAME_MODE)		; 09e1
 	and	a			; 09e4
 	ret	z			; 09e5
 	dec	a			; 09e6
@@ -1389,8 +1400,8 @@ l_09e1:
 	ld	a,(0x99b5)		; 09e9
 	and	a			; 09ec
 	jr	z,l_09ff		; 09ed
-	ld	a,#0x02			; 09ef
-	ld	(0x9201),a		; 09f1
+	ld	a,#MODE_CREDIT		; 09ef
+	ld	(GAME_MODE),a		; 09f1
 	xor	a			; 09f4
 	ld	hl,#SND_TRIG		; 09f5
 	ld	b,#0x08			; 09f8
@@ -1401,22 +1412,22 @@ l_09e1:
 l_09ff:
 	ld	a,(0x99b5)		; 09ff
 	ld	c,a			; 0a02
-	ld	a,(0x99b8)		; 0a03
+	ld	a,(CREDITS)		; 0a03
 	ld	b,a			; 0a06
 	sub	c			; 0a07
 	ret	z			; 0a08
 	jr	c,l_0a1a		; 0a09
 	daa				; 0a0b
 	dec	a			; 0a0c
-	ld	(0x99b3),a		; 0a0d
+	ld	(TWO_PLAYERS),a		; 0a0d
 	ld	a,c			; 0a10
-	ld	(0x99b8),a		; 0a11
-	ld	a,#0x03			; 0a14
-	ld	(0x9201),a		; 0a16
+	ld	(CREDITS),a		; 0a11
+	ld	a,#MODE_GAME		; 0a14
+	ld	(GAME_MODE),a		; 0a16
 	ret				; 0a19
 l_0a1a:
 	ld	a,c			; 0a1a
-	ld	(0x99b8),a		; 0a1b
+	ld	(CREDITS),a		; 0a1b
 	cp	#0xa0			; 0a1e
 	ret	z			; 0a20
 	sub	b			; 0a21

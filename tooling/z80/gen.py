@@ -102,8 +102,8 @@ class Hints:
                     self.nofall.add(int(f[1], 0))
                 elif d == "sym":
                     name = f[2].split()[0]
-                    if name not in SYMS:
-                        raise ValueError("symbol %s not in SYMBOL_FILES" % name)
+                    if name not in SYMS and name not in EQU:
+                        raise ValueError("symbol %s not in SYMBOL_FILES or EQUATE_FILES" % name)
                     self.sym[int(f[1], 0)] = name
                 elif d == "sym16":
                     parts = f[2].split()
@@ -487,7 +487,7 @@ class Cpu:
 
     def subst_imm8(self, line, ins, name):
         """Replace the 8-bit immediate equal to SYMS[name] (hint 'sym')."""
-        v = SYMS[name]
+        v = SYMS[name] if name in SYMS else EQU[name]
         imm = "#0x%02x" % v
         hits = [o for o in ins.ops if isinstance(o, str) and o == imm]
         if len(hits) != 1:

@@ -6,6 +6,7 @@
 	.z80
 	.include	"../../inc/hw.inc"
 	.include	"../../inc/ram.inc"
+	.include	"../../inc/msg.inc"
 	.include	"../../inc/gfx.inc"
 
 	.globl	rst08_add_hl_2a
@@ -564,7 +565,7 @@ l_2352:
 	add	a,#0x1b			; 2357
 	cp	#0x36			; 2359
 	ret	nc			; 235b
-	ld	a,(0x9201)		; 235c
+	ld	a,(GAME_MODE)		; 235c
 	dec	a			; 235f
 	jr	z,l_236d		; 2360
 	ld	a,(0x9014)		; 2362

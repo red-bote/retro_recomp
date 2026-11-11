@@ -6,6 +6,7 @@
 	.z80
 	.include	"../../inc/hw.inc"
 	.include	"../../inc/ram.inc"
+	.include	"../../inc/msg.inc"
 	.include	"../../inc/gfx.inc"
 
 

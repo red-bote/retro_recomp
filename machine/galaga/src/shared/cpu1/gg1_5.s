@@ -6,6 +6,7 @@
 	.z80
 	.include	"../../inc/hw.inc"
 	.include	"../../inc/ram.inc"
+	.include	"../../inc/msg.inc"
 	.include	"../../inc/gfx.inc"
 
 
@@ -782,7 +783,7 @@ l_064f:
 	ld	(hl),#0x0c		; 066a
 	xor	a			; 066c
 	ld	(0x9827),a		; 066d
-	ld	a,(0x9201)		; 0670
+	ld	a,(GAME_MODE)		; 0670
 	dec	a			; 0673
 	ld	(0x9ab9),a		; 0674
 	ld	a,(0x9217)		; 0677

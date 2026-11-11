@@ -6,13 +6,14 @@
 	.z80
 	.include	"../../inc/hw.inc"
 	.include	"../../inc/ram.inc"
+	.include	"../../inc/msg.inc"
 	.include	"../../inc/gfx.inc"
 
 	.globl	RESET
 	.globl	rst10_add_hl_a
 	.globl	rst20_de_sub_20
-	.globl	l_003c
-	.globl	l_0160
+	.globl	clear_sprite_bufs
+	.globl	clear_screen
 	.globl	l_01c5
 	.if	REVB				; galaga
 	.globl	d_0914
@@ -23,14 +24,14 @@
 	.globl	l_1061
 	.globl	l_110c
 	.globl	l_117f
-	.globl	l_1230
+	.globl	init_tasks
 	.globl	init_shot_slots
 	.globl	spawn_object
 	.globl	l_12c3
 	.globl	l_131f
 	.globl	l_132b
 	.globl	l_136c
-	.globl	l_1398
+	.globl	print_message_at
 	.globl	print_message
 	.globl	demo_step
 	.globl	task_02
@@ -493,7 +494,8 @@ l_1228:
 	res	2,h			; 122c
 	dec	l			; 122e
 	ret				; 122f
-l_1230:
+;; init_tasks: copy task_enable_init to TASK_EN_CPU0 and 0x98E0; clear task 0.
+init_tasks:
 	ld	hl,#task_enable_init	; 1230
 	ld	de,#TASK_EN_CPU0	; 1233
 	ld	bc,#rst20_de_sub_20	; 1236
@@ -652,7 +654,7 @@ l_132b:
 	ld	a,(0x8270)		; 1330
 	cp	#CHR_SPACE		; 1333
 	jr	nz,l_133a		; 1335
-	ld	c,#0x03			; 1337
+	ld	c,#MSG_READY		; 1337
 	rst	0x30			; 1339
 l_133a:
 	ld	a,(0x9287)		; 133a
@@ -742,15 +744,16 @@ l_1390:
 	.endif
 	pop	hl			; 1396
 	ret				; 1397
-l_1398:
+;; print_message_at: print_message with tilemap address DE (clears carry).
+print_message_at:
 	and	a			; 1398
 	.if	REVB				; galaga
 	ex	af,af'			; 13b4
 	.else					; galagao
 	ex	af,af'			; 1399
 	.endif
-;; print_message: draw message C (msg_table) as ASCII until '/'.
-;; In: C = message index 1-30; DE = tilemap address, or carry set (rst 0x30): address before the record.
+;; print_message: draw message C (msg_table, msg.inc) as ASCII until '/'.
+;; In: C = message 1-30; AF' carry set (rst 0x30): address before the record, clear (print_message_at): DE.
 print_message:
 	push	de			; 139a
 	ex	de,hl			; 139b
@@ -1204,57 +1207,61 @@ l_17ae:
 	ld	a,(de)			; 17af
 	jr	l_17a4			; 17b0
 ;; task_02: when (0x9201) == 1, dispatch by (0x9203) through table 0x17c3.
+;; GAME_MODE == MODE_ATTRACT only: attract sequencer, step ATTRACT_STEP through attract_tab (0x17c3).
 task_02:
-	ld	a,(0x9201)		; 17b2
+	ld	a,(GAME_MODE)		; 17b2
 	dec	a			; 17b5
 	ret	nz			; 17b6
-	ld	a,(0x9203)		; 17b7
-	ld	hl,#d_17c3		; 17ba
+	ld	a,(ATTRACT_STEP)	; 17b7
+	ld	hl,#attract_tab		; 17ba
 	rst	0x08			; 17bd
 	ld	e,(hl)			; 17be
 	inc	hl			; 17bf
 	ld	d,(hl)			; 17c0
 	ex	de,hl			; 17c1
 	jp	(hl)			; 17c2
-d_17c3:
-	.dw	l_1940			; 17c3
-	.dw	l_1948			; 17c5
-	.dw	l_1984			; 17c7
-	.dw	l_18d9			; 17c9
-	.dw	l_18d1			; 17cb
-	.dw	l_18ac			; 17cd
-	.dw	l_1940			; 17cf
-	.dw	l_17f5			; 17d1
-	.dw	l_1852			; 17d3
-	.dw	l_18d1			; 17d5
-	.dw	l_1808			; 17d7
-	.dw	l_18d1			; 17d9
-	.dw	l_1840			; 17db
-	.dw	l_1940			; 17dd
-	.dw	l_17e1			; 17df
-l_17e1:
+attract_tab:
+	.dw	attract_clear		; 17c3
+	.dw	attract_spawn_init	; 17c5
+	.dw	attract_spawn		; 17c7
+	.dw	attract_spawn7		; 17c9
+	.dw	attract_wait		; 17cb
+	.dw	attract_05		; 17cd
+	.dw	attract_clear		; 17cf
+	.dw	attract_07		; 17d1
+	.dw	attract_demo2		; 17d3
+	.dw	attract_wait		; 17d5
+	.dw	attract_demo1		; 17d7
+	.dw	attract_wait		; 17d9
+	.dw	attract_reset		; 17db
+	.dw	attract_clear		; 17dd
+	.dw	attract_14		; 17df
+;; attract_14: step 14: timer 0x92af; calls 0x3214.
+attract_14:
 	ld	a,(0x92af)		; 17e1
 	and	a			; 17e4
 	jr	z,l_17ec		; 17e5
 	dec	a			; 17e7
-	jp	z,l_19a7		; 17e8
+	jp	z,attract_next		; 17e8
 	ret				; 17eb
 l_17ec:
 	call	l_3214			; 17ec
 	ld	a,#0x0a			; 17ef
 	ld	(0x92af),a		; 17f1
 	ret				; 17f4
-l_17f5:
+;; attract_07: step 7: at frame counter & 0x1f == 0x1f: TASK_EN_CPU0+5 = 1, rst 0x30 message 2 ("GAME OVER").
+attract_07:
 	ld	a,(0x92a0)		; 17f5
 	and	#0x1f			; 17f8
 	cp	#0x1f			; 17fa
 	ret	nz			; 17fc
 	ld	a,#0x01			; 17fd
 	ld	(0x9005),a		; 17ff
-	ld	c,#0x02			; 1802
+	ld	c,#MSG_GAME_OVER	; 1802
 	rst	0x30			; 1804
-	jp	l_19a7			; 1805
-l_1808:
+	jp	attract_next		; 1805
+;; attract_demo1: step 10: DEMO_PTR = 0x181f (demo stream 1), tasks 3, 0x15, 0x25 flags set.
+attract_demo1:
 	call	l_133a			; 1808
 	ld	hl,#d_181f		; 180b
 	ld	(DEMO_PTR),hl		; 180e
@@ -1262,7 +1269,7 @@ l_1808:
 	ld	(0x9003),a		; 1813
 	ld	(0x9015),a		; 1816
 	ld	(0x9025),a		; 1819
-	jp	l_19a7			; 181c
+	jp	attract_next		; 181c
 d_181f:
 	.db	0x08			; 181f  demo op 0 arg 0x08
 	.db	0x18			; 1820  demo op 0 arg 0x18
@@ -1284,16 +1291,18 @@ d_181f:
 	.db	0xa2,0x20		; 183c  demo op 5 arg 0x02 0x20
 	.db	0x56			; 183e  demo op 2 arg 0x16
 	.db	0xc0			; 183f  end
-l_1840:
+;; attract_reset: step 12: rst28_clear_motion, init_tasks.
+attract_reset:
 	rst	0x28			; 1840
-	call	l_1230			; 1841
+	call	init_tasks		; 1841
 	xor	a			; 1844
 	ld	(0x9010),a		; 1845
 	ld	(0x920b),a		; 1848
 	inc	a			; 184b
 	ld	(0x9002),a		; 184c
-	jp	l_19a7			; 184f
-l_1852:
+	jp	attract_next		; 184f
+;; attract_demo2: step 8: DEMO_PTR = 0x1887 (demo stream 2) and demo setup.
+attract_demo2:
 	xor	a			; 1852
 	ld	(0x982b),a		; 1853
 	inc	a			; 1856
@@ -1313,7 +1322,7 @@ l_1852:
 	inc	a			; 187d
 	ld	(0x99c4),a		; 187e
 	ld	(0x99c5),a		; 1881
-	jp	l_19a7			; 1884
+	jp	attract_next		; 1884
 d_1887:
 	.db	0x02			; 1887  demo op 0 arg 0x02
 	.db	0x8a,0x04		; 1888  demo op 4 arg 0x0a 0x04
@@ -1336,12 +1345,13 @@ d_1887:
 	.db	0x5f			; 18a9  demo op 2 arg 0x1f
 	.db	0x4c			; 18aa  demo op 2 arg 0x0c
 	.db	0xc0			; 18ab  end
-l_18ac:
+;; attract_05: step 5: timer 0x92ae.
+attract_05:
 	ld	a,(0x92ae)		; 18ac
 	and	a			; 18af
 	jr	z,l_18bb		; 18b0
 	dec	a			; 18b2
-	jp	z,l_19a7		; 18b3
+	jp	z,attract_next		; 18b3
 	cp	#0x05			; 18b6
 	jr	z,l_18c6		; 18b8
 	ret				; 18ba
@@ -1354,17 +1364,19 @@ l_18bb:
 l_18c6:
 	xor	a			; 18c6
 	ld	(FIGHTER_POSN),a	; 18c7
-	ld	c,#0x13			; 18ca
+	ld	c,#MSG_COPYRIGHT	; 18ca
 	rst	0x30			; 18cc
-	ld	c,#0x14			; 18cd
+	ld	c,#MSG_NAMCO_LOGO	; 18cd
 	rst	0x30			; 18cf
 	ret				; 18d0
-l_18d1:
+;; attract_wait: steps 4, 9, 11: next step when (0x9003) == 0.
+attract_wait:
 	ld	a,(0x9003)		; 18d1
 	and	a			; 18d4
-	jp	z,l_19a7		; 18d5
+	jp	z,attract_next		; 18d5
 	ret				; 18d8
-l_18d9:
+;; attract_spawn7: step 3: spawn_object x7.
+attract_spawn7:
 	ld	b,#0x07			; 18d9
 l_18db:
 	call	spawn_object		; 18db
@@ -1396,7 +1408,7 @@ l_18db:
 	and	#0x01			; 191d
 	ld	(0x9ab7),a		; 191f
 	call	init_shot_slots		; 1922
-	jp	l_19a7			; 1925
+	jp	attract_next		; 1925
 d_1928:
 	.db	0x08			; 1928  demo op 0 arg 0x08
 	.db	0x1b			; 1929  demo op 0 arg 0x1b
@@ -1414,11 +1426,13 @@ d_1928:
 	.db	0x81,0x05		; 193c  demo op 4 arg 0x01 0x05
 	.db	0x42			; 193e  demo op 2 arg 0x02
 	.db	0xc0			; 193f  end
-l_1940:
-	call	l_0160			; 1940
-	call	l_003c			; 1943
-	jr	l_19a7			; 1946
-l_1948:
+;; attract_clear: attract steps 0, 6, 13: clear_screen, clear_sprite_bufs, next step.
+attract_clear:
+	call	clear_screen		; 1940
+	call	clear_sprite_bufs	; 1943
+	jr	attract_next		; 1946
+;; attract_spawn_init: step 1: SPAWN_PTR = 0x195c (10 enemy records), counters cleared.
+attract_spawn_init:
 	ld	hl,#d_195c		; 1948
 	ld	(SPAWN_PTR),hl		; 194b
 	xor	a			; 194e
@@ -1426,7 +1440,7 @@ l_1948:
 	ld	(0x92a8),a		; 1952
 	ld	a,#0x02			; 1955
 	ld	(0x92ae),a		; 1957
-	jr	l_19a7			; 195a
+	jr	attract_next		; 195a
 d_195c:
 	.db	0x08,SPR_BEE_0|0x03,0x44,0x3a	; 195c
 	.db	0x0a,SPR_BUTTERFLY_0|0x02,0x44,0x42	; 1960
@@ -1438,7 +1452,8 @@ d_195c:
 	.db	0x36,SPR_BOSS_0,0xc4,0x5c	; 1978
 	.db	0x58,SPR_BUTTERFLY_0|0x02,0xb4,0x64	; 197c
 	.db	0x52,SPR_BUTTERFLY_0|0x02,0xd4,0x64	; 1980
-l_1984:
+;; attract_spawn: step 2: every 2nd tick count 0x9205 to 5; spawn_object from count 3.
+attract_spawn:
 	ld	a,(0x92ae)		; 1984
 	and	a			; 1987
 	ret	nz			; 1988
@@ -1446,7 +1461,7 @@ l_1984:
 	ld	(0x92ae),a		; 198b
 	ld	a,(0x9205)		; 198e
 	cp	#0x05			; 1991
-	jr	z,l_19a7		; 1993
+	jr	z,attract_next		; 1993
 	inc	a			; 1995
 	ld	(0x9205),a		; 1996
 	add	a,#0x0d			; 1999
@@ -1457,8 +1472,9 @@ l_1984:
 	ret	c			; 19a2
 	call	spawn_object		; 19a3
 	ret				; 19a6
-l_19a7:
-	ld	hl,#0x9203		; 19a7
+;; attract_next: ATTRACT_STEP += 1, wrap at 15.
+attract_next:
+	ld	hl,#ATTRACT_STEP	; 19a7
 	inc	(hl)			; 19aa
 	ld	a,(hl)			; 19ab
 	cp	#0x0f			; 19ac
@@ -1490,7 +1506,7 @@ l_19c7:
 	ld	(hl),#0x04		; 19cf
 	ret				; 19d1
 l_19d2:
-	ld	c,#0x0a			; 19d2
+	ld	c,#MSG_FIGHTER_CAPTURED	; 19d2
 	rst	0x30			; 19d4
 	ld	a,#0x06			; 19d5
 	ld	(0x92ad),a		; 19d7
@@ -1546,7 +1562,7 @@ l_1a01:
 	.endif
 	ld	c,#0x0b			; 1a08
 	ld	hl,#0x83b1		; 1a0a
-	call	l_1398			; 1a0d
+	call	print_message_at	; 1a0d
 l_1a10:
 	ld	a,(0x9828)		; 1a10
 	ld	l,a			; 1a13

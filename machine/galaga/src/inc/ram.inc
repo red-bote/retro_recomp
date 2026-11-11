@@ -54,3 +54,12 @@ STACK_CPU2      = 0x9B00        ; below SPR_CTRL_BUF
 ;; CPU2 reset handshake (cpu2_init); shares the address with MOT_RECS+1 (boot only)
 CPU2_ROM_STATUS = 0x9101        ; CPU2 writes 0xFF (ROM sum ok) or 0x11; CPU0 clears
 SND_RESET       = 0x9AB8        ; nonzero: sound_reset
+
+;; Game flow (CPU0)
+GAME_MODE       = 0x9201        ; MODE_ATTRACT / MODE_CREDIT / MODE_GAME
+MODE_ATTRACT    = 0x01             ; set at boot (0x0333) and when no credits remain
+MODE_CREDIT     = 0x02             ; credits present, waiting for start (0x037E, 0x09EF)
+MODE_GAME       = 0x03             ; start pressed, credits taken (0x0A14)
+ATTRACT_STEP    = 0x9203        ; attract sequencer step 0-14 (task_02, attract_next)
+CREDITS         = 0x99B8        ; credit count, BCD
+TWO_PLAYERS     = 0x99B3        ; nonzero: 2-player game (set at 0x0A0D)
