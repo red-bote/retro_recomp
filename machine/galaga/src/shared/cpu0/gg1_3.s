@@ -12,16 +12,16 @@
 	.globl	l_1000
 	.globl	l_104e
 	.globl	l_1061
-	.globl	l_2000
-	.globl	l_20f2
-	.globl	l_21cb
-	.globl	l_2222
-	.globl	l_23dd
+	.globl	task_29
+	.globl	task_28
+	.globl	task_25
+	.globl	task_24
+	.globl	task_12
 	.globl	l_23e0
 	.globl	l_25a2
 	.globl	l_2896
-	.globl	l_2916
-	.globl	l_2a90
+	.globl	task_08
+	.globl	task_10
 	.globl	l_2c00
 	.if	REVB				; galaga
 	.globl	d_2f15
@@ -30,7 +30,8 @@
 
 	.area	GG1_3	(REL,CON)
 
-l_2000:
+;; task_29 (CPU0 task 29).
+task_29:
 	ld	a,(0x9828)		; 2000
 	ld	l,a			; 2003
 	ld	h,#0x88			; 2004
@@ -178,7 +179,8 @@ l_20d1:
 	ld	a,#0x02			; 20ec
 	ld	(0x928b),a		; 20ee
 	ret				; 20f1
-l_20f2:
+;; task_28 (CPU0 task 28).
+task_28:
 	ld	hl,#0x9b62		; 20f2
 	call	l_2188			; 20f5
 	bit	0,b			; 20f8
@@ -328,7 +330,8 @@ l_21c7:
 	ld	h,#0x9b			; 21c7
 	ld	(hl),a			; 21c9
 	ret				; 21ca
-l_21cb:
+;; task_25 (CPU0 task 25).
+task_25:
 	ld	hl,#0x9828		; 21cb
 	ld	e,(hl)			; 21ce
 	ld	d,#0x88			; 21cf
@@ -374,7 +377,8 @@ l_221a:
 	ld	(0x9019),a		; 221b
 	ld	(0x982b),a		; 221e
 	ret				; 2221
-l_2222:
+;; task_24 (CPU0 task 24).
+task_24:
 	ld	a,(0x92a0)		; 2222
 	ld	c,a			; 2225
 	and	#0x03			; 2226
@@ -606,7 +610,8 @@ beam_layout:
 	.db	0x6c,0x6d,0x6e,0x6f,0x70,0x71,0x72,0x73	; 23c9
 	.db	0x74,0x75,0x76,0x77,0x78,0x79,0x7a,0x7b	; 23d1
 	.db	0x7c,0x7d,0x7e,0x7f	; 23d9
-l_23dd:
+;; task_12 (CPU0 task 12).
+task_12:
 	ld	a,(0x92a0)		; 23dd
 l_23e0:
 	bit	0,a			; 23e0
@@ -1238,7 +1243,8 @@ stage_sel_iy:
 	.db	0xa5,0x5a,0xa9,0x0f,0x0a,0x50	; 2908
 stage_sel_b:
 	.db	0x36,0x24,0xd4,0xba,0xe4,0xcc,0xa8,0xf4	; 290e
-l_2916:
+;; task_08: step a byte stream at (0x9822); codes 0x7f, 0x7e handled specially.
+task_08:
 	ld	hl,(0x9822)		; 2916
 	ld	a,(hl)			; 2919
 	cp	#0x7f			; 291a
@@ -1443,7 +1449,8 @@ start_pos_tab:
 	.db	0x4c,0x03,0x2b,0x00,0x00,0x2b,0x78,0x02	; 2a7c
 	.db	0x9b,0x34,0x03,0x9b,0x34,0x03,0x9b,0x44	; 2a84
 	.db	0x03,0x9b,0x44,0x03	; 2a8c
-l_2a90:
+;; task_10 (CPU0 task 10).
+task_10:
 	ld	a,(0x92a0)		; 2a90
 	dec	a			; 2a93
 	and	#0x03			; 2a94

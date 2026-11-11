@@ -268,6 +268,7 @@ Findings recorded in hints:
 - 2026-11-07: Initial spec.
 - 2026-11-10: Added graphics re-authoring: D20-D22, section 3a, layout entries, O6-O7; D8 and D15 amended. Generic design in `tooling/gfx/SPEC.md`.
 - 2026-11-10: G1: `machine.py` graphics definitions; `gfx/` extracted from `galagao` (`make gfxextract`); display sets: chars 1, sprites 0. O6, O7 resolved; O8 added.
+- 2026-11-11: P4 slice 2: CPU0 tasks (32 entries: 8 empty, 25 distinct) and CPU1 tasks (8 entries: 3 empty) labeled `task_NN` or by verified role; `move_shots` renamed `move_enemy_shots` (loops slots 0x68-0x76); `move_player_shots` (CPU1 task 4), `check_fire`, `dec_timers`, `blink_player_up`.
 - 2026-11-11: P4 started: D28-D31; ram.inc, RAM substitution, `addr` hint, first routine names and headers (CPU0, CPU1).
 - 2026-11-10: P3 implemented: `tooling/z80/align.py`, `porthints.py`, `merge.py`, `gen.py --labelmap/--out`; shared module names; `src/galagao` replaced by `src/shared`; O12 resolved. Both sets SHA1-identical; mameverify good.
 - 2026-11-10: P3 design: D25-D27, O12.

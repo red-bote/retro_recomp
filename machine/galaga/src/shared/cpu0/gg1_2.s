@@ -33,17 +33,17 @@
 	.globl	l_1398
 	.globl	print_message
 	.globl	demo_step
-	.globl	l_17b2
-	.globl	l_19b2
-	.globl	l_1a80
-	.globl	l_1b65
-	.globl	l_1d32
-	.globl	l_1d76
-	.globl	l_1db3
-	.globl	l_1dd2
-	.globl	l_1de6
-	.globl	move_shots
-	.globl	l_1f04
+	.globl	task_02
+	.globl	task_17
+	.globl	task_04
+	.globl	task_16
+	.globl	task_14
+	.globl	task_18
+	.globl	task_11
+	.globl	dec_timers
+	.globl	task_09
+	.globl	move_enemy_shots
+	.globl	check_fire
 	.globl	move_fighter
 	.globl	l_23e0
 	.if	REVB				; galaga
@@ -1086,6 +1086,7 @@ d_15e8:
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 16f9  ?
 	.endif
 ;; demo_step: run the attract demo control stream at DEMO_PTR.
+;; CPU0 task 3.
 demo_step:
 	ld	de,(DEMO_PTR)		; 1700
 	ld	a,(de)			; 1704
@@ -1202,7 +1203,8 @@ l_17ae:
 	inc	de			; 17ae
 	ld	a,(de)			; 17af
 	jr	l_17a4			; 17b0
-l_17b2:
+;; task_02: when (0x9201) == 1, dispatch by (0x9203) through table 0x17c3.
+task_02:
 	ld	a,(0x9201)		; 17b2
 	dec	a			; 17b5
 	ret	nz			; 17b6
@@ -1463,7 +1465,8 @@ l_19a7:
 	ret	nz			; 19ae
 	ld	(hl),#0x00		; 19af
 	ret				; 19b1
-l_19b2:
+;; task_17 (CPU0 task 17).
+task_17:
 	ld	a,(0x928e)		; 19b2
 	and	a			; 19b5
 	jr	nz,l_19d2		; 19b6
@@ -1623,7 +1626,8 @@ l_1a6a:
 	inc	a			; 1a7b
 	ld	(0x9213),a		; 1a7c
 	ret				; 1a7f
-l_1a80:
+;; task_04 (CPU0 task 4).
+task_04:
 	ld	a,(0x99ca)		; 1a80
 	ld	c,a			; 1a83
 	ld	a,(0x92a7)		; 1a84
@@ -1770,7 +1774,8 @@ d_1b5f:
 	.dw	0x04ea			; 1b5f
 	.dw	0x0473			; 1b61
 	.dw	0x04ab			; 1b63
-l_1b65:
+;; task_16: take queued entries at 0x92ca and start their motion (start_motion_alt).
+task_16:
 	ld	a,(0x920b)		; 1b65
 	and	a			; 1b68
 	jr	z,l_1b75		; 1b69
@@ -2108,7 +2113,8 @@ l_1d25:
 	ret				; 1d2b
 d_1d2c:
 	.db	0x4a,0x52,0x5a,0x58,0x50,0x48	; 1d2c
-l_1d32:
+;; task_14 (CPU0 task 14).
+task_14:
 	ld	hl,#0x99b4		; 1d32
 	ld	a,(hl)			; 1d35
 	and	#0x7f			; 1d36
@@ -2154,7 +2160,8 @@ l_1d5e:
 l_1d72:
 	ld	(0x900e),a		; 1d72
 	ret				; 1d75
-l_1d76:
+;; task_18 (CPU0 task 18).
+task_18:
 	ld	a,(0x9215)		; 1d76
 	ld	b,a			; 1d79
 	ld	hl,#0x99b9		; 1d7a
@@ -2203,7 +2210,8 @@ l_1da8:
 	ld	(hl),a			; 1dae
 	ld	a,#0x07			; 1daf
 	jr	l_1da4			; 1db1
-l_1db3:
+;; task_11: for list entries 0x9200+2n with bit 7 set: clear it, set OBJ_STATE 4/0x40 and code 0x0a.
+task_11:
 	ld	hl,#0x9200		; 1db3
 	ld	b,#0x30			; 1db6
 l_1db8:
@@ -2224,7 +2232,8 @@ l_1dc1:
 	ld	(hl),#0x0a		; 1dcc
 	ld	h,#0x92			; 1dce
 	jr	l_1dbd			; 1dd0
-l_1dd2:
+;; dec_timers: CPU0 task 23; on even frames decrement the 4 nonzero timers at 0x92ac.
+dec_timers:
 	ld	a,(0x92a2)		; 1dd2
 	and	#0x01			; 1dd5
 	ret	nz			; 1dd7
@@ -2239,7 +2248,9 @@ l_1de2:
 	inc	l			; 1de2
 	djnz	l_1ddd			; 1de3
 	ret				; 1de5
-l_1de6:
+;; task_09: every 4th frame step counter 0x920f between 0x01 and 0x1f (bit 7 = direction);
+;; copies a 16-byte block from 0x1e64 to 0x9920 and adjusts the position arrays 0x9800/0x9900.
+task_09:
 	ld	a,(0x92a0)		; 1de6
 	and	#0x03			; 1de9
 	ret	nz			; 1deb
@@ -2335,8 +2346,8 @@ d_1e64:
 	.db	0x77,0xff,0x00,0x10,0x15,0x57,0x77,0xff	; 1e8c
 	.db	0xff,0xf7,0xd5,0x91,0x10,0x10,0x91,0xd5	; 1e94
 	.db	0xf7,0xff,0x00,0x10,0x91,0xd5,0xf7,0xff	; 1e9c
-;; move_shots: move active shot slots (code SPR_SHOT_V).
-move_shots:
+;; move_enemy_shots: move the 8 enemy shot slots 0x68-0x76 (code SPR_SHOT_V). CPU0 task 13.
+move_enemy_shots:
 	ld	a,(0x92a0)		; 1ea4
 	and	#0x01			; 1ea7
 	add	a,#0x02			; 1ea9
@@ -2423,7 +2434,8 @@ l_1eff:
 	inc	e			; 1f00
 	inc	e			; 1f01
 	jr	l_1ef9			; 1f02
-l_1f04:
+;; check_fire: CPU0 task 21; return if input bit 4 (0x99b6 + player) is set, else fire_shot.
+check_fire:
 	ld	a,(0x9215)		; 1f04
 	add	a,#0xb6			; 1f07
 	ld	l,a			; 1f09
@@ -2514,6 +2526,7 @@ l_1f71:
 	ld	(0x9846),hl		; 1f81
 	ret				; 1f84
 ;; move_fighter: move FIGHTER_POSN by the controls within bounds.
+;; CPU0 task 20.
 move_fighter:
 	ld	a,(0x9827)		; 1f85
 	ld	e,a			; 1f88

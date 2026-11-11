@@ -318,8 +318,8 @@ comment 0x139a print_message: draw message C (msg_table) as ASCII until '/'.
 comment 0x139a In: C = message index 1-30; DE = tilemap address, or carry set (rst 0x30): address before the record.
 label 0x1700 demo_step
 comment 0x1700 demo_step: run the attract demo control stream at DEMO_PTR.
-label 0x1ea4 move_shots
-comment 0x1ea4 move_shots: move active shot slots (code SPR_SHOT_V).
+label 0x1ea4 move_enemy_shots
+comment 0x1ea4 move_enemy_shots: move the 8 enemy shot slots 0x68-0x76 (code SPR_SHOT_V). CPU0 task 13.
 label 0x1f0f fire_shot
 comment 0x1f0f fire_shot: start a player shot in a free slot (0x64/0x66) at the fighter position;
 comment 0x1f0f shot code from the fighter rotation frame.
@@ -331,3 +331,50 @@ label 0x331b print_text
 comment 0x331b print_text: draw string record [addr lo][addr hi][len] chars. In: HL = record.
 label 0x3328 print_text_color
 comment 0x3328 print_text_color: as print_text with a color byte after len ([addr][len][color] chars).
+# Tasks (task_table 0x0096, run by task_scheduler when TASK_EN_CPU0+n != 0)
+label 0x0827 task_null
+comment 0x0827 task_null: empty task (tasks 0, 6, 7, 19, 22, 26, 27, 30).
+comment 0x0828 CPU0 task 1.
+label 0x17b2 task_02
+comment 0x17b2 task_02: when (0x9201) == 1, dispatch by (0x9203) through table 0x17c3.
+comment 0x1700 CPU0 task 3.
+label 0x1a80 task_04
+comment 0x1a80 task_04 (CPU0 task 4).
+label 0x0857 task_05
+comment 0x0857 task_05: load difficulty-dependent values from diff_tab_* by DIFF_PARAMS (0x0865-0x08a6).
+label 0x2916 task_08
+comment 0x2916 task_08: step a byte stream at (0x9822); codes 0x7f, 0x7e handled specially.
+label 0x1de6 task_09
+comment 0x1de6 task_09: every 4th frame step counter 0x920f between 0x01 and 0x1f (bit 7 = direction);
+comment 0x1de6 copies a 16-byte block from 0x1e64 to 0x9920 and adjusts the position arrays 0x9800/0x9900.
+label 0x2a90 task_10
+comment 0x2a90 task_10 (CPU0 task 10).
+label 0x1db3 task_11
+comment 0x1db3 task_11: for list entries 0x9200+2n with bit 7 set: clear it, set OBJ_STATE 4/0x40 and code 0x0a.
+label 0x23dd task_12
+comment 0x23dd task_12 (CPU0 task 12).
+label 0x1d32 task_14
+comment 0x1d32 task_14 (CPU0 task 14).
+label 0x0935 blink_player_up
+comment 0x0935 blink_player_up: CPU0 task 15; draw "1UP"/"2UP" or blanks by frame counter bit (0x0944-0x096d).
+label 0x1b65 task_16
+comment 0x1b65 task_16: take queued entries at 0x92ca and start their motion (start_motion_alt).
+label 0x19b2 task_17
+comment 0x19b2 task_17 (CPU0 task 17).
+label 0x1d76 task_18
+comment 0x1d76 task_18 (CPU0 task 18).
+comment 0x1f85 CPU0 task 20.
+label 0x1f04 check_fire
+comment 0x1f04 check_fire: CPU0 task 21; return if input bit 4 (0x99b6 + player) is set, else fire_shot.
+label 0x1dd2 dec_timers
+comment 0x1dd2 dec_timers: CPU0 task 23; on even frames decrement the 4 nonzero timers at 0x92ac.
+label 0x2222 task_24
+comment 0x2222 task_24 (CPU0 task 24).
+label 0x21cb task_25
+comment 0x21cb task_25 (CPU0 task 25).
+label 0x20f2 task_28
+comment 0x20f2 task_28 (CPU0 task 28).
+label 0x2000 task_29
+comment 0x2000 task_29 (CPU0 task 29).
+label 0x0977 task_31
+comment 0x0977 task_31 (CPU0 task 31).

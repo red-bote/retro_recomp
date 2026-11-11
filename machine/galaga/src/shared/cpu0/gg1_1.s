@@ -34,27 +34,27 @@
 	.globl	l_1398
 	.globl	print_message
 	.globl	demo_step
-	.globl	l_17b2
-	.globl	l_19b2
-	.globl	l_1a80
-	.globl	l_1b65
-	.globl	l_1d32
-	.globl	l_1d76
-	.globl	l_1db3
-	.globl	l_1dd2
-	.globl	l_1de6
-	.globl	move_shots
-	.globl	l_1f04
+	.globl	task_02
+	.globl	task_17
+	.globl	task_04
+	.globl	task_16
+	.globl	task_14
+	.globl	task_18
+	.globl	task_11
+	.globl	dec_timers
+	.globl	task_09
+	.globl	move_enemy_shots
+	.globl	check_fire
 	.globl	move_fighter
-	.globl	l_2000
-	.globl	l_20f2
-	.globl	l_21cb
-	.globl	l_2222
-	.globl	l_23dd
+	.globl	task_29
+	.globl	task_28
+	.globl	task_25
+	.globl	task_24
+	.globl	task_12
 	.globl	l_25a2
 	.globl	l_2896
-	.globl	l_2916
-	.globl	l_2a90
+	.globl	task_08
+	.globl	task_10
 	.globl	l_2c00
 	.globl	l_3000
 	.globl	l_336c
@@ -157,38 +157,38 @@ l_008f:
 io06xx_nmi_data:
 	.db	0x10,0x10,0x20,0x20	; 0092
 task_table:
-	.dw	l_0827			; 0096
+	.dw	task_null		; 0096
 	.dw	copy_sprites_hi		; 0098
-	.dw	l_17b2			; 009a
+	.dw	task_02			; 009a
 	.dw	demo_step		; 009c
-	.dw	l_1a80			; 009e
-	.dw	l_0857			; 00a0
-	.dw	l_0827			; 00a2
-	.dw	l_0827			; 00a4
-	.dw	l_2916			; 00a6
-	.dw	l_1de6			; 00a8
-	.dw	l_2a90			; 00aa
-	.dw	l_1db3			; 00ac
-	.dw	l_23dd			; 00ae
-	.dw	move_shots		; 00b0
-	.dw	l_1d32			; 00b2
-	.dw	l_0935			; 00b4
-	.dw	l_1b65			; 00b6
-	.dw	l_19b2			; 00b8
-	.dw	l_1d76			; 00ba
-	.dw	l_0827			; 00bc
+	.dw	task_04			; 009e
+	.dw	task_05			; 00a0
+	.dw	task_null		; 00a2
+	.dw	task_null		; 00a4
+	.dw	task_08			; 00a6
+	.dw	task_09			; 00a8
+	.dw	task_10			; 00aa
+	.dw	task_11			; 00ac
+	.dw	task_12			; 00ae
+	.dw	move_enemy_shots	; 00b0
+	.dw	task_14			; 00b2
+	.dw	blink_player_up		; 00b4
+	.dw	task_16			; 00b6
+	.dw	task_17			; 00b8
+	.dw	task_18			; 00ba
+	.dw	task_null		; 00bc
 	.dw	move_fighter		; 00be
-	.dw	l_1f04			; 00c0
-	.dw	l_0827			; 00c2
-	.dw	l_1dd2			; 00c4
-	.dw	l_2222			; 00c6
-	.dw	l_21cb			; 00c8
-	.dw	l_0827			; 00ca
-	.dw	l_0827			; 00cc
-	.dw	l_20f2			; 00ce
-	.dw	l_2000			; 00d0
-	.dw	l_0827			; 00d2
-	.dw	l_0977			; 00d4
+	.dw	check_fire		; 00c0
+	.dw	task_null		; 00c2
+	.dw	dec_timers		; 00c4
+	.dw	task_24			; 00c6
+	.dw	task_25			; 00c8
+	.dw	task_null		; 00ca
+	.dw	task_null		; 00cc
+	.dw	task_28			; 00ce
+	.dw	task_29			; 00d0
+	.dw	task_null		; 00d2
+	.dw	task_31			; 00d4
 l_00d6:
 	ld	de,#0x83ed		; 00d6
 	ld	hl,#hiscore_init	; 00d9
@@ -1160,10 +1160,12 @@ l_081b:
 	xor	a			; 0820
 	ld	(0x9842),a		; 0821
 	jp	l_049e			; 0824
-l_0827:
+;; task_null: empty task (tasks 0, 6, 7, 19, 22, 26, 27, 30).
+task_null:
 	ret				; 0827
 ;; copy_sprites_hi: copy sprite slots 0x40-0x7E from the shadow buffers to sprite RAM,
 ;; then wait for CPU1 (SPR_COPY_BUSY1).
+;; CPU0 task 1.
 copy_sprites_hi:
 	ld	a,#0x01			; 0828
 	ld	(SPR_COPY_BUSY0),a	; 082a
@@ -1186,7 +1188,8 @@ l_0850:
 	dec	a			; 0853
 	jr	z,l_0850		; 0854
 	ret				; 0856
-l_0857:
+;; task_05: load difficulty-dependent values from diff_tab_* by DIFF_PARAMS (0x0865-0x08a6).
+task_05:
 	ld	a,(0x92ae)		; 0857
 	ld	b,a			; 085a
 	cp	#0x3c			; 085b
@@ -1278,7 +1281,8 @@ d_0914:
 diff_tab_c1:
 	.db	0x06,0x0a,0x0f,0x0f,0x04,0x08,0x0d,0x0d	; 0929
 	.db	0x04,0x06,0x0a,0x0a	; 0931
-l_0935:
+;; blink_player_up: CPU0 task 15; draw "1UP"/"2UP" or blanks by frame counter bit (0x0944-0x096d).
+blink_player_up:
 	ld	a,(0x92a0)		; 0935
 	rlca				; 0938
 	rlca				; 0939
@@ -1316,7 +1320,8 @@ l_0967:
 d_096e:
 	.db	CHR_P,CHR_U,CHR_1,CHR_P,CHR_U,CHR_2,CHR_SPACE,CHR_SPACE	; 096e
 	.db	CHR_SPACE		; 0976
-l_0977:
+;; task_31 (CPU0 task 31).
+task_31:
 	ld	a,(0x99b5)		; 0977
 	cp	#0xbb			; 097a
 	jp	z,l_336c		; 097c

@@ -51,14 +51,14 @@ jp_hl:
 RST38_IRQ:
 	jp	l_0513			; 0038
 task_table:
-	.dw	l_05be			; 003b
+	.dw	task_null		; 003b
 	.dw	copy_sprites_lo		; 003d
 	.dw	motion_task		; 003f
-	.dw	l_05be			; 0041
-	.dw	l_06f5			; 0043
-	.dw	l_05ee			; 0045
-	.dw	l_05be			; 0047
-	.dw	l_0eca			; 0049
+	.dw	task_null		; 0041
+	.dw	move_player_shots	; 0043
+	.dw	task_05			; 0045
+	.dw	task_null		; 0047
+	.dw	task_07			; 0049
 d_004b:
 	.db	0x23,0xf0,0x26		; 004b  step speed/heading/duration
 	.db	0x23,0x14,0x13		; 004e  step speed/heading/duration
@@ -682,10 +682,12 @@ l_05b1:
 	jp	l_05b1			; 05b4
 task_enable_init:
 	.db	0x01,0x01,0x00,0x01,0x01,0x00,0x0a	; 05b7
-l_05be:
+;; task_null: empty task (tasks 0, 3, 6).
+task_null:
 	ret				; 05be
 ;; copy_sprites_lo: copy sprite slots 0x00-0x3E from the shadow buffers to sprite RAM,
 ;; then wait for CPU0 (SPR_COPY_BUSY0).
+;; CPU1 task 1.
 copy_sprites_lo:
 	ld	a,#0x01			; 05bf
 	ld	(SPR_COPY_BUSY1),a	; 05c1
@@ -708,7 +710,8 @@ l_05e7:
 	dec	a			; 05ea
 	jr	z,l_05e7		; 05eb
 	ret				; 05ed
-l_05ee:
+;; task_05: CPU1 task 5; returns while (0x9014) == 0.
+task_05:
 	ld	a,(0x9014)		; 05ee
 	and	a			; 05f1
 	ret	z			; 05f2
@@ -866,7 +869,8 @@ l_06f0:
 	inc	l			; 06f1
 	djnz	l_06b7			; 06f2
 	ret				; 06f4
-l_06f5:
+;; move_player_shots: CPU1 task 4; move shot slots 0x64 (0x92a4) and 0x66 (0x92a5) via 0x0704.
+move_player_shots:
 	ld	de,#0x92a4		; 06f5
 	ld	hl,#0x9364		; 06f8
 	call	l_0704			; 06fb
@@ -1180,6 +1184,7 @@ l_08ca:
 	dec	l			; 08cf
 	jp	l_07b4			; 08d0
 ;; motion_task: run the motion interpreter for the 12 records at MOT_RECS.
+;; CPU1 task 2.
 motion_task:
 	ld	ix,#MOT_RECS		; 08d3
 	ld	a,#0x0c			; 08d7
@@ -2122,7 +2127,8 @@ l_0ebd:
 	.else					; galagao
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0ec2  ?
 	.endif
-l_0eca:
+;; task_07: if DIP 0x6802 bit 1 clear, read 0x10ff/0x10df (above ROM; see read10_offsets). CPU1 task 7.
+task_07:
 	ld	a,(0x6802)		; 0eca
 	and	#0x02			; 0ecd
 	ret	nz			; 0ecf
