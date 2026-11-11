@@ -1252,7 +1252,7 @@ motion_cmd_table:
 mcmd_f5:
 	ld	e,(ix+16)		; 0942
 	ld	d,#0x88			; 0945
-	ld	a,#0x03			; 0947
+	ld	a,#OBJST_FLYING		; 0947
 	ld	(de),a			; 0949
 	inc	hl			; 094a
 	jp	motion_fetch		; 094b
@@ -1468,7 +1468,7 @@ mcmd_fb_formation:
 	push	hl			; 0aa0
 	ld	l,(ix+16)		; 0aa1
 	ld	h,#0x88			; 0aa4
-	ld	(hl),#0x09		; 0aa6
+	ld	(hl),#OBJST_TO_FORMATION	; 0aa6
 	ld	h,#0x01			; 0aa8
 	ld	c,(hl)			; 0aaa
 	inc	l			; 0aab

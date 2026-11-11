@@ -562,7 +562,7 @@ l_12a6:
 	inc	de			; 12a7
 	dec	l			; 12a8
 	ld	h,#0x88			; 12a9
-	ld	(hl),#0x01		; 12ab
+	ld	(hl),#OBJST_FORMATION	; 12ab
 	ld	h,#0x93			; 12ad
 	ld	a,(de)			; 12af
 	ld	(hl),a			; 12b0

@@ -520,19 +520,39 @@ label 0x2a90 formation_sway
 comment 0x2a90 formation_sway: CPU0 task 10; every 4th frame shift the 10 column positions (0x9800/0x9900)
 comment 0x2a90 by +-1, reversing at the bounds; at 0x20 sets 0x920f = 1 (formation_breathe).
 label 0x23ff obj_state_tab
-label 0x2416 obj_state_0
-label 0x2488 obj_state_1
-label 0x245f obj_state_2
-label 0x254d obj_state_3_6
-label 0x24b2 obj_state_4
-label 0x2535 obj_state_5
-label 0x2590 obj_state_7
-label 0x243c obj_state_8
-label 0x2422 obj_state_9
+label 0x2416 obj_next
+label 0x2488 obj_formation
+label 0x245f obj_turn_upright
+label 0x254d obj_bounds
+label 0x24b2 obj_explode
+label 0x2535 obj_score_timer
+label 0x2590 obj_entering
+label 0x243c obj_big_explode
+label 0x2422 obj_to_formation
 label 0x080b round_check
 comment 0x080b round_check: round over when wave_entry is done and ENEMIES_LEFT == 0, or when (0x9213) != 0.
 label 0x049e round_end
 comment 0x049e round_end: ENEMIES_LEFT or (0x9213) nonzero -> lose_life, else next_stage (stage cleared).
+comment 0x2416 obj_next: state 0 / loop tail: next slot (stride 4 bytes; other half on alternate frames).
+comment 0x2488 obj_formation: state 1; wing flap (code bit 0 from 0x92a2), position from the formation arrays.
+comment 0x245f obj_turn_upright: state 2; step the rotation frame toward 6 (upright), then OBJST_FORMATION.
+comment 0x254d obj_bounds: states 3 (flying) and 6; outside y < 0xf4, x 0x0b-0xa4 -> OBJST_INACTIVE
+comment 0x254d (state 3 also frees its motion record).
+comment 0x24b2 obj_explode: state 4; explosion frames up to SPR_EXPL_4 (0x45), then a score sprite
+comment 0x24b2 (codes 0x37-0x3a, color 0x0d/0x0e) with OBJST_SCORE and timer 0x13, or removal.
+comment 0x2535 obj_score_timer: state 5; count down the per-slot timer (OBJ_STATE+1), then remove.
+comment 0x2590 obj_entering: state 7 (set by wave_entry): -> OBJST_FLYING.
+comment 0x243c obj_big_explode: state 8; every 4th tick code += 4 (SPR_FIGHTER_EXPL_0..2), then remove.
+comment 0x2422 obj_to_formation: state 9 (set by mcmd_fb_formation): copy the formation position into
+comment 0x2422 the motion record target (+0x11/+0x12).
+# Object state values (ram.inc OBJST_*)
+sym   0x2483 OBJST_FORMATION     # ld a,#: turn_upright done
+sym   0x12bd OBJST_FORMATION     # ld (hl),#: spawn_object
+sym   0x298a OBJST_ENTERING      # ld (hl),#: wave_entry
+sym   0x2590 OBJST_FLYING        # ld a,#: obj_entering
+sym   0x252d OBJST_SCORE         # ld (hl),#: obj_explode
+sym   0x2578 OBJST_INACTIVE      # ld a,#: obj_bounds
+sym   0x2547 OBJST_INACTIVE      # ld a,#: obj_score_timer
 
 # ---- hints/galaga/cpu0.extra.hints ----
 # Hand-ported hints for galaga rev. B (SPEC.md O12).

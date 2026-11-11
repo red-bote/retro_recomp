@@ -118,3 +118,15 @@ BEAM_BOSS_SLOT  = 0x9828        ; slot of the boss using the beam (beam_start)
 BEAM_STATE      = 0x928B        ; beam sequence state (beam_start clears; task_29)
 BEAM_COL        = 0x928A        ; beam column (aim target, mcmd_f4_aim; beam_colors)
 ENEMIES_LEFT    = 0x92A7        ; enemies remaining; 0 with wave_entry done ends the stage (round_check)
+
+;; OBJ_STATE values (object_states, obj_state_tab)
+OBJST_FORMATION    = 0x01       ; in formation
+OBJST_TURN         = 0x02       ; turning upright into formation
+OBJST_FLYING       = 0x03       ; flying a motion script
+OBJST_EXPLODE      = 0x04       ; exploding
+OBJST_SCORE        = 0x05       ; score sprite shown
+OBJST_6            = 0x06       ; bounds check only (role not verified)
+OBJST_ENTERING     = 0x07       ; launched by wave_entry
+OBJST_BIG_EXPLODE  = 0x08       ; 2x2 explosion
+OBJST_TO_FORMATION = 0x09       ; returning to formation
+OBJST_INACTIVE     = 0x80       ; bit 7: slot unused

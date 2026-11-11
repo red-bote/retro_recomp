@@ -632,7 +632,7 @@ l_23ef:
 	ld	d,#0x88			; 23ef
 	ld	a,(de)			; 23f1
 	sla	a			; 23f2
-	jr	c,obj_state_0		; 23f4
+	jr	c,obj_next		; 23f4
 	ld	hl,#obj_state_tab	; 23f6
 	rst	0x10			; 23f9
 	ld	a,(hl)			; 23fa
@@ -641,22 +641,23 @@ l_23ef:
 	ld	l,a			; 23fd
 	jp	(hl)			; 23fe
 obj_state_tab:
-	.dw	obj_state_0		; 23ff
-	.dw	obj_state_1		; 2401
-	.dw	obj_state_2		; 2403
-	.dw	obj_state_3_6		; 2405
-	.dw	obj_state_4		; 2407
-	.dw	obj_state_5		; 2409
-	.dw	obj_state_3_6		; 240b
-	.dw	obj_state_7		; 240d
-	.dw	obj_state_8		; 240f
-	.dw	obj_state_9		; 2411
+	.dw	obj_next		; 23ff
+	.dw	obj_formation		; 2401
+	.dw	obj_turn_upright	; 2403
+	.dw	obj_bounds		; 2405
+	.dw	obj_explode		; 2407
+	.dw	obj_score_timer		; 2409
+	.dw	obj_bounds		; 240b
+	.dw	obj_entering		; 240d
+	.dw	obj_big_explode		; 240f
+	.dw	obj_to_formation	; 2411
 l_2413:
 	dec	e			; 2413
 l_2414:
 	.db	0xdd			; 2414  undecodable/undocumented
 	inc	l			; 2415
-obj_state_0:
+;; obj_next: state 0 / loop tail: next slot (stride 4 bytes; other half on alternate frames).
+obj_next:
 	ld	a,#0x04			; 2416
 	add	a,e			; 2418
 	ld	e,a			; 2419
@@ -665,7 +666,9 @@ obj_state_0:
 	ld	a,l			; 241d
 	ld	(0x92a6),a		; 241e
 	ret				; 2421
-obj_state_9:
+;; obj_to_formation: state 9 (set by mcmd_fb_formation): copy the formation position into
+;; the motion record target (+0x11/+0x12).
+obj_to_formation:
 	ld	l,e			; 2422
 	ld	h,#0x01			; 2423
 	ld	c,(hl)			; 2425
@@ -686,7 +689,8 @@ obj_state_9:
 	inc	l			; 2437
 	ld	(hl),c			; 2438
 	jp	l_2413			; 2439
-obj_state_8:
+;; obj_big_explode: state 8; every 4th tick code += 4 (SPR_FIGHTER_EXPL_0..2), then remove.
+obj_big_explode:
 	ld	h,#0x8b			; 243c
 	ld	l,e			; 243e
 	inc	e			; 243f
@@ -696,11 +700,11 @@ obj_state_8:
 	ld	(de),a			; 2444
 	dec	e			; 2445
 	and	#0x03			; 2446
-	jr	nz,obj_state_0		; 2448
+	jr	nz,obj_next		; 2448
 	ld	a,(hl)			; 244a
 	add	a,#0x04			; 244b
 	ld	(hl),a			; 244d
-	jp	obj_state_0		; 244e
+	jp	obj_next		; 244e
 l_2451:
 	ld	h,#0x93			; 2451
 	xor	a			; 2453
@@ -710,8 +714,9 @@ l_2451:
 	dec	e			; 2458
 	ld	a,#0x80			; 2459
 	ld	(de),a			; 245b
-	jp	obj_state_0		; 245c
-obj_state_2:
+	jp	obj_next		; 245c
+;; obj_turn_upright: state 2; step the rotation frame toward 6 (upright), then OBJST_FORMATION.
+obj_turn_upright:
 	ld	h,#0x9b			; 245f
 	ld	l,e			; 2461
 	ld	a,(hl)			; 2462
@@ -736,10 +741,11 @@ l_2480:
 	dec	(hl)			; 2480
 	jr	l_249b			; 2481
 l_2483:
-	ld	a,#0x01			; 2483
+	ld	a,#OBJST_FORMATION	; 2483
 	ld	(de),a			; 2485
 	jr	l_249b			; 2486
-obj_state_1:
+;; obj_formation: state 1; wing flap (code bit 0 from 0x92a2), position from the formation arrays.
+obj_formation:
 	ld	h,#0x8b			; 2488
 	ld	l,e			; 248a
 	ld	a,(0x92a2)		; 248b
@@ -768,7 +774,9 @@ l_249b:
 	ld	a,(hl)			; 24ad
 	ld	(de),a			; 24ae
 	jp	l_2413			; 24af
-obj_state_4:
+;; obj_explode: state 4; explosion frames up to SPR_EXPL_4 (0x45), then a score sprite
+;; (codes 0x37-0x3a, color 0x0d/0x0e) with OBJST_SCORE and timer 0x13, or removal.
+obj_explode:
 	ld	l,e			; 24b2
 	inc	e			; 24b3
 	ld	a,(de)			; 24b4
@@ -805,7 +813,7 @@ l_24da:
 l_24e0:
 	ld	h,#0x8b			; 24e0
 	ld	(hl),a			; 24e2
-	jp	obj_state_0		; 24e3
+	jp	obj_next		; 24e3
 l_24e6:
 	dec	e			; 24e6
 	ld	h,#0x92			; 24e7
@@ -818,7 +826,7 @@ l_24e6:
 	ld	(hl),#0x00		; 24f4
 	ld	h,#0x88			; 24f6
 	ld	(hl),#0x80		; 24f8
-	jp	obj_state_0		; 24fa
+	jp	obj_next		; 24fa
 l_24fd:
 	ld	h,#0x8b			; 24fd
 	ld	(hl),a			; 24ff
@@ -855,26 +863,29 @@ l_2529:
 	dec	l			; 2529
 	ld	(hl),c			; 252a
 	ld	h,#0x88			; 252b
-	ld	(hl),#0x05		; 252d
+	ld	(hl),#OBJST_SCORE	; 252d
 	inc	l			; 252f
 	ld	(hl),#0x13		; 2530
-	jp	obj_state_0		; 2532
-obj_state_5:
+	jp	obj_next		; 2532
+;; obj_score_timer: state 5; count down the per-slot timer (OBJ_STATE+1), then remove.
+obj_score_timer:
 	ld	l,e			; 2535
 	inc	l			; 2536
 	ld	h,d			; 2537
 	dec	(hl)			; 2538
-	jp	nz,obj_state_0		; 2539
+	jp	nz,obj_next		; 2539
 	dec	l			; 253c
 	ld	(hl),#0x80		; 253d
 	ld	h,#0x93			; 253f
 	ld	(hl),#0x00		; 2541
 	ld	h,#0x9b			; 2543
 	ld	(hl),#0x00		; 2545
-	ld	a,#0x80			; 2547
+	ld	a,#OBJST_INACTIVE	; 2547
 	ld	(de),a			; 2549
-	jp	obj_state_0		; 254a
-obj_state_3_6:
+	jp	obj_next		; 254a
+;; obj_bounds: states 3 (flying) and 6; outside y < 0xf4, x 0x0b-0xa4 -> OBJST_INACTIVE
+;; (state 3 also frees its motion record).
+obj_bounds:
 	ld	h,#0x93			; 254d
 	ld	l,e			; 254f
 	set	7,l			; 2550
@@ -896,18 +907,18 @@ obj_state_3_6:
 	ld	a,(de)			; 2568
 	cp	#0x06			; 2569
 	jp	nz,l_2414		; 256b
-	jp	obj_state_0		; 256e
+	jp	obj_next		; 256e
 l_2571:
 	res	7,l			; 2571
 	ld	a,(de)			; 2573
 	cp	#0x03			; 2574
 	jr	z,l_2582		; 2576
 l_2578:
-	ld	a,#0x80			; 2578
+	ld	a,#OBJST_INACTIVE	; 2578
 	ld	(de),a			; 257a
 	ld	h,#0x93			; 257b
 	ld	(hl),#0x00		; 257d
-	jp	obj_state_0		; 257f
+	jp	obj_next		; 257f
 l_2582:
 	inc	e			; 2582
 	ld	a,(de)			; 2583
@@ -918,8 +929,9 @@ l_2582:
 	ld	(hl),#0x00		; 258a
 	ld	l,e			; 258c
 	jp	l_2578			; 258d
-obj_state_7:
-	ld	a,#0x03			; 2590
+;; obj_entering: state 7 (set by wave_entry): -> OBJST_FLYING.
+obj_entering:
+	ld	a,#OBJST_FLYING		; 2590
 	ld	(de),a			; 2592
 	jp	l_2414			; 2593
 l_2596:
@@ -1327,7 +1339,7 @@ l_2980:
 	ld	(WAVE_PTR),hl		; 2984
 	ld	h,#0x88			; 2987
 	ld	l,a			; 2989
-	ld	(hl),#0x07		; 298a
+	ld	(hl),#OBJST_ENTERING	; 298a
 	inc	l			; 298c
 	.db	0xdd			; 298d  undecodable/undocumented
 	ld	e,l			; 298e
