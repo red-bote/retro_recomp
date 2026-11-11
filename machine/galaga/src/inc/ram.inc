@@ -73,3 +73,10 @@ OTHER_LIVES     = 0x9860        ; other player's ships; 0xFF = other player out
 SHIPS_DIP       = 0x9982        ; ships per game from DIP switches
 SCORE_PENDING   = 0x9290        ; 16 counters of pending score adds (update_score, score_digit_tab)
 TIMERS          = 0x92AC        ; 4 countdown timers, decremented by dec_timers
+STAGE           = 0x9821        ; stage number (next_stage increments)
+STAGE_PHASE     = 0x9825        ; (STAGE + 1) & 3; 0 = challenging stage
+SCREEN_FLIPPED  = 0x9215        ; CUR_PLAYER & CABINET_DIP (cocktail flip), copy of FLIP_SCREEN
+CABINET_DIP     = 0x9983        ; cocktail cabinet setting (DIP)
+WAVE_PTR        = 0x9822        ; entry stream pointer read by wave_entry (task 8)
+WAVE_BUF        = 0x8920        ; entry stream start (stage_setup)
+WAVE_NUM        = 0x9826        ; incremented at each 0x7E wave break

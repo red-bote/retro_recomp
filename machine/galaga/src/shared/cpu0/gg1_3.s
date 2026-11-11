@@ -20,8 +20,8 @@
 	.globl	task_12
 	.globl	l_23e0
 	.globl	l_25a2
-	.globl	l_2896
-	.globl	task_08
+	.globl	stage_setup
+	.globl	wave_entry
 	.globl	task_10
 	.globl	l_2c00
 	.if	REVB				; galaga
@@ -56,7 +56,7 @@ l_2023:
 	jr	l_205e			; 2024
 l_2026:
 	inc	l			; 2026
-	ld	a,(0x9215)		; 2027
+	ld	a,(SCREEN_FLIPPED)	; 2027
 	and	a			; 202a
 	jr	nz,l_204c		; 202b
 	ld	a,(hl)			; 202d
@@ -206,7 +206,7 @@ l_2119:
 	inc	(hl)			; 2119
 l_211a:
 	inc	l			; 211a
-	ld	a,(0x9215)		; 211b
+	ld	a,(SCREEN_FLIPPED)	; 211b
 	and	a			; 211e
 	jr	z,l_212c		; 211f
 	inc	(hl)			; 2121
@@ -253,7 +253,7 @@ l_2151:
 l_215d:
 	ld	h,#0x93			; 215d
 	inc	l			; 215f
-	ld	a,(0x9215)		; 2160
+	ld	a,(SCREEN_FLIPPED)	; 2160
 	and	a			; 2163
 	jr	z,l_216d		; 2164
 	ld	a,(hl)			; 2166
@@ -551,7 +551,7 @@ l_233d:
 	ld	a,(0x928b)		; 233d
 	cp	#0x40			; 2340
 	ret	nz			; 2342
-	ld	a,(0x9215)		; 2343
+	ld	a,(SCREEN_FLIPPED)	; 2343
 	ld	c,a			; 2346
 	ld	a,(FIGHTER_POSN)	; 2347
 	bit	0,c			; 234a
@@ -929,7 +929,7 @@ l_2596:
 l_25a2:
 	ld	hl,#stage_tab_e		; 25a2
 	ld	(0x92e0),hl		; 25a5
-	ld	a,(0x9821)		; 25a8
+	ld	a,(STAGE)		; 25a8
 	ld	c,a			; 25ab
 l_25ac:
 	cp	#0x17			; 25ac
@@ -972,7 +972,7 @@ l_25e0:
 	ld	a,(hl)			; 25e9
 	inc	hl			; 25ea
 	ld	(0x92e3),a		; 25eb
-	ld	de,#0x8920		; 25ee
+	ld	de,#WAVE_BUF		; 25ee
 	ld	a,#0x7e			; 25f1
 	ld	(de),a			; 25f3
 	inc	e			; 25f4
@@ -1082,7 +1082,7 @@ l_2681:
 	dec	a			; 2689
 	and	b			; 268a
 	jr	z,l_26a4		; 268b
-	ld	a,(0x9825)		; 268d
+	ld	a,(STAGE_PHASE)		; 268d
 	and	a			; 2690
 	jr	z,l_26a4		; 2691
 	ld	h,d			; 2693
@@ -1169,14 +1169,15 @@ stage_tab_e:
 	.db	0x42,0x46,0x40,0x44,0x4a,0x4e,0x48,0x4c	; 287e
 	.db	0x1a,0x1e,0x20,0x24,0x22,0x26,0x18,0x1c	; 2886
 	.db	0x08,0x0c,0x12,0x16,0x10,0x14,0x0a,0x0e	; 288e
-l_2896:
-	ld	hl,#0x8920		; 2896
-	ld	(0x9822),hl		; 2899
+;; stage_setup: WAVE_PTR = WAVE_BUF; select stage parameters by STAGE / STAGE_PHASE (stage_sel_*).
+stage_setup:
+	ld	hl,#WAVE_BUF		; 2896
+	ld	(WAVE_PTR),hl		; 2899
 	ld	iy,#stage_sel_iy	; 289c
-	ld	a,(0x9825)		; 28a0
+	ld	a,(STAGE_PHASE)		; 28a0
 	and	a			; 28a3
 	jr	nz,l_28cd		; 28a4
-	ld	a,(0x9821)		; 28a6
+	ld	a,(STAGE)		; 28a6
 	rrca				; 28a9
 	rrca				; 28aa
 	ld	c,a			; 28ab
@@ -1244,9 +1245,11 @@ stage_sel_iy:
 	.db	0xa5,0x5a,0xa9,0x0f,0x0a,0x50	; 2908
 stage_sel_b:
 	.db	0x36,0x24,0xd4,0xba,0xe4,0xcc,0xa8,0xf4	; 290e
-;; task_08: step a byte stream at (0x9822); codes 0x7f, 0x7e handled specially.
-task_08:
-	ld	hl,(0x9822)		; 2916
+;; wave_entry: CPU0 task 8; enemy entry stream at WAVE_PTR. 0x7F: end (0x2a29). 0x7E: wave break,
+;; advance when conditions allow, WAVE_NUM += 1. Else [script index (bit 7: no 8-frame pacing)][slot]:
+;; claim a motion record, OBJ_STATE 7, start the script from motion_start_tab.
+wave_entry:
+	ld	hl,(WAVE_PTR)		; 2916
 	ld	a,(hl)			; 2919
 	cp	#0x7f			; 291a
 	jp	z,l_2a29		; 291c
@@ -1258,7 +1261,7 @@ task_08:
 	ld	a,(0x9287)		; 2928
 	and	a			; 292b
 	jr	nz,l_294d		; 292c
-	ld	a,(0x9825)		; 292e
+	ld	a,(STAGE_PHASE)		; 292e
 	ld	b,a			; 2931
 	and	a			; 2932
 	jr	nz,l_2944		; 2933
@@ -1273,8 +1276,8 @@ l_2942:
 	ret	nz			; 2943
 l_2944:
 	inc	hl			; 2944
-	ld	(0x9822),hl		; 2945
-	ld	hl,#0x9826		; 2948
+	ld	(WAVE_PTR),hl		; 2945
+	ld	hl,#WAVE_NUM		; 2948
 	inc	(hl)			; 294b
 	ret				; 294c
 l_294d:
@@ -1311,7 +1314,7 @@ l_2974:
 l_2980:
 	ld	(ix+16),a		; 2980
 	inc	hl			; 2983
-	ld	(0x9822),hl		; 2984
+	ld	(WAVE_PTR),hl		; 2984
 	ld	h,#0x88			; 2987
 	ld	l,a			; 2989
 	ld	(hl),#0x07		; 298a
@@ -1345,7 +1348,7 @@ l_29b3:
 	bit	6,b			; 29b6
 	jr	nz,l_29c7		; 29b8
 	ld	de,#0x0318		; 29ba
-	ld	a,(0x9826)		; 29bd
+	ld	a,(WAVE_NUM)		; 29bd
 	cp	#0x02			; 29c0
 	jr	nz,l_29c7		; 29c2
 	ld	de,#rst08_add_hl_2a	; 29c4
@@ -1546,7 +1549,7 @@ l_2ae9:
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 2bf5  ?
 	.db	0xff,0xff,0xff		; 2bfd  ?
 l_2c00:
-	ld	a,(0x9821)		; 2c00
+	ld	a,(STAGE)		; 2c00
 l_2c03:
 	cp	#0x1b			; 2c03
 	jr	c,l_2c0b		; 2c05
@@ -1586,7 +1589,7 @@ l_2c23:
 	inc	e			; 2c31
 	inc	hl			; 2c32
 	djnz	l_2c23			; 2c33
-	ld	a,(0x9821)		; 2c35
+	ld	a,(STAGE)		; 2c35
 	cp	#0x03			; 2c38
 	jr	nc,l_2c3f		; 2c3a
 	xor	a			; 2c3c
@@ -1601,7 +1604,7 @@ l_2c46:
 	ld	bc,#0x0216		; 2c47
 	ld	(0x92c1),bc		; 2c4a
 	ld	(0x92c0),bc		; 2c4e
-	ld	a,(0x9821)		; 2c52
+	ld	a,(STAGE)		; 2c52
 	cp	#0x10			; 2c55
 	jr	c,l_2c5b		; 2c57
 	ld	a,#0x10			; 2c59

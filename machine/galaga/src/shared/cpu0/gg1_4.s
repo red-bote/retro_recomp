@@ -123,7 +123,7 @@ l_30bf:
 	and	#0x0f			; 30c9
 	call	z,l_3141		; 30cb
 	ld	hl,#0x99b6		; 30ce
-	ld	a,(0x9215)		; 30d1
+	ld	a,(SCREEN_FLIPPED)	; 30d1
 	and	a			; 30d4
 	jr	z,l_30d8		; 30d5
 	inc	hl			; 30d7
@@ -1148,7 +1148,7 @@ l_37f4:
 	rra				; 37f7
 	inc	a			; 37f8
 	and	#0x01			; 37f9
-	ld	(0x9983),a		; 37fb
+	ld	(CABINET_DIP),a		; 37fb
 	ld	hl,#d_3acc		; 37fe
 	rst	0x08			; 3801
 	call	l_3a61			; 3802

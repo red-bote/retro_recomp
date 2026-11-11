@@ -53,8 +53,8 @@
 	.globl	task_24
 	.globl	task_12
 	.globl	l_25a2
-	.globl	l_2896
-	.globl	task_08
+	.globl	stage_setup
+	.globl	wave_entry
 	.globl	task_10
 	.globl	l_2c00
 	.globl	l_3000
@@ -167,7 +167,7 @@ task_table:
 	.dw	task_05			; 00a0
 	.dw	task_null		; 00a2
 	.dw	task_null		; 00a4
-	.dw	task_08			; 00a6
+	.dw	wave_entry		; 00a6
 	.dw	task_09			; 00a8
 	.dw	task_10			; 00aa
 	.dw	task_11			; 00ac
@@ -238,18 +238,20 @@ clear_screen:
 	ld	b,#0x20			; 0181
 	rst	0x18			; 0183
 	ret				; 0184
-l_0185:
-	ld	hl,#0x9821		; 0185
+;; next_stage: STAGE += 1, STAGE_PHASE = (STAGE + 1) & 3; print MSG_STAGE and the number,
+;; or MSG_CHALLENGING_STAGE when STAGE_PHASE == 0 (stages 3, 7, 11, ...).
+next_stage:
+	ld	hl,#STAGE		; 0185
 	inc	(hl)			; 0188
 	ld	a,(hl)			; 0189
 	inc	a			; 018a
 	and	#0x03			; 018b
-	ld	(0x9825),a		; 018d
+	ld	(STAGE_PHASE),a		; 018d
 	jr	z,l_01a2		; 0190
 	ld	c,#MSG_STAGE		; 0192
 	rst	0x30			; 0194
 	ex	de,hl			; 0195
-	ld	a,(0x9821)		; 0196
+	ld	a,(STAGE)		; 0196
 	ld	l,a			; 0199
 	ld	h,#0x00			; 019a
 	call	print_number		; 019c
@@ -266,7 +268,7 @@ l_01ac:
 	ld	a,#0x03			; 01af
 	ld	(0x92ae),a		; 01b1
 	ld	(0x920b),a		; 01b4
-	ld	a,(0x9825)		; 01b7
+	ld	a,(STAGE_PHASE)		; 01b7
 	and	a			; 01ba
 	ex	af,af'			; 01bb
 	call	l_117f			; 01bc
@@ -277,7 +279,7 @@ l_01bf:
 l_01c5:
 	ld	a,#0x78			; 01c5
 	ld	(0x92ae),a		; 01c7
-	call	l_2896			; 01ca
+	call	stage_setup		; 01ca
 	call	l_25a2			; 01cd
 	ld	a,#0x02			; 01d0
 	ld	(TIMERS),a		; 01d2
@@ -298,7 +300,7 @@ l_01df:
 	ld	(0x982c),a		; 01f0
 	ld	(0x9841),a		; 01f3
 	ld	(0x9842),a		; 01f6
-	ld	(0x9826),a		; 01f9
+	ld	(WAVE_NUM),a		; 01f9
 	ld	(0x99b0),a		; 01fc
 	ld	(0x9824),a		; 01ff
 	inc	a			; 0202
@@ -324,7 +326,7 @@ l_0220:
 	ld	c,#0x0b			; 022c
 	ld	hl,#0x83b0		; 022e
 	call	print_message_at	; 0231
-	jp	l_0185			; 0234
+	jp	next_stage		; 0234
 ;; task_scheduler: IRQ (VBLANK) handler; runs task n from task_table for each nonzero TASK_EN_CPU0+n.
 task_scheduler:
 	push	af			; 0237
@@ -436,7 +438,7 @@ l_02d3:
 	ld	b,#0x20			; 02e0
 	rst	0x18			; 02e2
 	ld	(FLIP_SCREEN),a		; 02e3
-	ld	(0x9215),a		; 02e6
+	ld	(SCREEN_FLIPPED),a	; 02e6
 	ld	(0x99b9),a		; 02e9
 	dec	a			; 02ec
 	ld	hl,#0x92ca		; 02ed
@@ -495,7 +497,7 @@ l_032a:
 l_035a:
 	xor	a			; 035a
 	ld	(FLIP_SCREEN),a		; 035b
-	ld	(0x9215),a		; 035e
+	ld	(SCREEN_FLIPPED),a	; 035e
 	ld	(0x9012),a		; 0361
 	ld	b,#0x80			; 0364
 	ld	hl,#0x9200		; 0366
@@ -604,7 +606,7 @@ l_0414:
 	ld	a,(0x9980)		; 0431
 	ld	(0x983e),a		; 0434
 	ld	(0x987e),a		; 0437
-	jp	l_060f			; 043a
+	jp	first_stage		; 043a
 ;; show_bonus_line: message C, bonus value E (0x0a53), MSG_0000_PTS, spawn_object (fighter icon).
 ;; In: C = MSG_1ST_BONUS / MSG_2ND_BONUS / MSG_AND_FOR_EVERY, E = bonus setting.
 show_bonus_line:
@@ -686,12 +688,12 @@ l_04c1:
 	ld	a,(0x9213)		; 04cf
 	or	c			; 04d2
 	jr	nz,lose_life		; 04d3
-	ld	a,(0x9825)		; 04d5
+	ld	a,(STAGE_PHASE)		; 04d5
 	and	a			; 04d8
 	jp	z,l_0650		; 04d9
 l_04dc:
-	call	l_0185			; 04dc
-	jp	l_0632			; 04df
+	call	next_stage		; 04dc
+	jp	resume_play		; 04df
 ;; lose_life: LIVES -= 1; when no ships remain: game_over.
 lose_life:
 	ld	hl,#LIVES		; 04e2
@@ -704,7 +706,7 @@ lose_life:
 	jr	z,game_over		; 04ef
 	ld	hl,#0x824e		; 04f1
 	ld	a,(CUR_PLAYER)		; 04f4
-	add	a,#0x04			; 04f7
+	add	a,#MSG_PLAYER_1		; 04f7
 	ld	c,a			; 04f9
 	call	print_message_at	; 04fa
 ;; game_over: MSG_GAME_OVER, then the results screen (shots fired, hits, hit/miss ratio), then 0x3000.
@@ -781,10 +783,10 @@ l_0579:
 	jp	z,l_0604		; 057d
 	ld	a,(OTHER_LIVES)		; 0580
 	inc	a			; 0583
-	jp	z,l_0612		; 0584
+	jp	z,show_player_msg	; 0584
 	ld	a,(0x9213)		; 0587
 	dec	a			; 058a
-	jp	nz,l_0612		; 058b
+	jp	nz,show_player_msg	; 058b
 l_058e:
 	ld	a,(0x92a7)		; 058e
 	and	a			; 0591
@@ -816,15 +818,16 @@ l_05a3:
 	call	l_136c			; 05c5
 	ld	a,(0x9843)		; 05c8
 	and	a			; 05cb
-	jr	z,l_05d1		; 05cc
+	jr	z,set_player_flip	; 05cc
 	call	l_25a2			; 05ce
-l_05d1:
+;; set_player_flip: FLIP_SCREEN and SCREEN_FLIPPED = CUR_PLAYER & CABINET_DIP.
+set_player_flip:
 	ld	a,(CUR_PLAYER)		; 05d1
 	ld	c,a			; 05d4
-	ld	a,(0x9983)		; 05d5
+	ld	a,(CABINET_DIP)		; 05d5
 	and	c			; 05d8
 	ld	(FLIP_SCREEN),a		; 05d9
-	ld	(0x9215),a		; 05dc
+	ld	(SCREEN_FLIPPED),a	; 05dc
 	ld	a,#0x3f			; 05df
 	call	l_12c3			; 05e1
 	scf				; 05e4
@@ -832,7 +835,7 @@ l_05d1:
 	call	l_117f			; 05e6
 	ld	a,(0x9843)		; 05e9
 	and	a			; 05ec
-	jr	z,l_060f		; 05ed
+	jr	z,first_stage		; 05ed
 	ld	c,#MSG_READY		; 05ef
 	rst	0x30			; 05f1
 	ld	a,#0x80			; 05f2
@@ -844,18 +847,19 @@ l_05fd:
 	ld	a,(hl)			; 05fd
 	and	a			; 05fe
 	jr	nz,l_05fd		; 05ff
-	jp	l_0612			; 0601
+	jp	show_player_msg		; 0601
 l_0604:
 	ld	a,(0x9843)		; 0604
 	and	a			; 0607
 	jr	nz,l_061e		; 0608
-	call	l_0185			; 060a
+	call	next_stage		; 060a
 	jr	l_061e			; 060d
-l_060f:
-	call	l_0185			; 060f
-l_0612:
+first_stage:
+	call	next_stage		; 060f
+;; show_player_msg: MSG_PLAYER_1 + CUR_PLAYER at 0x826e.
+show_player_msg:
 	ld	a,(CUR_PLAYER)		; 0612
-	add	a,#0x04			; 0615
+	add	a,#MSG_PLAYER_1		; 0615
 	ld	c,a			; 0617
 	ld	hl,#0x826e		; 0618
 	call	print_message_at	; 061b
@@ -869,15 +873,16 @@ l_061e:
 l_062c:
 	ld	(0x92ae),a		; 062c
 	call	l_131f			; 062f
-l_0632:
+;; resume_play: enable play tasks, clear two message lines, enter game_loop.
+resume_play:
 	ld	a,#0x01			; 0632
 	ld	(0x9015),a		; 0634
 	ld	(0x9025),a		; 0637
 	ld	(0x9842),a		; 063a
-	ld	c,#0x0b			; 063d
+	ld	c,#MSG_BLANK_LINE	; 063d
 	ld	hl,#0x83b0		; 063f
 	call	print_message_at	; 0642
-	ld	c,#0x0b			; 0645
+	ld	c,#MSG_BLANK_LINE	; 0645
 	ld	hl,#0x83ae		; 0647
 	call	print_message_at	; 064a
 	jp	game_loop		; 064d

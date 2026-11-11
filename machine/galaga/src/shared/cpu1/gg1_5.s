@@ -1376,7 +1376,7 @@ l_09fa:
 mcmd_f3:
 	push	hl			; 0a01
 	ex	de,hl			; 0a02
-	ld	a,(0x9215)		; 0a03
+	ld	a,(SCREEN_FLIPPED)	; 0a03
 	ld	c,a			; 0a06
 	ld	a,(FIGHTER_POSN)	; 0a07
 	cp	#0x1e			; 0a0a
@@ -1424,7 +1424,7 @@ l_0a38:
 	jp	motion_save_ptr		; 0a50
 mcmd_f4_aim:
 	push	hl			; 0a53
-	ld	a,(0x9215)		; 0a54
+	ld	a,(SCREEN_FLIPPED)	; 0a54
 	ld	c,a			; 0a57
 	ld	a,(FIGHTER_POSN)	; 0a58
 	add	a,#0x03			; 0a5b
@@ -1485,7 +1485,7 @@ mcmd_fb_formation:
 	push	de			; 0ab8
 	ld	(ix+17),b		; 0ab9
 	ld	(ix+18),c		; 0abc
-	ld	a,(0x9215)		; 0abf
+	ld	a,(SCREEN_FLIPPED)	; 0abf
 	and	a			; 0ac2
 	jr	z,l_0acd		; 0ac3
 	ld	a,b			; 0ac5
@@ -1531,7 +1531,7 @@ l_0acd:
 mcmd_fe:
 	push	hl			; 0b16
 	ex	de,hl			; 0b17
-	ld	a,(0x9215)		; 0b18
+	ld	a,(SCREEN_FLIPPED)	; 0b18
 	rrca				; 0b1b
 	ld	b,(ix+19)		; 0b1c
 	xor	b			; 0b1f
@@ -1575,7 +1575,7 @@ mcmd_fc:
 	set	5,(ix+19)		; 0b58
 	jp	motion_save_ptr		; 0b5c
 mcmd_f9:
-	ld	a,(0x9215)		; 0b5f
+	ld	a,(SCREEN_FLIPPED)	; 0b5f
 	ld	c,a			; 0b62
 	ld	e,(ix+16)		; 0b63
 	inc	e			; 0b66
@@ -1833,7 +1833,7 @@ l_0cfa:
 	ld	(hl),a			; 0d01
 	pop	hl			; 0d02
 l_0d03:
-	ld	a,(0x9215)		; 0d03
+	ld	a,(SCREEN_FLIPPED)	; 0d03
 	ld	c,a			; 0d06
 	ld	h,#0x93			; 0d07
 	ld	d,(ix+3)		; 0d09
@@ -1940,7 +1940,7 @@ l_0d8d:
 	neg				; 0daf
 l_0db1:
 	ld	h,a			; 0db1
-	ld	a,(0x9215)		; 0db2
+	ld	a,(SCREEN_FLIPPED)	; 0db2
 	and	a			; 0db5
 	ld	a,#0x95			; 0db6
 	jr	z,l_0dbc		; 0db8

@@ -205,7 +205,7 @@ l_10a0:
 	ld	a,l			; 10bc
 	inc	l			; 10bd
 	ld	(hl),a			; 10be
-	ld	a,(0x9215)		; 10bf
+	ld	a,(SCREEN_FLIPPED)	; 10bf
 	ld	e,a			; 10c2
 	ld	l,c			; 10c3
 	ld	h,#0x93			; 10c4
@@ -360,7 +360,7 @@ l_1199_b:
 	.else					; galagao
 	rst	0x18			; 118b
 	.endif
-	ld	a,(0x9821)		; 118c
+	ld	a,(STAGE)		; 118c
 	ld	b,#0x00			; 118f
 	ld	hl,#0x8001		; 1191
 l_1194:
@@ -581,7 +581,7 @@ l_12a6:
 l_12c3:
 	.db	0xdd			; 12c3  undecodable/undocumented
 	ld	l,a			; 12c4
-	ld	a,(0x9215)		; 12c5
+	ld	a,(SCREEN_FLIPPED)	; 12c5
 	ld	c,a			; 12c8
 	ld	hl,#0x9900		; 12c9
 	ld	de,#formation_coords	; 12cc
@@ -632,7 +632,7 @@ d_1303:
 	ld	(hl),a			; 1304
 	inc	l			; 1305
 	djnz	l_12f2			; 1306
-	ld	a,(0x9215)		; 1308
+	ld	a,(SCREEN_FLIPPED)	; 1308
 	ld	(0x920f),a		; 130b
 	ret				; 130e
 formation_coords:
@@ -664,7 +664,7 @@ l_133a:
 	ld	hl,#(CS_SPR_FIGHTER<<8)|SPR_FIGHTER_6	; 1343
 	ld	(0x8b62),hl		; 1346
 	ld	hl,#FIGHTER_POSN	; 1349
-	ld	a,(0x9215)		; 134c
+	ld	a,(SCREEN_FLIPPED)	; 134c
 	and	#0x01			; 134f
 	ld	a,#0x29			; 1351
 	ld	c,#0x01			; 1353
@@ -1307,10 +1307,10 @@ attract_demo2:
 	ld	(0x982b),a		; 1853
 	inc	a			; 1856
 	ld	(0x9ab7),a		; 1857
-	ld	(0x9821),a		; 185a
+	ld	(STAGE),a		; 185a
 	ld	(0x9003),a		; 185d
 	ld	(0x9015),a		; 1860
-	ld	(0x9825),a		; 1863
+	ld	(STAGE_PHASE),a		; 1863
 	ld	hl,#d_1887		; 1866
 	ld	(DEMO_PTR),hl		; 1869
 	call	l_01c5			; 186c
@@ -1569,7 +1569,7 @@ l_1a10:
 	and	#0x07			; 1a14
 	ld	e,a			; 1a16
 	ld	h,#0x88			; 1a17
-	ld	a,(0x9215)		; 1a19
+	ld	a,(SCREEN_FLIPPED)	; 1a19
 	ld	c,a			; 1a1c
 	ld	a,(hl)			; 1a1d
 	cp	#0x09			; 1a1e
@@ -1678,7 +1678,7 @@ l_1aab:
 	ld	a,(de)			; 1ab5
 	dec	e			; 1ab6
 	ld	c,a			; 1ab7
-	ld	a,(0x9821)		; 1ab8
+	ld	a,(STAGE)		; 1ab8
 	srl	a			; 1abb
 	srl	a			; 1abd
 	ld	l,a			; 1abf
@@ -2138,7 +2138,7 @@ task_14:
 	jr	z,l_1d72		; 1d3a
 	ld	c,(hl)			; 1d3c
 	inc	(hl)			; 1d3d
-	ld	a,(0x9215)		; 1d3e
+	ld	a,(SCREEN_FLIPPED)	; 1d3e
 	rlc	c			; 1d41
 	xor	c			; 1d43
 	rrca				; 1d44
@@ -2178,7 +2178,7 @@ l_1d72:
 	ret				; 1d75
 ;; task_18 (CPU0 task 18).
 task_18:
-	ld	a,(0x9215)		; 1d76
+	ld	a,(SCREEN_FLIPPED)	; 1d76
 	ld	b,a			; 1d79
 	ld	hl,#0x99b9		; 1d7a
 	ld	a,(hl)			; 1d7d
@@ -2306,7 +2306,7 @@ l_1e09:
 	ld	bc,#rst10_add_hl_a	; 1e1e
 	ldir				; 1e21
 l_1e23:
-	ld	hl,#0x9215		; 1e23
+	ld	hl,#SCREEN_FLIPPED	; 1e23
 	rlca				; 1e26
 	xor	(hl)			; 1e27
 	rrca				; 1e28
@@ -2368,7 +2368,7 @@ move_enemy_shots:
 	and	#0x01			; 1ea7
 	add	a,#0x02			; 1ea9
 	ld	b,a			; 1eab
-	ld	a,(0x9215)		; 1eac
+	ld	a,(SCREEN_FLIPPED)	; 1eac
 	and	a			; 1eaf
 	ld	a,b			; 1eb0
 	jr	z,l_1eb5		; 1eb1
@@ -2452,7 +2452,7 @@ l_1eff:
 	jr	l_1ef9			; 1f02
 ;; check_fire: CPU0 task 21; return if input bit 4 (0x99b6 + player) is set, else fire_shot.
 check_fire:
-	ld	a,(0x9215)		; 1f04
+	ld	a,(SCREEN_FLIPPED)	; 1f04
 	add	a,#0xb6			; 1f07
 	ld	l,a			; 1f09
 	ld	h,#0x99			; 1f0a
@@ -2524,7 +2524,7 @@ l_1f5e:
 	rrca				; 1f64
 	and	#0x60			; 1f65
 	ld	b,a			; 1f67
-	ld	a,(0x9215)		; 1f68
+	ld	a,(SCREEN_FLIPPED)	; 1f68
 	and	a			; 1f6b
 	ld	a,b			; 1f6c
 	jr	nz,l_1f71		; 1f6d
@@ -2546,7 +2546,7 @@ l_1f71:
 move_fighter:
 	ld	a,(0x9827)		; 1f85
 	ld	e,a			; 1f88
-	ld	a,(0x9215)		; 1f89
+	ld	a,(SCREEN_FLIPPED)	; 1f89
 	add	a,#0xb6			; 1f8c
 	ld	l,a			; 1f8e
 	ld	h,#0x99			; 1f8f
@@ -2555,7 +2555,7 @@ l_1f92:
 	and	#0x0a			; 1f92
 	cp	#0x0a			; 1f94
 	jr	z,l_1fcf		; 1f96
-	ld	hl,#0x9215		; 1f98
+	ld	hl,#SCREEN_FLIPPED	; 1f98
 	bit	0,(hl)			; 1f9b
 	jr	z,l_1fa1		; 1f9d
 	xor	#0x0a			; 1f9f
