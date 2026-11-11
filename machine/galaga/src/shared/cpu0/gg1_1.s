@@ -49,10 +49,10 @@
 	.globl	move_fighter
 	.globl	task_29
 	.globl	task_28
-	.globl	task_25
-	.globl	task_24
+	.globl	beam_start
+	.globl	beam_colors
 	.globl	task_12
-	.globl	l_25a2
+	.globl	build_waves
 	.globl	stage_setup
 	.globl	wave_entry
 	.globl	task_10
@@ -183,8 +183,8 @@ task_table:
 	.dw	check_fire		; 00c0
 	.dw	task_null		; 00c2
 	.dw	dec_timers		; 00c4
-	.dw	task_24			; 00c6
-	.dw	task_25			; 00c8
+	.dw	beam_colors		; 00c6
+	.dw	beam_start		; 00c8
 	.dw	task_null		; 00ca
 	.dw	task_null		; 00cc
 	.dw	task_28			; 00ce
@@ -280,7 +280,7 @@ l_01c5:
 	ld	a,#0x78			; 01c5
 	ld	(0x92ae),a		; 01c7
 	call	stage_setup		; 01ca
-	call	l_25a2			; 01cd
+	call	build_waves		; 01cd
 	ld	a,#0x02			; 01d0
 	ld	(TIMERS),a		; 01d2
 	xor	a			; 01d5
@@ -293,9 +293,9 @@ l_01df:
 	inc	l			; 01e0
 	inc	l			; 01e1
 	djnz	l_01df			; 01e2
-	ld	(0x9009),a		; 01e4
-	ld	(0x9010),a		; 01e7
-	ld	(0x9004),a		; 01ea
+	ld	(TASKEN_09),a		; 01e4
+	ld	(TASKEN_16),a		; 01e7
+	ld	(TASKEN_04),a		; 01ea
 	ld	(0x9288),a		; 01ed
 	ld	(0x982c),a		; 01f0
 	ld	(0x9841),a		; 01f3
@@ -306,10 +306,10 @@ l_01df:
 	inc	a			; 0202
 	ld	(0x982d),a		; 0203
 	ld	(0x986d),a		; 0206
-	ld	(0x9828),a		; 0209
-	ld	(0x900b),a		; 020c
-	ld	(0x9008),a		; 020f
-	ld	(0x900a),a		; 0212
+	ld	(BEAM_BOSS_SLOT),a	; 0209
+	ld	(TASKEN_11),a		; 020c
+	ld	(TASKEN_WAVE_ENTRY),a	; 020f
+	ld	(TASKEN_10),a		; 0212
 	call	l_2c00			; 0215
 	ld	hl,#0x9830		; 0218
 	ld	de,#0x01b5		; 021b
@@ -498,7 +498,7 @@ l_035a:
 	xor	a			; 035a
 	ld	(FLIP_SCREEN),a		; 035b
 	ld	(SCREEN_FLIPPED),a	; 035e
-	ld	(0x9012),a		; 0361
+	ld	(TASKEN_18),a		; 0361
 	ld	b,#0x80			; 0364
 	ld	hl,#0x9200		; 0366
 	rst	0x18			; 0369
@@ -518,7 +518,7 @@ l_0380:
 	xor	a			; 0385
 	ld	(ATTRACT_STEP),a	; 0386
 	inc	a			; 0389
-	ld	(0x9002),a		; 038a
+	ld	(TASKEN_ATTRACT),a	; 038a
 ;; wait_credit: idle while GAME_MODE == MODE_ATTRACT (attract runs in task_02).
 wait_credit:
 	ld	a,(GAME_MODE)		; 038d
@@ -580,7 +580,7 @@ game_start:
 	ld	(0x99b9),a		; 03f9
 	inc	a			; 03fc
 	ld	(0x9aab),a		; 03fd
-	ld	(0x9012),a		; 0400
+	ld	(TASKEN_18),a		; 0400
 	ld	(0x98f2),a		; 0403
 	call	init_scores		; 0406
 	call	init_shot_slots		; 0409
@@ -662,18 +662,18 @@ l_049e:
 	ld	hl,#0x92af		; 049f
 	ld	(hl),#0x04		; 04a2
 l_04a4:
-	ld	a,(0x901d)		; 04a4
+	ld	a,(TASKEN_29)		; 04a4
 	and	a			; 04a7
 	jr	z,l_04c1		; 04a8
 	xor	a			; 04aa
 	ld	(0x9213),a		; 04ab
 	inc	a			; 04ae
-	ld	(0x9025),a		; 04af
+	ld	(TASKEN_C1_05),a	; 04af
 	ld	a,(0x92a7)		; 04b2
 	and	a			; 04b5
 	jp	nz,game_loop		; 04b6
 l_04b9:
-	ld	a,(0x901d)		; 04b9
+	ld	a,(TASKEN_29)		; 04b9
 	and	a			; 04bc
 	jr	nz,l_04b9		; 04bd
 	jr	l_04dc			; 04bf
@@ -715,7 +715,7 @@ game_over:
 	rst	0x30			; 04ff
 	call	l_131f			; 0500
 	call	l_131f			; 0503
-	ld	hl,#0x9018		; 0506
+	ld	hl,#TASKEN_BEAM_COLORS	; 0506
 l_0509:
 	ld	a,(hl)			; 0509
 	and	a			; 050a
@@ -799,7 +799,7 @@ l_059a:
 	xor	a			; 059a
 	ld	(0x99b4),a		; 059b
 	inc	a			; 059e
-	ld	hl,#0x900e		; 059f
+	ld	hl,#TASKEN_14		; 059f
 	ld	(hl),a			; 05a2
 l_05a3:
 	ld	a,(hl)			; 05a3
@@ -819,7 +819,7 @@ l_05a3:
 	ld	a,(0x9843)		; 05c8
 	and	a			; 05cb
 	jr	z,set_player_flip	; 05cc
-	call	l_25a2			; 05ce
+	call	build_waves		; 05ce
 ;; set_player_flip: FLIP_SCREEN and SCREEN_FLIPPED = CUR_PLAYER & CABINET_DIP.
 set_player_flip:
 	ld	a,(CUR_PLAYER)		; 05d1
@@ -840,7 +840,7 @@ set_player_flip:
 	rst	0x30			; 05f1
 	ld	a,#0x80			; 05f2
 	ld	(0x99b4),a		; 05f4
-	ld	hl,#0x900e		; 05f7
+	ld	hl,#TASKEN_14		; 05f7
 	ld	a,#0x01			; 05fa
 	ld	(hl),a			; 05fc
 l_05fd:
@@ -876,8 +876,8 @@ l_062c:
 ;; resume_play: enable play tasks, clear two message lines, enter game_loop.
 resume_play:
 	ld	a,#0x01			; 0632
-	ld	(0x9015),a		; 0634
-	ld	(0x9025),a		; 0637
+	ld	(TASKEN_CHECK_FIRE),a	; 0634
+	ld	(TASKEN_C1_05),a	; 0637
 	ld	(0x9842),a		; 063a
 	ld	c,#MSG_BLANK_LINE	; 063d
 	ld	hl,#0x83b0		; 063f
@@ -1169,7 +1169,7 @@ score_digit_tab:
 	.db	0x10,0x00,0x00,0x00,0x00,0x00,0x00,0x00	; 07fb
 	.db	0x50,0x08,0x08,0x08,0x05,0x08,0x15,0x00	; 0803
 l_080b:
-	ld	a,(0x9008)		; 080b
+	ld	a,(TASKEN_WAVE_ENTRY)	; 080b
 	ld	b,a			; 080e
 	ld	a,(0x92a7)		; 080f
 	or	b			; 0812

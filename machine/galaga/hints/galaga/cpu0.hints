@@ -227,15 +227,15 @@ byte  0x23a1 0x23dc
 label 0x23a1 beam_layout
 # Stage / attack wave tables, indexed from stage number 0x9821 (0x25a2-0x25ea); record layouts not decoded
 byte  0x26a8 0x26eb
-label 0x26a8 stage_tab_a
+label 0x26a8 wave_idx_normal_tab
 byte  0x26ec 0x26f3
-label 0x26ec stage_tab_b
+label 0x26ec wave_idx_chal_tab
 byte  0x26f4 0x27dd
-label 0x26f4 stage_tab_c
+label 0x26f4 wave_def_normal
 byte  0x27de 0x286d
-label 0x27de stage_tab_d
+label 0x27de wave_def_chal
 byte  0x286e 0x2895
-label 0x286e stage_tab_e
+label 0x286e wave_slot_tab
 # Per-stage selectors (0x289c-0x28c9): 4 words copied to 0x9284, 6 bytes via IY, 8 bytes index & 7
 word  0x2900 0x2907
 label 0x2900 stage_sel_w
@@ -373,14 +373,18 @@ label 0x1f0e check_fire
 comment 0x1f0e check_fire: CPU0 task 21; return if input bit 4 (0x99b6 + player) is set, else fire_shot.
 label 0x1dd8 dec_timers
 comment 0x1dd8 dec_timers: CPU0 task 23; on even frames decrement the 4 nonzero timers at 0x92ac.
-label 0x2222 task_24
-comment 0x2222 task_24 (CPU0 task 24).
-label 0x21cb task_25
-comment 0x21cb task_25 (CPU0 task 25).
+label 0x2222 beam_colors
+comment 0x2222 beam_colors: CPU0 task 24; every 4th frame write color sets 0x18-0x1A (cycling) to a 6 x 10
+comment 0x2222 block of color RAM at BEAM_COL (tractor beam animation).
+label 0x21cb beam_start
+comment 0x21cb beam_start: CPU0 task 25; when the boss at BEAM_BOSS_SLOT is in state 9 and stopped near the
+comment 0x21cb center column: clear BEAM_STATE, enable beam_colors (TASKEN_BEAM_COLORS), disable itself.
 label 0x20f2 task_28
 comment 0x20f2 task_28 (CPU0 task 28).
 label 0x2000 task_29
-comment 0x2000 task_29 (CPU0 task 29).
+comment 0x2000 task_29: CPU0 task 29; tractor beam sequence by BEAM_STATE: moves the object at BEAM_BOSS_SLOT
+comment 0x2000 toward position 0x80 and toggles its flip bit; disables move_fighter and check_fire
+comment 0x2000 (player control off). Consistent with fighter capture; not fully verified.
 label 0x0977 task_31
 comment 0x0977 task_31 (CPU0 task 31).
 # Game flow (SPEC.md 6a game modes)
@@ -500,6 +504,12 @@ sym   0x063d MSG_BLANK_LINE
 sym   0x0645 MSG_BLANK_LINE
 label 0x2896 stage_setup
 comment 0x2896 stage_setup: WAVE_PTR = WAVE_BUF; select stage parameters by STAGE / STAGE_PHASE (stage_sel_*).
+label 0x25a2 build_waves
+comment 0x25a2 build_waves: fill WAVE_BUF for STAGE (stages >= 0x17 repeat in a cycle of 4).
+comment 0x25a2 Normal stage: offset wave_idx_normal_tab[rank 0x9984 via l_104e + stage] into wave_def_normal;
+comment 0x25a2 challenging stage: offset wave_idx_chal_tab[(STAGE >> 2) & 7] into wave_def_chal.
+comment 0x25a2 Definition: 2 parameter bytes (0x92e2, 0x92e3), waves until 0xFF; slots from wave_slot_tab (0x92e0).
+comment 0x25a2 Output: 0x7E, [script index][slot] pairs per wave, 0x7E between waves, 0x7F at the end.
 
 # ---- hints/galaga/cpu0.extra.hints ----
 # Hand-ported hints for galaga rev. B (SPEC.md O12).

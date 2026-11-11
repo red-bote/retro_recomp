@@ -605,7 +605,7 @@ l_0537:
 	ld	a,(0x92a7)		; 053e
 	cp	e			; 0541
 	rl	b			; 0542
-	ld	a,(0x9015)		; 0544
+	ld	a,(TASKEN_CHECK_FIRE)	; 0544
 	and	b			; 0547
 	and	#0x01			; 0548
 	ld	(0x92aa),a		; 054a
@@ -672,7 +672,7 @@ l_0596:
 	xor	a			; 059c
 	ld	(0x89e0),a		; 059d
 	ld	hl,#task_enable_init	; 05a0
-	ld	de,#0x9021		; 05a3
+	ld	de,#TASKEN_COPY_SPRITES_LO	; 05a3
 	ld	bc,#0x0007		; 05a6
 	ldir				; 05a9
 	ld	a,#0x01			; 05ab
@@ -713,7 +713,7 @@ l_05e7:
 	ret				; 05ed
 ;; task_05: CPU1 task 5; returns while (0x9014) == 0.
 task_05:
-	ld	a,(0x9014)		; 05ee
+	ld	a,(TASKEN_MOVE_FIGHTER)	; 05ee
 	and	a			; 05f1
 	ret	z			; 05f2
 	ld	(0x9217),a		; 05f3
@@ -752,9 +752,9 @@ l_0613:
 	jr	l_064f			; 0637
 l_0639:
 	xor	a			; 0639
-	ld	(0x9014),a		; 063a
-	ld	(0x9015),a		; 063d
-	ld	(0x9025),a		; 0640
+	ld	(TASKEN_MOVE_FIGHTER),a	; 063a
+	ld	(TASKEN_CHECK_FIRE),a	; 063d
+	ld	(TASKEN_C1_05),a	; 0640
 	ld	(0x99b9),a		; 0643
 	ld	(0x9217),a		; 0646
 l_0649:
@@ -813,7 +813,7 @@ l_0681:
 	ld	h,b			; 0699
 	dec	l			; 069a
 	ld	e,l			; 069b
-	ld	a,(0x9008)		; 069c
+	ld	a,(TASKEN_WAVE_ENTRY)	; 069c
 	and	a			; 069f
 	jr	z,l_06a8		; 06a0
 	ld	l,#0x38			; 06a2
@@ -930,7 +930,7 @@ l_0738:
 	cp	#0x9c			; 0745
 	jr	nc,l_0760		; 0747
 	ld	e,l			; 0749
-	ld	a,(0x901d)		; 074a
+	ld	a,(TASKEN_29)		; 074a
 	and	a			; 074d
 	jr	z,l_0757		; 074e
 	ld	hl,#0x9308		; 0750
@@ -1032,12 +1032,12 @@ l_07db:
 	ld	h,#0x92			; 07db
 	ld	(hl),#0x81		; 07dd
 l_07df:
-	ld	a,(0x9828)		; 07df
+	ld	a,(BEAM_BOSS_SLOT)	; 07df
 	sub	l			; 07e2
 	jr	nz,l_07ec		; 07e3
 	ld	(0x982b),a		; 07e5
 	inc	a			; 07e8
-	ld	(0x9828),a		; 07e9
+	ld	(BEAM_BOSS_SLOT),a	; 07e9
 l_07ec:
 	push	hl			; 07ec
 	ld	a,c			; 07ed
@@ -1136,13 +1136,13 @@ l_0852:
 	ld	(hl),#0x09		; 0880
 	dec	l			; 0882
 	ld	a,l			; 0883
-	ld	(0x9828),a		; 0884
+	ld	(BEAM_BOSS_SLOT),a	; 0884
 	ld	h,#0x88			; 0887
 	xor	a			; 0889
 	ld	(hl),a			; 088a
-	ld	(0x928b),a		; 088b
+	ld	(BEAM_STATE),a		; 088b
 	inc	a			; 088e
-	ld	(0x901d),a		; 088f
+	ld	(TASKEN_29),a		; 088f
 	ld	(0x928d),a		; 0892
 	ld	(0x9ab1),a		; 0895
 	pop	hl			; 0898
@@ -1443,7 +1443,7 @@ l_0a6c:
 	add	a,#0x0d			; 0a70
 	cpl				; 0a72
 l_0a73:
-	ld	(0x928a),a		; 0a73
+	ld	(BEAM_COL),a		; 0a73
 	srl	a			; 0a76
 	ld	e,a			; 0a78
 	ld	d,#0x48			; 0a79
@@ -1455,9 +1455,9 @@ l_0a73:
 	ld	(ix+4),l		; 0a88
 	ld	(ix+5),h		; 0a8b
 	xor	a			; 0a8e
-	ld	(0x928b),a		; 0a8f
+	ld	(BEAM_STATE),a		; 0a8f
 	inc	a			; 0a92
-	ld	(0x9019),a		; 0a93
+	ld	(TASKEN_BEAM_START),a	; 0a93
 	.db	0xdd			; 0a96  undecodable/undocumented
 	ld	a,l			; 0a97
 	ld	(0x9829),a		; 0a98
@@ -1637,7 +1637,7 @@ l_0bb4:
 mcmd_fa_goto_if:
 	ld	a,(0x92aa)		; 0bd1
 	ld	c,a			; 0bd4
-	ld	a,(0x901d)		; 0bd5
+	ld	a,(TASKEN_29)		; 0bd5
 	dec	a			; 0bd8
 	and	c			; 0bd9
 	jr	l_0b9f			; 0bda
@@ -1889,7 +1889,7 @@ l_0d50:
 	ld	a,(ix+1)		; 0d66
 	cp	#0x4c			; 0d69
 	jp	c,l_0df5		; 0d6b
-	ld	a,(0x9015)		; 0d6e
+	ld	a,(TASKEN_CHECK_FIRE)	; 0d6e
 	and	a			; 0d71
 	jp	z,l_0df5		; 0d72
 	ld	a,(0x92ad)		; 0d75

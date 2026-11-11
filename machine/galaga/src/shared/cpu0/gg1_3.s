@@ -15,11 +15,11 @@
 	.globl	l_1061
 	.globl	task_29
 	.globl	task_28
-	.globl	task_25
-	.globl	task_24
+	.globl	beam_start
+	.globl	beam_colors
 	.globl	task_12
 	.globl	l_23e0
-	.globl	l_25a2
+	.globl	build_waves
 	.globl	stage_setup
 	.globl	wave_entry
 	.globl	task_10
@@ -31,15 +31,17 @@
 
 	.area	GG1_3	(REL,CON)
 
-;; task_29 (CPU0 task 29).
+;; task_29: CPU0 task 29; tractor beam sequence by BEAM_STATE: moves the object at BEAM_BOSS_SLOT
+;; toward position 0x80 and toggles its flip bit; disables move_fighter and check_fire
+;; (player control off). Consistent with fighter capture; not fully verified.
 task_29:
-	ld	a,(0x9828)		; 2000
+	ld	a,(BEAM_BOSS_SLOT)	; 2000
 	ld	l,a			; 2003
 	ld	h,#0x88			; 2004
 	ld	a,(hl)			; 2006
 	and	a			; 2007
 	jp	nz,l_20bf		; 2008
-	ld	a,(0x928b)		; 200b
+	ld	a,(BEAM_STATE)		; 200b
 	and	a			; 200e
 	jp	z,l_20c7		; 200f
 	dec	a			; 2012
@@ -69,7 +71,7 @@ l_2026:
 	jr	nz,l_2041		; 2038
 l_203a:
 	ld	a,#0x03			; 203a
-	ld	(0x928b),a		; 203c
+	ld	(BEAM_STATE),a		; 203c
 	jr	l_205e			; 203f
 l_2041:
 	inc	(hl)			; 2041
@@ -111,10 +113,10 @@ l_2073:
 	dec	(hl)			; 2073
 	ret				; 2074
 l_2075:
-	ld	a,(0x928b)		; 2075
+	ld	a,(BEAM_STATE)		; 2075
 	cp	#0x03			; 2078
 	ret	nz			; 207a
-	ld	a,(0x9828)		; 207b
+	ld	a,(BEAM_BOSS_SLOT)	; 207b
 	ld	l,a			; 207e
 	ld	(hl),#0x00		; 207f
 	inc	l			; 2081
@@ -149,18 +151,18 @@ l_2097:
 	ld	h,#0x93			; 20ad
 	ld	(hl),#0x80		; 20af
 	ld	a,#0x01			; 20b1
-	ld	(0x9014),a		; 20b3
-	ld	(0x9015),a		; 20b6
-	ld	(0x9025),a		; 20b9
+	ld	(TASKEN_MOVE_FIGHTER),a	; 20b3
+	ld	(TASKEN_CHECK_FIRE),a	; 20b6
+	ld	(TASKEN_C1_05),a	; 20b9
 	ld	(0x99b9),a		; 20bc
 l_20bf:
 	xor	a			; 20bf
-	ld	(0x901d),a		; 20c0
+	ld	(TASKEN_29),a		; 20c0
 	ld	(0x9ab1),a		; 20c3
 	ret				; 20c6
 l_20c7:
 	inc	a			; 20c7
-	ld	(0x928b),a		; 20c8
+	ld	(BEAM_STATE),a		; 20c8
 	ld	a,#0x02			; 20cb
 	ld	(0x92ad),a		; 20cd
 	ret				; 20d0
@@ -174,11 +176,11 @@ l_20d1:
 	call	l_2188			; 20de
 	dec	b			; 20e1
 	ret	nz			; 20e2
-	ld	(0x9014),a		; 20e3
-	ld	(0x9015),a		; 20e6
-	ld	(0x9025),a		; 20e9
+	ld	(TASKEN_MOVE_FIGHTER),a	; 20e3
+	ld	(TASKEN_CHECK_FIRE),a	; 20e6
+	ld	(TASKEN_C1_05),a	; 20e9
 	ld	a,#0x02			; 20ec
-	ld	(0x928b),a		; 20ee
+	ld	(BEAM_STATE),a		; 20ee
 	ret				; 20f1
 ;; task_28 (CPU0 task 28).
 task_28:
@@ -186,14 +188,14 @@ task_28:
 	call	l_2188			; 20f5
 	bit	0,b			; 20f8
 	jr	nz,l_2151		; 20fa
-	ld	a,(0x928b)		; 20fc
+	ld	a,(BEAM_STATE)		; 20fc
 	bit	7,a			; 20ff
 	jr	nz,l_215d		; 2101
 	ld	a,(0x928d)		; 2103
 	and	a			; 2106
 	ret	z			; 2107
 	ld	h,#0x93			; 2108
-	ld	a,(0x9828)		; 210a
+	ld	a,(BEAM_BOSS_SLOT)	; 210a
 	ld	e,a			; 210d
 	ld	d,h			; 210e
 	ld	a,(de)			; 210f
@@ -241,10 +243,10 @@ l_2141:
 	ret				; 214b
 l_214c:
 	xor	a			; 214c
-	ld	(0x9015),a		; 214d
+	ld	(TASKEN_CHECK_FIRE),a	; 214d
 	ret				; 2150
 l_2151:
-	ld	a,(0x9015)		; 2151
+	ld	a,(TASKEN_CHECK_FIRE)	; 2151
 	and	a			; 2154
 	jr	nz,l_215d		; 2155
 	inc	a			; 2157
@@ -278,9 +280,9 @@ l_217d:
 	ret	nz			; 217e
 l_217f:
 	xor	a			; 217f
-	ld	(0x901c),a		; 2180
+	ld	(TASKEN_28),a		; 2180
 	inc	a			; 2183
-	ld	(0x9025),a		; 2184
+	ld	(TASKEN_C1_05),a	; 2184
 	ret				; 2187
 l_2188:
 	ld	a,(hl)			; 2188
@@ -331,9 +333,10 @@ l_21c7:
 	ld	h,#0x9b			; 21c7
 	ld	(hl),a			; 21c9
 	ret				; 21ca
-;; task_25 (CPU0 task 25).
-task_25:
-	ld	hl,#0x9828		; 21cb
+;; beam_start: CPU0 task 25; when the boss at BEAM_BOSS_SLOT is in state 9 and stopped near the
+;; center column: clear BEAM_STATE, enable beam_colors (TASKEN_BEAM_COLORS), disable itself.
+beam_start:
+	ld	hl,#BEAM_BOSS_SLOT	; 21cb
 	ld	e,(hl)			; 21ce
 	ld	d,#0x88			; 21cf
 	ld	a,(de)			; 21d1
@@ -365,26 +368,27 @@ l_21ec:
 	ld	(0x982a),a		; 21ff
 	xor	a			; 2202
 	ld	(ix+12),a		; 2203
-	ld	(0x9019),a		; 2206
-	ld	(0x928b),a		; 2209
+	ld	(TASKEN_BEAM_START),a	; 2206
+	ld	(BEAM_STATE),a		; 2209
 	ld	(0x920d),a		; 220c
 	inc	a			; 220f
-	ld	(0x9018),a		; 2210
+	ld	(TASKEN_BEAM_COLORS),a	; 2210
 	ld	(0x928c),a		; 2213
 	ld	(0x928d),a		; 2216
 	ret				; 2219
 l_221a:
 	xor	a			; 221a
-	ld	(0x9019),a		; 221b
+	ld	(TASKEN_BEAM_START),a	; 221b
 	ld	(0x982b),a		; 221e
 	ret				; 2221
-;; task_24 (CPU0 task 24).
-task_24:
+;; beam_colors: CPU0 task 24; every 4th frame write color sets 0x18-0x1A (cycling) to a 6 x 10
+;; block of color RAM at BEAM_COL (tractor beam animation).
+beam_colors:
 	ld	a,(0x92a0)		; 2222
 	ld	c,a			; 2225
 	and	#0x03			; 2226
 	jr	nz,l_2257		; 2228
-	ld	a,(0x928a)		; 222a
+	ld	a,(BEAM_COL)		; 222a
 	neg				; 222d
 	sub	#0x18			; 222f
 	ld	h,#0x21			; 2231
@@ -415,10 +419,10 @@ l_224f:
 	dec	c			; 2254
 	jr	nz,l_224d		; 2255
 l_2257:
-	ld	hl,#0x928b		; 2257
+	ld	hl,#BEAM_STATE		; 2257
 	bit	7,(hl)			; 225a
 	jr	nz,l_226a		; 225c
-	ld	a,(0x9828)		; 225e
+	ld	a,(BEAM_BOSS_SLOT)	; 225e
 	ld	e,a			; 2261
 	ld	d,#0x88			; 2262
 	ld	a,(de)			; 2264
@@ -430,7 +434,7 @@ l_226a:
 	jp	nz,l_233d		; 226e
 	ld	a,(0x982a)		; 2271
 	ld	(hl),a			; 2274
-	ld	hl,#0x928b		; 2275
+	ld	hl,#BEAM_STATE		; 2275
 	bit	7,(hl)			; 2278
 	jr	nz,l_22ab		; 227a
 	ld	(0x9aa5),a		; 227c
@@ -470,7 +474,7 @@ l_22ab:
 	cp	#0x0b			; 22af
 	jr	nz,l_22c5		; 22b1
 	xor	a			; 22b3
-	ld	(0x9018),a		; 22b4
+	ld	(TASKEN_BEAM_COLORS),a	; 22b4
 	ld	(0x9aa5),a		; 22b7
 	ld	(0x9aa6),a		; 22ba
 	ld	(0x982b),a		; 22bd
@@ -500,7 +504,7 @@ l_22d2:
 	ret				; 22e2
 l_22e3:
 	xor	a			; 22e3
-	ld	(0x9018),a		; 22e4
+	ld	(TASKEN_BEAM_COLORS),a	; 22e4
 	ld	(0x9aa5),a		; 22e7
 	ld	(0x9aa6),a		; 22ea
 	ld	a,(0x920d)		; 22ed
@@ -513,7 +517,7 @@ l_22e3:
 	xor	a			; 22fb
 	ld	(0x982b),a		; 22fc
 	inc	a			; 22ff
-	ld	(0x9828),a		; 2300
+	ld	(BEAM_BOSS_SLOT),a	; 2300
 	ld	(de),a			; 2303
 	ret				; 2304
 l_2305:
@@ -527,14 +531,14 @@ l_2305:
 	xor	a			; 2310
 	ld	(0x99ba),a		; 2311
 	inc	a			; 2314
-	ld	(0x9011),a		; 2315
+	ld	(TASKEN_17),a		; 2315
 	ld	(0x928e),a		; 2318
 	ret				; 231b
 l_231c:
 	ld	a,#0x40			; 231c
 	ld	(0x928c),a		; 231e
 	ld	a,#0x40			; 2321
-	ld	(0x928b),a		; 2323
+	ld	(BEAM_STATE),a		; 2323
 	ret				; 2326
 l_2327:
 	ld	a,#0x03			; 2327
@@ -545,10 +549,10 @@ l_2327:
 	ld	(0x99ba),a		; 2332
 	inc	a			; 2335
 	ld	(0x928c),a		; 2336
-	ld	(0x9014),a		; 2339
+	ld	(TASKEN_MOVE_FIGHTER),a	; 2339
 	ret				; 233c
 l_233d:
-	ld	a,(0x928b)		; 233d
+	ld	a,(BEAM_STATE)		; 233d
 	cp	#0x40			; 2340
 	ret	nz			; 2342
 	ld	a,(SCREEN_FLIPPED)	; 2343
@@ -560,7 +564,7 @@ l_233d:
 	neg				; 2350
 l_2352:
 	ld	b,a			; 2352
-	ld	a,(0x928a)		; 2353
+	ld	a,(BEAM_COL)		; 2353
 	sub	b			; 2356
 	add	a,#0x1b			; 2357
 	cp	#0x36			; 2359
@@ -568,7 +572,7 @@ l_2352:
 	ld	a,(GAME_MODE)		; 235c
 	dec	a			; 235f
 	jr	z,l_236d		; 2360
-	ld	a,(0x9014)		; 2362
+	ld	a,(TASKEN_MOVE_FIGHTER)	; 2362
 	ld	c,a			; 2365
 	ld	a,(0x9213)		; 2366
 	xor	#0x01			; 2369
@@ -576,12 +580,12 @@ l_2352:
 	ret	z			; 236c
 l_236d:
 	xor	a			; 236d
-	ld	(0x9014),a		; 236e
+	ld	(TASKEN_MOVE_FIGHTER),a	; 236e
 	ld	(0x9aa5),a		; 2371
-	ld	(0x9025),a		; 2374
+	ld	(TASKEN_C1_05),a	; 2374
 	ld	(0x9213),a		; 2377
 	inc	a			; 237a
-	ld	(0x901c),a		; 237b
+	ld	(TASKEN_28),a		; 237b
 	ld	(0x9aa6),a		; 237e
 	ld	(0x99ba),a		; 2381
 	ld	a,#0x0a			; 2384
@@ -589,7 +593,7 @@ l_236d:
 	ret				; 2389
 l_238a:
 	ld	c,a			; 238a
-	ld	a,(0x928a)		; 238b
+	ld	a,(BEAM_COL)		; 238b
 	neg				; 238e
 	add	a,#0x10			; 2390
 	ld	d,#0x20			; 2392
@@ -926,9 +930,14 @@ l_2596:
 	inc	l			; 259f
 	ld	(hl),a			; 25a0
 	ret				; 25a1
-l_25a2:
-	ld	hl,#stage_tab_e		; 25a2
-	ld	(0x92e0),hl		; 25a5
+;; build_waves: fill WAVE_BUF for STAGE (stages >= 0x17 repeat in a cycle of 4).
+;; Normal stage: offset wave_idx_normal_tab[rank 0x9984 via l_104e + stage] into wave_def_normal;
+;; challenging stage: offset wave_idx_chal_tab[(STAGE >> 2) & 7] into wave_def_chal.
+;; Definition: 2 parameter bytes (0x92e2, 0x92e3), waves until 0xFF; slots from wave_slot_tab (0x92e0).
+;; Output: 0x7E, [script index][slot] pairs per wave, 0x7E between waves, 0x7F at the end.
+build_waves:
+	ld	hl,#wave_slot_tab	; 25a2
+	ld	(WAVE_SLOT_PTR),hl	; 25a5
 	ld	a,(STAGE)		; 25a8
 	ld	c,a			; 25ab
 l_25ac:
@@ -945,9 +954,9 @@ l_25b4:
 	ld	l,#0x11			; 25bd
 	call	l_104e			; 25bf
 	ld	a,l			; 25c2
-	ld	hl,#stage_tab_a		; 25c3
+	ld	hl,#wave_idx_normal_tab	; 25c3
 	rst	0x10			; 25c6
-	ld	de,#stage_tab_c		; 25c7
+	ld	de,#wave_def_normal	; 25c7
 	ld	a,b			; 25ca
 	srl	b			; 25cb
 	srl	b			; 25cd
@@ -955,12 +964,12 @@ l_25b4:
 	dec	a			; 25d0
 	jr	l_25e0			; 25d1
 l_25d3:
-	ld	hl,#stage_tab_b		; 25d3
+	ld	hl,#wave_idx_chal_tab	; 25d3
 	ld	a,c			; 25d6
 	srl	a			; 25d7
 	srl	a			; 25d9
 	and	#0x07			; 25db
-	ld	de,#stage_tab_d		; 25dd
+	ld	de,#wave_def_chal	; 25dd
 l_25e0:
 	rst	0x10			; 25e0
 	ld	a,(hl)			; 25e1
@@ -1021,7 +1030,7 @@ l_2631:
 	djnz	l_2612			; 2634
 l_2636:
 	ld	hl,#MOT_RECS		; 2636
-	ld	de,(0x92e0)		; 2639
+	ld	de,(WAVE_SLOT_PTR)	; 2639
 	ld	b,#0x08			; 263d
 l_263f:
 	ld	a,(hl)			; 263f
@@ -1040,7 +1049,7 @@ l_2647:
 	ld	l,#0x08			; 2650
 l_2652:
 	djnz	l_263f			; 2652
-	ld	(0x92e0),de		; 2654
+	ld	(WAVE_SLOT_PTR),de	; 2654
 	pop	hl			; 2658
 	pop	de			; 2659
 	ld	b,(hl)			; 265a
@@ -1101,7 +1110,7 @@ l_26a4:
 	ld	a,#0x7f			; 26a4
 	ld	(de),a			; 26a6
 	ret				; 26a7
-stage_tab_a:
+wave_idx_normal_tab:
 	.db	0x00,0x12,0x24,0x36,0x00,0x48,0x6c,0x5a	; 26a8
 	.db	0x48,0x6c,0x00,0x7e,0xa2,0x90,0xb4,0xd8	; 26b0
 	.db	0xc6,0x00,0x12,0x48,0x6c,0x5a,0x7e,0xa2	; 26b8
@@ -1111,9 +1120,9 @@ stage_tab_a:
 	.db	0xb4,0xd8,0xc6,0x00,0x12,0x48,0x36,0x24	; 26d8
 	.db	0x48,0x6c,0x00,0x7e,0xa2,0x90,0xb4,0xd8	; 26e0
 	.db	0x00,0xb4,0xd8,0xc6	; 26e8
-stage_tab_b:
+wave_idx_chal_tab:
 	.db	0x00,0x12,0x24,0x36,0x48,0x5a,0x6c,0x7e	; 26ec
-stage_tab_c:
+wave_def_normal:
 	.db	0x14,0x00,0x00,0x00,0xc0,0x00,0x01,0x01	; 26f4
 	.db	0x00,0x41,0x41,0x00,0x40,0x40,0x00,0x00	; 26fc
 	.db	0x00,0xff,0x14,0x01,0x00,0x42,0x82,0x00	; 2704
@@ -1144,7 +1153,7 @@ stage_tab_c:
 	.db	0x14,0x03,0xa4,0x02,0xc2,0x54,0x03,0x85	; 27cc
 	.db	0xf4,0x43,0xc5,0x04,0x42,0xc4,0x04,0x02	; 27d4
 	.db	0x84,0xff		; 27dc
-stage_tab_d:
+wave_def_chal:
 	.db	0xff,0x00,0x00,0x06,0xc6,0x00,0x07,0x07	; 27de
 	.db	0x00,0x47,0x47,0x00,0x46,0x46,0x00,0x06	; 27e6
 	.db	0x06,0xff,0xff,0x00,0x00,0x08,0xc8,0x00	; 27ee
@@ -1163,7 +1172,7 @@ stage_tab_d:
 	.db	0x52,0x52,0x00,0x12,0x12,0xff,0xff,0x00	; 2856
 	.db	0x00,0x14,0xd4,0x00,0x15,0x15,0x00,0x55	; 285e
 	.db	0x55,0x00,0x14,0xd4,0x00,0x14,0xd4,0xff	; 2866
-stage_tab_e:
+wave_slot_tab:
 	.db	0x58,0x5a,0x5c,0x5e,0x28,0x2a,0x2c,0x2e	; 286e
 	.db	0x30,0x34,0x36,0x32,0x50,0x52,0x54,0x56	; 2876
 	.db	0x42,0x46,0x40,0x44,0x4a,0x4e,0x48,0x4c	; 287e
@@ -1416,10 +1425,10 @@ l_2a29:
 	ld	a,(0x9287)		; 2a29
 	and	a			; 2a2c
 	ret	nz			; 2a2d
-	ld	(0x9008),a		; 2a2e
+	ld	(TASKEN_WAVE_ENTRY),a	; 2a2e
 	inc	a			; 2a31
-	ld	(0x9004),a		; 2a32
-	ld	(0x9010),a		; 2a35
+	ld	(TASKEN_04),a		; 2a32
+	ld	(TASKEN_16),a		; 2a35
 	ld	(0x9824),a		; 2a38
 	ret				; 2a3b
 motion_start_tab:
@@ -1461,7 +1470,7 @@ task_10:
 	ret	nz			; 2a96
 	ld	a,(0x92a7)		; 2a97
 	ld	b,a			; 2a9a
-	ld	a,(0x9008)		; 2a9b
+	ld	a,(TASKEN_WAVE_ENTRY)	; 2a9b
 	or	b			; 2a9e
 	jr	z,l_2ae9		; 2a9f
 	ld	a,(0x920f)		; 2aa1
@@ -1505,13 +1514,13 @@ l_2ad3:
 l_2ada:
 	xor	a			; 2ada
 	ld	(0x920f),a		; 2adb
-	ld	(0x900a),a		; 2ade
+	ld	(TASKEN_10),a		; 2ade
 	inc	a			; 2ae1
 	ld	(SND_TRIG),a		; 2ae2
-	ld	(0x9009),a		; 2ae5
+	ld	(TASKEN_09),a		; 2ae5
 	ret				; 2ae8
 l_2ae9:
-	ld	(0x900a),a		; 2ae9
+	ld	(TASKEN_10),a		; 2ae9
 	ret				; 2aec
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 2aed  ?
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 2af5  ?

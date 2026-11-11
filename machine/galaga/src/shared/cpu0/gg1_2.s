@@ -650,7 +650,7 @@ l_1325:
 	ret				; 132a
 l_132b:
 	ld	a,#0x01			; 132b
-	ld	(0x9014),a		; 132d
+	ld	(TASKEN_MOVE_FIGHTER),a	; 132d
 	ld	a,(0x8270)		; 1330
 	cp	#CHR_SPACE		; 1333
 	jr	nz,l_133a		; 1335
@@ -1188,7 +1188,7 @@ l_1794:
 	ret				; 179b
 l_179c:
 	xor	a			; 179c
-	ld	(0x9003),a		; 179d
+	ld	(TASKEN_DEMO),a		; 179d
 	ret				; 17a0
 l_17a1:
 	ld	a,(de)			; 17a1
@@ -1256,7 +1256,7 @@ attract_07:
 	cp	#0x1f			; 17fa
 	ret	nz			; 17fc
 	ld	a,#0x01			; 17fd
-	ld	(0x9005),a		; 17ff
+	ld	(TASKEN_05),a		; 17ff
 	ld	c,#MSG_GAME_OVER	; 1802
 	rst	0x30			; 1804
 	jp	attract_next		; 1805
@@ -1266,9 +1266,9 @@ attract_demo1:
 	ld	hl,#d_181f		; 180b
 	ld	(DEMO_PTR),hl		; 180e
 	ld	a,#0x01			; 1811
-	ld	(0x9003),a		; 1813
-	ld	(0x9015),a		; 1816
-	ld	(0x9025),a		; 1819
+	ld	(TASKEN_DEMO),a		; 1813
+	ld	(TASKEN_CHECK_FIRE),a	; 1816
+	ld	(TASKEN_C1_05),a	; 1819
 	jp	attract_next		; 181c
 d_181f:
 	.db	0x08			; 181f  demo op 0 arg 0x08
@@ -1296,10 +1296,10 @@ attract_reset:
 	rst	0x28			; 1840
 	call	init_tasks		; 1841
 	xor	a			; 1844
-	ld	(0x9010),a		; 1845
+	ld	(TASKEN_16),a		; 1845
 	ld	(0x920b),a		; 1848
 	inc	a			; 184b
-	ld	(0x9002),a		; 184c
+	ld	(TASKEN_ATTRACT),a	; 184c
 	jp	attract_next		; 184f
 ;; attract_demo2: step 8: DEMO_PTR = 0x1887 (demo stream 2) and demo setup.
 attract_demo2:
@@ -1308,8 +1308,8 @@ attract_demo2:
 	inc	a			; 1856
 	ld	(0x9ab7),a		; 1857
 	ld	(STAGE),a		; 185a
-	ld	(0x9003),a		; 185d
-	ld	(0x9015),a		; 1860
+	ld	(TASKEN_DEMO),a		; 185d
+	ld	(TASKEN_CHECK_FIRE),a	; 1860
 	ld	(STAGE_PHASE),a		; 1863
 	ld	hl,#d_1887		; 1866
 	ld	(DEMO_PTR),hl		; 1869
@@ -1371,7 +1371,7 @@ l_18c6:
 	ret				; 18d0
 ;; attract_wait: steps 4, 9, 11: next step when (0x9003) == 0.
 attract_wait:
-	ld	a,(0x9003)		; 18d1
+	ld	a,(TASKEN_DEMO)		; 18d1
 	and	a			; 18d4
 	jp	z,attract_next		; 18d5
 	ret				; 18d8
@@ -1383,7 +1383,7 @@ l_18db:
 	djnz	l_18db			; 18de
 	xor	a			; 18e0
 	ld	(LIVES),a		; 18e1
-	ld	(0x9005),a		; 18e4
+	ld	(TASKEN_05),a		; 18e4
 	call	l_133a			; 18e7
 	ld	hl,#0xff0d		; 18ea
 	ld	(0x92c5),hl		; 18ed
@@ -1400,9 +1400,9 @@ l_18db:
 	ld	(0x920b),a		; 1909
 	inc	a			; 190c
 	ld	(0x982b),a		; 190d
-	ld	(0x9010),a		; 1910
-	ld	(0x900b),a		; 1913
-	ld	(0x9003),a		; 1916
+	ld	(TASKEN_16),a		; 1910
+	ld	(TASKEN_11),a		; 1913
+	ld	(TASKEN_DEMO),a		; 1916
 	ld	a,(0x6803)		; 1919
 	rrca				; 191c
 	and	#0x01			; 191d
@@ -1514,7 +1514,7 @@ l_19d2:
 	inc	a			; 19da
 	ld	(0x8b63),a		; 19db
 	xor	a			; 19de
-	ld	(0x928b),a		; 19df
+	ld	(BEAM_STATE),a		; 19df
 	ld	(0x928e),a		; 19e2
 	ret				; 19e5
 l_19e6_b:
@@ -1524,7 +1524,7 @@ l_19e6_b:
 	.else					; galagao
 	.endif
 	ld	hl,#FIGHTER_POSN	; 19da
-	ld	a,(0x9828)		; 19dd
+	ld	a,(BEAM_BOSS_SLOT)	; 19dd
 	and	#0x07			; 19e0
 	ld	e,a			; 19e2
 	ld	d,h			; 19e3
@@ -1552,7 +1552,7 @@ l_19e6_b:
 	.if	REVB				; galaga
 	.else					; galagao
 	xor	a			; 19f9
-	ld	(0x928b),a		; 19fa
+	ld	(BEAM_STATE),a		; 19fa
 	ld	(0x928e),a		; 19fd
 	ret				; 1a00
 l_1a01:
@@ -1564,7 +1564,7 @@ l_1a01:
 	ld	hl,#0x83b1		; 1a0a
 	call	print_message_at	; 1a0d
 l_1a10:
-	ld	a,(0x9828)		; 1a10
+	ld	a,(BEAM_BOSS_SLOT)	; 1a10
 	ld	l,a			; 1a13
 	and	#0x07			; 1a14
 	ld	e,a			; 1a16
@@ -1598,7 +1598,7 @@ l_1a31:
 	ld	(de),a			; 1a3d
 	ret				; 1a3e
 l_1a3f:
-	ld	hl,#0x928b		; 1a3f
+	ld	hl,#BEAM_STATE		; 1a3f
 	ld	a,(hl)			; 1a42
 	and	a			; 1a43
 	jr	nz,l_1a4b		; 1a44
@@ -1632,12 +1632,12 @@ l_1a58:
 	ret				; 1a69
 l_1a6a:
 	xor	a			; 1a6a
-	ld	(0x9011),a		; 1a6b
+	ld	(TASKEN_17),a		; 1a6b
 	ld	(0x9aa9),a		; 1a6e
 	ld	d,#0x88			; 1a71
 	inc	a			; 1a73
 	ld	(de),a			; 1a74
-	ld	(0x9828),a		; 1a75
+	ld	(BEAM_BOSS_SLOT),a	; 1a75
 	ld	(0x99b9),a		; 1a78
 	inc	a			; 1a7b
 	ld	(0x9213),a		; 1a7c
@@ -1725,7 +1725,7 @@ l_1af0:
 	ld	(de),a			; 1af2
 	ret				; 1af3
 l_1af4:
-	ld	a,(0x9015)		; 1af4
+	ld	a,(TASKEN_CHECK_FIRE)	; 1af4
 	and	a			; 1af7
 	jr	nz,l_1b00		; 1af8
 	ld	a,#0xe0			; 1afa
@@ -1782,7 +1782,7 @@ l_1b00:
 	call	start_motion		; 1b51
 l_1b54:
 	xor	a			; 1b54
-	ld	(0x9004),a		; 1b55
+	ld	(TASKEN_04),a		; 1b55
 	ret				; 1b58
 d_1b59:
 	.db	0x1e,0xbd,0x0a,0xb8,0x14,0xbc	; 1b59
@@ -1795,9 +1795,9 @@ task_16:
 	ld	a,(0x920b)		; 1b65
 	and	a			; 1b68
 	jr	z,l_1b75		; 1b69
-	ld	a,(0x9015)		; 1b6b
+	ld	a,(TASKEN_CHECK_FIRE)	; 1b6b
 	ld	c,a			; 1b6e
-	ld	a,(0x901d)		; 1b6f
+	ld	a,(TASKEN_29)		; 1b6f
 	cpl				; 1b72
 	and	c			; 1b73
 	ret	z			; 1b74
@@ -1933,7 +1933,7 @@ l_1c24:
 	ld	a,#0x01			; 1c24
 	ld	(0x982b),a		; 1c26
 	ld	a,e			; 1c29
-	ld	(0x9828),a		; 1c2a
+	ld	(BEAM_BOSS_SLOT),a	; 1c2a
 	jp	l_1cae			; 1c2d
 l_1c30:
 	ld	hl,#d_1d2c		; 1c30
@@ -2174,7 +2174,7 @@ l_1d5e:
 	call	l_23e0			; 1d6e
 	ret				; 1d71
 l_1d72:
-	ld	(0x900e),a		; 1d72
+	ld	(TASKEN_14),a		; 1d72
 	ret				; 1d75
 ;; task_18 (CPU0 task 18).
 task_18:
