@@ -5,8 +5,10 @@
 	.module	gg1_3
 	.z80
 	.include	"../../inc/hw.inc"
+	.include	"../../inc/ram.inc"
 	.include	"../../inc/gfx.inc"
 
+	.globl	rst08_add_hl_2a
 	.globl	l_1000
 	.globl	l_104e
 	.globl	l_1061
@@ -546,7 +548,7 @@ l_233d:
 	ret	nz			; 2342
 	ld	a,(0x9215)		; 2343
 	ld	c,a			; 2346
-	ld	a,(0x9362)		; 2347
+	ld	a,(FIGHTER_POSN)	; 2347
 	bit	0,c			; 234a
 	jr	z,l_2352		; 234c
 	add	a,#0x0e			; 234e
@@ -976,7 +978,7 @@ l_25f5:
 	ld	c,a			; 25fc
 	push	de			; 25fd
 	push	hl			; 25fe
-	ld	hl,#0x9100		; 25ff
+	ld	hl,#MOT_RECS		; 25ff
 	ld	a,#0xff			; 2602
 	ld	b,#0x10			; 2604
 	rst	0x18			; 2606
@@ -1012,7 +1014,7 @@ l_2631:
 	ld	(hl),a			; 2633
 	djnz	l_2612			; 2634
 l_2636:
-	ld	hl,#0x9100		; 2636
+	ld	hl,#MOT_RECS		; 2636
 	ld	de,(0x92e0)		; 2639
 	ld	b,#0x08			; 263d
 l_263f:
@@ -1040,7 +1042,7 @@ l_2652:
 	ld	c,(hl)			; 265c
 	inc	hl			; 265d
 	push	hl			; 265e
-	ld	hl,#0x9100		; 265f
+	ld	hl,#MOT_RECS		; 265f
 l_2662:
 	ld	a,b			; 2662
 	ld	(de),a			; 2663
@@ -1283,7 +1285,7 @@ l_295e:
 	sla	c			; 295e
 	ld	b,#0x0c			; 2960
 	ld	de,#0x0014		; 2962
-	ld	ix,#0x9100		; 2965
+	ld	ix,#MOT_RECS		; 2965
 l_2969:
 	bit	0,(ix+19)		; 2969
 	jr	z,l_2974		; 296d
@@ -1339,7 +1341,7 @@ l_29b3:
 	ld	a,(0x9826)		; 29bd
 	cp	#0x02			; 29c0
 	jr	nz,l_29c7		; 29c2
-	ld	de,#0x0008		; 29c4
+	ld	de,#rst08_add_hl_2a	; 29c4
 l_29c7:
 	ld	h,#0x8b			; 29c7
 	ld	(hl),d			; 29c9
@@ -1494,7 +1496,7 @@ l_2ada:
 	ld	(0x920f),a		; 2adb
 	ld	(0x900a),a		; 2ade
 	inc	a			; 2ae1
-	ld	(0x9aa0),a		; 2ae2
+	ld	(SND_TRIG),a		; 2ae2
 	ld	(0x9009),a		; 2ae5
 	ret				; 2ae8
 l_2ae9:
@@ -1558,7 +1560,7 @@ l_2c0b:
 	ld	l,a			; 2c1b
 	ld	a,e			; 2c1c
 	rst	0x10			; 2c1d
-	ld	de,#0x99c0		; 2c1e
+	ld	de,#DIFF_PARAMS		; 2c1e
 	ld	b,#0x05			; 2c21
 l_2c23:
 	ld	a,(hl)			; 2c23

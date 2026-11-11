@@ -5,10 +5,13 @@
 	.module	gg1_1
 	.z80
 	.include	"../../inc/hw.inc"
+	.include	"../../inc/ram.inc"
 	.include	"../../inc/gfx.inc"
 
 	.globl	RESET
-	.globl	l_0010
+	.globl	rst08_add_hl_2a
+	.globl	rst10_add_hl_a
+	.globl	rst20_de_sub_20
 	.globl	l_003c
 	.globl	l_0160
 	.globl	l_01c5
@@ -22,15 +25,15 @@
 	.globl	l_110c
 	.globl	l_117f
 	.globl	l_1230
-	.globl	l_1269
-	.globl	l_128c
+	.globl	init_shot_slots
+	.globl	spawn_object
 	.globl	l_12c3
 	.globl	l_131f
 	.globl	l_132b
 	.globl	l_136c
 	.globl	l_1398
-	.globl	l_139a
-	.globl	l_1700
+	.globl	print_message
+	.globl	demo_step
 	.globl	l_17b2
 	.globl	l_19b2
 	.globl	l_1a80
@@ -40,9 +43,9 @@
 	.globl	l_1db3
 	.globl	l_1dd2
 	.globl	l_1de6
-	.globl	l_1ea4
+	.globl	move_shots
 	.globl	l_1f04
-	.globl	l_1f85
+	.globl	move_fighter
 	.globl	l_2000
 	.globl	l_20f2
 	.globl	l_21cb
@@ -62,26 +65,30 @@ RESET:
 	ld	a,#0x10			; 0000
 	ld	(IO_06XX_CTRL),a	; 0002
 	jp	l_02c4			; 0005
-l_0008:
+;; rst 0x08: HL += 2*A.
+rst08_add_hl_2a:
 	add	a,a			; 0008
-	jr	nc,l_0010		; 0009
+	jr	nc,rst10_add_hl_a	; 0009
 	inc	h			; 000b
-	jp	l_0010			; 000c
+	jp	rst10_add_hl_a		; 000c
 	.db	0xff			; 000f  ?
-l_0010:
+;; rst 0x10: HL += A.
+rst10_add_hl_a:
 	add	a,l			; 0010
 	ld	l,a			; 0011
 	ret	nc			; 0012
 	inc	h			; 0013
 	ret				; 0014
 	.db	0xff,0xff,0xff		; 0015  ?
-l_0018:
+;; rst 0x18: fill B bytes at HL with A.
+rst18_fill:
 	ld	(hl),a			; 0018
 	inc	hl			; 0019
-	djnz	l_0018			; 001a
+	djnz	rst18_fill		; 001a
 	ret				; 001c
 	.db	0xff,0xff,0xff		; 001d  ?
-l_0020:
+;; rst 0x20: DE -= 0x20 (next tilemap column).
+rst20_de_sub_20:
 	ld	a,e			; 0020
 	sub	#0x20			; 0021
 	ld	e,a			; 0023
@@ -89,30 +96,32 @@ l_0020:
 	dec	d			; 0025
 	ret				; 0026
 	.db	0xff			; 0027  ?
-l_0028:
-	ld	hl,#0x9100		; 0028
+;; rst 0x28: clear the 12 motion records (0xF0 bytes at MOT_RECS).
+rst28_clear_motion:
+	ld	hl,#MOT_RECS		; 0028
 	ld	b,#0xf0			; 002b
 	xor	a			; 002d
 	rst	0x18			; 002e
 	ret				; 002f
-l_0030:
+;; rst 0x30: print message C at the address stored before its record (print_message).
+rst30_print_msg:
 	scf				; 0030
 	ex	af,af'			; 0031
-	jp	l_139a			; 0032
+	jp	print_message		; 0032
 	.db	0xff,0xff,0xff		; 0035  ?
 RST38_IRQ:
-	jp	l_0237			; 0038
+	jp	task_scheduler		; 0038
 jp_hl:
 	jp	(hl)			; 003b
 l_003c:
-	ld	hl,#0x9300		; 003c
+	ld	hl,#SPR_POSN_BUF	; 003c
 	ld	b,#0x80			; 003f
 	xor	a			; 0041
 	rst	0x18			; 0042
-	ld	hl,#0x9b00		; 0043
+	ld	hl,#SPR_CTRL_BUF	; 0043
 	ld	b,#0x80			; 0046
 	rst	0x18			; 0048
-	ld	hl,#0x8800		; 0049
+	ld	hl,#OBJ_STATE		; 0049
 	ld	a,#0x80			; 004c
 	ld	b,#0x80			; 004e
 	rst	0x18			; 0050
@@ -149,9 +158,9 @@ io06xx_nmi_data:
 	.db	0x10,0x10,0x20,0x20	; 0092
 task_table:
 	.dw	l_0827			; 0096
-	.dw	l_0828			; 0098
+	.dw	copy_sprites_hi		; 0098
 	.dw	l_17b2			; 009a
-	.dw	l_1700			; 009c
+	.dw	demo_step		; 009c
 	.dw	l_1a80			; 009e
 	.dw	l_0857			; 00a0
 	.dw	l_0827			; 00a2
@@ -161,14 +170,14 @@ task_table:
 	.dw	l_2a90			; 00aa
 	.dw	l_1db3			; 00ac
 	.dw	l_23dd			; 00ae
-	.dw	l_1ea4			; 00b0
+	.dw	move_shots		; 00b0
 	.dw	l_1d32			; 00b2
 	.dw	l_0935			; 00b4
 	.dw	l_1b65			; 00b6
 	.dw	l_19b2			; 00b8
 	.dw	l_1d76			; 00ba
 	.dw	l_0827			; 00bc
-	.dw	l_1f85			; 00be
+	.dw	move_fighter		; 00be
 	.dw	l_1f04			; 00c0
 	.dw	l_0827			; 00c2
 	.dw	l_1dd2			; 00c4
@@ -313,7 +322,8 @@ l_0220:
 	ld	hl,#0x83b0		; 022e
 	call	l_1398			; 0231
 	jp	l_0185			; 0234
-l_0237:
+;; task_scheduler: IRQ (VBLANK) handler; runs task n from task_table for each nonzero TASK_EN_CPU0+n.
+task_scheduler:
 	push	af			; 0237
 	ex	af,af'			; 0238
 	push	af			; 0239
@@ -352,7 +362,7 @@ l_0261:
 	jp	z,l_02a8		; 026f
 	ld	c,a			; 0272
 l_0273:
-	ld	hl,#0x9000		; 0273
+	ld	hl,#TASK_EN_CPU0	; 0273
 	ld	a,c			; 0276
 	add	a,l			; 0277
 	ld	l,a			; 0278
@@ -414,12 +424,12 @@ l_02cc:
 	djnz	l_02cc			; 02ce
 	jp	l_336c			; 02d0
 l_02d3:
-	ld	sp,#0x90a0		; 02d3
+	ld	sp,#STACK_CPU0		; 02d3
 	xor	a			; 02d6
 	ld	hl,#0x92ac		; 02d7
 	ld	b,#0x04			; 02da
 	rst	0x18			; 02dc
-	ld	hl,#0x9aa0		; 02dd
+	ld	hl,#SND_TRIG		; 02dd
 	ld	b,#0x20			; 02e0
 	rst	0x18			; 02e2
 	ld	(FLIP_SCREEN),a		; 02e3
@@ -478,7 +488,7 @@ l_032a:
 	ld	(0x99b8),a		; 0350
 	xor	a			; 0353
 	ld	(0x901e),a		; 0354
-	ld	(0x9020),a		; 0357
+	ld	(TASK_EN_CPU1),a	; 0357
 l_035a:
 	xor	a			; 035a
 	ld	(FLIP_SCREEN),a		; 035b
@@ -520,7 +530,7 @@ l_039d:
 	ld	c,#0x01			; 03a4
 	rst	0x30			; 03a6
 	ld	hl,#d_0452		; 03a7
-	ld	(0x9280),hl		; 03aa
+	ld	(SPAWN_PTR),hl		; 03aa
 	ld	a,(0x9980)		; 03ad
 	cp	#0xff			; 03b0
 	jr	z,l_03d8		; 03b2
@@ -562,7 +572,7 @@ l_03d8:
 	ld	(0x9012),a		; 0400
 	ld	(0x98f2),a		; 0403
 	call	l_0466			; 0406
-	call	l_1269			; 0409
+	call	init_shot_slots		; 0409
 	ld	c,#0x04			; 040c
 	rst	0x30			; 040e
 	ld	hl,#0x92af		; 040f
@@ -597,7 +607,7 @@ l_043d:
 	ex	de,hl			; 0448
 	ld	c,#0x1e			; 0449
 	call	l_1398			; 044b
-	call	l_128c			; 044e
+	call	spawn_object		; 044e
 	ret				; 0451
 d_0452:
 	.db	0x00,SPR_FIGHTER_0|0x81,0x19,0x56	; 0452
@@ -777,7 +787,7 @@ l_05a3:
 	ld	a,(hl)			; 05a3
 	and	a			; 05a4
 	jr	nz,l_05a3		; 05a5
-	ld	a,(0x9aa0)		; 05a7
+	ld	a,(SND_TRIG)		; 05a7
 	ld	(0x9848),a		; 05aa
 	ld	a,(0x92ae)		; 05ad
 	ld	(0x983f),a		; 05b0
@@ -786,7 +796,7 @@ l_05a3:
 	ld	a,(0x983f)		; 05b9
 	ld	(0x92ae),a		; 05bc
 	ld	a,(0x9848)		; 05bf
-	ld	(0x9aa0),a		; 05c2
+	ld	(SND_TRIG),a		; 05c2
 	call	l_136c			; 05c5
 	ld	a,(0x9843)		; 05c8
 	and	a			; 05cb
@@ -951,7 +961,7 @@ l_06e0:
 	ei				; 06fb
 	xor	a			; 06fc
 	ld	b,#0x20			; 06fd
-	ld	hl,#0x9aa0		; 06ff
+	ld	hl,#SND_TRIG		; 06ff
 	rst	0x18			; 0702
 	ld	de,#0x83f9		; 0703
 	call	l_0a27			; 0706
@@ -1141,7 +1151,7 @@ l_080b:
 	ld	a,(0x92a7)		; 080f
 	or	b			; 0812
 	jr	nz,l_081b		; 0813
-	ld	(0x9aa0),a		; 0815
+	ld	(SND_TRIG),a		; 0815
 	jp	l_049e			; 0818
 l_081b:
 	ld	a,(0x9213)		; 081b
@@ -1152,9 +1162,11 @@ l_081b:
 	jp	l_049e			; 0824
 l_0827:
 	ret				; 0827
-l_0828:
+;; copy_sprites_hi: copy sprite slots 0x40-0x7E from the shadow buffers to sprite RAM,
+;; then wait for CPU1 (SPR_COPY_BUSY1).
+copy_sprites_hi:
 	ld	a,#0x01			; 0828
-	ld	(0x92d6),a		; 082a
+	ld	(SPR_COPY_BUSY0),a	; 082a
 	ld	hl,#0x8b40		; 082d
 	ld	de,#0x8bc0		; 0830
 	ld	bc,#0x0040		; 0833
@@ -1168,9 +1180,9 @@ l_0828:
 	ld	c,#0x40			; 0848
 	ldir				; 084a
 	xor	a			; 084c
-	ld	(0x92d6),a		; 084d
+	ld	(SPR_COPY_BUSY0),a	; 084d
 l_0850:
-	ld	a,(0x92d7)		; 0850
+	ld	a,(SPR_COPY_BUSY1)	; 0850
 	dec	a			; 0853
 	jr	z,l_0850		; 0854
 	ret				; 0856
@@ -1184,7 +1196,7 @@ l_0857:
 l_0865:
 	ld	a,(0x92a7)		; 0865
 	ld	c,a			; 0868
-	ld	a,(0x99c0)		; 0869
+	ld	a,(DIFF_PARAMS)		; 0869
 	ld	hl,#diff_tab_c0		; 086c
 	call	l_08be			; 086f
 	ld	(0x92c8),a		; 0872
@@ -1196,7 +1208,7 @@ l_0865:
 	ld	b,#0x03			; 0880
 	rst	0x18			; 0882
 	xor	a			; 0883
-	ld	(0x9aa0),a		; 0884
+	ld	(SND_TRIG),a		; 0884
 	ret				; 0887
 l_0888:
 	ld	a,(0x99c1)		; 0888
@@ -1375,7 +1387,7 @@ l_09e1:
 	ld	a,#0x02			; 09ef
 	ld	(0x9201),a		; 09f1
 	xor	a			; 09f4
-	ld	hl,#0x9aa0		; 09f5
+	ld	hl,#SND_TRIG		; 09f5
 	ld	b,#0x08			; 09f8
 	rst	0x18			; 09fa
 	inc	l			; 09fb
@@ -1462,7 +1474,7 @@ l_0a68:
 	ret				; 0a6d
 l_0a6e:
 	ld	(de),a			; 0a6e
-	jp	l_0020			; 0a6f
+	jp	rst20_de_sub_20		; 0a6f
 l_0a72:
 	ld	hl,(0x9844)		; 0a72
 	ld	de,(0x9846)		; 0a75

@@ -20,13 +20,21 @@ ROOT = sets.ROOT
 
 UNK, HEAD, TAIL, DATA = 0, 1, 2, 3
 
-HW = {}  # value -> first equate name defined for it
+HW = {}  # value -> first equate name defined for it (addresses >= 0x100, no STACK_*)
+EQU = {}  # name -> value, all equates (for hint 'addr')
+STACKS = {}  # value -> STACK_* name (only for 'ld sp,#nn', galaga SPEC D31)
 for inc in sets.EQUATE_FILES:
     for line in open(os.path.join(ROOT, inc)):
         m = re.match(r"^\s*([A-Za-z_]\w*)\s*=\s*(0x[0-9A-Fa-f]+)", line)
         if m:
-            HW.setdefault(int(m.group(2), 16), m.group(1))
+            v, nm = int(m.group(2), 16), m.group(1)
+            EQU.setdefault(nm, v)
+            if nm.startswith("STACK_"):
+                STACKS.setdefault(v, nm)
+            elif v >= 0x100:                        # addresses only, not small constants
+                HW.setdefault(v, nm)
 IO_RANGES = sets.IO_RANGES
+RAM_RANGES = getattr(sets, "RAM_RANGES", [])   # galaga SPEC D31
 
 # Symbol files (galaga SPEC D23), e.g. src/inc/gfx.inc: SYMS name -> value;
 # SHEETSYM sheet -> {value: name} from ";; <sheet> (region ..." sections.
@@ -54,12 +62,17 @@ def in_io(v):
     return any(a <= v < b for a, b in IO_RANGES)
 
 
+def in_ram(v):
+    return any(a <= v < b for a, b in RAM_RANGES)
+
+
 class Hints:
     def __init__(self, path):
         self.code, self.labels, self.data = [], {}, []
         self.comments, self.eol, self.nofall = {}, {}, set()
         self.sym, self.dbsheet, self.strs = {}, {}, []
         self.sym16, self.recspec = {}, {}
+        self.addr = {}             # hint 'addr': 16-bit operand name override
         self.scripts = []          # (entry, kind) for hint 'script'
         if not os.path.exists(path):
             return
@@ -119,6 +132,11 @@ class Hints:
                         raise ValueError("rec range not a multiple of record size %d" % size)
                     self.data.append(("rec", a, int(e, 0)))
                     self.recspec[a] = fields
+                elif d == "addr":
+                    name = f[2].split()[0]
+                    if name not in EQU:
+                        raise ValueError("equate %s not in EQUATE_FILES" % name)
+                    self.addr[int(f[1], 0)] = name
                 elif d == "script":
                     kind = f[2].split()[0]
                     if kind not in getattr(sets, "BYTECODE", {}):
@@ -353,7 +371,7 @@ class Cpu:
         # imm16: only named hint labels, data labels, or I/O equates
         if self.rom[v] and v in self.labels and (v in self.hints.labels or self.label_kind.get(v) == "data"):
             return self.labels[v]
-        if in_io(v) and v in HW:
+        if (in_io(v) or in_ram(v)) and v in HW:
             return HW[v]
         return None
 
@@ -594,6 +612,15 @@ class Cpu:
         return ins.text(lambda v, _ins=ins: self._symfor(_ins, v))
 
     def _symfor(self, ins, v):
+        if ins.addr in self.hints.addr:
+            name = self.hints.addr[ins.addr]
+            if EQU[name] == v:
+                return name
+            if not any(isinstance(o, Ref) and EQU[name] == o.value for o in ins.ops):
+                sys.exit("addr 0x%04x %s: value 0x%04x not an operand of this instruction"
+                         % (ins.addr, name, EQU[name]))
+        if ins.mnem == "ld" and ins.ops and ins.ops[0] == "sp":
+            return STACKS.get(v)
         for o in ins.ops:
             if isinstance(o, Ref) and o.value == v:
                 return self.sym(o, ins.addr)

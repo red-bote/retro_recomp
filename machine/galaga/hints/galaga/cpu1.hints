@@ -72,3 +72,40 @@ label 0x0fd5 read10_offsets
 # Scripts referenced by CPU0 motion_start_tab 0x2a3c entries 20, 21
 script 0x0fda motion
 script 0x0ff0 motion
+
+# ---- P4 names (SPEC.md D28-D31) ----
+label 0x05bf copy_sprites_lo
+comment 0x05bf copy_sprites_lo: copy sprite slots 0x00-0x3E from the shadow buffers to sprite RAM,
+comment 0x05bf then wait for CPU0 (SPR_COPY_BUSY0).
+label 0x08d3 motion_task
+comment 0x08d3 motion_task: run the motion interpreter for the 12 records at MOT_RECS.
+label 0x08e4 motion_obj
+comment 0x08e4 motion_obj: one record (IX). Skip if inactive (+19 bit 0).
+label 0x0902 motion_exec
+comment 0x0902 motion_exec: when the step duration (+13) expires, execute script bytes:
+comment 0x0902 >= 0xEF command via motion_cmd_table (index ~byte), else movement step.
+label 0x090e motion_fetch
+label 0x0bdc motion_step
+comment 0x0bdc motion_step: 3-byte step [speed hi:lo nibbles][heading delta][duration].
+label 0x0bff motion_save_ptr
+label 0x0c05 motion_move
+label 0x0dff motion_next_obj
+label 0x0e5f angle_to_target
+# Motion command handlers (byte: SPEC.md 6a)
+label 0x0e4d mcmd_ff_end
+label 0x0b16 mcmd_fe
+label 0x0b46 mcmd_fd_goto
+label 0x0b4e mcmd_fc
+label 0x0aa0 mcmd_fb_formation
+label 0x0bd1 mcmd_fa_goto_if
+label 0x0b5f mcmd_f9
+label 0x0b87 mcmd_f8
+label 0x0b98 mcmd_f7_goto_if_slot
+label 0x0ba8 mcmd_f6
+label 0x0942 mcmd_f5
+label 0x0a53 mcmd_f4_aim
+label 0x0a01 mcmd_f3
+label 0x097b mcmd_f2_spawn
+label 0x0968 mcmd_f1
+label 0x0955 mcmd_f0_goto_if
+label 0x094e mcmd_ef_goto_if

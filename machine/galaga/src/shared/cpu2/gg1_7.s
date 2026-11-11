@@ -5,13 +5,14 @@
 	.module	gg1_7
 	.z80
 	.include	"../../inc/hw.inc"
+	.include	"../../inc/ram.inc"
 	.include	"../../inc/gfx.inc"
 
 
 	.area	GG1_7	(REL,CON)
 
 RESET:
-	ld	sp,#0x9b00		; 0000
+	ld	sp,#STACK_CPU2		; 0000
 	jp	l_0073			; 0003
 	.db	0xff,0xff		; 0006  ?
 l_0008:
@@ -124,7 +125,7 @@ l_00a9:
 	xor	a			; 00cf
 	ld	(0x9a79),a		; 00d0
 l_00d3:
-	ld	a,(0x9aa0)		; 00d3
+	ld	a,(SND_TRIG)		; 00d3
 	and	a			; 00d6
 	jr	z,l_0148		; 00d7
 	ld	a,(0x9211)		; 00d9
@@ -135,13 +136,13 @@ l_00d3:
 	inc	a			; 00e5
 	jr	z,l_00f4		; 00e6
 	ld	hl,#sweep_a		; 00e8
-	ld	(0x9a82),hl		; 00eb
+	ld	(SND_SWEEP_PTR),hl	; 00eb
 	xor	a			; 00ee
 	ld	(0x9a00),a		; 00ef
 	jr	l_00fd			; 00f2
 l_00f4:
 	ld	hl,#sweep_b		; 00f4
-	ld	(0x9a82),hl		; 00f7
+	ld	(SND_SWEEP_PTR),hl	; 00f7
 	ld	(0x9a00),a		; 00fa
 l_00fd:
 	ld	(0x9a81),a		; 00fd
@@ -157,7 +158,7 @@ l_0102:
 	inc	a			; 0110
 	ld	(0x9a81),a		; 0111
 l_0114:
-	ld	hl,(0x9a82)		; 0114
+	ld	hl,(SND_SWEEP_PTR)	; 0114
 	rst	0x08			; 0117
 	ld	e,(hl)			; 0118
 	inc	hl			; 0119
@@ -186,7 +187,7 @@ l_0129:
 	xor	a			; 0144
 	ld	(0x9a70),a		; 0145
 l_0148:
-	ld	hl,#0x9a74		; 0148
+	ld	hl,#SND_INDEX		; 0148
 	ld	(hl),#0x13		; 014b
 	ld	a,(0x9ab3)		; 014d
 	and	a			; 0150
@@ -201,7 +202,7 @@ l_015c:
 	jr	z,l_0165		; 0160
 	call	l_044a			; 0162
 l_0165:
-	ld	hl,#0x9a74		; 0165
+	ld	hl,#SND_INDEX		; 0165
 	ld	(hl),#0x0f		; 0168
 	ld	a,(0x9aaf)		; 016a
 	and	a			; 016d
@@ -216,7 +217,7 @@ l_0179:
 	jr	z,l_0182		; 017d
 	call	l_044a			; 017f
 l_0182:
-	ld	hl,#0x9a74		; 0182
+	ld	hl,#SND_INDEX		; 0182
 	ld	(hl),#0x03		; 0185
 	ld	a,(0x9aa3)		; 0187
 	and	a			; 018a
@@ -231,7 +232,7 @@ l_0196:
 	jr	z,l_019f		; 019a
 	call	l_044a			; 019c
 l_019f:
-	ld	hl,#0x9a74		; 019f
+	ld	hl,#SND_INDEX		; 019f
 	ld	(hl),#0x02		; 01a2
 	ld	a,(0x9aa2)		; 01a4
 	and	a			; 01a7
@@ -246,7 +247,7 @@ l_01b3:
 	jr	z,l_01bc		; 01b7
 	call	l_044a			; 01b9
 l_01bc:
-	ld	hl,#0x9a74		; 01bc
+	ld	hl,#SND_INDEX		; 01bc
 	ld	(hl),#0x04		; 01bf
 	ld	a,(0x9aa4)		; 01c1
 	and	a			; 01c4
@@ -261,7 +262,7 @@ l_01d0:
 	jr	z,l_01d9		; 01d4
 	call	l_044a			; 01d6
 l_01d9:
-	ld	hl,#0x9a74		; 01d9
+	ld	hl,#SND_INDEX		; 01d9
 	ld	(hl),#0x01		; 01dc
 	ld	a,(0x9aa1)		; 01de
 	and	a			; 01e1
@@ -279,14 +280,14 @@ l_01f6:
 	ld	a,(0x9ab2)		; 01f6
 	and	a			; 01f9
 	jr	z,l_0204		; 01fa
-	ld	hl,#0x9a74		; 01fc
+	ld	hl,#SND_INDEX		; 01fc
 	ld	(hl),#0x12		; 01ff
 	call	l_04a2			; 0201
 l_0204:
 	ld	a,(0x9aa5)		; 0204
 	and	a			; 0207
 	jr	z,l_0236		; 0208
-	ld	hl,#0x9a74		; 020a
+	ld	hl,#SND_INDEX		; 020a
 	ld	(hl),#0x05		; 020d
 	call	l_0375			; 020f
 	ld	hl,#0x9a7e		; 0212
@@ -314,7 +315,7 @@ l_0239:
 	ld	a,(0x9aa6)		; 0239
 	and	a			; 023c
 	jr	z,l_0263		; 023d
-	ld	hl,#0x9a74		; 023f
+	ld	hl,#SND_INDEX		; 023f
 	ld	(hl),#0x06		; 0242
 	call	l_0375			; 0244
 	ld	hl,#0x9a7f		; 0247
@@ -341,7 +342,7 @@ l_0266:
 	ld	a,(0x9aa9)		; 0266
 	and	a			; 0269
 	jr	z,l_0276		; 026a
-	ld	hl,#0x9a74		; 026c
+	ld	hl,#SND_INDEX		; 026c
 	ld	(hl),#0x09		; 026f
 	call	l_0375			; 0271
 	jr	l_0279			; 0274
@@ -351,7 +352,7 @@ l_0279:
 	ld	a,(0x9aa7)		; 0279
 	and	a			; 027c
 	jr	z,l_0287		; 027d
-	ld	hl,#0x9a74		; 027f
+	ld	hl,#SND_INDEX		; 027f
 	ld	(hl),#0x07		; 0282
 	call	l_04a2			; 0284
 	.if	REVB				; galaga
@@ -362,7 +363,7 @@ l_0287:
 	ld	a,(0x9ab1)		; 0287
 	and	a			; 028a
 	jr	z,l_0297		; 028b
-	ld	hl,#0x9a74		; 028d
+	ld	hl,#SND_INDEX		; 028d
 	ld	(hl),#0x11		; 0290
 	call	l_0375			; 0292
 	jr	l_029a			; 0295
@@ -372,7 +373,7 @@ l_029a:
 	ld	a,(0x9aad)		; 029a
 	and	a			; 029d
 	jr	z,l_02a8		; 029e
-	ld	hl,#0x9a74		; 02a0
+	ld	hl,#SND_INDEX		; 02a0
 	ld	(hl),#0x0d		; 02a3
 	call	l_04a2			; 02a5
 l_02a8:
@@ -383,7 +384,7 @@ l_02a8:
 	.else					; galagao
 	jr	z,l_02b6		; 02ac
 	.endif
-	ld	hl,#0x9a74		; 02ae
+	ld	hl,#SND_INDEX		; 02ae
 	ld	(hl),#0x0e		; 02b1
 	call	l_04a2			; 02b3
 	.if	REVB				; galaga
@@ -401,35 +402,35 @@ l_02c6:
 	ld	a,(0x9ab4)		; 02c6
 	and	a			; 02c9
 	jr	z,l_02d4		; 02ca
-	ld	hl,#0x9a74		; 02cc
+	ld	hl,#SND_INDEX		; 02cc
 	ld	(hl),#0x14		; 02cf
 	call	l_04a2			; 02d1
 l_02d4:
 	ld	a,(0x9ab5)		; 02d4
 	and	a			; 02d7
 	jr	z,l_02e2		; 02d8
-	ld	hl,#0x9a74		; 02da
+	ld	hl,#SND_INDEX		; 02da
 	ld	(hl),#0x15		; 02dd
 	call	l_04a2			; 02df
 l_02e2:
 	ld	a,(0x9aaa)		; 02e2
 	and	a			; 02e5
 	jr	z,l_02f0		; 02e6
-	ld	hl,#0x9a74		; 02e8
+	ld	hl,#SND_INDEX		; 02e8
 	ld	(hl),#0x0a		; 02eb
 	call	l_04a2			; 02ed
 l_02f0:
 	ld	a,(0x9aab)		; 02f0
 	and	a			; 02f3
 	jr	z,l_02fe		; 02f4
-	ld	hl,#0x9a74		; 02f6
+	ld	hl,#SND_INDEX		; 02f6
 	ld	(hl),#0x0b		; 02f9
 	call	l_04a2			; 02fb
 l_02fe:
 	ld	a,(0x9ab0)		; 02fe
 	and	a			; 0301
 	jr	z,l_030e		; 0302
-	ld	hl,#0x9a74		; 0304
+	ld	hl,#SND_INDEX		; 0304
 	ld	(hl),#0x10		; 0307
 	call	l_0375			; 0309
 	jr	l_0311			; 030c
@@ -439,27 +440,27 @@ l_0311:
 	ld	a,(0x9aac)		; 0311
 	and	a			; 0314
 	jr	z,l_031f		; 0315
-	ld	hl,#0x9a74		; 0317
+	ld	hl,#SND_INDEX		; 0317
 	ld	(hl),#0x0c		; 031a
 	call	l_04a2			; 031c
 l_031f:
 	ld	a,(0x9ab6)		; 031f
 	and	a			; 0322
 	jr	z,l_032d		; 0323
-	ld	hl,#0x9a74		; 0325
+	ld	hl,#SND_INDEX		; 0325
 	ld	(hl),#0x16		; 0328
 	call	l_04a2			; 032a
 l_032d:
 	ld	a,(0x9aa8)		; 032d
 	and	a			; 0330
 	jr	z,l_033b		; 0331
-	ld	hl,#0x9a74		; 0333
+	ld	hl,#SND_INDEX		; 0333
 	ld	(hl),#0x08		; 0336
 	call	l_04a2			; 0338
 l_033b:
 	jr	l_0357			; 033b
 l_033d:
-	ld	hl,#0x9aa0		; 033d
+	ld	hl,#SND_TRIG		; 033d
 	ld	(hl),#0x00		; 0340
 	ld	de,#0x9aa1		; 0342
 	ld	bc,#0x0015		; 0345
@@ -482,16 +483,16 @@ l_0357:
 	ld	(0x680f),a		; 0371
 	ret				; 0374
 l_0375:
-	ld	hl,#0x9a74		; 0375
+	ld	hl,#SND_INDEX		; 0375
 	ld	a,(hl)			; 0378
 	add	a,a			; 0379
 	add	a,(hl)			; 037a
 	ld	hl,#sound_table		; 037b
 	rst	0x10			; 037e
-	ld	de,#0x9a75		; 037f
+	ld	de,#SND_ENTRY		; 037f
 	ld	bc,#0x0003		; 0382
 	ldir				; 0385
-	ld	a,(0x9a74)		; 0387
+	ld	a,(SND_INDEX)		; 0387
 	cp	#0x0e			; 038a
 	jr	nz,l_03a6		; 038c
 	ld	a,(0x9a4c)		; 038e
@@ -511,7 +512,7 @@ l_03a3:
 	ld	(0x9a76),a		; 03a3
 l_03a6:
 	ld	hl,#0x9ac0		; 03a6
-	ld	a,(0x9a74)		; 03a9
+	ld	a,(SND_INDEX)		; 03a9
 	add	a,l			; 03ac
 	ld	l,a			; 03ad
 	ld	a,(hl)			; 03ae
@@ -522,14 +523,14 @@ l_03a6:
 	ld	b,(hl)			; 03b6
 	ld	c,b			; 03b7
 	ld	hl,#0x9a30		; 03b8
-	ld	a,(0x9a75)		; 03bb
+	ld	a,(SND_ENTRY)		; 03bb
 	add	a,l			; 03be
 	ld	l,a			; 03bf
 	xor	a			; 03c0
 	rst	0x18			; 03c1
 	ld	b,c			; 03c2
 	ld	hl,#0x9a00		; 03c3
-	ld	a,(0x9a75)		; 03c6
+	ld	a,(SND_ENTRY)		; 03c6
 	add	a,l			; 03c9
 	ld	l,a			; 03ca
 	xor	a			; 03cb
@@ -539,7 +540,7 @@ l_03cd:
 	ld	hl,#0x9a76		; 03d0
 	dec	(hl)			; 03d3
 	jr	z,l_03e0		; 03d4
-	ld	hl,#0x9a75		; 03d6
+	ld	hl,#SND_ENTRY		; 03d6
 	inc	(hl)			; 03d9
 	ld	hl,#0x9a77		; 03da
 	inc	(hl)			; 03dd
@@ -551,27 +552,27 @@ l_03e0:
 	xor	a			; 03e5
 	ld	(0x9a78),a		; 03e6
 	ld	hl,#0x9ac0		; 03e9
-	ld	a,(0x9a74)		; 03ec
+	ld	a,(SND_INDEX)		; 03ec
 	add	a,l			; 03ef
 	ld	l,a			; 03f0
 	ld	(hl),#0x00		; 03f1
 	ret				; 03f3
 l_03f4:
 	ld	hl,#0x9ac0		; 03f4
-	ld	a,(0x9a74)		; 03f7
+	ld	a,(SND_INDEX)		; 03f7
 	add	a,l			; 03fa
 	ld	l,a			; 03fb
 	inc	(hl)			; 03fc
-	ld	hl,#0x9a74		; 03fd
+	ld	hl,#SND_INDEX		; 03fd
 	ld	a,(hl)			; 0400
 	add	a,a			; 0401
 	add	a,(hl)			; 0402
 	ld	hl,#sound_table		; 0403
 	rst	0x10			; 0406
-	ld	de,#0x9a75		; 0407
+	ld	de,#SND_ENTRY		; 0407
 	ld	bc,#0x0003		; 040a
 	ldir				; 040d
-	ld	a,(0x9a74)		; 040f
+	ld	a,(SND_INDEX)		; 040f
 	cp	#0x0e			; 0412
 	jr	nz,l_042e		; 0414
 	ld	a,(0x9a4c)		; 0416
@@ -594,30 +595,30 @@ l_042e:
 	ld	b,(hl)			; 0431
 	ld	c,b			; 0432
 	ld	hl,#0x9a30		; 0433
-	ld	a,(0x9a75)		; 0436
+	ld	a,(SND_ENTRY)		; 0436
 	add	a,l			; 0439
 	ld	l,a			; 043a
 	xor	a			; 043b
 	rst	0x18			; 043c
 	ld	b,c			; 043d
 	ld	hl,#0x9a00		; 043e
-	ld	a,(0x9a75)		; 0441
+	ld	a,(SND_ENTRY)		; 0441
 	add	a,l			; 0444
 	ld	l,a			; 0445
 	xor	a			; 0446
 	rst	0x18			; 0447
 	jr	l_047b			; 0448
 l_044a:
-	ld	hl,#0x9a74		; 044a
+	ld	hl,#SND_INDEX		; 044a
 	ld	a,(hl)			; 044d
 	add	a,a			; 044e
 	add	a,(hl)			; 044f
 	ld	hl,#sound_table		; 0450
 	rst	0x10			; 0453
-	ld	de,#0x9a75		; 0454
+	ld	de,#SND_ENTRY		; 0454
 	ld	bc,#0x0003		; 0457
 	ldir				; 045a
-	ld	a,(0x9a74)		; 045c
+	ld	a,(SND_INDEX)		; 045c
 	cp	#0x0e			; 045f
 	jr	nz,l_047b		; 0461
 	ld	a,(0x9a4c)		; 0463
@@ -640,7 +641,7 @@ l_047b:
 	ld	hl,#0x9a76		; 047e
 	dec	(hl)			; 0481
 	jr	z,l_048e		; 0482
-	ld	hl,#0x9a75		; 0484
+	ld	hl,#SND_ENTRY		; 0484
 	inc	(hl)			; 0487
 	ld	hl,#0x9a77		; 0488
 	inc	(hl)			; 048b
@@ -652,22 +653,22 @@ l_048e:
 	xor	a			; 0493
 	ld	(0x9a78),a		; 0494
 	ld	hl,#0x9ac0		; 0497
-	ld	a,(0x9a74)		; 049a
+	ld	a,(SND_INDEX)		; 049a
 	add	a,l			; 049d
 	ld	l,a			; 049e
 	ld	(hl),#0x00		; 049f
 	ret				; 04a1
 l_04a2:
-	ld	hl,#0x9a74		; 04a2
+	ld	hl,#SND_INDEX		; 04a2
 	ld	a,(hl)			; 04a5
 	add	a,a			; 04a6
 	add	a,(hl)			; 04a7
 	ld	hl,#sound_table		; 04a8
 	rst	0x10			; 04ab
-	ld	de,#0x9a75		; 04ac
+	ld	de,#SND_ENTRY		; 04ac
 	ld	bc,#0x0003		; 04af
 	ldir				; 04b2
-	ld	a,(0x9a74)		; 04b4
+	ld	a,(SND_INDEX)		; 04b4
 	cp	#0x0e			; 04b7
 	jr	nz,l_04d3		; 04b9
 	ld	a,(0x9a4c)		; 04bb
@@ -687,7 +688,7 @@ l_04d0:
 	ld	(0x9a76),a		; 04d0
 l_04d3:
 	ld	hl,#0x9ac0		; 04d3
-	ld	a,(0x9a74)		; 04d6
+	ld	a,(SND_INDEX)		; 04d6
 	add	a,l			; 04d9
 	ld	l,a			; 04da
 	ld	a,(hl)			; 04db
@@ -698,14 +699,14 @@ l_04d3:
 	ld	b,(hl)			; 04e3
 	ld	c,b			; 04e4
 	ld	hl,#0x9a30		; 04e5
-	ld	a,(0x9a75)		; 04e8
+	ld	a,(SND_ENTRY)		; 04e8
 	add	a,l			; 04eb
 	ld	l,a			; 04ec
 	xor	a			; 04ed
 	rst	0x18			; 04ee
 	ld	b,c			; 04ef
 	ld	hl,#0x9a00		; 04f0
-	ld	a,(0x9a75)		; 04f3
+	ld	a,(SND_ENTRY)		; 04f3
 	add	a,l			; 04f6
 	ld	l,a			; 04f7
 	xor	a			; 04f8
@@ -715,7 +716,7 @@ l_04fa:
 	ld	hl,#0x9a76		; 04fd
 	dec	(hl)			; 0500
 	jr	z,l_050d		; 0501
-	ld	hl,#0x9a75		; 0503
+	ld	hl,#SND_ENTRY		; 0503
 	inc	(hl)			; 0506
 	ld	hl,#0x9a77		; 0507
 	inc	(hl)			; 050a
@@ -727,15 +728,15 @@ l_050d:
 	xor	a			; 0512
 	ld	(0x9a78),a		; 0513
 	ld	hl,#0x9ac0		; 0516
-	ld	a,(0x9a74)		; 0519
+	ld	a,(SND_INDEX)		; 0519
 	add	a,l			; 051c
 	ld	l,a			; 051d
 	ld	(hl),#0x00		; 051e
-	ld	hl,#0x9aa0		; 0520
-	ld	a,(0x9a74)		; 0523
+	ld	hl,#SND_TRIG		; 0520
+	ld	a,(SND_INDEX)		; 0523
 	add	a,l			; 0526
 	ld	l,a			; 0527
-	ld	a,(0x9a74)		; 0528
+	ld	a,(SND_INDEX)		; 0528
 	cp	#0x08			; 052b
 	jr	z,l_053a		; 052d
 	cp	#0x0c			; 052f
@@ -769,7 +770,7 @@ l_0548:
 	.if	REVB				; galaga
 l_0563_b:
 	ld	(hl),#0x00		; 0563
-	ld	hl,#0x9aa0		; 0565
+	ld	hl,#SND_TRIG		; 0565
 	xor	a			; 0568
 	ld	b,#0x08			; 0569
 	rst	0x18			; 056b
@@ -793,11 +794,11 @@ l_0563_b:
 	.endif
 l_0550:
 	ld	hl,#0x9a00		; 0550
-	ld	a,(0x9a75)		; 0553
+	ld	a,(SND_ENTRY)		; 0553
 	add	a,l			; 0556
 	ld	l,a			; 0557
 	inc	(hl)			; 0558
-	ld	a,(0x9a75)		; 0559
+	ld	a,(SND_ENTRY)		; 0559
 	.if	REVB				; galaga
 	ld	hl,#0x0779		; 058d
 	.else					; galagao
@@ -808,23 +809,23 @@ l_0550:
 	inc	hl			; 0561
 	ld	d,(hl)			; 0562
 	ex	de,hl			; 0563
-	ld	de,#0x9a88		; 0564
+	ld	de,#SND_STREAM_HDR	; 0564
 	ld	bc,#0x0003		; 0567
 	ldir				; 056a
 	ex	de,hl			; 056c
 	ld	hl,#0x9a30		; 056d
-	ld	a,(0x9a75)		; 0570
+	ld	a,(SND_ENTRY)		; 0570
 	add	a,l			; 0573
 	ld	l,a			; 0574
 	ld	a,(hl)			; 0575
 	ex	de,hl			; 0576
 	rst	0x10			; 0577
-	ld	(0x9a7a),hl		; 0578
+	ld	(SND_NOTE_PTR),hl	; 0578
 	ld	a,(hl)			; 057b
 	inc	a			; 057c
 	jp	z,l_068b		; 057d
 	ld	de,#note_freq		; 0580
-	ld	hl,(0x9a7a)		; 0583
+	ld	hl,(SND_NOTE_PTR)	; 0583
 	ld	a,(hl)			; 0586
 	and	#0x0f			; 0587
 	ex	de,hl			; 0589
@@ -889,17 +890,17 @@ l_05d4:
 l_05d9:
 	ld	de,#0x9a65		; 05d9
 l_05dc:
-	ld	hl,(0x9a7a)		; 05dc
+	ld	hl,(SND_NOTE_PTR)	; 05dc
 	ld	a,(hl)			; 05df
 	sub	#0x0c			; 05e0
 	jr	z,l_0628		; 05e2
-	ld	a,(0x9a88)		; 05e4
+	ld	a,(SND_STREAM_HDR)	; 05e4
 	and	a			; 05e7
 	jr	z,l_060d		; 05e8
 	dec	a			; 05ea
 	jr	z,l_05fd		; 05eb
 	ld	hl,#0x9a00		; 05ed
-	ld	a,(0x9a75)		; 05f0
+	ld	a,(SND_ENTRY)		; 05f0
 	add	a,l			; 05f3
 	ld	l,a			; 05f4
 	ld	a,(hl)			; 05f5
@@ -909,7 +910,7 @@ l_05dc:
 	jr	l_062d			; 05fb
 l_05fd:
 	ld	hl,#0x9a00		; 05fd
-	ld	a,(0x9a75)		; 0600
+	ld	a,(SND_ENTRY)		; 0600
 	add	a,l			; 0603
 	ld	l,a			; 0604
 	ld	a,(hl)			; 0605
@@ -923,7 +924,7 @@ l_060d:
 	jr	z,l_062b		; 0611
 	ld	b,a			; 0613
 	ld	hl,#0x9a00		; 0614
-	ld	a,(0x9a75)		; 0617
+	ld	a,(SND_ENTRY)		; 0617
 	add	a,l			; 061a
 	ld	l,a			; 061b
 	ld	a,(hl)			; 061c
@@ -947,10 +948,10 @@ l_062d:
 	ld	a,(0x9a8a)		; 0636
 	ld	(hl),a			; 0639
 	ld	hl,#sound_tempo		; 063a
-	ld	a,(0x9a74)		; 063d
+	ld	a,(SND_INDEX)		; 063d
 	rst	0x10			; 0640
 	ld	a,(hl)			; 0641
-	ld	hl,(0x9a7a)		; 0642
+	ld	hl,(SND_NOTE_PTR)	; 0642
 	inc	hl			; 0645
 	ld	e,(hl)			; 0646
 	ld	d,#0x00			; 0647
@@ -966,20 +967,20 @@ l_0653:
 	djnz	l_064e			; 0657
 	ld	b,l			; 0659
 	ld	hl,#0x9a00		; 065a
-	ld	a,(0x9a75)		; 065d
+	ld	a,(SND_ENTRY)		; 065d
 	add	a,l			; 0660
 	ld	l,a			; 0661
 	ld	a,b			; 0662
 	cp	(hl)			; 0663
 	ret	nz			; 0664
 	ld	hl,#0x9a30		; 0665
-	ld	a,(0x9a75)		; 0668
+	ld	a,(SND_ENTRY)		; 0668
 	add	a,l			; 066b
 	ld	l,a			; 066c
 	inc	(hl)			; 066d
 	inc	(hl)			; 066e
 	ld	hl,#0x9a00		; 066f
-	ld	a,(0x9a75)		; 0672
+	ld	a,(SND_ENTRY)		; 0672
 	add	a,l			; 0675
 	ld	l,a			; 0676
 	ld	(hl),#0x00		; 0677
@@ -990,7 +991,7 @@ l_067a:
 	ld	de,#0x9a01		; 067f
 	ld	bc,#0x00ff		; 0682
 	ldir				; 0685
-	ld	sp,#0x9b00		; 0687
+	ld	sp,#STACK_CPU2		; 0687
 	ret				; 068a
 l_068b:
 	ld	a,(0x9a77)		; 068b

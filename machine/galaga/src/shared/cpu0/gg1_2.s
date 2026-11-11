@@ -5,9 +5,12 @@
 	.module	gg1_2
 	.z80
 	.include	"../../inc/hw.inc"
+	.include	"../../inc/ram.inc"
 	.include	"../../inc/gfx.inc"
 
 	.globl	RESET
+	.globl	rst10_add_hl_a
+	.globl	rst20_de_sub_20
 	.globl	l_003c
 	.globl	l_0160
 	.globl	l_01c5
@@ -21,15 +24,15 @@
 	.globl	l_110c
 	.globl	l_117f
 	.globl	l_1230
-	.globl	l_1269
-	.globl	l_128c
+	.globl	init_shot_slots
+	.globl	spawn_object
 	.globl	l_12c3
 	.globl	l_131f
 	.globl	l_132b
 	.globl	l_136c
 	.globl	l_1398
-	.globl	l_139a
-	.globl	l_1700
+	.globl	print_message
+	.globl	demo_step
 	.globl	l_17b2
 	.globl	l_19b2
 	.globl	l_1a80
@@ -39,9 +42,9 @@
 	.globl	l_1db3
 	.globl	l_1dd2
 	.globl	l_1de6
-	.globl	l_1ea4
+	.globl	move_shots
 	.globl	l_1f04
-	.globl	l_1f85
+	.globl	move_fighter
 	.globl	l_23e0
 	.if	REVB				; galaga
 	.globl	d_2f15
@@ -156,14 +159,17 @@ l_1074:
 	sub	c			; 1074
 	scf				; 1075
 	jp	l_106e			; 1076
-l_1079:
+;; start_motion_alt: as start_motion; flag from L bit 7.
+start_motion_alt:
 	ld	a,l			; 1079
 	and	#0x80			; 107a
 	inc	a			; 107c
 	ex	af,af'			; 107d
 	res	7,l			; 107e
 	jp	l_108a			; 1080
-l_1083:
+;; start_motion: claim a free motion record and start the CPU1 motion script at DE.
+;; In: DE = script address (CPU1 space), L = slot.
+start_motion:
 	ld	a,l			; 1083
 	rrca				; 1084
 	rrca				; 1085
@@ -174,7 +180,7 @@ l_108a:
 	push	de			; 108a
 	ld	de,#0x0014		; 108b
 	ld	b,#0x0c			; 108e
-	ld	ix,#0x9100		; 1090
+	ld	ix,#MOT_RECS		; 1090
 l_1094:
 	bit	0,(ix+19)		; 1094
 	jr	z,l_10a0		; 1098
@@ -245,7 +251,7 @@ l_1108:
 	ret				; 110b
 l_110c:
 	ld	a,#0x1f			; 110c
-	ld	(RAM2),a		; 110e
+	ld	(TASK_EN_CPU0),a	; 110e
 	ld	(0x98e0),a		; 1111
 	ld	hl,#0x9820		; 1114
 	ld	de,#0x9860		; 1117
@@ -259,7 +265,7 @@ l_111c:
 	inc	l			; 1121
 	inc	e			; 1122
 	djnz	l_111c			; 1123
-	ld	hl,#0x8800		; 1125
+	ld	hl,#OBJ_STATE		; 1125
 	ld	de,#0x98b0		; 1128
 	ld	b,#0x30			; 112b
 l_112d:
@@ -308,7 +314,7 @@ l_1161:
 	inc	l			; 1165
 	inc	l			; 1166
 	djnz	l_112d			; 1167
-	ld	hl,#0x9000		; 1169
+	ld	hl,#TASK_EN_CPU0	; 1169
 	ld	de,#0x98e0		; 116c
 	ld	b,#0x20			; 116f
 l_1171:
@@ -321,7 +327,7 @@ l_1171:
 	inc	e			; 1177
 	djnz	l_1171			; 1178
 	xor	a			; 117a
-	ld	(RAM2),a		; 117b
+	ld	(TASK_EN_CPU0),a	; 117b
 	ret				; 117e
 l_117f:
 	ld	hl,#0x8002		; 117f
@@ -489,8 +495,8 @@ l_1228:
 	ret				; 122f
 l_1230:
 	ld	hl,#task_enable_init	; 1230
-	ld	de,#0x9000		; 1233
-	ld	bc,#0x0020		; 1236
+	ld	de,#TASK_EN_CPU0	; 1233
+	ld	bc,#rst20_de_sub_20	; 1236
 	push	bc			; 1239
 	push	hl			; 123a
 	ldir				; 123b
@@ -499,14 +505,15 @@ l_1230:
 	ld	de,#0x98e0		; 123f
 	ldir				; 1242
 	xor	a			; 1244
-	ld	(RAM2),a		; 1245
+	ld	(TASK_EN_CPU0),a	; 1245
 	ret				; 1248
 task_enable_init:
 	.db	0x1f,0x01,0x00,0x00,0x00,0x01,0x00,0x00	; 1249
 	.db	0x00,0x00,0x00,0x00,0x01,0x01,0x00,0x01	; 1251
 	.db	0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x01	; 1259
 	.db	0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x0a	; 1261
-l_1269:
+;; init_shot_slots: set code/color/flags of the 2 player shot and 8 enemy shot slots (0x64-0x76).
+init_shot_slots:
 	ld	hl,#0x8b64		; 1269
 	ld	de,#(CS_SPR_FIGHTER<<8)|SPR_SHOT_V	; 126c
 	ld	c,#0x00			; 126f
@@ -529,9 +536,11 @@ l_1273:
 l_1289:
 	djnz	l_1273			; 1289
 	ret				; 128b
-l_128c:
+;; spawn_object: take the next 4-byte record at SPAWN_PTR ([slot][family|color][y][x]),
+;; set sprite code (family + upright frame 6), color, position; advance SPAWN_PTR.
+spawn_object:
 	ld	h,#0x8b			; 128c
-	ld	de,(0x9280)		; 128e
+	ld	de,(SPAWN_PTR)		; 128e
 	ld	a,(de)			; 1292
 	ld	l,a			; 1293
 	inc	de			; 1294
@@ -565,7 +574,7 @@ l_12a6:
 	ld	h,#0x9b			; 12ba
 	ld	(hl),a			; 12bc
 	inc	de			; 12bd
-	ld	(0x9280),de		; 12be
+	ld	(SPAWN_PTR),de		; 12be
 	ret				; 12c2
 l_12c3:
 	.db	0xdd			; 12c3  undecodable/undocumented
@@ -583,7 +592,7 @@ l_12d1:
 	ld	(hl),a			; 12d6
 	inc	l			; 12d7
 	djnz	l_12d1			; 12d8
-	ld	hl,#0x9800		; 12da
+	ld	hl,#RAM3		; 12da
 	ld	de,#formation_coords	; 12dd
 	ld	b,#0x0a			; 12e0
 l_12e2:
@@ -652,7 +661,7 @@ l_133a:
 	call	l_136c			; 1340
 	ld	hl,#(CS_SPR_FIGHTER<<8)|SPR_FIGHTER_6	; 1343
 	ld	(0x8b62),hl		; 1346
-	ld	hl,#0x9362		; 1349
+	ld	hl,#FIGHTER_POSN	; 1349
 	ld	a,(0x9215)		; 134c
 	and	#0x01			; 134f
 	ld	a,#0x29			; 1351
@@ -740,7 +749,9 @@ l_1398:
 	.else					; galagao
 	ex	af,af'			; 1399
 	.endif
-l_139a:
+;; print_message: draw message C (msg_table) as ASCII until '/'.
+;; In: C = message index 1-30; DE = tilemap address, or carry set (rst 0x30): address before the record.
+print_message:
 	push	de			; 139a
 	ex	de,hl			; 139b
 	ld	a,c			; 139c
@@ -1074,8 +1085,9 @@ d_15e8:
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 16f1  ?
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 16f9  ?
 	.endif
-l_1700:
-	ld	de,(0x9282)		; 1700
+;; demo_step: run the attract demo control stream at DEMO_PTR.
+demo_step:
+	ld	de,(DEMO_PTR)		; 1700
 	ld	a,(de)			; 1704
 	rlca				; 1705
 	rlca				; 1706
@@ -1104,8 +1116,8 @@ l_171f:
 	ret	nz			; 1729
 	jp	l_1766			; 172a
 l_172d:
-	call	l_1f0f			; 172d
-	ld	de,(0x9282)		; 1730
+	call	fire_shot		; 172d
+	ld	de,(DEMO_PTR)		; 1730
 l_1734:
 	ld	a,(de)			; 1734
 	ld	hl,#0x9827		; 1735
@@ -1118,7 +1130,7 @@ l_1741:
 	ld	a,(0x9209)		; 1741
 	ld	l,a			; 1744
 	ld	h,#0x93			; 1745
-	ld	a,(0x9362)		; 1747
+	ld	a,(FIGHTER_POSN)	; 1747
 	sub	(hl)			; 174a
 	ld	a,#0x0a			; 174b
 	jr	z,l_1755		; 174d
@@ -1133,9 +1145,9 @@ l_1755:
 	ld	hl,#0x9207		; 175e
 	dec	(hl)			; 1761
 	ret	nz			; 1762
-	call	l_1f0f			; 1763
+	call	fire_shot		; 1763
 l_1766:
-	ld	de,(0x9282)		; 1766
+	ld	de,(DEMO_PTR)		; 1766
 	ld	a,(de)			; 176a
 	and	#0xc0			; 176b
 	cp	#0x80			; 176d
@@ -1144,7 +1156,7 @@ l_1766:
 l_1772:
 	inc	de			; 1772
 	ld	a,(de)			; 1773
-	ld	(0x9282),de		; 1774
+	ld	(DEMO_PTR),de		; 1774
 	rlca				; 1778
 	rlca				; 1779
 	rlca				; 177a
@@ -1243,7 +1255,7 @@ l_17f5:
 l_1808:
 	call	l_133a			; 1808
 	ld	hl,#d_181f		; 180b
-	ld	(0x9282),hl		; 180e
+	ld	(DEMO_PTR),hl		; 180e
 	ld	a,#0x01			; 1811
 	ld	(0x9003),a		; 1813
 	ld	(0x9015),a		; 1816
@@ -1289,7 +1301,7 @@ l_1852:
 	ld	(0x9015),a		; 1860
 	ld	(0x9825),a		; 1863
 	ld	hl,#d_1887		; 1866
-	ld	(0x9282),hl		; 1869
+	ld	(DEMO_PTR),hl		; 1869
 	call	l_01c5			; 186c
 	call	l_133a			; 186f
 	ld	a,#0x01			; 1872
@@ -1339,7 +1351,7 @@ l_18bb:
 	ret				; 18c5
 l_18c6:
 	xor	a			; 18c6
-	ld	(0x9362),a		; 18c7
+	ld	(FIGHTER_POSN),a	; 18c7
 	ld	c,#0x13			; 18ca
 	rst	0x30			; 18cc
 	ld	c,#0x14			; 18cd
@@ -1353,7 +1365,7 @@ l_18d1:
 l_18d9:
 	ld	b,#0x07			; 18d9
 l_18db:
-	call	l_128c			; 18db
+	call	spawn_object		; 18db
 	djnz	l_18db			; 18de
 	xor	a			; 18e0
 	ld	(0x9820),a		; 18e1
@@ -1365,7 +1377,7 @@ l_18db:
 	ld	(0x92c1),hl		; 18f3
 	ld	(0x92c0),hl		; 18f6
 	ld	hl,#d_1928		; 18f9
-	ld	(0x9282),hl		; 18fc
+	ld	(DEMO_PTR),hl		; 18fc
 	xor	a			; 18ff
 	ld	b,#0x10			; 1900
 	ld	hl,#0x92ca		; 1902
@@ -1381,7 +1393,7 @@ l_18db:
 	rrca				; 191c
 	and	#0x01			; 191d
 	ld	(0x9ab7),a		; 191f
-	call	l_1269			; 1922
+	call	init_shot_slots		; 1922
 	jp	l_19a7			; 1925
 d_1928:
 	.db	0x08			; 1928  demo op 0 arg 0x08
@@ -1406,7 +1418,7 @@ l_1940:
 	jr	l_19a7			; 1946
 l_1948:
 	ld	hl,#d_195c		; 1948
-	ld	(0x9280),hl		; 194b
+	ld	(SPAWN_PTR),hl		; 194b
 	xor	a			; 194e
 	ld	(0x9205),a		; 194f
 	ld	(0x92a8),a		; 1952
@@ -1441,7 +1453,7 @@ l_1984:
 	ld	a,(0x9205)		; 199d
 	cp	#0x03			; 19a0
 	ret	c			; 19a2
-	call	l_128c			; 19a3
+	call	spawn_object		; 19a3
 	ret				; 19a6
 l_19a7:
 	ld	hl,#0x9203		; 19a7
@@ -1492,7 +1504,7 @@ l_19e6_b:
 	jr	z,l_1a10		; 19eb
 	.else					; galagao
 	.endif
-	ld	hl,#0x9362		; 19da
+	ld	hl,#FIGHTER_POSN	; 19da
 	ld	a,(0x9828)		; 19dd
 	and	#0x07			; 19e0
 	ld	e,a			; 19e2
@@ -1747,7 +1759,7 @@ l_1b00:
 	or	c			; 1b4b
 	ld	(0x982e),a		; 1b4c
 	ld	h,#0x88			; 1b4f
-	call	l_1083			; 1b51
+	call	start_motion		; 1b51
 l_1b54:
 	xor	a			; 1b54
 	ld	(0x9004),a		; 1b55
@@ -1808,7 +1820,7 @@ l_1b8b:
 	.endif
 	ld	l,a			; 1b9c
 	ld	h,#0x88			; 1b9d
-	call	l_1079			; 1b9f
+	call	start_motion_alt	; 1b9f
 	ld	a,#0x01			; 1ba2
 	ld	(0x9ab3),a		; 1ba4
 	ret				; 1ba7
@@ -1868,7 +1880,7 @@ l_1beb:
 	ret				; 1bef
 l_1bf0:
 	ld	(0x9ab3),a		; 1bf0
-	call	l_1083			; 1bf3
+	call	start_motion		; 1bf3
 	ret				; 1bf6
 l_1bf7:
 	ld	b,#0x10			; 1bf7
@@ -1955,7 +1967,7 @@ l_1c76:
 	inc	e			; 1c7a
 	inc	e			; 1c7b
 	djnz	l_1c76			; 1c7c
-	ld	hl,#0x8800		; 1c7e
+	ld	hl,#OBJ_STATE		; 1c7e
 	ld	b,#0x04			; 1c81
 l_1c83:
 	ld	a,(hl)			; 1c83
@@ -2092,7 +2104,7 @@ l_1d16:
 	ret				; 1d24
 l_1d25:
 	ld	de,#0x0444		; 1d25
-	call	l_1083			; 1d28
+	call	start_motion		; 1d28
 	ret				; 1d2b
 d_1d2c:
 	.db	0x4a,0x52,0x5a,0x58,0x50,0x48	; 1d2c
@@ -2264,7 +2276,7 @@ l_1e09:
 	rst	0x08			; 1e19
 	ld	a,e			; 1e1a
 	ld	de,#0x9920		; 1e1b
-	ld	bc,#0x0010		; 1e1e
+	ld	bc,#rst10_add_hl_a	; 1e1e
 	ldir				; 1e21
 l_1e23:
 	ld	hl,#0x9215		; 1e23
@@ -2323,7 +2335,8 @@ d_1e64:
 	.db	0x77,0xff,0x00,0x10,0x15,0x57,0x77,0xff	; 1e8c
 	.db	0xff,0xf7,0xd5,0x91,0x10,0x10,0x91,0xd5	; 1e94
 	.db	0xf7,0xff,0x00,0x10,0x91,0xd5,0xf7,0xff	; 1e9c
-l_1ea4:
+;; move_shots: move active shot slots (code SPR_SHOT_V).
+move_shots:
 	ld	a,(0x92a0)		; 1ea4
 	and	#0x01			; 1ea7
 	add	a,#0x02			; 1ea9
@@ -2417,7 +2430,9 @@ l_1f04:
 	ld	h,#0x99			; 1f0a
 	bit	4,(hl)			; 1f0c
 	ret	nz			; 1f0e
-l_1f0f:
+;; fire_shot: start a player shot in a free slot (0x64/0x66) at the fighter position;
+;; shot code from the fighter rotation frame.
+fire_shot:
 	ld	hl,#0x9364		; 1f0f
 	ld	de,#0x92a4		; 1f12
 	xor	a			; 1f15
@@ -2498,7 +2513,8 @@ l_1f71:
 	inc	hl			; 1f80
 	ld	(0x9846),hl		; 1f81
 	ret				; 1f84
-l_1f85:
+;; move_fighter: move FIGHTER_POSN by the controls within bounds.
+move_fighter:
 	ld	a,(0x9827)		; 1f85
 	ld	e,a			; 1f88
 	ld	a,(0x9215)		; 1f89
@@ -2524,7 +2540,7 @@ l_1fa1:
 	jr	nz,l_1fae		; 1fab
 	inc	c			; 1fad
 l_1fae:
-	ld	hl,#0x9362		; 1fae
+	ld	hl,#FIGHTER_POSN	; 1fae
 	ld	a,(hl)			; 1fb1
 	and	a			; 1fb2
 	ret	z			; 1fb3

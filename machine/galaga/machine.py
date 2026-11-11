@@ -6,10 +6,12 @@ ROMDIR = os.path.expanduser(os.environ.get("ROMDIR", "~/roms"))
 
 # Equates parsed by gen.py for operand symbols; I/O ranges where 16-bit
 # immediates are replaced by equate names.
-EQUATE_FILES = ["src/inc/hw.inc"]
+EQUATE_FILES = ["src/inc/ram.inc", "src/inc/hw.inc"]
+# Shared work RAM; 16-bit immediates here are replaced by ram.inc names (SPEC.md D31)
+RAM_RANGES = [(0x8800, 0x8C00), (0x9000, 0x9400), (0x9800, 0x9C00)]
 IO_RANGES = [(0x6800, 0x6831), (0x7000, 0x7101), (0xA000, 0xA008)]
 # Generated modules live in src/<set>/<cpu>/ and are assembled from there.
-MODULE_INCLUDE = '\t.include\t"../../inc/hw.inc"\n\t.include\t"../../inc/gfx.inc"'
+MODULE_INCLUDE = '\t.include\t"../../inc/hw.inc"\n\t.include\t"../../inc/ram.inc"\n\t.include\t"../../inc/gfx.inc"'
 # Symbol files for gen.py hints sym/dbsym/str/text (SPEC.md D23); text sheet.
 SYMBOL_FILES = ["src/inc/gfx.inc"]
 TEXT_SHEET = "chars"

@@ -5,10 +5,13 @@
 	.module	gg1_4
 	.z80
 	.include	"../../inc/hw.inc"
+	.include	"../../inc/ram.inc"
 	.include	"../../inc/gfx.inc"
 
 	.globl	RESET
-	.globl	l_0010
+	.globl	rst08_add_hl_2a
+	.globl	rst10_add_hl_a
+	.globl	rst20_de_sub_20
 	.globl	l_02d3
 	.globl	l_3000
 	.globl	l_3214
@@ -58,7 +61,7 @@ l_304a:
 	ld	hl,#d_31a6		; 304d
 	dec	a			; 3050
 	rst	0x08			; 3051
-	call	l_3118			; 3052
+	call	jp_via_hl		; 3052
 	ld	a,(0x8a11)		; 3055
 	ld	hl,#hs_rank_tab		; 3058
 	dec	a			; 305b
@@ -82,9 +85,9 @@ l_3073:
 	ld	a,#0x49			; 3077
 	ld	(0x8a10),a		; 3079
 	ld	hl,#d_327f		; 307c
-	call	l_3328			; 307f
-	call	l_331b			; 3082
-	call	l_3328			; 3085
+	call	print_text_color	; 307f
+	call	print_text		; 3082
+	call	print_text_color	; 3085
 	ld	de,#0x8309		; 3088
 	ld	hl,(0x8a00)		; 308b
 	call	l_3275			; 308e
@@ -159,7 +162,8 @@ l_30ed:
 	call	z,l_313b		; 3111
 	ld	(hl),a			; 3114
 	jp	l_30bf			; 3115
-l_3118:
+;; jp_via_hl: jump to the address stored at HL.
+jp_via_hl:
 	ld	a,(hl)			; 3118
 	inc	hl			; 3119
 	ld	h,(hl)			; 311a
@@ -320,11 +324,11 @@ l_320e:
 	jr	l_3206			; 3212
 l_3214:
 	ld	hl,#d_3345		; 3214
-	call	l_3328			; 3217
-	call	l_3328			; 321a
+	call	print_text_color	; 3217
+	call	print_text_color	; 321a
 l_321d:
 	ld	hl,#d_32b4		; 321d
-	call	l_331b			; 3220
+	call	print_text		; 3220
 	ld	b,#0x01			; 3223
 	call	l_3231			; 3225
 	call	l_3231			; 3228
@@ -457,7 +461,8 @@ l_3315:
 	bit	0,h			; 3316
 	jr	nz,l_330c		; 3318
 	ret				; 331a
-l_331b:
+;; print_text: draw string record [addr lo][addr hi][len] chars. In: HL = record.
+print_text:
 	ld	e,(hl)			; 331b
 	inc	hl			; 331c
 	ld	d,(hl)			; 331d
@@ -471,7 +476,8 @@ l_3321:
 	rst	0x20			; 3324
 	djnz	l_3321			; 3325
 	ret				; 3327
-l_3328:
+;; print_text_color: as print_text with a color byte after len ([addr][len][color] chars).
+print_text_color:
 	ld	e,(hl)			; 3328
 	inc	hl			; 3329
 	ld	d,(hl)			; 332a
@@ -643,30 +649,30 @@ l_3411:
 	ld	sp,#0x8400		; 342b
 	ld	de,#0x8400		; 342e
 	call	l_347f			; 3431
-	ld	de,#0x8800		; 3434
+	ld	de,#RAM1		; 3434
 	call	l_347f			; 3437
-	ld	de,#0x9000		; 343a
+	ld	de,#RAM2		; 343a
 	call	l_347f			; 343d
 	ld	hl,#0x99e0		; 3440
-	ld	de,#0x9000		; 3443
-	ld	bc,#0x0020		; 3446
+	ld	de,#TASK_EN_CPU0	; 3443
+	ld	bc,#rst20_de_sub_20	; 3446
 	ldir				; 3449
-	ld	de,#0x9800		; 344b
+	ld	de,#RAM3		; 344b
 	call	l_347f			; 344e
-	ld	hl,#0x9000		; 3451
+	ld	hl,#TASK_EN_CPU0	; 3451
 	ld	de,#0x99e0		; 3454
-	ld	bc,#0x0020		; 3457
+	ld	bc,#rst20_de_sub_20	; 3457
 	ldir				; 345a
 	ld	sp,#0x8b00		; 345c
-	ld	de,#0x8000		; 345f
+	ld	de,#TILE_RAM		; 345f
 	call	l_347f			; 3462
 	call	l_3958			; 3465
 	ld	hl,#d_3b7e		; 3468
-	call	l_331b			; 346b
+	call	print_text		; 346b
 	ld	(WATCHDOG),a		; 346e
 	call	l_3a3c			; 3471
 	ld	a,#0x07			; 3474
-	ld	(0x9020),a		; 3476
+	ld	(TASK_EN_CPU1),a	; 3476
 	call	l_3972			; 3479
 	jp	l_3550			; 347c
 l_347f:
@@ -770,7 +776,7 @@ l_34da:
 	dec	h			; 350e
 	rst	0x10			; 350f
 	ld	(hl),d			; 3510
-	ld	hl,#0x9380		; 3511
+	ld	hl,#SPRITE_POSN		; 3511
 	ld	b,#0x80			; 3514
 l_3516:
 	ld	(hl),#0xf1		; 3516
@@ -798,7 +804,7 @@ l_3527:
 	ret	z			; 3534
 l_3535:
 	ld	hl,#d_3b88		; 3535
-	call	l_331b			; 3538
+	call	print_text		; 3538
 	ld	de,#0x8244		; 353b
 	ld	hl,#0x9102		; 353e
 	xor	a			; 3541
@@ -812,7 +818,7 @@ l_354a:
 	ld	(WATCHDOG),a		; 354a
 	jp	l_354a			; 354d
 l_3550:
-	ld	hl,#0x9100		; 3550
+	ld	hl,#MOT_RECS		; 3550
 	ld	(hl),#0x00		; 3553
 	inc	hl			; 3555
 	ld	(hl),#0x00		; 3556
@@ -836,7 +842,7 @@ l_3550:
 	call	l_3521			; 357a
 	ld	(hl),#0xff		; 357d
 l_357f:
-	ld	a,(0x9100)		; 357f
+	ld	a,(MOT_RECS)		; 357f
 	ld	(WATCHDOG),a		; 3582
 	and	a			; 3585
 	jr	z,l_357f		; 3586
@@ -862,16 +868,16 @@ io06xx_cmd_b:
 	.db	0x03,0xdf,0x10,0x20	; 35b1
 l_35b5:
 	ld	hl,#d_3b88		; 35b5
-	call	l_331b			; 35b8
+	call	print_text		; 35b8
 	call	l_37f4			; 35bb
-	ld	hl,#0x9100		; 35be
+	ld	hl,#MOT_RECS		; 35be
 	ld	b,#0x03			; 35c1
 l_35c3:
 	ld	(hl),#0x00		; 35c3
 	inc	hl			; 35c5
 	djnz	l_35c3			; 35c6
 	ld	a,#0x20			; 35c8
-	ld	(RAM2),a		; 35ca
+	ld	(TASK_EN_CPU0),a	; 35ca
 	ld	hl,#io06xx_cmd_a	; 35cd
 	ld	de,#IO_06XX_DATA	; 35d0
 	ld	bc,#0x0004		; 35d3
@@ -1071,9 +1077,9 @@ l_3724:
 	jr	nz,l_3724		; 3728
 	ld	(WATCHDOG),a		; 372a
 l_372d:
-	ld	hl,#0x9280		; 372d
+	ld	hl,#SPAWN_PTR		; 372d
 	ld	de,#IO_06XX_DATA	; 3730
-	ld	bc,#0x0008		; 3733
+	ld	bc,#rst08_add_hl_2a	; 3733
 	exx				; 3736
 	ld	a,#0xe1			; 3737
 	ld	(IO_06XX_CTRL),a	; 3739
@@ -1100,7 +1106,7 @@ l_3766:
 	call	l_3774			; 3769
 	call	l_3774			; 376c
 	ld	a,#0x05			; 376f
-	jp	l_0010			; 3771
+	jp	rst10_add_hl_a		; 3771
 l_3774:
 	ld	a,(de)			; 3774
 	ld	c,#0x08			; 3775
@@ -1168,7 +1174,7 @@ l_380f:
 	ld	de,#0x822c		; 3827
 	ldi				; 382a
 	ld	hl,#d_3ae4		; 382c
-	call	l_331b			; 382f
+	call	print_text		; 382f
 	ld	hl,#0x6806		; 3832
 	ld	a,(hl)			; 3835
 	inc	hl			; 3836
@@ -1181,10 +1187,10 @@ l_380f:
 	inc	a			; 3841
 	ld	(0x82ea),a		; 3842
 	ld	hl,#d_3aeb		; 3845
-	call	l_331b			; 3848
+	call	print_text		; 3848
 	ld	hl,#svc_tab_d		; 384b
-	ld	de,#0x9280		; 384e
-	ld	bc,#0x0008		; 3851
+	ld	de,#SPAWN_PTR		; 384e
+	ld	bc,#rst08_add_hl_2a	; 3851
 	ldir				; 3854
 	ld	hl,#DSW_BASE		; 3856
 	ld	b,#0x03			; 3859
@@ -1217,8 +1223,8 @@ l_385c:
 	ld	a,#CHR_SPACE		; 388b
 	ld	(0x8208),a		; 388d
 	ld	hl,#d_3af3		; 3890
-	call	l_331b			; 3893
-	call	l_331b			; 3896
+	call	print_text		; 3893
+	call	print_text		; 3896
 	jr	l_38ab			; 3899
 l_389b:
 	ld	hl,#0x9281		; 389b
@@ -1228,7 +1234,7 @@ l_38a0:
 	inc	hl			; 38a2
 	djnz	l_38a0			; 38a3
 	ld	hl,#d_3b04		; 38a5
-	call	l_331b			; 38a8
+	call	print_text		; 38a8
 l_38ab:
 	ld	hl,#0x6803		; 38ab
 	ld	b,#0x03			; 38ae
@@ -1271,8 +1277,8 @@ l_38da:
 	ld	h,(hl)			; 38e8
 	ld	l,a			; 38e9
 	push	bc			; 38ea
-	call	l_331b			; 38eb
-	call	l_331b			; 38ee
+	call	print_text		; 38eb
+	call	print_text		; 38ee
 	pop	bc			; 38f1
 	pop	hl			; 38f2
 	ld	a,(hl)			; 38f3
@@ -1296,8 +1302,8 @@ l_38ff:
 	call	l_391e			; 390f
 	push	de			; 3912
 	ld	hl,#d_3b4d		; 3913
-	call	l_331b			; 3916
-	call	l_331b			; 3919
+	call	print_text		; 3916
+	call	print_text		; 3919
 	pop	hl			; 391c
 	ret				; 391d
 l_391e:
@@ -1313,7 +1319,7 @@ l_3928:
 	ret				; 392c
 l_392d:
 	ld	hl,#d_3b64		; 392d
-	call	l_331b			; 3930
+	call	print_text		; 3930
 	ld	hl,#0x9980		; 3933
 	ld	(hl),#0xff		; 3936
 	inc	hl			; 3938
@@ -1352,7 +1358,7 @@ l_3958:
 	ld	(0x99be),a		; 396e
 	ret				; 3971
 l_3972:
-	ld	hl,#0x9380		; 3972
+	ld	hl,#SPRITE_POSN		; 3972
 	ld	b,#0x80			; 3975
 l_3977:
 	ld	(hl),#0xf1		; 3977
@@ -1459,7 +1465,7 @@ l_3a11:
 	ld	l,#0x0e			; 3a15
 	ld	(hl),a			; 3a17
 	ld	hl,#d_3a47		; 3a18
-	call	l_331b			; 3a1b
+	call	print_text		; 3a1b
 	pop	hl			; 3a1e
 	pop	bc			; 3a1f
 	ret				; 3a20
@@ -1481,7 +1487,7 @@ l_3a29:
 	pop	bc			; 3a3a
 	ret				; 3a3b
 l_3a3c:
-	ld	hl,#0x9aa0		; 3a3c
+	ld	hl,#SND_TRIG		; 3a3c
 	ld	b,#0x40			; 3a3f
 l_3a41:
 	ld	(hl),#0x00		; 3a41
@@ -1501,7 +1507,7 @@ l_3a61:
 	inc	hl			; 3a62
 	ld	h,(hl)			; 3a63
 	ld	l,a			; 3a64
-	jp	l_331b			; 3a65
+	jp	print_text		; 3a65
 svc_tab_a:
 	.db	0x0b,0x0c,0x0d,0x0a	; 3a68
 svc_tab_b:

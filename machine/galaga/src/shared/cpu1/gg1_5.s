@@ -5,13 +5,14 @@
 	.module	gg1_5
 	.z80
 	.include	"../../inc/hw.inc"
+	.include	"../../inc/ram.inc"
 	.include	"../../inc/gfx.inc"
 
 
 	.area	GG1_5	(REL,CON)
 
 RESET:
-	ld	sp,#0x9100		; 0000
+	ld	sp,#STACK_CPU1		; 0000
 	jp	l_057c			; 0003
 	.db	0xff,0xff		; 0006  ?
 l_0008:
@@ -51,8 +52,8 @@ RST38_IRQ:
 	jp	l_0513			; 0038
 task_table:
 	.dw	l_05be			; 003b
-	.dw	l_05bf			; 003d
-	.dw	l_08d3			; 003f
+	.dw	copy_sprites_lo		; 003d
+	.dw	motion_task		; 003f
 	.dw	l_05be			; 0041
 	.dw	l_06f5			; 0043
 	.dw	l_05ee			; 0045
@@ -609,7 +610,7 @@ l_0537:
 	ld	(0x92aa),a		; 054a
 	ld	c,#0x00			; 054d
 l_054f:
-	ld	hl,#0x9020		; 054f
+	ld	hl,#TASK_EN_CPU1	; 054f
 	ld	a,c			; 0552
 	add	a,l			; 0553
 	ld	l,a			; 0554
@@ -643,7 +644,7 @@ l_0575:
 	ei				; 057a
 	ret				; 057b
 l_057c:
-	ld	de,#0x9100		; 057c
+	ld	de,#MOT_RECS		; 057c
 l_057f:
 	ld	a,(de)			; 057f
 	and	a			; 0580
@@ -677,31 +678,33 @@ l_0596:
 	ld	(LATCH_IRQ2),a		; 05ad
 	ei				; 05b0
 l_05b1:
-	ld	sp,#0x9100		; 05b1
+	ld	sp,#STACK_CPU1		; 05b1
 	jp	l_05b1			; 05b4
 task_enable_init:
 	.db	0x01,0x01,0x00,0x01,0x01,0x00,0x0a	; 05b7
 l_05be:
 	ret				; 05be
-l_05bf:
+;; copy_sprites_lo: copy sprite slots 0x00-0x3E from the shadow buffers to sprite RAM,
+;; then wait for CPU0 (SPR_COPY_BUSY0).
+copy_sprites_lo:
 	ld	a,#0x01			; 05bf
-	ld	(0x92d7),a		; 05c1
-	ld	hl,#0x8b00		; 05c4
-	ld	de,#0x8b80		; 05c7
+	ld	(SPR_COPY_BUSY1),a	; 05c1
+	ld	hl,#SPR_CODE_BUF	; 05c4
+	ld	de,#SPRITE_CODE		; 05c7
 	ld	bc,#0x0040		; 05ca
 	ldir				; 05cd
-	ld	hl,#0x9300		; 05cf
-	ld	de,#0x9380		; 05d2
+	ld	hl,#SPR_POSN_BUF	; 05cf
+	ld	de,#SPRITE_POSN		; 05d2
 	ld	c,#0x40			; 05d5
 	ldir				; 05d7
-	ld	hl,#0x9b00		; 05d9
-	ld	de,#0x9b80		; 05dc
+	ld	hl,#SPR_CTRL_BUF	; 05d9
+	ld	de,#SPRITE_CTRL		; 05dc
 	ld	c,#0x40			; 05df
 	ldir				; 05e1
 	xor	a			; 05e3
-	ld	(0x92d7),a		; 05e4
+	ld	(SPR_COPY_BUSY1),a	; 05e4
 l_05e7:
-	ld	a,(0x92d6)		; 05e7
+	ld	a,(SPR_COPY_BUSY0)	; 05e7
 	dec	a			; 05ea
 	jr	z,l_05e7		; 05eb
 	ret				; 05ed
@@ -725,7 +728,7 @@ l_05ee:
 	xor	a			; 060f
 	ld	(0x982b),a		; 0610
 l_0613:
-	ld	hl,#0x9362		; 0613
+	ld	hl,#FIGHTER_POSN	; 0613
 	ld	a,(hl)			; 0616
 	and	a			; 0617
 	ret	z			; 0618
@@ -739,7 +742,7 @@ l_0613:
 	xor	a			; 0627
 	ld	(0x982b),a		; 0628
 	ld	a,(0x9360)		; 062b
-	ld	(0x9362),a		; 062e
+	ld	(FIGHTER_POSN),a	; 062e
 	ld	a,(0x93e2)		; 0631
 	ld	hl,#0x93e0		; 0634
 	jr	l_064f			; 0637
@@ -929,7 +932,7 @@ l_0738:
 	ld	b,#0x2c			; 0753
 	jr	l_075c			; 0755
 l_0757:
-	ld	hl,#0x9300		; 0757
+	ld	hl,#SPR_POSN_BUF	; 0757
 	ld	b,#0x30			; 075a
 l_075c:
 	call	l_076a			; 075c
@@ -1176,8 +1179,9 @@ l_08ca:
 	ld	(0x9aa4),a		; 08cc
 	dec	l			; 08cf
 	jp	l_07b4			; 08d0
-l_08d3:
-	ld	ix,#0x9100		; 08d3
+;; motion_task: run the motion interpreter for the 12 records at MOT_RECS.
+motion_task:
+	ld	ix,#MOT_RECS		; 08d3
 	ld	a,#0x0c			; 08d7
 	ld	(0x9289),a		; 08d9
 	ld	hl,#0x9286		; 08dc
@@ -1185,29 +1189,32 @@ l_08d3:
 	ld	(hl),#0x00		; 08e0
 	inc	hl			; 08e2
 	ld	(hl),a			; 08e3
-l_08e4:
+;; motion_obj: one record (IX). Skip if inactive (+19 bit 0).
+motion_obj:
 	bit	0,(ix+19)		; 08e4
-	jp	z,l_0dfb		; 08e8
+	jp	z,motion_next_obj	; 08e8
 	ld	hl,#0x9286		; 08eb
 	inc	(hl)			; 08ee
 	ld	l,(ix+16)		; 08ef
 	ld	h,#0x88			; 08f2
 	ld	a,(hl)			; 08f4
 	cp	#0x03			; 08f5
-	jr	z,l_0902		; 08f7
+	jr	z,motion_exec		; 08f7
 	cp	#0x09			; 08f9
-	jr	z,l_0902		; 08fb
+	jr	z,motion_exec		; 08fb
 	cp	#0x07			; 08fd
-	jp	nz,l_0e49		; 08ff
-l_0902:
+	jp	nz,mcmd_ff_end		; 08ff
+;; motion_exec: when the step duration (+13) expires, execute script bytes:
+;; >= 0xEF command via motion_cmd_table (index ~byte), else movement step.
+motion_exec:
 	dec	(ix+13)			; 0902
-	jp	nz,l_0c05		; 0905
+	jp	nz,motion_move		; 0905
 	ld	l,(ix+8)		; 0908
 	ld	h,(ix+9)		; 090b
-l_090e:
+motion_fetch:
 	ld	a,(hl)			; 090e
 	cp	#0xef			; 090f
-	jp	c,l_0bdc		; 0911
+	jp	c,motion_step		; 0911
 	push	hl			; 0914
 	cpl				; 0915
 	ld	hl,#motion_cmd_table	; 0916
@@ -1219,35 +1226,35 @@ l_090e:
 	ex	(sp),hl			; 091e
 	ret				; 091f
 motion_cmd_table:
-	.dw	l_0e49			; 0920
-	.dw	l_0b16			; 0922
-	.dw	l_0b46			; 0924
-	.dw	l_0b4e			; 0926
-	.dw	l_0aa0			; 0928
-	.dw	l_0bd1			; 092a
-	.dw	l_0b5f			; 092c
-	.dw	l_0b87			; 092e
-	.dw	l_0b98			; 0930
-	.dw	l_0ba8			; 0932
-	.dw	l_0942			; 0934
-	.dw	l_0a53			; 0936
-	.dw	l_0a01			; 0938
-	.dw	l_097b			; 093a
-	.dw	l_0968			; 093c
-	.dw	l_0955			; 093e
-	.dw	l_094e			; 0940
-l_0942:
+	.dw	mcmd_ff_end		; 0920
+	.dw	mcmd_fe			; 0922
+	.dw	mcmd_fd_goto		; 0924
+	.dw	mcmd_fc			; 0926
+	.dw	mcmd_fb_formation	; 0928
+	.dw	mcmd_fa_goto_if		; 092a
+	.dw	mcmd_f9			; 092c
+	.dw	mcmd_f8			; 092e
+	.dw	mcmd_f7_goto_if_slot	; 0930
+	.dw	mcmd_f6			; 0932
+	.dw	mcmd_f5			; 0934
+	.dw	mcmd_f4_aim		; 0936
+	.dw	mcmd_f3			; 0938
+	.dw	mcmd_f2_spawn		; 093a
+	.dw	mcmd_f1			; 093c
+	.dw	mcmd_f0_goto_if		; 093e
+	.dw	mcmd_ef_goto_if		; 0940
+mcmd_f5:
 	ld	e,(ix+16)		; 0942
 	ld	d,#0x88			; 0945
 	ld	a,#0x03			; 0947
 	ld	(de),a			; 0949
 	inc	hl			; 094a
-	jp	l_090e			; 094b
-l_094e:
+	jp	motion_fetch		; 094b
+mcmd_ef_goto_if:
 	ld	a,(0x99c9)		; 094e
 	and	a			; 0951
 	jp	l_0959			; 0952
-l_0955:
+mcmd_f0_goto_if:
 	ld	a,(0x99c8)		; 0955
 	and	a			; 0958
 l_0959:
@@ -1262,7 +1269,7 @@ l_0963:
 	inc	hl			; 0963
 	inc	hl			; 0964
 	jp	l_0b8b			; 0965
-l_0968:
+mcmd_f1:
 	ld	e,(ix+16)		; 0968
 	ld	d,#0x01			; 096b
 	ld	a,(de)			; 096d
@@ -1273,7 +1280,7 @@ l_0968:
 	add	a,#0x20			; 0973
 	ld	(ix+1),a		; 0975
 	jp	l_0b8b			; 0978
-l_097b:
+mcmd_f2_spawn:
 	push	hl			; 097b
 	ld	e,(ix+16)		; 097c
 	ld	hl,#0x8838		; 097f
@@ -1353,19 +1360,19 @@ l_09ae:
 	ld	a,l			; 09f4
 	ld	(de),a			; 09f5
 	inc	hl			; 09f6
-	jp	l_090e			; 09f7
+	jp	motion_fetch		; 09f7
 l_09fa:
 	pop	hl			; 09fa
 	inc	hl			; 09fb
 	inc	hl			; 09fc
 	inc	hl			; 09fd
-	jp	l_090e			; 09fe
-l_0a01:
+	jp	motion_fetch		; 09fe
+mcmd_f3:
 	push	hl			; 0a01
 	ex	de,hl			; 0a02
 	ld	a,(0x9215)		; 0a03
 	ld	c,a			; 0a06
-	ld	a,(0x9362)		; 0a07
+	ld	a,(FIGHTER_POSN)	; 0a07
 	cp	#0x1e			; 0a0a
 	jr	nc,l_0a10		; 0a0c
 	ld	a,#0x1e			; 0a0e
@@ -1408,12 +1415,12 @@ l_0a38:
 	rst	0x10			; 0a49
 	ld	(ix+8),l		; 0a4a
 	ld	(ix+9),h		; 0a4d
-	jp	l_0bff			; 0a50
-l_0a53:
+	jp	motion_save_ptr		; 0a50
+mcmd_f4_aim:
 	push	hl			; 0a53
 	ld	a,(0x9215)		; 0a54
 	ld	c,a			; 0a57
-	ld	a,(0x9362)		; 0a58
+	ld	a,(FIGHTER_POSN)	; 0a58
 	add	a,#0x03			; 0a5b
 	and	#0xf8			; 0a5d
 	inc	a			; 0a5f
@@ -1436,7 +1443,7 @@ l_0a73:
 	ld	d,#0x48			; 0a79
 	ld	h,(ix+1)		; 0a7b
 	ld	l,(ix+3)		; 0a7e
-	call	l_0e5b			; 0a81
+	call	angle_to_target		; 0a81
 	srl	h			; 0a84
 	rr	l			; 0a86
 	ld	(ix+4),l		; 0a88
@@ -1450,8 +1457,8 @@ l_0a73:
 	ld	(0x9829),a		; 0a98
 	pop	hl			; 0a9b
 	inc	hl			; 0a9c
-	jp	l_090e			; 0a9d
-l_0aa0:
+	jp	motion_fetch		; 0a9d
+mcmd_fb_formation:
 	push	hl			; 0aa0
 	ld	l,(ix+16)		; 0aa1
 	ld	h,#0x88			; 0aa4
@@ -1504,7 +1511,7 @@ l_0acd:
 	ld	h,e			; 0af7
 	ld	c,d			; 0af8
 	pop	de			; 0af9
-	call	l_0e5b			; 0afa
+	call	angle_to_target		; 0afa
 	srl	h			; 0afd
 	rr	l			; 0aff
 	ld	(ix+4),l		; 0b01
@@ -1514,8 +1521,8 @@ l_0acd:
 	set	6,(ix+19)		; 0b0d
 	pop	hl			; 0b11
 	inc	hl			; 0b12
-	jp	l_090e			; 0b13
-l_0b16:
+	jp	motion_fetch		; 0b13
+mcmd_fe:
 	push	hl			; 0b16
 	ex	de,hl			; 0b17
 	ld	a,(0x9215)		; 0b18
@@ -1545,23 +1552,23 @@ l_0b30:
 	pop	hl			; 0b3f
 	ld	a,#0x09			; 0b40
 	rst	0x10			; 0b42
-	jp	l_0bff			; 0b43
-l_0b46:
+	jp	motion_save_ptr		; 0b43
+mcmd_fd_goto:
 	inc	hl			; 0b46
 	ld	e,(hl)			; 0b47
 	inc	hl			; 0b48
 	ld	d,(hl)			; 0b49
 	ex	de,hl			; 0b4a
-	jp	l_090e			; 0b4b
-l_0b4e:
+	jp	motion_fetch		; 0b4b
+mcmd_fc:
 	inc	hl			; 0b4e
 	ld	e,(hl)			; 0b4f
 	inc	hl			; 0b50
 	ld	(ix+6),e		; 0b51
 	ld	(ix+7),#0x00		; 0b54
 	set	5,(ix+19)		; 0b58
-	jp	l_0bff			; 0b5c
-l_0b5f:
+	jp	motion_save_ptr		; 0b5c
+mcmd_f9:
 	ld	a,(0x9215)		; 0b5f
 	ld	c,a			; 0b62
 	ld	e,(ix+16)		; 0b63
@@ -1583,7 +1590,7 @@ l_0b76:
 	jp	z,l_0b8b		; 0b7f
 	ld	(0x9ab3),a		; 0b82
 	jr	l_0b8b			; 0b85
-l_0b87:
+mcmd_f8:
 	ld	(ix+1),#0x9c		; 0b87
 l_0b8b:
 	inc	hl			; 0b8b
@@ -1591,18 +1598,18 @@ l_0b8c:
 	ld	(ix+8),l		; 0b8c
 	ld	(ix+9),h		; 0b8f
 	inc	(ix+13)			; 0b92
-	jp	l_0dfb			; 0b95
-l_0b98:
+	jp	motion_next_obj		; 0b95
+mcmd_f7_goto_if_slot:
 	ld	a,(ix+16)		; 0b98
 	and	#0x38			; 0b9b
 	cp	#0x38			; 0b9d
 l_0b9f:
-	jp	z,l_0b46		; 0b9f
+	jp	z,mcmd_fd_goto		; 0b9f
 	inc	hl			; 0ba2
 	inc	hl			; 0ba3
 	inc	hl			; 0ba4
-	jp	l_090e			; 0ba5
-l_0ba8:
+	jp	motion_fetch		; 0ba5
+mcmd_f6:
 	inc	hl			; 0ba8
 	ld	a,(hl)			; 0ba9
 	bit	7,(ix+19)		; 0baa
@@ -1621,14 +1628,15 @@ l_0bb4:
 	ld	a,(0x92c8)		; 0bc8
 	ld	(ix+15),a		; 0bcb
 	jp	l_0b8b			; 0bce
-l_0bd1:
+mcmd_fa_goto_if:
 	ld	a,(0x92aa)		; 0bd1
 	ld	c,a			; 0bd4
 	ld	a,(0x901d)		; 0bd5
 	dec	a			; 0bd8
 	and	c			; 0bd9
 	jr	l_0b9f			; 0bda
-l_0bdc:
+;; motion_step: 3-byte step [speed hi:lo nibbles][heading delta][duration].
+motion_step:
 	ld	c,a			; 0bdc
 	and	#0x0f			; 0bdd
 	ld	(ix+10),a		; 0bdf
@@ -1650,10 +1658,10 @@ l_0bf7:
 	ld	a,(hl)			; 0bfa
 	inc	hl			; 0bfb
 	ld	(ix+13),a		; 0bfc
-l_0bff:
+motion_save_ptr:
 	ld	(ix+8),l		; 0bff
 	ld	(ix+9),h		; 0c02
-l_0c05:
+motion_move:
 	bit	6,(ix+19)		; 0c05
 	jr	z,l_0c2d		; 0c09
 	ld	a,(ix+1)		; 0c0b
@@ -1869,7 +1877,7 @@ l_0d50:
 	rrc	e			; 0d55
 	rl	(hl)			; 0d57
 	dec	(ix+14)			; 0d59
-	jp	nz,l_0dfb		; 0d5c
+	jp	nz,motion_next_obj	; 0d5c
 	srl	(ix+15)			; 0d5f
 	jp	nc,l_0df5		; 0d63
 	ld	a,(ix+1)		; 0d66
@@ -1919,7 +1927,7 @@ l_0d8d:
 	rl	(hl)			; 0da3
 	rlca				; 0da5
 	rr	b			; 0da6
-	ld	a,(0x9362)		; 0da8
+	ld	a,(FIGHTER_POSN)	; 0da8
 	sub	c			; 0dab
 	push	af			; 0dac
 	jr	nc,l_0db1		; 0dad
@@ -1973,13 +1981,13 @@ l_0de2:
 l_0df5:
 	ld	a,(0x92e2)		; 0df5
 	ld	(ix+14),a		; 0df8
-l_0dfb:
+motion_next_obj:
 	ld	hl,#0x9289		; 0dfb
 	dec	(hl)			; 0dfe
 	ret	z			; 0dff
 	ld	de,#0x0014		; 0e00
 	add	ix,de			; 0e03
-	jp	l_08e4			; 0e05
+	jp	motion_obj		; 0e05
 l_0e08:
 	xor	a			; 0e08
 	res	0,(ix+19)		; 0e09
@@ -2014,15 +2022,15 @@ l_0e3a:
 	ld	a,(ix+7)		; 0e40
 	ld	(ix+3),a		; 0e43
 	jp	l_0d03			; 0e46
-l_0e49:
+mcmd_ff_end:
 	ld	h,#0x88			; 0e49
 	ld	l,(ix+16)		; 0e4b
 	ld	(hl),#0x80		; 0e4e
 	ld	h,#0x93			; 0e50
 	ld	(hl),#0x00		; 0e52
 	ld	(ix+19),#0x00		; 0e54
-	jp	l_0dfb			; 0e58
-l_0e5b:
+	jp	motion_next_obj		; 0e58
+angle_to_target:
 	push	bc			; 0e5b
 	push	de			; 0e5c
 	ld	a,e			; 0e5d

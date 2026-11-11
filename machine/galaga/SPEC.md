@@ -44,6 +44,10 @@ Target form of the final source: reads as newly authored assembly. Symbolic name
 | D25 | P3 pipeline: (1) byte alignment `galagao` -> `galaga` per CPU (`difflib.SequenceMatcher`, no autojunk); equal blocks and same-length replaces form the address map; (2) `tooling/z80/porthints.py` translates `hints/galagao/*.hints` to `hints/galaga/*.hints` through the map, reporting hints in changed regions; (3) `gen.py --labelmap galagao` generates `galaga` with auto labels named by the mapped `galagao` address; (4) `tooling/z80/merge.py` merges the two generated trees per module into one tree, emitting `.if REVB` / `.else` / `.endif` where instruction text (comments excluded) differs | Rev. B changes are small (CPU0 298, CPU1 26, CPU2 199 bytes; no cross-chip moves; 479/480 hint addresses map); relocated absolute addresses resolve through labels without conditionals |
 | D26 | Merged source tree `src/shared/<cpu>/<module>.s`, module names of `galagao` for both sets; per-set generated trees become build intermediates (`build/gen/<set>/`). `REVB` set per build with `asez80 -i "REVB=0|1"` | One source of truth for P4; per-set trees regenerable |
 | D27 | Comments in conditional blocks: address comments of the set the line belongs to; shared lines keep the `galagao` address | Keeps development comments usable for both sets until P4 removes them |
+| D28 | P4 naming: routines and code labels `snake_case` by purpose; data tables suffix `_tab` (existing data names kept); motion command handlers `mcmd_<byte>[_<meaning>]`; RAM variables in `src/inc/ram.inc`, upper case with region prefix where a region has a role (`OBJ_`, `SPR_`, `MOT_`, `SND_`, `TASK_`); hardware stays in `hw.inc`. Names only for verified roles; unknown roles keep auto labels | User decision 2026-11-11 |
+| D29 | P4 comments: per routine a header block (`;; name: purpose` + `;; In:` / `;; Out:` lines where verified); end-of-line comments only where intent is not evident from the code. Address comments stay during P4; removed at the end of P4 (authored form, section 1; resolves O5) | User decision 2026-11-11 |
+| D30 | While `gen.py` is active, names and comments enter through hints (`label`, `comment`, `eol`) in `hints/galagao/`; ported to `galaga` by `porthints.py`. `gen.py` is retired after user review of the named source | Keeps `make gen` lossless (D6) |
+| D31 | RAM equates: `ram.inc` listed first in `EQUATE_FILES`; `gen.py` substitutes exact-address matches for memory operands and for 16-bit immediates inside `RAM_RANGES` (`machine.py`). Base+offset accesses (`ld h,#0x8b`) stay numeric | Names where the code uses the address directly; no inferred offsets |
 | D22 | Tile, sprite and color set names from sheet metadata emitted to `src/inc/gfx.inc` and used as operands in program source (P4) | User decision 2026-11-10 |
 
 ## 3. Hardware Summary (source: MAME `src/mame/namco/galaga.cpp`)
@@ -171,6 +175,7 @@ One directive per line; `#` starts a comment.
 | `sym16 <addr> <LO> [<HI>]` | 16-bit immediate of the instruction at `<addr>` emitted as `#(HI<<8)\|LO` (`HI` a symbol or the ROM high byte in hex); both values checked (D23) |
 | `script <entry> <kind>` | Bytecode entry point; instructions decoded per `BYTECODE[kind]` in `machine.py`, gotos followed (D24) |
 | `ascii <start> <end>` | Printable ASCII bytes as `.ascii "..."` (no `"` or `\\`) |
+| `addr <addr> <NAME>` | 16-bit operand of the instruction at `<addr>` emitted as equate `NAME` (any `EQUATE_FILES` name); value must be an operand (D31) |
 | `rec <start> <end> <fields>` | Fixed-size records, one `.db`/`.dw` line per record. Fields comma-separated: `b` byte (hex), `w` word, `s:<sheet>` byte as entry name, `s:<sheet>:<mask>` name of `value & mask` with remaining bits as `\|0xNN`. Range length must be a multiple of the record size (D23) |
 
 ## 6. Verification
@@ -183,6 +188,7 @@ One directive per line; `#` starts a comment.
 
 - P1 complete: all 6 `galagao` chips SHA1-identical; checksums valid; `mame -verifyroms` (MAME 0.242, isolated staging) reports set good. Decoder self-test: 754 forms, 0 failures.
 - Graphics G1-G2 complete (2026-11-10): 6/6 gfx and color PROM chips rebuilt from `gfx/`, SHA1-identical for `galagao` and `galaga`; `mameverify` good with built program + gfx chips.
+- P4 in progress (2026-11-11): `src/inc/ram.inc` (25 RAM variables, 3 stack tops, slot constants); `gen.py` RAM substitution (D31), `STACK_*` only for `ld sp`, hint `addr` (per-site equate override, value-checked); RAM-test region bases via `addr`; 24 CPU0 and 33 CPU1 routine/handler names with header comments. Both sets 12/12 SHA1-identical.
 - P3 complete (2026-11-10): `galagao` and `galaga` rev. B both build 12/12 chips SHA1-identical from `src/shared` (65 conditional blocks: cpu0 3/37/2/5, cpu1 3, cpu2 15); `make mameverify` good for both sets.
 - P2 classification complete (2026-11-10): every program byte typed as code or data except 0xFF fill and 4 single bytes (CPU0 0x3B19, 0x3B7D = 0x24; CPU1 0x0FFD = 0x32; CPU2 0x0F2E = 0xFA). Coverage (bytes):
 
@@ -246,7 +252,8 @@ Findings recorded in hints:
 - O1: Resolved: CPU0 `im 1` at 0x02C4, CPU1 `im 1` at 0x059A; CPU2 entered by NMI at 0x0066.
 - O2: Module split finer than per chip (P4).
 - O3: Resolved 2026-11-07: repo `~/Documents/recomp-retro/retro_recomp`, remote private GitHub `red-bote/retro_recomp` (branch `master`).
-- O5: Output modes. "Authored" mode (final form, section 1) vs. "development" mode (addresses, opcode bytes, classification markers). Comment verbosity levels to be defined with the user. Current state: `gen.py` always emits address comments; `--bytes` (D19) adds opcode bytes.
+- O5: Resolved 2026-11-11 by D29 (comment conventions; address comments removed at end of P4).
+- O5 (history): Output modes. "Authored" mode (final form, section 1) vs. "development" mode (addresses, opcode bytes, classification markers). Comment verbosity levels to be defined with the user. Current state: `gen.py` always emits address comments; `--bytes` (D19) adds opcode bytes.
 - O4: Resolved 2026-11-07: generated `src/` committed to the private repo; `ref/` and `build/` excluded (D8).
 - O6: Resolved 2026-11-10: `chars` 0x80-0xFF are not plain x-flips of 0x00-0x7F in MAME decode orientation. Verified relation (all 128 pairs): entry n+0x80 = entry n with each 4-pixel group reversed in place; byte level: bit order reversed within each nibble. Both halves kept in the sheet (byte identity); lint check for the relation planned (G2); generating the second half from the first is a later option.
 - O7: Resolved 2026-11-10: upper nibbles of `prom-3.1c` and `prom-4.2n` are all 0. `prom-5.5n` uses all 8 bits (3-3-2).
@@ -261,6 +268,7 @@ Findings recorded in hints:
 - 2026-11-07: Initial spec.
 - 2026-11-10: Added graphics re-authoring: D20-D22, section 3a, layout entries, O6-O7; D8 and D15 amended. Generic design in `tooling/gfx/SPEC.md`.
 - 2026-11-10: G1: `machine.py` graphics definitions; `gfx/` extracted from `galagao` (`make gfxextract`); display sets: chars 1, sprites 0. O6, O7 resolved; O8 added.
+- 2026-11-11: P4 started: D28-D31; ram.inc, RAM substitution, `addr` hint, first routine names and headers (CPU0, CPU1).
 - 2026-11-10: P3 implemented: `tooling/z80/align.py`, `porthints.py`, `merge.py`, `gen.py --labelmap/--out`; shared module names; `src/galagao` replaced by `src/shared`; O12 resolved. Both sets SHA1-identical; mameverify good.
 - 2026-11-10: P3 design: D25-D27, O12.
 - 2026-11-10: CPU0 data typing pass (messages, demo streams, tables); hint `ascii`; `BYTECODE["demo"]`; motion start table 24 entries (CPU1 0x0FDA/0x0FF0 referenced); O8 partly resolved; P2 classification complete.

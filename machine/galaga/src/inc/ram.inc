@@ -1,0 +1,52 @@
+;;=============================================================================
+;; ram.inc: Galaga shared work RAM variables (SPEC.md 6a, D28, D31).
+;; Only addresses with a role verified in code analysis are named.
+;; RAM1 0x8800-0x8BFF, RAM2 0x9000-0x93FF, RAM3 0x9800-0x9BFF (hw.inc).
+;;=============================================================================
+
+;; Per-slot arrays, index = sprite slot (even offset 0x00-0x7E)
+OBJ_STATE       = 0x8800        ; object state byte (spawn sets 1)
+SPR_CODE_BUF    = 0x8B00        ; +0 sprite code, +1 color set; copied to SPRITE_CODE
+SPR_POSN_BUF    = 0x9300        ; +0 y, +1 x; copied to SPRITE_POSN
+SPR_CTRL_BUF    = 0x9B00        ; +0 flip/size flags, +1 x msb; copied to SPRITE_CTRL
+
+;; Fixed slots (offsets into the per-slot arrays)
+SLOT_FIGHTER    = 0x62          ; player fighter
+SLOT_SHOT1      = 0x64          ; player shots
+SLOT_SHOT2      = 0x66
+SLOT_ESHOT0     = 0x68          ; enemy shots 0x68-0x76
+
+FIGHTER_POSN    = 0x9362        ; fighter position byte moved by the controls (l_1f85)
+
+;; Task schedulers (IRQ): nonzero byte n enables task n
+TASK_EN_CPU0    = 0x9000        ; 32 tasks, table task_table (CPU0 0x0096)
+TASK_EN_CPU1    = 0x9020        ; 8 tasks, table task_table (CPU1 0x003B)
+
+;; Motion objects (CPU1 interpreter 0x0902), 12 records of 20 bytes
+MOT_RECS        = 0x9100        ; +8/+9 script ptr, +10/+11 speed, +12 heading delta,
+                                ; +13 step duration, +16 slot, +19 flags (b0 active)
+MOT_REC_SIZE    = 20
+
+;; Stream pointers
+SPAWN_PTR       = 0x9280        ; next spawn record for spawn_object (l_128c)
+DEMO_PTR        = 0x9282        ; attract demo control stream (0x1700)
+
+;; Sprite RAM copy handshake (copy_sprites_lo CPU1 / copy_sprites_hi CPU0)
+SPR_COPY_BUSY0  = 0x92D6        ; CPU0 copying slots 0x40-0x7E
+SPR_COPY_BUSY1  = 0x92D7        ; CPU1 copying slots 0x00-0x3E
+
+;; Difficulty
+DIFF_PARAMS     = 0x99C0        ; 5 parameters unpacked from diff_rows (0x2C14)
+
+;; Sound (CPU2)
+SND_TRIG        = 0x9AA0        ; trigger flags set by CPU0 (sound_trig_tab), read by CPU2
+SND_INDEX       = 0x9A74        ; current sound (index into sound_table)
+SND_ENTRY       = 0x9A75        ; 3-byte sound_table entry copy
+SND_NOTE_PTR    = 0x9A7A        ; current note event
+SND_SWEEP_PTR   = 0x9A82        ; sweep_a / sweep_b base
+SND_STREAM_HDR  = 0x9A88        ; 3-byte stream header copy
+
+;; Stack tops (ld sp; SPEC.md D31)
+STACK_CPU0      = 0x90A0        ; CPU0 main (0x02D3)
+STACK_CPU1      = 0x9100        ; below MOT_RECS
+STACK_CPU2      = 0x9B00        ; below SPR_CTRL_BUF
