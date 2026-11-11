@@ -17,12 +17,12 @@
 	.globl	task_28
 	.globl	beam_start
 	.globl	beam_colors
-	.globl	task_12
+	.globl	object_states
 	.globl	l_23e0
 	.globl	build_waves
 	.globl	stage_setup
 	.globl	wave_entry
-	.globl	task_10
+	.globl	formation_sway
 	.globl	l_2c00
 	.if	REVB				; galaga
 	.globl	d_2f15
@@ -531,7 +531,7 @@ l_2305:
 	xor	a			; 2310
 	ld	(0x99ba),a		; 2311
 	inc	a			; 2314
-	ld	(TASKEN_17),a		; 2315
+	ld	(TASKEN_CAPTURED),a	; 2315
 	ld	(0x928e),a		; 2318
 	ret				; 231b
 l_231c:
@@ -615,8 +615,9 @@ beam_layout:
 	.db	0x6c,0x6d,0x6e,0x6f,0x70,0x71,0x72,0x73	; 23c9
 	.db	0x74,0x75,0x76,0x77,0x78,0x79,0x7a,0x7b	; 23d1
 	.db	0x7c,0x7d,0x7e,0x7f	; 23d9
-;; task_12 (CPU0 task 12).
-task_12:
+;; object_states: CPU0 task 12; 32 slots per frame (half by frame bit 1): OBJ_STATE bit 7 set = inactive,
+;; else dispatch state through obj_state_tab (1 = in formation, 7 = entering).
+object_states:
 	ld	a,(0x92a0)		; 23dd
 l_23e0:
 	bit	0,a			; 23e0
@@ -631,31 +632,31 @@ l_23ef:
 	ld	d,#0x88			; 23ef
 	ld	a,(de)			; 23f1
 	sla	a			; 23f2
-	jr	c,l_2416		; 23f4
-	ld	hl,#d_23ff		; 23f6
+	jr	c,obj_state_0		; 23f4
+	ld	hl,#obj_state_tab	; 23f6
 	rst	0x10			; 23f9
 	ld	a,(hl)			; 23fa
 	inc	hl			; 23fb
 	ld	h,(hl)			; 23fc
 	ld	l,a			; 23fd
 	jp	(hl)			; 23fe
-d_23ff:
-	.dw	l_2416			; 23ff
-	.dw	l_2488			; 2401
-	.dw	l_245f			; 2403
-	.dw	l_254d			; 2405
-	.dw	l_24b2			; 2407
-	.dw	l_2535			; 2409
-	.dw	l_254d			; 240b
-	.dw	l_2590			; 240d
-	.dw	l_243c			; 240f
-	.dw	l_2422			; 2411
+obj_state_tab:
+	.dw	obj_state_0		; 23ff
+	.dw	obj_state_1		; 2401
+	.dw	obj_state_2		; 2403
+	.dw	obj_state_3_6		; 2405
+	.dw	obj_state_4		; 2407
+	.dw	obj_state_5		; 2409
+	.dw	obj_state_3_6		; 240b
+	.dw	obj_state_7		; 240d
+	.dw	obj_state_8		; 240f
+	.dw	obj_state_9		; 2411
 l_2413:
 	dec	e			; 2413
 l_2414:
 	.db	0xdd			; 2414  undecodable/undocumented
 	inc	l			; 2415
-l_2416:
+obj_state_0:
 	ld	a,#0x04			; 2416
 	add	a,e			; 2418
 	ld	e,a			; 2419
@@ -664,7 +665,7 @@ l_2416:
 	ld	a,l			; 241d
 	ld	(0x92a6),a		; 241e
 	ret				; 2421
-l_2422:
+obj_state_9:
 	ld	l,e			; 2422
 	ld	h,#0x01			; 2423
 	ld	c,(hl)			; 2425
@@ -685,7 +686,7 @@ l_2422:
 	inc	l			; 2437
 	ld	(hl),c			; 2438
 	jp	l_2413			; 2439
-l_243c:
+obj_state_8:
 	ld	h,#0x8b			; 243c
 	ld	l,e			; 243e
 	inc	e			; 243f
@@ -695,11 +696,11 @@ l_243c:
 	ld	(de),a			; 2444
 	dec	e			; 2445
 	and	#0x03			; 2446
-	jr	nz,l_2416		; 2448
+	jr	nz,obj_state_0		; 2448
 	ld	a,(hl)			; 244a
 	add	a,#0x04			; 244b
 	ld	(hl),a			; 244d
-	jp	l_2416			; 244e
+	jp	obj_state_0		; 244e
 l_2451:
 	ld	h,#0x93			; 2451
 	xor	a			; 2453
@@ -709,8 +710,8 @@ l_2451:
 	dec	e			; 2458
 	ld	a,#0x80			; 2459
 	ld	(de),a			; 245b
-	jp	l_2416			; 245c
-l_245f:
+	jp	obj_state_0		; 245c
+obj_state_2:
 	ld	h,#0x9b			; 245f
 	ld	l,e			; 2461
 	ld	a,(hl)			; 2462
@@ -738,7 +739,7 @@ l_2483:
 	ld	a,#0x01			; 2483
 	ld	(de),a			; 2485
 	jr	l_249b			; 2486
-l_2488:
+obj_state_1:
 	ld	h,#0x8b			; 2488
 	ld	l,e			; 248a
 	ld	a,(0x92a2)		; 248b
@@ -767,7 +768,7 @@ l_249b:
 	ld	a,(hl)			; 24ad
 	ld	(de),a			; 24ae
 	jp	l_2413			; 24af
-l_24b2:
+obj_state_4:
 	ld	l,e			; 24b2
 	inc	e			; 24b3
 	ld	a,(de)			; 24b4
@@ -804,7 +805,7 @@ l_24da:
 l_24e0:
 	ld	h,#0x8b			; 24e0
 	ld	(hl),a			; 24e2
-	jp	l_2416			; 24e3
+	jp	obj_state_0		; 24e3
 l_24e6:
 	dec	e			; 24e6
 	ld	h,#0x92			; 24e7
@@ -817,7 +818,7 @@ l_24e6:
 	ld	(hl),#0x00		; 24f4
 	ld	h,#0x88			; 24f6
 	ld	(hl),#0x80		; 24f8
-	jp	l_2416			; 24fa
+	jp	obj_state_0		; 24fa
 l_24fd:
 	ld	h,#0x8b			; 24fd
 	ld	(hl),a			; 24ff
@@ -857,13 +858,13 @@ l_2529:
 	ld	(hl),#0x05		; 252d
 	inc	l			; 252f
 	ld	(hl),#0x13		; 2530
-	jp	l_2416			; 2532
-l_2535:
+	jp	obj_state_0		; 2532
+obj_state_5:
 	ld	l,e			; 2535
 	inc	l			; 2536
 	ld	h,d			; 2537
 	dec	(hl)			; 2538
-	jp	nz,l_2416		; 2539
+	jp	nz,obj_state_0		; 2539
 	dec	l			; 253c
 	ld	(hl),#0x80		; 253d
 	ld	h,#0x93			; 253f
@@ -872,8 +873,8 @@ l_2535:
 	ld	(hl),#0x00		; 2545
 	ld	a,#0x80			; 2547
 	ld	(de),a			; 2549
-	jp	l_2416			; 254a
-l_254d:
+	jp	obj_state_0		; 254a
+obj_state_3_6:
 	ld	h,#0x93			; 254d
 	ld	l,e			; 254f
 	set	7,l			; 2550
@@ -895,7 +896,7 @@ l_254d:
 	ld	a,(de)			; 2568
 	cp	#0x06			; 2569
 	jp	nz,l_2414		; 256b
-	jp	l_2416			; 256e
+	jp	obj_state_0		; 256e
 l_2571:
 	res	7,l			; 2571
 	ld	a,(de)			; 2573
@@ -906,7 +907,7 @@ l_2578:
 	ld	(de),a			; 257a
 	ld	h,#0x93			; 257b
 	ld	(hl),#0x00		; 257d
-	jp	l_2416			; 257f
+	jp	obj_state_0		; 257f
 l_2582:
 	inc	e			; 2582
 	ld	a,(de)			; 2583
@@ -917,7 +918,7 @@ l_2582:
 	ld	(hl),#0x00		; 258a
 	ld	l,e			; 258c
 	jp	l_2578			; 258d
-l_2590:
+obj_state_7:
 	ld	a,#0x03			; 2590
 	ld	(de),a			; 2592
 	jp	l_2414			; 2593
@@ -1427,7 +1428,7 @@ l_2a29:
 	ret	nz			; 2a2d
 	ld	(TASKEN_WAVE_ENTRY),a	; 2a2e
 	inc	a			; 2a31
-	ld	(TASKEN_04),a		; 2a32
+	ld	(TASKEN_PICK_ATTACK),a	; 2a32
 	ld	(TASKEN_16),a		; 2a35
 	ld	(0x9824),a		; 2a38
 	ret				; 2a3b
@@ -1463,12 +1464,14 @@ start_pos_tab:
 	.db	0x9b,0x34,0x03,0x9b,0x34,0x03,0x9b,0x44	; 2a84
 	.db	0x03,0x9b,0x44,0x03	; 2a8c
 ;; task_10 (CPU0 task 10).
-task_10:
+;; formation_sway: CPU0 task 10; every 4th frame shift the 10 column positions (0x9800/0x9900)
+;; by +-1, reversing at the bounds; at 0x20 sets 0x920f = 1 (formation_breathe).
+formation_sway:
 	ld	a,(0x92a0)		; 2a90
 	dec	a			; 2a93
 	and	#0x03			; 2a94
 	ret	nz			; 2a96
-	ld	a,(0x92a7)		; 2a97
+	ld	a,(ENEMIES_LEFT)	; 2a97
 	ld	b,a			; 2a9a
 	ld	a,(TASKEN_WAVE_ENTRY)	; 2a9b
 	or	b			; 2a9e
@@ -1514,13 +1517,13 @@ l_2ad3:
 l_2ada:
 	xor	a			; 2ada
 	ld	(0x920f),a		; 2adb
-	ld	(TASKEN_10),a		; 2ade
+	ld	(TASKEN_SWAY),a		; 2ade
 	inc	a			; 2ae1
 	ld	(SND_TRIG),a		; 2ae2
-	ld	(TASKEN_09),a		; 2ae5
+	ld	(TASKEN_BREATHE),a	; 2ae5
 	ret				; 2ae8
 l_2ae9:
-	ld	(TASKEN_10),a		; 2ae9
+	ld	(TASKEN_SWAY),a		; 2ae9
 	ret				; 2aec
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 2aed  ?
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 2af5  ?

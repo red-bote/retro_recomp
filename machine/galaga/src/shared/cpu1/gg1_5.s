@@ -602,7 +602,7 @@ l_0537:
 	ld	(0x92a1),hl		; 0537
 	ld	a,(0x99c7)		; 053a
 	ld	e,a			; 053d
-	ld	a,(0x92a7)		; 053e
+	ld	a,(ENEMIES_LEFT)	; 053e
 	cp	e			; 0541
 	rl	b			; 0542
 	ld	a,(TASKEN_CHECK_FIRE)	; 0544

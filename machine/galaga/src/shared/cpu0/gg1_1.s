@@ -36,14 +36,14 @@
 	.globl	print_message
 	.globl	demo_step
 	.globl	task_02
-	.globl	task_17
-	.globl	task_04
+	.globl	fighter_captured
+	.globl	pick_attacker
 	.globl	task_16
 	.globl	task_14
 	.globl	task_18
 	.globl	task_11
 	.globl	dec_timers
-	.globl	task_09
+	.globl	formation_breathe
 	.globl	move_enemy_shots
 	.globl	check_fire
 	.globl	move_fighter
@@ -51,11 +51,11 @@
 	.globl	task_28
 	.globl	beam_start
 	.globl	beam_colors
-	.globl	task_12
+	.globl	object_states
 	.globl	build_waves
 	.globl	stage_setup
 	.globl	wave_entry
-	.globl	task_10
+	.globl	formation_sway
 	.globl	l_2c00
 	.globl	l_3000
 	.globl	l_336c
@@ -163,20 +163,20 @@ task_table:
 	.dw	copy_sprites_hi		; 0098
 	.dw	task_02			; 009a
 	.dw	demo_step		; 009c
-	.dw	task_04			; 009e
+	.dw	pick_attacker		; 009e
 	.dw	task_05			; 00a0
 	.dw	task_null		; 00a2
 	.dw	task_null		; 00a4
 	.dw	wave_entry		; 00a6
-	.dw	task_09			; 00a8
-	.dw	task_10			; 00aa
+	.dw	formation_breathe	; 00a8
+	.dw	formation_sway		; 00aa
 	.dw	task_11			; 00ac
-	.dw	task_12			; 00ae
+	.dw	object_states		; 00ae
 	.dw	move_enemy_shots	; 00b0
 	.dw	task_14			; 00b2
 	.dw	blink_player_up		; 00b4
 	.dw	task_16			; 00b6
-	.dw	task_17			; 00b8
+	.dw	fighter_captured	; 00b8
 	.dw	task_18			; 00ba
 	.dw	task_null		; 00bc
 	.dw	move_fighter		; 00be
@@ -190,7 +190,7 @@ task_table:
 	.dw	task_28			; 00ce
 	.dw	task_29			; 00d0
 	.dw	task_null		; 00d2
-	.dw	task_31			; 00d4
+	.dw	coin_credit_task	; 00d4
 l_00d6:
 	ld	de,#0x83ed		; 00d6
 	ld	hl,#hiscore_init	; 00d9
@@ -293,9 +293,9 @@ l_01df:
 	inc	l			; 01e0
 	inc	l			; 01e1
 	djnz	l_01df			; 01e2
-	ld	(TASKEN_09),a		; 01e4
+	ld	(TASKEN_BREATHE),a	; 01e4
 	ld	(TASKEN_16),a		; 01e7
-	ld	(TASKEN_04),a		; 01ea
+	ld	(TASKEN_PICK_ATTACK),a	; 01ea
 	ld	(0x9288),a		; 01ed
 	ld	(0x982c),a		; 01f0
 	ld	(0x9841),a		; 01f3
@@ -309,7 +309,7 @@ l_01df:
 	ld	(BEAM_BOSS_SLOT),a	; 0209
 	ld	(TASKEN_11),a		; 020c
 	ld	(TASKEN_WAVE_ENTRY),a	; 020f
-	ld	(TASKEN_10),a		; 0212
+	ld	(TASKEN_SWAY),a		; 0212
 	call	l_2c00			; 0215
 	ld	hl,#0x9830		; 0218
 	ld	de,#0x01b5		; 021b
@@ -629,7 +629,7 @@ d_0452:
 ;; game_loop: update_score, round check (0x080b); repeat.
 game_loop:
 	call	update_score		; 045e
-	call	l_080b			; 0461
+	call	round_check		; 0461
 	jr	game_loop		; 0464
 ;; init_scores: LIVES and OTHER_LIVES from SHIPS_DIP; draw initial score fields (2 fields if TWO_PLAYERS).
 init_scores:
@@ -657,7 +657,8 @@ l_0486:
 d_0495:
 	.db	CHR_0,CHR_0,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE	; 0495
 	.db	CHR_SPACE		; 049d
-l_049e:
+;; round_end: ENEMIES_LEFT or (0x9213) nonzero -> lose_life, else next_stage (stage cleared).
+round_end:
 	pop	hl			; 049e
 	ld	hl,#0x92af		; 049f
 	ld	(hl),#0x04		; 04a2
@@ -669,7 +670,7 @@ l_04a4:
 	ld	(0x9213),a		; 04ab
 	inc	a			; 04ae
 	ld	(TASKEN_C1_05),a	; 04af
-	ld	a,(0x92a7)		; 04b2
+	ld	a,(ENEMIES_LEFT)	; 04b2
 	and	a			; 04b5
 	jp	nz,game_loop		; 04b6
 l_04b9:
@@ -682,7 +683,7 @@ l_04c1:
 	and	a			; 04c2
 	jr	nz,l_04a4		; 04c3
 	call	update_score		; 04c5
-	ld	a,(0x92a7)		; 04c8
+	ld	a,(ENEMIES_LEFT)	; 04c8
 	ld	(0x9843),a		; 04cb
 	ld	c,a			; 04ce
 	ld	a,(0x9213)		; 04cf
@@ -788,7 +789,7 @@ l_0579:
 	dec	a			; 058a
 	jp	nz,show_player_msg	; 058b
 l_058e:
-	ld	a,(0x92a7)		; 058e
+	ld	a,(ENEMIES_LEFT)	; 058e
 	and	a			; 0591
 	jr	z,l_059a		; 0592
 l_0594:
@@ -1168,21 +1169,22 @@ l_07f8:
 score_digit_tab:
 	.db	0x10,0x00,0x00,0x00,0x00,0x00,0x00,0x00	; 07fb
 	.db	0x50,0x08,0x08,0x08,0x05,0x08,0x15,0x00	; 0803
-l_080b:
+;; round_check: round over when wave_entry is done and ENEMIES_LEFT == 0, or when (0x9213) != 0.
+round_check:
 	ld	a,(TASKEN_WAVE_ENTRY)	; 080b
 	ld	b,a			; 080e
-	ld	a,(0x92a7)		; 080f
+	ld	a,(ENEMIES_LEFT)	; 080f
 	or	b			; 0812
 	jr	nz,l_081b		; 0813
 	ld	(SND_TRIG),a		; 0815
-	jp	l_049e			; 0818
+	jp	round_end		; 0818
 l_081b:
 	ld	a,(0x9213)		; 081b
 	and	a			; 081e
 	ret	z			; 081f
 	xor	a			; 0820
 	ld	(0x9842),a		; 0821
-	jp	l_049e			; 0824
+	jp	round_end		; 0824
 ;; task_null: empty task (tasks 0, 6, 7, 19, 22, 26, 27, 30).
 task_null:
 	ret				; 0827
@@ -1220,7 +1222,7 @@ task_05:
 	ld	a,(0x99c5)		; 085f
 	ld	(0x99c4),a		; 0862
 l_0865:
-	ld	a,(0x92a7)		; 0865
+	ld	a,(ENEMIES_LEFT)	; 0865
 	ld	c,a			; 0868
 	ld	a,(DIFF_PARAMS)		; 0869
 	ld	hl,#diff_tab_c0		; 086c
@@ -1343,8 +1345,9 @@ l_0967:
 d_096e:
 	.db	CHR_P,CHR_U,CHR_1,CHR_P,CHR_U,CHR_2,CHR_SPACE,CHR_SPACE	; 096e
 	.db	CHR_SPACE		; 0976
-;; task_31 (CPU0 task 31).
-task_31:
+;; coin_credit_task: CPU0 task 31; MODE_GAME: BCD play-time counter at 0x99e6-0x99e9; otherwise
+;; credit / FREE PLAY display; attract -> credit mode switch (0x09e1). (0x99b5) == 0xbb: 0x336c.
+coin_credit_task:
 	ld	a,(0x99b5)		; 0977
 	cp	#0xbb			; 097a
 	jp	z,l_336c		; 097c

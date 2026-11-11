@@ -35,14 +35,14 @@
 	.globl	print_message
 	.globl	demo_step
 	.globl	task_02
-	.globl	task_17
-	.globl	task_04
+	.globl	fighter_captured
+	.globl	pick_attacker
 	.globl	task_16
 	.globl	task_14
 	.globl	task_18
 	.globl	task_11
 	.globl	dec_timers
-	.globl	task_09
+	.globl	formation_breathe
 	.globl	move_enemy_shots
 	.globl	check_fire
 	.globl	move_fighter
@@ -1481,8 +1481,8 @@ attract_next:
 	ret	nz			; 19ae
 	ld	(hl),#0x00		; 19af
 	ret				; 19b1
-;; task_17 (CPU0 task 17).
-task_17:
+;; fighter_captured: CPU0 task 17; when (0x928e) != 0 print MSG_FIGHTER_CAPTURED; capture sequence timer 0x92ad.
+fighter_captured:
 	ld	a,(0x928e)		; 19b2
 	and	a			; 19b5
 	jr	nz,l_19d2		; 19b6
@@ -1632,7 +1632,7 @@ l_1a58:
 	ret				; 1a69
 l_1a6a:
 	xor	a			; 1a6a
-	ld	(TASKEN_17),a		; 1a6b
+	ld	(TASKEN_CAPTURED),a	; 1a6b
 	ld	(0x9aa9),a		; 1a6e
 	ld	d,#0x88			; 1a71
 	inc	a			; 1a73
@@ -1643,10 +1643,12 @@ l_1a6a:
 	ld	(0x9213),a		; 1a7c
 	ret				; 1a7f
 ;; task_04 (CPU0 task 4).
-task_04:
+;; pick_attacker: CPU0 task 4; while (0x92a7) < (0x99ca) and (0x9841) == 0: find an object in
+;; state 1 (formation) in slots 0x08-0x2e / 0x40-0x5e; record slot and code at 0x982d, 0x9841 = 0xc0.
+pick_attacker:
 	ld	a,(0x99ca)		; 1a80
 	ld	c,a			; 1a83
-	ld	a,(0x92a7)		; 1a84
+	ld	a,(ENEMIES_LEFT)	; 1a84
 	cp	c			; 1a87
 	ret	nc			; 1a88
 	ld	a,(0x9841)		; 1a89
@@ -1782,7 +1784,7 @@ l_1b00:
 	call	start_motion		; 1b51
 l_1b54:
 	xor	a			; 1b54
-	ld	(TASKEN_04),a		; 1b55
+	ld	(TASKEN_PICK_ATTACK),a	; 1b55
 	ret				; 1b58
 d_1b59:
 	.db	0x1e,0xbd,0x0a,0xb8,0x14,0xbc	; 1b59
@@ -2264,9 +2266,9 @@ l_1de2:
 	inc	l			; 1de2
 	djnz	l_1ddd			; 1de3
 	ret				; 1de5
-;; task_09: every 4th frame step counter 0x920f between 0x01 and 0x1f (bit 7 = direction);
+;; formation_breathe: CPU0 task 9; every 4th frame step 0x920f between 0x01 and 0x1f (bit 7 = direction);
 ;; copies a 16-byte block from 0x1e64 to 0x9920 and adjusts the position arrays 0x9800/0x9900.
-task_09:
+formation_breathe:
 	ld	a,(0x92a0)		; 1de6
 	and	#0x03			; 1de9
 	ret	nz			; 1deb
