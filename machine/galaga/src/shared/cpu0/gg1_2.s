@@ -60,2560 +60,2504 @@
 	.area	GG1_2	(REL,CON)
 
 l_1000:
-	push	hl			; 1000
-	ld	a,r			; 1001
-	ld	h,a			; 1003
-	ld	a,(0x92a0)		; 1004
-	add	a,h			; 1007
-	ld	l,a			; 1008
-	ld	h,#0x01			; 1009
-	ld	a,(hl)			; 100b
-	ld	h,a			; 100c
-	ld	a,r			; 100d
-	add	a,h			; 100f
-	pop	hl			; 1010
-	ret				; 1011
+	push	hl
+	ld	a,r
+	ld	h,a
+	ld	a,(0x92a0)
+	add	a,h
+	ld	l,a
+	ld	h,#0x01
+	ld	a,(hl)
+	ld	h,a
+	ld	a,r
+	add	a,h
+	pop	hl
+	ret
 angle_to_target:
-	push	bc			; 1012
-	push	de			; 1013
-	ld	a,e			; 1014
-	sub	l			; 1015
-	ld	b,#0x00			; 1016
-	jr	nc,l_101e		; 1018
-	set	0,b			; 101a
-	neg				; 101c
+	push	bc
+	push	de
+	ld	a,e
+	sub	l
+	ld	b,#0x00
+	jr	nc,l_101e
+	set	0,b
+	neg
 l_101e:
-	ld	c,a			; 101e
-	ld	a,d			; 101f
-	sub	h			; 1020
-	jr	nc,l_102d		; 1021
-	ld	d,a			; 1023
-	ld	a,b			; 1024
-	xor	#0x01			; 1025
-	or	#0x02			; 1027
-	ld	b,a			; 1029
-	ld	a,d			; 102a
-	neg				; 102b
+	ld	c,a
+	ld	a,d
+	sub	h
+	jr	nc,l_102d
+	ld	d,a
+	ld	a,b
+	xor	#0x01
+	or	#0x02
+	ld	b,a
+	ld	a,d
+	neg
 l_102d:
-	cp	c			; 102d
-	push	af			; 102e
-	rla				; 102f
-	xor	b			; 1030
-	rra				; 1031
-	ccf				; 1032
-	rl	b			; 1033
-	pop	af			; 1035
-	jr	nc,l_103b		; 1036
-	ld	d,c			; 1038
-	ld	c,a			; 1039
-	ld	a,d			; 103a
+	cp	c
+	push	af
+	rla
+	xor	b
+	rra
+	ccf
+	rl	b
+	pop	af
+	jr	nc,l_103b
+	ld	d,c
+	ld	c,a
+	ld	a,d
 l_103b:
-	ld	h,c			; 103b
-	ld	l,#0x00			; 103c
-	call	l_1061			; 103e
-	ld	a,h			; 1041
-	xor	b			; 1042
-	and	#0x01			; 1043
-	jr	z,l_104a		; 1045
-	ld	a,l			; 1047
-	cpl				; 1048
-	ld	l,a			; 1049
+	ld	h,c
+	ld	l,#0x00
+	call	l_1061
+	ld	a,h
+	xor	b
+	and	#0x01
+	jr	z,l_104a
+	ld	a,l
+	cpl
+	ld	l,a
 l_104a:
-	ld	h,b			; 104a
-	pop	de			; 104b
-	pop	bc			; 104c
-	ret				; 104d
+	ld	h,b
+	pop	de
+	pop	bc
+	ret
 l_104e:
-	push	de			; 104e
-	ex	de,hl			; 104f
-	ld	hl,#RESET		; 1050
+	push	de
+	ex	de,hl
+	ld	hl,#RESET
 l_1053:
-	srl	a			; 1053
-	jr	nc,l_1058		; 1055
-	add	hl,de			; 1057
+	srl	a
+	jr	nc,l_1058
+	add	hl,de
 l_1058:
-	sla	e			; 1058
-	rl	d			; 105a
-	and	a			; 105c
-	jr	nz,l_1053		; 105d
-	pop	de			; 105f
-	ret				; 1060
+	sla	e
+	rl	d
+	and	a
+	jr	nz,l_1053
+	pop	de
+	ret
 l_1061:
-	push	bc			; 1061
-	ld	c,a			; 1062
-	xor	a			; 1063
-	ld	b,#0x11			; 1064
+	push	bc
+	ld	c,a
+	xor	a
+	ld	b,#0x11
 l_1066:
-	adc	a,a			; 1066
-	jr	c,l_1074		; 1067
-	cp	c			; 1069
-	jr	c,l_106d		; 106a
-	sub	c			; 106c
+	adc	a,a
+	jr	c,l_1074
+	cp	c
+	jr	c,l_106d
+	sub	c
 l_106d:
-	ccf				; 106d
+	ccf
 l_106e:
-	adc	hl,hl			; 106e
-	djnz	l_1066			; 1070
-	pop	bc			; 1072
-	ret				; 1073
+	adc	hl,hl
+	djnz	l_1066
+	pop	bc
+	ret
 l_1074:
-	sub	c			; 1074
-	scf				; 1075
-	jp	l_106e			; 1076
+	sub	c
+	scf
+	jp	l_106e
 ;; start_motion_alt: as start_motion; flag from L bit 7.
 start_motion_alt:
-	ld	a,l			; 1079
-	and	#0x80			; 107a
-	inc	a			; 107c
-	ex	af,af'			; 107d
-	res	7,l			; 107e
-	jp	l_108a			; 1080
+	ld	a,l
+	and	#0x80
+	inc	a
+	ex	af,af'
+	res	7,l
+	jp	l_108a
 ;; start_motion: claim a free motion record and start the CPU1 motion script at DE.
 ;; In: DE = script address (CPU1 space), L = slot.
 start_motion:
-	ld	a,l			; 1083
-	rrca				; 1084
-	rrca				; 1085
-	and	#0x80			; 1086
-	inc	a			; 1088
-	ex	af,af'			; 1089
+	ld	a,l
+	rrca
+	rrca
+	and	#0x80
+	inc	a
+	ex	af,af'
 l_108a:
-	push	de			; 108a
-	ld	de,#0x0014		; 108b
-	ld	b,#0x0c			; 108e
-	ld	ix,#MOT_RECS		; 1090
+	push	de
+	ld	de,#0x0014
+	ld	b,#0x0c
+	ld	ix,#MOT_RECS
 l_1094:
-	bit	0,(ix+19)		; 1094
-	jr	z,l_10a0		; 1098
-	add	ix,de			; 109a
-	djnz	l_1094			; 109c
-	pop	de			; 109e
-	ret				; 109f
+	bit	0,(ix+19)
+	jr	z,l_10a0
+	add	ix,de
+	djnz	l_1094
+	pop	de
+	ret
 l_10a0:
-	pop	de			; 10a0
-	ld	(ix+8),e		; 10a1
-	ld	(ix+9),d		; 10a4
-	ld	(ix+13),#0x01		; 10a7
-	ld	(ix+4),#0x00		; 10ab
-	ld	(ix+5),#0x01		; 10af
-	ld	c,l			; 10b3
-	ld	(ix+16),c		; 10b4
-	ex	af,af'			; 10b7
-	ld	d,a			; 10b8
-	ld	(hl),#0x09		; 10b9
-	.db	0xdd			; 10bb  undecodable/undocumented
-	ld	a,l			; 10bc
-	inc	l			; 10bd
-	ld	(hl),a			; 10be
-	ld	a,(SCREEN_FLIPPED)	; 10bf
-	ld	e,a			; 10c2
-	ld	l,c			; 10c3
-	ld	h,#0x93			; 10c4
-	ld	c,(hl)			; 10c6
-	inc	l			; 10c7
-	ld	b,(hl)			; 10c8
-	ld	h,#0x9b			; 10c9
-	ld	a,(hl)			; 10cb
-	rrca				; 10cc
-	rr	b			; 10cd
-	bit	0,e			; 10cf
-	jr	nz,l_10dc		; 10d1
-	ex	af,af'			; 10d3
-	ld	a,b			; 10d4
-	add	a,#0x50			; 10d5
-	neg				; 10d7
-	ld	b,a			; 10d9
-	ex	af,af'			; 10da
-	ccf				; 10db
+	pop	de
+	ld	(ix+8),e
+	ld	(ix+9),d
+	ld	(ix+13),#0x01
+	ld	(ix+4),#0x00
+	ld	(ix+5),#0x01
+	ld	c,l
+	ld	(ix+16),c
+	ex	af,af'
+	ld	d,a
+	ld	(hl),#0x09
+	.db	0xdd			; undecodable/undocumented
+	ld	a,l
+	inc	l
+	ld	(hl),a
+	ld	a,(SCREEN_FLIPPED)
+	ld	e,a
+	ld	l,c
+	ld	h,#0x93
+	ld	c,(hl)
+	inc	l
+	ld	b,(hl)
+	ld	h,#0x9b
+	ld	a,(hl)
+	rrca
+	rr	b
+	bit	0,e
+	jr	nz,l_10dc
+	ex	af,af'
+	ld	a,b
+	add	a,#0x50
+	neg
+	ld	b,a
+	ex	af,af'
+	ccf
 l_10dc:
-	ld	(ix+1),b		; 10dc
-	rra				; 10df
-	and	#0x80			; 10e0
-	ld	(ix+0),a		; 10e2
-	ld	a,c			; 10e5
-	bit	0,e			; 10e6
-	jr	z,l_10ed		; 10e8
-	add	a,#0x0d			; 10ea
-	cpl				; 10ec
+	ld	(ix+1),b
+	rra
+	and	#0x80
+	ld	(ix+0),a
+	ld	a,c
+	bit	0,e
+	jr	z,l_10ed
+	add	a,#0x0d
+	cpl
 l_10ed:
-	srl	a			; 10ed
-	ld	(ix+3),a		; 10ef
-	rra				; 10f2
-	and	#0x80			; 10f3
-	ld	(ix+2),a		; 10f5
-	ld	(ix+19),d		; 10f8
-	ld	(ix+14),#0x1e		; 10fb
-	ld	a,(0x920b)		; 10ff
-	and	a			; 1102
-	jr	z,l_1108		; 1103
-	ld	a,(0x92c8)		; 1105
+	srl	a
+	ld	(ix+3),a
+	rra
+	and	#0x80
+	ld	(ix+2),a
+	ld	(ix+19),d
+	ld	(ix+14),#0x1e
+	ld	a,(0x920b)
+	and	a
+	jr	z,l_1108
+	ld	a,(0x92c8)
 l_1108:
-	ld	(ix+15),a		; 1108
-	ret				; 110b
+	ld	(ix+15),a
+	ret
 l_110c:
-	ld	a,#0x1f			; 110c
-	ld	(TASK_EN_CPU0),a	; 110e
-	ld	(0x98e0),a		; 1111
-	ld	hl,#LIVES		; 1114
-	ld	de,#OTHER_LIVES		; 1117
-	ld	b,#0x40			; 111a
+	ld	a,#0x1f
+	ld	(TASK_EN_CPU0),a
+	ld	(0x98e0),a
+	ld	hl,#LIVES
+	ld	de,#OTHER_LIVES
+	ld	b,#0x40
 l_111c:
-	ld	c,(hl)			; 111c
-	ld	a,(de)			; 111d
-	ld	(hl),a			; 111e
-	ld	a,c			; 111f
-	ld	(de),a			; 1120
-	inc	l			; 1121
-	inc	e			; 1122
-	djnz	l_111c			; 1123
-	ld	hl,#OBJ_STATE		; 1125
-	ld	de,#0x98b0		; 1128
-	ld	b,#0x30			; 112b
+	ld	c,(hl)
+	ld	a,(de)
+	ld	(hl),a
+	ld	a,c
+	ld	(de),a
+	inc	l
+	inc	e
+	djnz	l_111c
+	ld	hl,#OBJ_STATE
+	ld	de,#0x98b0
+	ld	b,#0x30
 l_112d:
-	ld	a,(hl)			; 112d
-	ld	c,a			; 112e
-	ld	h,#0x8b			; 112f
-	ld	a,(hl)			; 1131
-	and	#0x7f			; 1132
-	dec	c			; 1134
-	jr	nz,l_1142		; 1135
-	and	#0x78			; 1137
-	ld	c,a			; 1139
-	inc	l			; 113a
-	ld	a,(hl)			; 113b
-	dec	l			; 113c
-	and	#0x07			; 113d
-	or	c			; 113f
-	or	#0x80			; 1140
+	ld	a,(hl)
+	ld	c,a
+	ld	h,#0x8b
+	ld	a,(hl)
+	and	#0x7f
+	dec	c
+	jr	nz,l_1142
+	and	#0x78
+	ld	c,a
+	inc	l
+	ld	a,(hl)
+	dec	l
+	and	#0x07
+	or	c
+	or	#0x80
 l_1142:
-	ex	de,hl			; 1142
-	ld	c,(hl)			; 1143
-	ld	(hl),a			; 1144
-	ex	de,hl			; 1145
-	bit	7,c			; 1146
-	jr	z,l_115a		; 1148
-	ld	a,c			; 114a
-	and	#0x78			; 114b
-	add	a,#0x06			; 114d
-	ld	(hl),a			; 114f
-	inc	l			; 1150
-	ld	a,c			; 1151
-	and	#0x07			; 1152
-	ld	(hl),a			; 1154
-	dec	l			; 1155
-	ld	a,#0x01			; 1156
-	jr	l_1161			; 1158
+	ex	de,hl
+	ld	c,(hl)
+	ld	(hl),a
+	ex	de,hl
+	bit	7,c
+	jr	z,l_115a
+	ld	a,c
+	and	#0x78
+	add	a,#0x06
+	ld	(hl),a
+	inc	l
+	ld	a,c
+	and	#0x07
+	ld	(hl),a
+	dec	l
+	ld	a,#0x01
+	jr	l_1161
 l_115a:
-	ld	(hl),c			; 115a
-	ld	h,#0x93			; 115b
-	ld	(hl),#0x00		; 115d
-	ld	a,#0x80			; 115f
+	ld	(hl),c
+	ld	h,#0x93
+	ld	(hl),#0x00
+	ld	a,#0x80
 l_1161:
-	ld	h,#0x88			; 1161
-	ld	(hl),a			; 1163
-	inc	de			; 1164
-	inc	l			; 1165
-	inc	l			; 1166
-	djnz	l_112d			; 1167
-	ld	hl,#TASK_EN_CPU0	; 1169
-	ld	de,#0x98e0		; 116c
-	ld	b,#0x20			; 116f
+	ld	h,#0x88
+	ld	(hl),a
+	inc	de
+	inc	l
+	inc	l
+	djnz	l_112d
+	ld	hl,#TASK_EN_CPU0
+	ld	de,#0x98e0
+	ld	b,#0x20
 l_1171:
-	ld	c,(hl)			; 1171
-	ld	a,(de)			; 1172
-	ld	(hl),a			; 1173
-	ld	a,c			; 1174
-	ld	(de),a			; 1175
-	inc	l			; 1176
-	inc	e			; 1177
-	djnz	l_1171			; 1178
-	xor	a			; 117a
-	ld	(TASK_EN_CPU0),a	; 117b
-	ret				; 117e
+	ld	c,(hl)
+	ld	a,(de)
+	ld	(hl),a
+	ld	a,c
+	ld	(de),a
+	inc	l
+	inc	e
+	djnz	l_1171
+	xor	a
+	ld	(TASK_EN_CPU0),a
+	ret
 l_117f:
-	ld	hl,#0x8002		; 117f
-	ld	b,#0x12			; 1182
+	ld	hl,#0x8002
+	ld	b,#0x12
 	.if	REVB				; galaga
 l_1184_b:
-	ld	a,(hl)			; 1184
-	cp	#0x4a			; 1185
-	jr	nc,l_118b_b		; 1187
-	ld	(hl),#CHR_SPACE		; 1189
+	ld	a,(hl)
+	cp	#0x4a
+	jr	nc,l_118b_b
+	ld	(hl),#CHR_SPACE
 l_118b_b:
-	inc	l			; 118b
-	djnz	l_1184_b		; 118c
+	inc	l
+	djnz	l_1184_b
 	.else					; galagao
-	ld	a,#CHR_SPACE		; 1184
-	rst	0x18			; 1186
+	ld	a,#CHR_SPACE
+	rst	0x18
 	.endif
-	ld	l,#0x22			; 1187
-	ld	b,#0x12			; 1189
+	ld	l,#0x22
+	ld	b,#0x12
 	.if	REVB				; galaga
 l_1192_b:
-	ld	a,(hl)			; 1192
-	cp	#0x4a			; 1193
-	jr	nc,l_1199_b		; 1195
-	ld	(hl),#0x24		; 1197
+	ld	a,(hl)
+	cp	#0x4a
+	jr	nc,l_1199_b
+	ld	(hl),#0x24
 l_1199_b:
-	inc	l			; 1199
-	djnz	l_1192_b		; 119a
+	inc	l
+	djnz	l_1192_b
 	.else					; galagao
-	rst	0x18			; 118b
+	rst	0x18
 	.endif
-	ld	a,(STAGE)		; 118c
-	ld	b,#0x00			; 118f
-	ld	hl,#0x8001		; 1191
+	ld	a,(STAGE)
+	ld	b,#0x00
+	ld	hl,#0x8001
 l_1194:
-	cp	#0x32			; 1194
-	jr	c,l_119f		; 1196
-	sub	#0x32			; 1198
-	inc	b			; 119a
-	inc	l			; 119b
-	inc	l			; 119c
-	jr	l_1194			; 119d
+	cp	#0x32
+	jr	c,l_119f
+	sub	#0x32
+	inc	b
+	inc	l
+	inc	l
+	jr	l_1194
 l_119f:
-	ex	de,hl			; 119f
-	ld	l,a			; 11a0
-	ld	h,#0x00			; 11a1
-	ld	a,#0x0a			; 11a3
-	call	l_1061			; 11a5
-	ld	h,a			; 11a8
-	push	hl			; 11a9
-	ex	de,hl			; 11aa
-	cp	#0x05			; 11ab
-	jr	c,l_11b1		; 11ad
-	sub	#0x04			; 11af
+	ex	de,hl
+	ld	l,a
+	ld	h,#0x00
+	ld	a,#0x0a
+	call	l_1061
+	ld	h,a
+	push	hl
+	ex	de,hl
+	cp	#0x05
+	jr	c,l_11b1
+	sub	#0x04
 l_11b1:
-	ld	c,a			; 11b1
-	ld	a,e			; 11b2
-	bit	0,a			; 11b3
-	jr	z,l_11b9		; 11b5
-	ld	a,#0x02			; 11b7
+	ld	c,a
+	ld	a,e
+	bit	0,a
+	jr	z,l_11b9
+	ld	a,#0x02
 l_11b9:
-	add	a,c			; 11b9
-	rst	0x10			; 11ba
-	inc	b			; 11bb
+	add	a,c
+	rst	0x10
+	inc	b
 l_11bc:
-	djnz	l_11dc			; 11bc
-	pop	bc			; 11be
-	ld	a,c			; 11bf
-	call	l_11e3			; 11c0
-	ld	a,b			; 11c3
-	cp	#0x05			; 11c4
-	jr	c,l_11d0		; 11c6
-	ld	d,#0x38			; 11c8
-	call	l_1201			; 11ca
-	ld	a,b			; 11cd
-	sub	#0x05			; 11ce
+	djnz	l_11dc
+	pop	bc
+	ld	a,c
+	call	l_11e3
+	ld	a,b
+	cp	#0x05
+	jr	c,l_11d0
+	ld	d,#0x38
+	call	l_1201
+	ld	a,b
+	sub	#0x05
 l_11d0:
-	ld	b,a			; 11d0
-	inc	b			; 11d1
+	ld	b,a
+	inc	b
 l_11d2:
-	djnz	l_11d5			; 11d2
+	djnz	l_11d5
 	.if	REVB				; galaga
-	jp	l_136c			; 11e4
+	jp	l_136c
 	.else					; galagao
-	ret				; 11d4
+	ret
 	.endif
 l_11d5:
-	ld	d,#0x36			; 11d5
-	call	l_1201			; 11d7
-	jr	l_11d2			; 11da
+	ld	d,#0x36
+	call	l_1201
+	jr	l_11d2
 l_11dc:
-	ld	a,#0x04			; 11dc
-	call	l_11e9			; 11de
-	jr	l_11bc			; 11e1
+	ld	a,#0x04
+	call	l_11e9
+	jr	l_11bc
 l_11e3:
-	and	a			; 11e3
-	ret	z			; 11e4
-	cp	#0x04			; 11e5
-	jr	z,l_11f0		; 11e7
+	and	a
+	ret	z
+	cp	#0x04
+	jr	z,l_11f0
 l_11e9:
-	rlca				; 11e9
-	rlca				; 11ea
-	add	a,#0x36			; 11eb
-	ld	d,a			; 11ed
-	jr	l_11fa			; 11ee
+	rlca
+	rlca
+	add	a,#0x36
+	ld	d,a
+	jr	l_11fa
 l_11f0:
-	ld	d,#0x42			; 11f0
-	call	l_1201			; 11f2
-	call	l_1216			; 11f5
-	ld	d,#0x3a			; 11f8
+	ld	d,#0x42
+	call	l_1201
+	call	l_1216
+	ld	d,#0x3a
 l_11fa:
-	call	l_1201			; 11fa
-	call	l_1216			; 11fd
-	ret				; 1200
+	call	l_1201
+	call	l_1216
+	ret
 l_1201:
-	.if	REVB				; galaga
-	ex	af,af'			; 1213
-	.else					; galagao
-	ex	af,af'			; 1201
-	.endif
-	jr	c,l_1215		; 1202
-	.if	REVB				; galaga
-	ex	af,af'			; 1216
-	.else					; galagao
-	ex	af,af'			; 1204
-	.endif
-	ld	a,(0x92a0)		; 1205
-	add	a,#0x08			; 1208
-	ld	e,a			; 120a
+	ex	af,af'
+	jr	c,l_1215
+	ex	af,af'
+	ld	a,(0x92a0)
+	add	a,#0x08
+	ld	e,a
 l_120b:
-	ld	a,(0x92a0)		; 120b
-	sub	e			; 120e
-	jr	nz,l_120b		; 120f
-	.if	REVB				; galaga
-	ex	af,af'			; 1223
-	.else					; galagao
-	ex	af,af'			; 1211
-	.endif
-	ld	(0x9ab5),a		; 1212
+	ld	a,(0x92a0)
+	sub	e
+	jr	nz,l_120b
+	ex	af,af'
+	ld	(0x9ab5),a
 l_1215:
-	.if	REVB				; galaga
-	ex	af,af'			; 1227
-	.else					; galagao
-	ex	af,af'			; 1215
-	.endif
+	ex	af,af'
 l_1216:
-	ld	(hl),d			; 1216
-	inc	d			; 1217
-	set	5,l			; 1218
-	ld	(hl),d			; 121a
-	inc	d			; 121b
-	set	2,h			; 121c
-	ld	a,d			; 121e
-	and	#0x0c			; 121f
-	cp	#0x08			; 1221
-	ld	a,#0x01			; 1223
-	jr	z,l_1228		; 1225
-	inc	a			; 1227
+	ld	(hl),d
+	inc	d
+	set	5,l
+	ld	(hl),d
+	inc	d
+	set	2,h
+	ld	a,d
+	and	#0x0c
+	cp	#0x08
+	ld	a,#0x01
+	jr	z,l_1228
+	inc	a
 l_1228:
-	ld	(hl),a			; 1228
-	res	5,l			; 1229
-	ld	(hl),a			; 122b
-	res	2,h			; 122c
-	dec	l			; 122e
-	ret				; 122f
+	ld	(hl),a
+	res	5,l
+	ld	(hl),a
+	res	2,h
+	dec	l
+	ret
 ;; init_tasks: copy task_enable_init to TASK_EN_CPU0 and 0x98E0; clear task 0.
 init_tasks:
-	ld	hl,#task_enable_init	; 1230
-	ld	de,#TASK_EN_CPU0	; 1233
-	ld	bc,#rst20_de_sub_20	; 1236
-	push	bc			; 1239
-	push	hl			; 123a
-	ldir				; 123b
-	pop	hl			; 123d
-	pop	bc			; 123e
-	ld	de,#0x98e0		; 123f
-	ldir				; 1242
-	xor	a			; 1244
-	ld	(TASK_EN_CPU0),a	; 1245
-	ret				; 1248
+	ld	hl,#task_enable_init
+	ld	de,#TASK_EN_CPU0
+	ld	bc,#rst20_de_sub_20
+	push	bc
+	push	hl
+	ldir
+	pop	hl
+	pop	bc
+	ld	de,#0x98e0
+	ldir
+	xor	a
+	ld	(TASK_EN_CPU0),a
+	ret
 task_enable_init:
-	.db	0x1f,0x01,0x00,0x00,0x00,0x01,0x00,0x00	; 1249
-	.db	0x00,0x00,0x00,0x00,0x01,0x01,0x00,0x01	; 1251
-	.db	0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x01	; 1259
-	.db	0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x0a	; 1261
+	.db	0x1f,0x01,0x00,0x00,0x00,0x01,0x00,0x00
+	.db	0x00,0x00,0x00,0x00,0x01,0x01,0x00,0x01
+	.db	0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x01
+	.db	0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x0a
 ;; init_shot_slots: set code/color/flags of the 2 player shot and 8 enemy shot slots (0x64-0x76).
 init_shot_slots:
-	ld	hl,#0x8b64		; 1269
-	ld	de,#(CS_SPR_FIGHTER<<8)|SPR_SHOT_V	; 126c
-	ld	c,#0x00			; 126f
-	ld	b,#0x0a			; 1271
+	ld	hl,#0x8b64
+	ld	de,#(CS_SPR_FIGHTER<<8)|SPR_SHOT_V
+	ld	c,#0x00
+	ld	b,#0x0a
 l_1273:
-	ld	(hl),e			; 1273
-	ld	h,#0x93			; 1274
-	ld	(hl),#0x00		; 1276
-	ld	h,#0x9b			; 1278
-	ld	(hl),c			; 127a
-	ld	h,#0x8b			; 127b
-	inc	l			; 127d
-	ld	(hl),d			; 127e
-	inc	l			; 127f
-	ld	a,b			; 1280
-	cp	#0x09			; 1281
-	jr	nz,l_1289		; 1283
-	ld	c,#0x01			; 1285
-	ld	d,#CS_SPR_ENEMY_SHOT	; 1287
+	ld	(hl),e
+	ld	h,#0x93
+	ld	(hl),#0x00
+	ld	h,#0x9b
+	ld	(hl),c
+	ld	h,#0x8b
+	inc	l
+	ld	(hl),d
+	inc	l
+	ld	a,b
+	cp	#0x09
+	jr	nz,l_1289
+	ld	c,#0x01
+	ld	d,#CS_SPR_ENEMY_SHOT
 l_1289:
-	djnz	l_1273			; 1289
-	ret				; 128b
+	djnz	l_1273
+	ret
 ;; spawn_object: take the next 4-byte record at SPAWN_PTR ([slot][family|color][y][x]),
 ;; set sprite code (family + upright frame 6), color, position; advance SPAWN_PTR.
 spawn_object:
-	ld	h,#0x8b			; 128c
-	ld	de,(SPAWN_PTR)		; 128e
-	ld	a,(de)			; 1292
-	ld	l,a			; 1293
-	inc	de			; 1294
-	ld	a,(de)			; 1295
-	ld	c,a			; 1296
-	and	#0x78			; 1297
-	add	a,#0x06			; 1299
-	ld	(hl),a			; 129b
-	inc	l			; 129c
-	ld	a,c			; 129d
-	and	#0x07			; 129e
-	bit	7,c			; 12a0
-	jr	z,l_12a6		; 12a2
-	or	#0x08			; 12a4
+	ld	h,#0x8b
+	ld	de,(SPAWN_PTR)
+	ld	a,(de)
+	ld	l,a
+	inc	de
+	ld	a,(de)
+	ld	c,a
+	and	#0x78
+	add	a,#0x06
+	ld	(hl),a
+	inc	l
+	ld	a,c
+	and	#0x07
+	bit	7,c
+	jr	z,l_12a6
+	or	#0x08
 l_12a6:
-	ld	(hl),a			; 12a6
-	inc	de			; 12a7
-	dec	l			; 12a8
-	ld	h,#0x88			; 12a9
-	ld	(hl),#OBJST_FORMATION	; 12ab
-	ld	h,#0x93			; 12ad
-	ld	a,(de)			; 12af
-	ld	(hl),a			; 12b0
-	inc	de			; 12b1
-	inc	l			; 12b2
-	ld	a,(de)			; 12b3
-	sla	a			; 12b4
-	ld	(hl),a			; 12b6
-	ld	a,#0x00			; 12b7
-	rla				; 12b9
-	ld	h,#0x9b			; 12ba
-	ld	(hl),a			; 12bc
-	inc	de			; 12bd
-	ld	(SPAWN_PTR),de		; 12be
-	ret				; 12c2
+	ld	(hl),a
+	inc	de
+	dec	l
+	ld	h,#0x88
+	ld	(hl),#OBJST_FORMATION
+	ld	h,#0x93
+	ld	a,(de)
+	ld	(hl),a
+	inc	de
+	inc	l
+	ld	a,(de)
+	sla	a
+	ld	(hl),a
+	ld	a,#0x00
+	rla
+	ld	h,#0x9b
+	ld	(hl),a
+	inc	de
+	ld	(SPAWN_PTR),de
+	ret
 l_12c3:
-	.db	0xdd			; 12c3  undecodable/undocumented
-	ld	l,a			; 12c4
-	ld	a,(SCREEN_FLIPPED)	; 12c5
-	ld	c,a			; 12c8
-	ld	hl,#0x9900		; 12c9
-	ld	de,#formation_coords	; 12cc
-	ld	b,#0x10			; 12cf
+	.db	0xdd			; undecodable/undocumented
+	ld	l,a
+	ld	a,(SCREEN_FLIPPED)
+	ld	c,a
+	ld	hl,#0x9900
+	ld	de,#formation_coords
+	ld	b,#0x10
 l_12d1:
-	ld	(hl),#0x00		; 12d1
-	inc	l			; 12d3
-	ld	a,(de)			; 12d4
-	inc	de			; 12d5
-	ld	(hl),a			; 12d6
-	inc	l			; 12d7
-	djnz	l_12d1			; 12d8
-	ld	hl,#RAM3		; 12da
-	ld	de,#formation_coords	; 12dd
-	ld	b,#0x0a			; 12e0
+	ld	(hl),#0x00
+	inc	l
+	ld	a,(de)
+	inc	de
+	ld	(hl),a
+	inc	l
+	djnz	l_12d1
+	ld	hl,#RAM3
+	ld	de,#formation_coords
+	ld	b,#0x0a
 l_12e2:
-	ld	a,(de)			; 12e2
-	inc	de			; 12e3
-	bit	0,c			; 12e4
-	jr	z,l_12eb		; 12e6
-	add	a,#0x0d			; 12e8
-	cpl				; 12ea
+	ld	a,(de)
+	inc	de
+	bit	0,c
+	jr	z,l_12eb
+	add	a,#0x0d
+	cpl
 l_12eb:
-	ld	(hl),a			; 12eb
-	inc	l			; 12ec
-	inc	l			; 12ed
-	djnz	l_12e2			; 12ee
-	ld	b,#0x06			; 12f0
+	ld	(hl),a
+	inc	l
+	inc	l
+	djnz	l_12e2
+	ld	b,#0x06
 l_12f2:
-	ld	a,(de)			; 12f2
-	.db	0xdd			; 12f3  undecodable/undocumented
-	add	a,l			; 12f4
-	inc	de			; 12f5
-	bit	0,c			; 12f6
-	jr	nz,l_12fd		; 12f8
-	add	a,#0x4f			; 12fa
-	cpl				; 12fc
+	ld	a,(de)
+	.db	0xdd			; undecodable/undocumented
+	add	a,l
+	inc	de
+	bit	0,c
+	jr	nz,l_12fd
+	add	a,#0x4f
+	cpl
 l_12fd:
-	sla	a			; 12fd
-	ld	(hl),a			; 12ff
-	inc	l			; 1300
-	ld	a,#0x00			; 1301
+	sla	a
+	ld	(hl),a
+	inc	l
+	ld	a,#0x00
 	.if	REVB				; galaga
 d_1303:
 	.else					; galagao
 	.endif
-	rla				; 1303
-	ld	(hl),a			; 1304
-	inc	l			; 1305
-	djnz	l_12f2			; 1306
-	ld	a,(SCREEN_FLIPPED)	; 1308
-	ld	(0x920f),a		; 130b
-	ret				; 130e
+	rla
+	ld	(hl),a
+	inc	l
+	djnz	l_12f2
+	ld	a,(SCREEN_FLIPPED)
+	ld	(0x920f),a
+	ret
 formation_coords:
-	.db	0x31,0x41,0x51,0x61,0x71,0x81,0x91,0xa1	; 130f
-	.db	0xb1,0xc1,0x92,0x8a,0x82,0x7c,0x76,0x70	; 1317
+	.db	0x31,0x41,0x51,0x61,0x71,0x81,0x91,0xa1
+	.db	0xb1,0xc1,0x92,0x8a,0x82,0x7c,0x76,0x70
 l_131f:
-	push	hl			; 131f
-	ld	hl,#0x92af		; 1320
-	ld	(hl),#0x03		; 1323
+	push	hl
+	ld	hl,#0x92af
+	ld	(hl),#0x03
 l_1325:
-	ld	a,(hl)			; 1325
-	and	a			; 1326
-	jr	nz,l_1325		; 1327
-	pop	hl			; 1329
-	ret				; 132a
+	ld	a,(hl)
+	and	a
+	jr	nz,l_1325
+	pop	hl
+	ret
 l_132b:
-	ld	a,#0x01			; 132b
-	ld	(TASKEN_MOVE_FIGHTER),a	; 132d
-	ld	a,(0x8270)		; 1330
-	cp	#CHR_SPACE		; 1333
-	jr	nz,l_133a		; 1335
-	ld	c,#MSG_READY		; 1337
-	rst	0x30			; 1339
+	ld	a,#0x01
+	ld	(TASKEN_MOVE_FIGHTER),a
+	ld	a,(0x8270)
+	cp	#CHR_SPACE
+	jr	nz,l_133a
+	ld	c,#MSG_READY
+	rst	0x30
 l_133a:
-	ld	a,(0x9287)		; 133a
-	and	a			; 133d
-	jr	nz,l_133a		; 133e
-	call	l_136c			; 1340
-	ld	hl,#(CS_SPR_FIGHTER<<8)|SPR_FIGHTER_6	; 1343
-	ld	(0x8b62),hl		; 1346
-	ld	hl,#FIGHTER_POSN	; 1349
-	ld	a,(SCREEN_FLIPPED)	; 134c
-	and	#0x01			; 134f
-	ld	a,#0x29			; 1351
-	ld	c,#0x01			; 1353
-	jr	z,l_135a		; 1355
-	add	a,#0x0e			; 1357
-	dec	c			; 1359
+	ld	a,(0x9287)
+	and	a
+	jr	nz,l_133a
+	call	l_136c
+	ld	hl,#(CS_SPR_FIGHTER<<8)|SPR_FIGHTER_6
+	ld	(0x8b62),hl
+	ld	hl,#FIGHTER_POSN
+	ld	a,(SCREEN_FLIPPED)
+	and	#0x01
+	ld	a,#0x29
+	ld	c,#0x01
+	jr	z,l_135a
+	add	a,#0x0e
+	dec	c
 l_135a:
-	ld	(hl),#0x7a		; 135a
-	inc	l			; 135c
-	ld	(hl),a			; 135d
-	ld	h,#0x9b			; 135e
-	ld	(hl),c			; 1360
-	dec	l			; 1361
-	xor	a			; 1362
-	ld	(hl),a			; 1363
-	ld	(FIGHTER_LOST),a	; 1364
-	inc	a			; 1367
-	ld	(0x99b9),a		; 1368
-	ret				; 136b
+	ld	(hl),#0x7a
+	inc	l
+	ld	(hl),a
+	ld	h,#0x9b
+	ld	(hl),c
+	dec	l
+	xor	a
+	ld	(hl),a
+	ld	(FIGHTER_LOST),a
+	inc	a
+	ld	(0x99b9),a
+	ret
 l_136c:
-	ld	a,(LIVES)		; 136c
-	cpl				; 136f
+	ld	a,(LIVES)
+	cpl
 	.if	REVB				; galaga
-	add	a,#0x09			; 1382
+	add	a,#0x09
 	.else					; galagao
-	add	a,#0x06			; 1370
+	add	a,#0x06
 	.endif
-	ld	e,a			; 1372
-	ld	d,#0x49			; 1373
-	ld	hl,#0x801d		; 1375
-	call	l_1386			; 1378
-	dec	l			; 137b
-	call	l_1386			; 137c
-	set	5,l			; 137f
-	inc	l			; 1381
-	call	l_1386			; 1382
-	dec	l			; 1385
+	ld	e,a
+	ld	d,#0x49
+	ld	hl,#0x801d
+	call	l_1386
+	dec	l
+	call	l_1386
+	set	5,l
+	inc	l
+	call	l_1386
+	dec	l
 l_1386:
-	push	hl			; 1386
-	inc	d			; 1387
+	push	hl
+	inc	d
 	.if	REVB				; galaga
-	ld	c,d			; 139a
-	ld	b,#0x08			; 139b
+	ld	c,d
+	ld	b,#0x08
 l_139d_b:
-	ld	a,b			; 139d
+	ld	a,b
 	.else					; galagao
-	ld	b,d			; 1388
-	ld	a,#0x05			; 1389
+	ld	b,d
+	ld	a,#0x05
 l_138b:
 	.endif
-	cp	e			; 138b
+	cp	e
 	.if	REVB				; galaga
-	jr	nz,l_13a3_b		; 139f
-	ld	c,#0x24			; 13a1
+	jr	nz,l_13a3_b
+	ld	c,#0x24
 l_13a3_b:
-	ld	a,(hl)			; 13a3
-	cp	#0x36			; 13a4
-	jr	c,l_13ac_b		; 13a6
-	cp	#0x4a			; 13a8
-	jr	c,l_1391		; 13aa
+	ld	a,(hl)
+	cp	#0x36
+	jr	c,l_13ac_b
+	cp	#0x4a
+	jr	c,l_1391
 l_13ac_b:
-	ld	(hl),c			; 13ac
+	ld	(hl),c
 l_1391:
 	.else					; galagao
-	jr	nz,l_1390		; 138c
-	ld	b,#0x24			; 138e
+	jr	nz,l_1390
+	ld	b,#0x24
 l_1390:
-	ld	(hl),b			; 1390
+	ld	(hl),b
 	.endif
-	dec	l			; 1391
-	dec	l			; 1392
+	dec	l
+	dec	l
 	.if	REVB				; galaga
-	djnz	l_139d_b		; 13af
+	djnz	l_139d_b
 	.else					; galagao
-	dec	a			; 1393
-	jr	nz,l_138b		; 1394
+	dec	a
+	jr	nz,l_138b
 	.endif
-	pop	hl			; 1396
-	ret				; 1397
+	pop	hl
+	ret
 ;; print_message_at: print_message with tilemap address DE (clears carry).
 print_message_at:
-	and	a			; 1398
-	.if	REVB				; galaga
-	ex	af,af'			; 13b4
-	.else					; galagao
-	ex	af,af'			; 1399
-	.endif
+	and	a
+	ex	af,af'
 ;; print_message: draw message C (msg_table, msg.inc) as ASCII until '/'.
 ;; In: C = message 1-30; AF' carry set (rst 0x30): address before the record, clear (print_message_at): DE.
 print_message:
-	push	de			; 139a
-	ex	de,hl			; 139b
-	ld	a,c			; 139c
+	push	de
+	ex	de,hl
+	ld	a,c
 	.if	REVB				; galaga
-	ld	hl,#0x13ef		; 13b8
+	ld	hl,#0x13ef
 	.else					; galagao
-	ld	hl,#0x13d4		; 139d
+	ld	hl,#0x13d4
 	.endif
-	rst	0x08			; 13a0
-	ld	a,(hl)			; 13a1
-	inc	hl			; 13a2
-	ld	h,(hl)			; 13a3
-	ld	l,a			; 13a4
-	.if	REVB				; galaga
-	ex	af,af'			; 13c0
-	.else					; galagao
-	ex	af,af'			; 13a5
-	.endif
-	jr	nc,l_13ae		; 13a6
-	dec	hl			; 13a8
-	dec	hl			; 13a9
-	ld	e,(hl)			; 13aa
-	inc	hl			; 13ab
-	ld	d,(hl)			; 13ac
-	inc	hl			; 13ad
+	rst	0x08
+	ld	a,(hl)
+	inc	hl
+	ld	h,(hl)
+	ld	l,a
+	ex	af,af'
+	jr	nc,l_13ae
+	dec	hl
+	dec	hl
+	ld	e,(hl)
+	inc	hl
+	ld	d,(hl)
+	inc	hl
 l_13ae:
-	ld	c,(hl)			; 13ae
-	inc	hl			; 13af
-	ex	de,hl			; 13b0
+	ld	c,(hl)
+	inc	hl
+	ex	de,hl
 l_13b1:
-	ld	a,(de)			; 13b1
-	cp	#0x2f			; 13b2
-	jr	z,l_13d4		; 13b4
-	sub	#0x30			; 13b6
-	jr	nc,l_13be		; 13b8
-	ld	a,#0x24			; 13ba
-	jr	l_13c4			; 13bc
+	ld	a,(de)
+	cp	#0x2f
+	jr	z,l_13d4
+	sub	#0x30
+	jr	nc,l_13be
+	ld	a,#0x24
+	jr	l_13c4
 l_13be:
-	cp	#0x11			; 13be
-	jr	c,l_13c4		; 13c0
-	sub	#0x07			; 13c2
+	cp	#0x11
+	jr	c,l_13c4
+	sub	#0x07
 l_13c4:
-	ld	(hl),a			; 13c4
-	set	2,h			; 13c5
-	ld	(hl),c			; 13c7
-	res	2,h			; 13c8
-	inc	de			; 13ca
-	ld	a,l			; 13cb
-	sub	#0x20			; 13cc
-	ld	l,a			; 13ce
-	jr	nc,l_13b1		; 13cf
-	dec	h			; 13d1
-	jr	l_13b1			; 13d2
+	ld	(hl),a
+	set	2,h
+	ld	(hl),c
+	res	2,h
+	inc	de
+	ld	a,l
+	sub	#0x20
+	ld	l,a
+	jr	nc,l_13b1
+	dec	h
+	jr	l_13b1
 l_13d4:
-	pop	de			; 13d4
-	ret				; 13d5
+	pop	de
+	ret
 	.if	REVB				; galaga
-	.db	0x2f			; 13f1  ?
+	.db	0x2f			; ?
 	.else					; galagao
 	.endif
 msg_table:
 	.if	REVB				; galaga
-	.dw	0x4414			; 13f2
-	.dw	0x5114			; 13f4
-	.dw	0x5c14			; 13f6
-	.dw	0x6614			; 13f8
-	.dw	0x7214			; 13fa
-	.dw	0x7c14			; 13fc
-	.dw	0x9114			; 13fe
-	.dw	0xa314			; 1400
-	.dw	0xae14			; 1402
-	.dw	0xc214			; 1404
-	.dw	0xe114			; 1406
-	.dw	0xee14			; 1408
-	.dw	d_0914			; 140a
-	.dw	d_1303			; 140c
-	.dw	0x2215			; 140e
-	.dw	d_2f15			; 1410
-	.dw	d_3c08			; 1412
-	.dw	0x4015			; 1414
-	.dw	0x5515			; 1416
-	.dw	0x6015			; 1418
-	.dw	0x6d15			; 141a
-	.dw	0x8415			; 141c
-	.dw	0x9215			; 141e
-	.dw	0xab15			; 1420
-	.dw	0xc215			; 1422
-	.dw	0xc815			; 1424
-	.dw	0xdc15			; 1426
-	.db	0x15			; 1428
-	.db	0xf0,0x15,0x02,0x16	; 1429  ?
+	.dw	0x4414
+	.dw	0x5114
+	.dw	0x5c14
+	.dw	0x6614
+	.dw	0x7214
+	.dw	0x7c14
+	.dw	0x9114
+	.dw	0xa314
+	.dw	0xae14
+	.dw	0xc214
+	.dw	0xe114
+	.dw	0xee14
+	.dw	d_0914
+	.dw	d_1303
+	.dw	0x2215
+	.dw	d_2f15
+	.dw	d_3c08
+	.dw	0x4015
+	.dw	0x5515
+	.dw	0x6015
+	.dw	0x6d15
+	.dw	0x8415
+	.dw	0x9215
+	.dw	0xab15
+	.dw	0xc215
+	.dw	0xc815
+	.dw	0xdc15
+	.db	0x15
+	.db	0xf0,0x15,0x02,0x16	; ?
 	.else					; galagao
-	.dw	d_1414			; 13d6
-	.dw	d_1429			; 13d8
-	.dw	d_1436			; 13da
-	.dw	d_1441			; 13dc
-	.dw	d_144b			; 13de
-	.dw	d_1457			; 13e0
-	.dw	d_1461			; 13e2
-	.dw	d_1476			; 13e4
-	.dw	d_1488			; 13e6
-	.dw	d_1493			; 13e8
-	.dw	d_14a7			; 13ea
-	.dw	d_14c6			; 13ec
-	.dw	d_14d3			; 13ee
-	.dw	d_14ee			; 13f0
-	.dw	d_14f8			; 13f2
-	.dw	d_1507			; 13f4
-	.dw	d_1514			; 13f6
-	.dw	d_1521			; 13f8
-	.dw	d_1525			; 13fa
-	.dw	d_153a			; 13fc
-	.dw	d_1545			; 13fe
-	.dw	d_1552			; 1400
-	.dw	d_1569			; 1402
-	.dw	d_1577			; 1404
-	.dw	d_1590			; 1406
-	.dw	d_15a7			; 1408
-	.dw	d_15ad			; 140a
-	.dw	d_15c1			; 140c
-	.dw	d_15d5			; 140e
-	.dw	d_15e7			; 1410
+	.dw	d_1414
+	.dw	d_1429
+	.dw	d_1436
+	.dw	d_1441
+	.dw	d_144b
+	.dw	d_1457
+	.dw	d_1461
+	.dw	d_1476
+	.dw	d_1488
+	.dw	d_1493
+	.dw	d_14a7
+	.dw	d_14c6
+	.dw	d_14d3
+	.dw	d_14ee
+	.dw	d_14f8
+	.dw	d_1507
+	.dw	d_1514
+	.dw	d_1521
+	.dw	d_1525
+	.dw	d_153a
+	.dw	d_1545
+	.dw	d_1552
+	.dw	d_1569
+	.dw	d_1577
+	.dw	d_1590
+	.dw	d_15a7
+	.dw	d_15ad
+	.dw	d_15c1
+	.dw	d_15d5
+	.dw	d_15e7
 	.endif
 d_1412:
-	.dw	0x82eb			; 1412
+	.dw	0x82eb
 d_1414:
-	.db	0x00			; 1414
+	.db	0x00
 d_1415:
-	.ascii	"PUSH START BUTTON/"		; 1415
+	.ascii	"PUSH START BUTTON/"
 d_1427:
-	.dw	0x8270			; 1427
+	.dw	0x8270
 d_1429:
-	.db	0x00			; 1429
+	.db	0x00
 d_142a:
-	.ascii	"GAME OVER/"			; 142a
+	.ascii	"GAME OVER/"
 d_1434:
-	.dw	0x8270			; 1434
+	.dw	0x8270
 d_1436:
-	.db	0x00			; 1436
+	.db	0x00
 d_1437:
-	.ascii	"READY !/"			; 1437
+	.ascii	"READY !/"
 d_143f:
-	.dw	0x8250			; 143f
+	.dw	0x8250
 d_1441:
-	.db	0x00			; 1441
+	.db	0x00
 d_1442:
-	.ascii	"PLAYER 1/"			; 1442
+	.ascii	"PLAYER 1/"
 d_144b:
-	.db	0x00			; 144b
+	.db	0x00
 d_144c:
-	.ascii	"PLAYER 2/"			; 144c
+	.ascii	"PLAYER 2/"
 d_1455:
-	.dw	0x8270			; 1455
+	.dw	0x8270
 d_1457:
-	.db	0x00			; 1457
+	.db	0x00
 d_1458:
-	.ascii	"STAGE /"			; 1458
+	.ascii	"STAGE /"
 d_145f:
-	.dw	0x8310			; 145f
+	.dw	0x8310
 d_1461:
-	.db	0x00			; 1461
+	.db	0x00
 d_1462:
-	.ascii	"CHALLENGING STAGE/"		; 1462
+	.ascii	"CHALLENGING STAGE/"
 d_1474:
-	.dw	0x8310			; 1474
+	.dw	0x8310
 d_1476:
-	.db	0x00			; 1476
+	.db	0x00
 d_1477:
-	.ascii	"NUMBER OF HITS/"		; 1477
+	.ascii	"NUMBER OF HITS/"
 d_1486:
-	.dw	0x82b3			; 1486
+	.dw	0x82b3
 d_1488:
-	.db	0x00			; 1488
+	.db	0x00
 d_1489:
-	.ascii	"BONUS  /"			; 1489
+	.ascii	"BONUS  /"
 d_1491:
-	.dw	0x82f1			; 1491
+	.dw	0x82f1
 d_1493:
-	.db	0x04			; 1493
+	.db	0x04
 d_1494:
-	.ascii	"FIGHTER CAPTURED/"		; 1494
+	.ascii	"FIGHTER CAPTURED/"
 d_14a5:
-	.dw	0x83ad			; 14a5
+	.dw	0x83ad
 d_14a7:
-	.db	0x00			; 14a7
+	.db	0x00
 d_14a8:
-	.ascii	"                           /"	; 14a8
+	.ascii	"                           /"
 d_14c4:
-	.dw	0x826d			; 14c4
+	.dw	0x826d
 d_14c6:
-	.db	0x04			; 14c6
+	.db	0x04
 d_14c7:
-	.ascii	"PERFECT c/"			; 14c7
+	.ascii	"PERFECT c/"
 d_14d1:
-	.dw	0x8373			; 14d1
+	.dw	0x8373
 d_14d3:
-	.db	0x05			; 14d3
+	.db	0x05
 d_14d4:
-	.ascii	"SPECIAL BONUS 10000 PTS/"	; 14d4
+	.ascii	"SPECIAL BONUS 10000 PTS/"
 d_14ec:
-	.dw	0x8242			; 14ec
+	.dw	0x8242
 d_14ee:
-	.db	0x00			; 14ee
+	.db	0x00
 d_14ef:
-	.ascii	"GALAGA/"			; 14ef
+	.ascii	"GALAGA/"
 d_14f6:
-	.dw	0x82a5			; 14f6
+	.dw	0x82a5
 d_14f8:
-	.db	0x00			; 14f8
+	.db	0x00
 d_14f9:
-	.ascii	"]] SCORE ]]/"			; 14f9
+	.ascii	"]] SCORE ]]/"
 d_1505:
-	.dw	0x8228			; 1505
+	.dw	0x8228
 d_1507:
-	.db	0x00			; 1507
+	.db	0x00
 d_1508:
-	.ascii	"50    100/"			; 1508
+	.ascii	"50    100/"
 d_1512:
-	.dw	0x822a			; 1512
+	.dw	0x822a
 d_1514:
-	.db	0x00			; 1514
+	.db	0x00
 d_1515:
-	.ascii	"80    160/"			; 1515
+	.ascii	"80    160/"
 d_151f:
-	.dw	0x822b			; 151f
+	.dw	0x822b
 d_1521:
-	.db	0x00			; 1521
+	.db	0x00
 d_1522:
-	.ascii	"/"				; 1522
+	.ascii	"/"
 d_1523:
-	.dw	0x82fb			; 1523
+	.dw	0x82fb
 d_1525:
-	.db	0x03			; 1525
+	.db	0x03
 d_1526:
-	.ascii	"e 1981 NAMCO LTDa/"		; 1526
+	.ascii	"e 1981 NAMCO LTDa/"
 d_1538:
-	.dw	0x825e			; 1538
+	.dw	0x825e
 d_153a:
-	.db	0x04			; 153a
+	.db	0x04
 d_153b:
-	.ascii	"fghijkl/"			; 153b
+	.ascii	"fghijkl/"
 d_1543:
-	.dw	0x828f			; 1543
+	.dw	0x828f
 d_1545:
-	.db	0x04			; 1545
+	.db	0x04
 d_1546:
-	.ascii	"]RESULTS]/"			; 1546
+	.ascii	"]RESULTS]/"
 d_1550:
-	.dw	0x8332			; 1550
+	.dw	0x8332
 d_1552:
-	.db	0x05			; 1552
+	.db	0x05
 d_1553:
-	.ascii	"SHOTS FIRED          /"	; 1553
+	.ascii	"SHOTS FIRED          /"
 d_1569:
-	.db	0x05			; 1569
+	.db	0x05
 d_156a:
-	.ascii	"  MISSILES/"			; 156a
+	.ascii	"  MISSILES/"
 d_1575:
-	.dw	0x8335			; 1575
+	.dw	0x8335
 d_1577:
-	.db	0x05			; 1577
+	.db	0x05
 d_1578:
-	.ascii	"NUMBER OF HITS       /"	; 1578
+	.ascii	"NUMBER OF HITS       /"
 d_158e:
-	.dw	0x8338			; 158e
+	.dw	0x8338
 d_1590:
-	.db	0x03			; 1590
+	.db	0x03
 d_1591:
-	.ascii	"HIT]MISS RATIO       /"	; 1591
+	.ascii	"HIT]MISS RATIO       /"
 d_15a7:
-	.db	0x03			; 15a7
+	.db	0x03
 d_15a8:
-	.ascii	"$`/"				; 15a8
+	.ascii	"$`/"
 d_15ab:
-	.dw	0x832f			; 15ab
+	.dw	0x832f
 d_15ad:
-	.db	0x05			; 15ad
+	.db	0x05
 d_15ae:
-	.ascii	"1ST BONUS FOR   /"		; 15ae
+	.ascii	"1ST BONUS FOR   /"
 d_15bf:
-	.dw	0x8332			; 15bf
+	.dw	0x8332
 d_15c1:
-	.db	0x05			; 15c1
+	.db	0x05
 d_15c2:
-	.ascii	"2ND BONUS FOR   /"		; 15c2
+	.ascii	"2ND BONUS FOR   /"
 d_15d3:
-	.dw	0x8335			; 15d3
+	.dw	0x8335
 d_15d5:
-	.db	0x05			; 15d5
+	.db	0x05
 d_15d6:
-	.ascii	"AND FOR EVERY   /"		; 15d6
+	.ascii	"AND FOR EVERY   /"
 d_15e7:
-	.db	0x05			; 15e7
+	.db	0x05
 d_15e8:
-	.ascii	"0000 PTS/"			; 15e8
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 15f1  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 15f9  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 1601  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 1609  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 1611  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 1619  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 1621  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 1629  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 1631  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 1639  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 1641  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 1649  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 1651  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 1659  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 1661  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 1669  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 1671  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 1679  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 1681  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 1689  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 1691  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 1699  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 16a1  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 16a9  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 16b1  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 16b9  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 16c1  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 16c9  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 16d1  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 16d9  ?
+	.ascii	"0000 PTS/"
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.if	REVB				; galaga
-	.db	0xff,0xff,0xff,0xff	; 16fc  ?
+	.db	0xff,0xff,0xff,0xff	; unused (0xFF)
 	.else					; galagao
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 16e1  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 16e9  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 16f1  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 16f9  ?
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.endif
 ;; demo_step: run the attract demo control stream at DEMO_PTR.
 ;; CPU0 task 3.
 demo_step:
-	ld	de,(DEMO_PTR)		; 1700
-	ld	a,(de)			; 1704
-	rlca				; 1705
-	rlca				; 1706
-	rlca				; 1707
-	and	#0x07			; 1708
-	ld	hl,#d_1713		; 170a
-	rst	0x08			; 170d
-	ld	a,(hl)			; 170e
-	inc	hl			; 170f
-	ld	h,(hl)			; 1710
-	ld	l,a			; 1711
-	jp	(hl)			; 1712
+	ld	de,(DEMO_PTR)
+	ld	a,(de)
+	rlca
+	rlca
+	rlca
+	and	#0x07
+	ld	hl,#d_1713
+	rst	0x08
+	ld	a,(hl)
+	inc	hl
+	ld	h,(hl)
+	ld	l,a
+	jp	(hl)
 d_1713:
-	.dw	l_1766			; 1713
-	.dw	l_1766			; 1715
-	.dw	l_171f			; 1717
-	.dw	l_1766			; 1719
-	.dw	l_1734			; 171b
-	.dw	l_172d			; 171d
+	.dw	l_1766
+	.dw	l_1766
+	.dw	l_171f
+	.dw	l_1766
+	.dw	l_1734
+	.dw	l_172d
 l_171f:
-	ld	a,(0x92a0)		; 171f
-	and	#0x0f			; 1722
-	ret	nz			; 1724
-	ld	hl,#0x9207		; 1725
-	dec	(hl)			; 1728
-	ret	nz			; 1729
-	jp	l_1766			; 172a
+	ld	a,(0x92a0)
+	and	#0x0f
+	ret	nz
+	ld	hl,#0x9207
+	dec	(hl)
+	ret	nz
+	jp	l_1766
 l_172d:
-	call	fire_shot		; 172d
-	ld	de,(DEMO_PTR)		; 1730
+	call	fire_shot
+	ld	de,(DEMO_PTR)
 l_1734:
-	ld	a,(de)			; 1734
-	ld	hl,#0x9827		; 1735
-	ld	e,(hl)			; 1738
-	bit	0,a			; 1739
-	jr	nz,l_1741		; 173b
-	and	#0x0a			; 173d
-	jr	l_1755			; 173f
+	ld	a,(de)
+	ld	hl,#0x9827
+	ld	e,(hl)
+	bit	0,a
+	jr	nz,l_1741
+	and	#0x0a
+	jr	l_1755
 l_1741:
-	ld	a,(0x9209)		; 1741
-	ld	l,a			; 1744
-	ld	h,#0x93			; 1745
-	ld	a,(FIGHTER_POSN)	; 1747
-	sub	(hl)			; 174a
-	ld	a,#0x0a			; 174b
-	jr	z,l_1755		; 174d
-	ld	a,#0x08			; 174f
-	jr	c,l_1755		; 1751
-	ld	a,#0x02			; 1753
+	ld	a,(0x9209)
+	ld	l,a
+	ld	h,#0x93
+	ld	a,(FIGHTER_POSN)
+	sub	(hl)
+	ld	a,#0x0a
+	jr	z,l_1755
+	ld	a,#0x08
+	jr	c,l_1755
+	ld	a,#0x02
 l_1755:
-	call	l_1f92			; 1755
-	ld	a,(0x92a0)		; 1758
-	and	#0x03			; 175b
-	ret	nz			; 175d
-	ld	hl,#0x9207		; 175e
-	dec	(hl)			; 1761
-	ret	nz			; 1762
-	call	fire_shot		; 1763
+	call	l_1f92
+	ld	a,(0x92a0)
+	and	#0x03
+	ret	nz
+	ld	hl,#0x9207
+	dec	(hl)
+	ret	nz
+	call	fire_shot
 l_1766:
-	ld	de,(DEMO_PTR)		; 1766
-	ld	a,(de)			; 176a
-	and	#0xc0			; 176b
-	cp	#0x80			; 176d
-	jr	nz,l_1772		; 176f
-	inc	de			; 1771
+	ld	de,(DEMO_PTR)
+	ld	a,(de)
+	and	#0xc0
+	cp	#0x80
+	jr	nz,l_1772
+	inc	de
 l_1772:
-	inc	de			; 1772
-	ld	a,(de)			; 1773
-	ld	(DEMO_PTR),de		; 1774
-	rlca				; 1778
-	rlca				; 1779
-	rlca				; 177a
-	and	#0x07			; 177b
-	ld	hl,#d_1786		; 177d
-	rst	0x08			; 1780
-	ld	a,(hl)			; 1781
-	inc	hl			; 1782
-	ld	h,(hl)			; 1783
-	ld	l,a			; 1784
-	jp	(hl)			; 1785
+	inc	de
+	ld	a,(de)
+	ld	(DEMO_PTR),de
+	rlca
+	rlca
+	rlca
+	and	#0x07
+	ld	hl,#d_1786
+	rst	0x08
+	ld	a,(hl)
+	inc	hl
+	ld	h,(hl)
+	ld	l,a
+	jp	(hl)
 d_1786:
-	.dw	l_1794			; 1786
-	.dw	l_1794			; 1788
-	.dw	l_17a1			; 178a
-	.dw	l_17a8			; 178c
-	.dw	l_17ae			; 178e
-	.dw	l_17ae			; 1790
-	.dw	l_179c			; 1792
+	.dw	l_1794
+	.dw	l_1794
+	.dw	l_17a1
+	.dw	l_17a8
+	.dw	l_17ae
+	.dw	l_17ae
+	.dw	l_179c
 l_1794:
-	ld	a,(de)			; 1794
-	rlca				; 1795
-	and	#0x7e			; 1796
-	ld	(0x9209),a		; 1798
-	ret				; 179b
+	ld	a,(de)
+	rlca
+	and	#0x7e
+	ld	(0x9209),a
+	ret
 l_179c:
-	xor	a			; 179c
-	ld	(TASKEN_DEMO),a		; 179d
-	ret				; 17a0
+	xor	a
+	ld	(TASKEN_DEMO),a
+	ret
 l_17a1:
-	ld	a,(de)			; 17a1
-	and	#0x1f			; 17a2
+	ld	a,(de)
+	and	#0x1f
 l_17a4:
-	ld	(0x9207),a		; 17a4
-	ret				; 17a7
+	ld	(0x9207),a
+	ret
 l_17a8:
-	ld	a,(de)			; 17a8
-	and	#0x1f			; 17a9
-	ld	c,a			; 17ab
-	rst	0x30			; 17ac
-	ret				; 17ad
+	ld	a,(de)
+	and	#0x1f
+	ld	c,a
+	rst	0x30
+	ret
 l_17ae:
-	inc	de			; 17ae
-	ld	a,(de)			; 17af
-	jr	l_17a4			; 17b0
+	inc	de
+	ld	a,(de)
+	jr	l_17a4
 ;; task_02: when (0x9201) == 1, dispatch by (0x9203) through table 0x17c3.
 ;; GAME_MODE == MODE_ATTRACT only: attract sequencer, step ATTRACT_STEP through attract_tab (0x17c3).
 task_02:
-	ld	a,(GAME_MODE)		; 17b2
-	dec	a			; 17b5
-	ret	nz			; 17b6
-	ld	a,(ATTRACT_STEP)	; 17b7
-	ld	hl,#attract_tab		; 17ba
-	rst	0x08			; 17bd
-	ld	e,(hl)			; 17be
-	inc	hl			; 17bf
-	ld	d,(hl)			; 17c0
-	ex	de,hl			; 17c1
-	jp	(hl)			; 17c2
+	ld	a,(GAME_MODE)
+	dec	a
+	ret	nz
+	ld	a,(ATTRACT_STEP)
+	ld	hl,#attract_tab
+	rst	0x08
+	ld	e,(hl)
+	inc	hl
+	ld	d,(hl)
+	ex	de,hl
+	jp	(hl)
 attract_tab:
-	.dw	attract_clear		; 17c3
-	.dw	attract_spawn_init	; 17c5
-	.dw	attract_spawn		; 17c7
-	.dw	attract_spawn7		; 17c9
-	.dw	attract_wait		; 17cb
-	.dw	attract_05		; 17cd
-	.dw	attract_clear		; 17cf
-	.dw	attract_07		; 17d1
-	.dw	attract_demo2		; 17d3
-	.dw	attract_wait		; 17d5
-	.dw	attract_demo1		; 17d7
-	.dw	attract_wait		; 17d9
-	.dw	attract_reset		; 17db
-	.dw	attract_clear		; 17dd
-	.dw	attract_14		; 17df
+	.dw	attract_clear
+	.dw	attract_spawn_init
+	.dw	attract_spawn
+	.dw	attract_spawn7
+	.dw	attract_wait
+	.dw	attract_05
+	.dw	attract_clear
+	.dw	attract_07
+	.dw	attract_demo2
+	.dw	attract_wait
+	.dw	attract_demo1
+	.dw	attract_wait
+	.dw	attract_reset
+	.dw	attract_clear
+	.dw	attract_14
 ;; attract_14: step 14: timer 0x92af; calls 0x3214.
 attract_14:
-	ld	a,(0x92af)		; 17e1
-	and	a			; 17e4
-	jr	z,l_17ec		; 17e5
-	dec	a			; 17e7
-	jp	z,attract_next		; 17e8
-	ret				; 17eb
+	ld	a,(0x92af)
+	and	a
+	jr	z,l_17ec
+	dec	a
+	jp	z,attract_next
+	ret
 l_17ec:
-	call	l_3214			; 17ec
-	ld	a,#0x0a			; 17ef
-	ld	(0x92af),a		; 17f1
-	ret				; 17f4
+	call	l_3214
+	ld	a,#0x0a
+	ld	(0x92af),a
+	ret
 ;; attract_07: step 7: at frame counter & 0x1f == 0x1f: TASK_EN_CPU0+5 = 1, rst 0x30 message 2 ("GAME OVER").
 attract_07:
-	ld	a,(0x92a0)		; 17f5
-	and	#0x1f			; 17f8
-	cp	#0x1f			; 17fa
-	ret	nz			; 17fc
-	ld	a,#0x01			; 17fd
-	ld	(TASKEN_DIFFIC),a	; 17ff
-	ld	c,#MSG_GAME_OVER	; 1802
-	rst	0x30			; 1804
-	jp	attract_next		; 1805
+	ld	a,(0x92a0)
+	and	#0x1f
+	cp	#0x1f
+	ret	nz
+	ld	a,#0x01
+	ld	(TASKEN_DIFFIC),a
+	ld	c,#MSG_GAME_OVER
+	rst	0x30
+	jp	attract_next
 ;; attract_demo1: step 10: DEMO_PTR = 0x181f (demo stream 1), tasks 3, 0x15, 0x25 flags set.
 attract_demo1:
-	call	l_133a			; 1808
-	ld	hl,#d_181f		; 180b
-	ld	(DEMO_PTR),hl		; 180e
-	ld	a,#0x01			; 1811
-	ld	(TASKEN_DEMO),a		; 1813
-	ld	(TASKEN_CHECK_FIRE),a	; 1816
-	ld	(TASKEN_C1_05),a	; 1819
-	jp	attract_next		; 181c
+	call	l_133a
+	ld	hl,#d_181f
+	ld	(DEMO_PTR),hl
+	ld	a,#0x01
+	ld	(TASKEN_DEMO),a
+	ld	(TASKEN_CHECK_FIRE),a
+	ld	(TASKEN_C1_05),a
+	jp	attract_next
 d_181f:
-	.db	0x08			; 181f  demo op 0 arg 0x08
-	.db	0x18			; 1820  demo op 0 arg 0x18
-	.db	0x8a,0x08		; 1821  demo op 4 arg 0x0a 0x08
-	.db	0x88,0x06		; 1823  demo op 4 arg 0x08 0x06
-	.db	0x81,0x28		; 1825  demo op 4 arg 0x01 0x28
-	.db	0x81,0x05		; 1827  demo op 4 arg 0x01 0x05
-	.db	0x54			; 1829  demo op 2 arg 0x14
-	.db	0x1a			; 182a  demo op 0 arg 0x1a
-	.db	0x88,0x12		; 182b  demo op 4 arg 0x08 0x12
-	.db	0x81,0x0f		; 182d  demo op 4 arg 0x01 0x0f
-	.db	0xa2,0x16		; 182f  demo op 5 arg 0x02 0x16
-	.db	0xaa,0x14		; 1831  demo op 5 arg 0x0a 0x14
-	.db	0x88,0x18		; 1833  demo op 4 arg 0x08 0x18
-	.db	0x88,0x10		; 1835  demo op 4 arg 0x08 0x10
-	.db	0x43			; 1837  demo op 2 arg 0x03
-	.db	0x82,0x10		; 1838  demo op 4 arg 0x02 0x10
-	.db	0x88,0x06		; 183a  demo op 4 arg 0x08 0x06
-	.db	0xa2,0x20		; 183c  demo op 5 arg 0x02 0x20
-	.db	0x56			; 183e  demo op 2 arg 0x16
-	.db	0xc0			; 183f  end
+	.db	0x08			; demo op 0 arg 0x08
+	.db	0x18			; demo op 0 arg 0x18
+	.db	0x8a,0x08		; demo op 4 arg 0x0a 0x08
+	.db	0x88,0x06		; demo op 4 arg 0x08 0x06
+	.db	0x81,0x28		; demo op 4 arg 0x01 0x28
+	.db	0x81,0x05		; demo op 4 arg 0x01 0x05
+	.db	0x54			; demo op 2 arg 0x14
+	.db	0x1a			; demo op 0 arg 0x1a
+	.db	0x88,0x12		; demo op 4 arg 0x08 0x12
+	.db	0x81,0x0f		; demo op 4 arg 0x01 0x0f
+	.db	0xa2,0x16		; demo op 5 arg 0x02 0x16
+	.db	0xaa,0x14		; demo op 5 arg 0x0a 0x14
+	.db	0x88,0x18		; demo op 4 arg 0x08 0x18
+	.db	0x88,0x10		; demo op 4 arg 0x08 0x10
+	.db	0x43			; demo op 2 arg 0x03
+	.db	0x82,0x10		; demo op 4 arg 0x02 0x10
+	.db	0x88,0x06		; demo op 4 arg 0x08 0x06
+	.db	0xa2,0x20		; demo op 5 arg 0x02 0x20
+	.db	0x56			; demo op 2 arg 0x16
+	.db	0xc0			; end
 ;; attract_reset: step 12: rst28_clear_motion, init_tasks.
 attract_reset:
-	rst	0x28			; 1840
-	call	init_tasks		; 1841
-	xor	a			; 1844
-	ld	(TASKEN_LAUNCH),a	; 1845
-	ld	(0x920b),a		; 1848
-	inc	a			; 184b
-	ld	(TASKEN_ATTRACT),a	; 184c
-	jp	attract_next		; 184f
+	rst	0x28
+	call	init_tasks
+	xor	a
+	ld	(TASKEN_LAUNCH),a
+	ld	(0x920b),a
+	inc	a
+	ld	(TASKEN_ATTRACT),a
+	jp	attract_next
 ;; attract_demo2: step 8: DEMO_PTR = 0x1887 (demo stream 2) and demo setup.
 attract_demo2:
-	xor	a			; 1852
-	ld	(0x982b),a		; 1853
-	inc	a			; 1856
-	ld	(0x9ab7),a		; 1857
-	ld	(STAGE),a		; 185a
-	ld	(TASKEN_DEMO),a		; 185d
-	ld	(TASKEN_CHECK_FIRE),a	; 1860
-	ld	(STAGE_PHASE),a		; 1863
-	ld	hl,#d_1887		; 1866
-	ld	(DEMO_PTR),hl		; 1869
-	call	l_01c5			; 186c
-	call	l_133a			; 186f
-	ld	a,#0x01			; 1872
-	ld	(0x920b),a		; 1874
-	ld	(0x9842),a		; 1877
-	ld	(0x982c),a		; 187a
-	inc	a			; 187d
-	ld	(0x99c4),a		; 187e
-	ld	(0x99c5),a		; 1881
-	jp	attract_next		; 1884
+	xor	a
+	ld	(0x982b),a
+	inc	a
+	ld	(0x9ab7),a
+	ld	(STAGE),a
+	ld	(TASKEN_DEMO),a
+	ld	(TASKEN_CHECK_FIRE),a
+	ld	(STAGE_PHASE),a
+	ld	hl,#d_1887
+	ld	(DEMO_PTR),hl
+	call	l_01c5
+	call	l_133a
+	ld	a,#0x01
+	ld	(0x920b),a
+	ld	(0x9842),a
+	ld	(0x982c),a
+	inc	a
+	ld	(0x99c4),a
+	ld	(0x99c5),a
+	jp	attract_next
 d_1887:
-	.db	0x02			; 1887  demo op 0 arg 0x02
-	.db	0x8a,0x04		; 1888  demo op 4 arg 0x0a 0x04
-	.db	0x82,0x07		; 188a  demo op 4 arg 0x02 0x07
-	.db	0xaa,0x28		; 188c  demo op 5 arg 0x0a 0x28
-	.db	0x88,0x10		; 188e  demo op 4 arg 0x08 0x10
-	.db	0xaa,0x38		; 1890  demo op 5 arg 0x0a 0x38
-	.db	0x82,0x12		; 1892  demo op 4 arg 0x02 0x12
-	.db	0xaa,0x20		; 1894  demo op 5 arg 0x0a 0x20
-	.db	0x88,0x14		; 1896  demo op 4 arg 0x08 0x14
-	.db	0xaa,0x20		; 1898  demo op 5 arg 0x0a 0x20
-	.db	0x82,0x06		; 189a  demo op 4 arg 0x02 0x06
-	.db	0xa8,0x0e		; 189c  demo op 5 arg 0x08 0x0e
-	.db	0xa2,0x17		; 189e  demo op 5 arg 0x02 0x17
-	.db	0x88,0x12		; 18a0  demo op 4 arg 0x08 0x12
-	.db	0xa2,0x14		; 18a2  demo op 5 arg 0x02 0x14
-	.db	0x18			; 18a4  demo op 0 arg 0x18
-	.db	0x88,0x1b		; 18a5  demo op 4 arg 0x08 0x1b
-	.db	0x81,0x2a		; 18a7  demo op 4 arg 0x01 0x2a
-	.db	0x5f			; 18a9  demo op 2 arg 0x1f
-	.db	0x4c			; 18aa  demo op 2 arg 0x0c
-	.db	0xc0			; 18ab  end
+	.db	0x02			; demo op 0 arg 0x02
+	.db	0x8a,0x04		; demo op 4 arg 0x0a 0x04
+	.db	0x82,0x07		; demo op 4 arg 0x02 0x07
+	.db	0xaa,0x28		; demo op 5 arg 0x0a 0x28
+	.db	0x88,0x10		; demo op 4 arg 0x08 0x10
+	.db	0xaa,0x38		; demo op 5 arg 0x0a 0x38
+	.db	0x82,0x12		; demo op 4 arg 0x02 0x12
+	.db	0xaa,0x20		; demo op 5 arg 0x0a 0x20
+	.db	0x88,0x14		; demo op 4 arg 0x08 0x14
+	.db	0xaa,0x20		; demo op 5 arg 0x0a 0x20
+	.db	0x82,0x06		; demo op 4 arg 0x02 0x06
+	.db	0xa8,0x0e		; demo op 5 arg 0x08 0x0e
+	.db	0xa2,0x17		; demo op 5 arg 0x02 0x17
+	.db	0x88,0x12		; demo op 4 arg 0x08 0x12
+	.db	0xa2,0x14		; demo op 5 arg 0x02 0x14
+	.db	0x18			; demo op 0 arg 0x18
+	.db	0x88,0x1b		; demo op 4 arg 0x08 0x1b
+	.db	0x81,0x2a		; demo op 4 arg 0x01 0x2a
+	.db	0x5f			; demo op 2 arg 0x1f
+	.db	0x4c			; demo op 2 arg 0x0c
+	.db	0xc0			; end
 ;; attract_05: step 5: timer 0x92ae.
 attract_05:
-	ld	a,(0x92ae)		; 18ac
-	and	a			; 18af
-	jr	z,l_18bb		; 18b0
-	dec	a			; 18b2
-	jp	z,attract_next		; 18b3
-	cp	#0x05			; 18b6
-	jr	z,l_18c6		; 18b8
-	ret				; 18ba
+	ld	a,(0x92ae)
+	and	a
+	jr	z,l_18bb
+	dec	a
+	jp	z,attract_next
+	cp	#0x05
+	jr	z,l_18c6
+	ret
 l_18bb:
-	ld	a,#0x34			; 18bb
-	ld	(0x9234),a		; 18bd
-	ld	a,#0x09			; 18c0
-	ld	(0x92ae),a		; 18c2
-	ret				; 18c5
+	ld	a,#0x34
+	ld	(0x9234),a
+	ld	a,#0x09
+	ld	(0x92ae),a
+	ret
 l_18c6:
-	xor	a			; 18c6
-	ld	(FIGHTER_POSN),a	; 18c7
-	ld	c,#MSG_COPYRIGHT	; 18ca
-	rst	0x30			; 18cc
-	ld	c,#MSG_NAMCO_LOGO	; 18cd
-	rst	0x30			; 18cf
-	ret				; 18d0
+	xor	a
+	ld	(FIGHTER_POSN),a
+	ld	c,#MSG_COPYRIGHT
+	rst	0x30
+	ld	c,#MSG_NAMCO_LOGO
+	rst	0x30
+	ret
 ;; attract_wait: steps 4, 9, 11: next step when (0x9003) == 0.
 attract_wait:
-	ld	a,(TASKEN_DEMO)		; 18d1
-	and	a			; 18d4
-	jp	z,attract_next		; 18d5
-	ret				; 18d8
+	ld	a,(TASKEN_DEMO)
+	and	a
+	jp	z,attract_next
+	ret
 ;; attract_spawn7: step 3: spawn_object x7.
 attract_spawn7:
-	ld	b,#0x07			; 18d9
+	ld	b,#0x07
 l_18db:
-	call	spawn_object		; 18db
-	djnz	l_18db			; 18de
-	xor	a			; 18e0
-	ld	(LIVES),a		; 18e1
-	ld	(TASKEN_DIFFIC),a	; 18e4
-	call	l_133a			; 18e7
-	ld	hl,#0xff0d		; 18ea
-	ld	(0x92c5),hl		; 18ed
-	ld	(0x92c4),hl		; 18f0
-	ld	(0x92c1),hl		; 18f3
-	ld	(0x92c0),hl		; 18f6
-	ld	hl,#d_1928		; 18f9
-	ld	(DEMO_PTR),hl		; 18fc
-	xor	a			; 18ff
-	ld	b,#0x10			; 1900
-	ld	hl,#0x92ca		; 1902
-	rst	0x18			; 1905
-	ld	(0x9827),a		; 1906
-	ld	(0x920b),a		; 1909
-	inc	a			; 190c
-	ld	(0x982b),a		; 190d
-	ld	(TASKEN_LAUNCH),a	; 1910
-	ld	(TASKEN_EXPLODE),a	; 1913
-	ld	(TASKEN_DEMO),a		; 1916
-	ld	a,(0x6803)		; 1919
-	rrca				; 191c
-	and	#0x01			; 191d
-	ld	(0x9ab7),a		; 191f
-	call	init_shot_slots		; 1922
-	jp	attract_next		; 1925
+	call	spawn_object
+	djnz	l_18db
+	xor	a
+	ld	(LIVES),a
+	ld	(TASKEN_DIFFIC),a
+	call	l_133a
+	ld	hl,#0xff0d
+	ld	(0x92c5),hl
+	ld	(0x92c4),hl
+	ld	(0x92c1),hl
+	ld	(0x92c0),hl
+	ld	hl,#d_1928
+	ld	(DEMO_PTR),hl
+	xor	a
+	ld	b,#0x10
+	ld	hl,#0x92ca
+	rst	0x18
+	ld	(0x9827),a
+	ld	(0x920b),a
+	inc	a
+	ld	(0x982b),a
+	ld	(TASKEN_LAUNCH),a
+	ld	(TASKEN_EXPLODE),a
+	ld	(TASKEN_DEMO),a
+	ld	a,(0x6803)
+	rrca
+	and	#0x01
+	ld	(0x9ab7),a
+	call	init_shot_slots
+	jp	attract_next
 d_1928:
-	.db	0x08			; 1928  demo op 0 arg 0x08
-	.db	0x1b			; 1929  demo op 0 arg 0x1b
-	.db	0x81,0x3d		; 192a  demo op 4 arg 0x01 0x3d
-	.db	0x81,0x0a		; 192c  demo op 4 arg 0x01 0x0a
-	.db	0x42			; 192e  demo op 2 arg 0x02
-	.db	0x19			; 192f  demo op 0 arg 0x19
-	.db	0x81,0x28		; 1930  demo op 4 arg 0x01 0x28
-	.db	0x81,0x08		; 1932  demo op 4 arg 0x01 0x08
-	.db	0x18			; 1934  demo op 0 arg 0x18
-	.db	0x81,0x2e		; 1935  demo op 4 arg 0x01 0x2e
-	.db	0x81,0x03		; 1937  demo op 4 arg 0x01 0x03
-	.db	0x1a			; 1939  demo op 0 arg 0x1a
-	.db	0x81,0x11		; 193a  demo op 4 arg 0x01 0x11
-	.db	0x81,0x05		; 193c  demo op 4 arg 0x01 0x05
-	.db	0x42			; 193e  demo op 2 arg 0x02
-	.db	0xc0			; 193f  end
+	.db	0x08			; demo op 0 arg 0x08
+	.db	0x1b			; demo op 0 arg 0x1b
+	.db	0x81,0x3d		; demo op 4 arg 0x01 0x3d
+	.db	0x81,0x0a		; demo op 4 arg 0x01 0x0a
+	.db	0x42			; demo op 2 arg 0x02
+	.db	0x19			; demo op 0 arg 0x19
+	.db	0x81,0x28		; demo op 4 arg 0x01 0x28
+	.db	0x81,0x08		; demo op 4 arg 0x01 0x08
+	.db	0x18			; demo op 0 arg 0x18
+	.db	0x81,0x2e		; demo op 4 arg 0x01 0x2e
+	.db	0x81,0x03		; demo op 4 arg 0x01 0x03
+	.db	0x1a			; demo op 0 arg 0x1a
+	.db	0x81,0x11		; demo op 4 arg 0x01 0x11
+	.db	0x81,0x05		; demo op 4 arg 0x01 0x05
+	.db	0x42			; demo op 2 arg 0x02
+	.db	0xc0			; end
 ;; attract_clear: attract steps 0, 6, 13: clear_screen, clear_sprite_bufs, next step.
 attract_clear:
-	call	clear_screen		; 1940
-	call	clear_sprite_bufs	; 1943
-	jr	attract_next		; 1946
+	call	clear_screen
+	call	clear_sprite_bufs
+	jr	attract_next
 ;; attract_spawn_init: step 1: SPAWN_PTR = 0x195c (10 enemy records), counters cleared.
 attract_spawn_init:
-	ld	hl,#d_195c		; 1948
-	ld	(SPAWN_PTR),hl		; 194b
-	xor	a			; 194e
-	ld	(0x9205),a		; 194f
-	ld	(0x92a8),a		; 1952
-	ld	a,#0x02			; 1955
-	ld	(0x92ae),a		; 1957
-	jr	attract_next		; 195a
+	ld	hl,#d_195c
+	ld	(SPAWN_PTR),hl
+	xor	a
+	ld	(0x9205),a
+	ld	(0x92a8),a
+	ld	a,#0x02
+	ld	(0x92ae),a
+	jr	attract_next
 d_195c:
-	.db	0x08,SPR_BEE_0|0x03,0x44,0x3a	; 195c
-	.db	0x0a,SPR_BUTTERFLY_0|0x02,0x44,0x42	; 1960
-	.db	0x0c,SPR_BOSS_0,0x7c,0x50	; 1964
-	.db	0x34,SPR_BOSS_0,0x34,0x5c	; 1968
-	.db	0x30,SPR_BOSS_0,0x64,0x5c	; 196c
-	.db	0x32,SPR_BOSS_0,0x94,0x5c	; 1970
-	.db	0x4a,SPR_BUTTERFLY_0|0x02,0xa4,0x64	; 1974
-	.db	0x36,SPR_BOSS_0,0xc4,0x5c	; 1978
-	.db	0x58,SPR_BUTTERFLY_0|0x02,0xb4,0x64	; 197c
-	.db	0x52,SPR_BUTTERFLY_0|0x02,0xd4,0x64	; 1980
+	.db	0x08,SPR_BEE_0|0x03,0x44,0x3a
+	.db	0x0a,SPR_BUTTERFLY_0|0x02,0x44,0x42
+	.db	0x0c,SPR_BOSS_0,0x7c,0x50
+	.db	0x34,SPR_BOSS_0,0x34,0x5c
+	.db	0x30,SPR_BOSS_0,0x64,0x5c
+	.db	0x32,SPR_BOSS_0,0x94,0x5c
+	.db	0x4a,SPR_BUTTERFLY_0|0x02,0xa4,0x64
+	.db	0x36,SPR_BOSS_0,0xc4,0x5c
+	.db	0x58,SPR_BUTTERFLY_0|0x02,0xb4,0x64
+	.db	0x52,SPR_BUTTERFLY_0|0x02,0xd4,0x64
 ;; attract_spawn: step 2: every 2nd tick count 0x9205 to 5; spawn_object from count 3.
 attract_spawn:
-	ld	a,(0x92ae)		; 1984
-	and	a			; 1987
-	ret	nz			; 1988
-	ld	a,#0x02			; 1989
-	ld	(0x92ae),a		; 198b
-	ld	a,(0x9205)		; 198e
-	cp	#0x05			; 1991
-	jr	z,attract_next		; 1993
-	inc	a			; 1995
-	ld	(0x9205),a		; 1996
-	add	a,#0x0d			; 1999
-	ld	c,a			; 199b
-	rst	0x30			; 199c
-	ld	a,(0x9205)		; 199d
-	cp	#0x03			; 19a0
-	ret	c			; 19a2
-	call	spawn_object		; 19a3
-	ret				; 19a6
+	ld	a,(0x92ae)
+	and	a
+	ret	nz
+	ld	a,#0x02
+	ld	(0x92ae),a
+	ld	a,(0x9205)
+	cp	#0x05
+	jr	z,attract_next
+	inc	a
+	ld	(0x9205),a
+	add	a,#0x0d
+	ld	c,a
+	rst	0x30
+	ld	a,(0x9205)
+	cp	#0x03
+	ret	c
+	call	spawn_object
+	ret
 ;; attract_next: ATTRACT_STEP += 1, wrap at 15.
 attract_next:
-	ld	hl,#ATTRACT_STEP	; 19a7
-	inc	(hl)			; 19aa
-	ld	a,(hl)			; 19ab
-	cp	#0x0f			; 19ac
-	ret	nz			; 19ae
-	ld	(hl),#0x00		; 19af
-	ret				; 19b1
+	ld	hl,#ATTRACT_STEP
+	inc	(hl)
+	ld	a,(hl)
+	cp	#0x0f
+	ret	nz
+	ld	(hl),#0x00
+	ret
 ;; fighter_captured: CPU0 task 17; when (0x928e) != 0 print MSG_FIGHTER_CAPTURED; capture sequence timer 0x92ad.
 fighter_captured:
-	ld	a,(0x928e)		; 19b2
-	and	a			; 19b5
-	jr	nz,l_19d2		; 19b6
-	ld	hl,#0x92ad		; 19b8
-	or	(hl)			; 19bb
+	ld	a,(0x928e)
+	and	a
+	jr	nz,l_19d2
+	ld	hl,#0x92ad
+	or	(hl)
 	.if	REVB				; galaga
-	jr	z,l_19e6_b		; 19bc
+	jr	z,l_19e6_b
 	.else					; galagao
-	jr	z,l_1a01		; 19bc
+	jr	z,l_1a01
 	.endif
-	cp	#0x04			; 19be
-	jr	nz,l_19c7		; 19c0
-	dec	a			; 19c2
-	ld	(hl),a			; 19c3
-	ld	(0x9aa9),a		; 19c4
+	cp	#0x04
+	jr	nz,l_19c7
+	dec	a
+	ld	(hl),a
+	ld	(0x9aa9),a
 l_19c7:
-	ld	a,(0x9829)		; 19c7
-	add	a,#0x0d			; 19ca
-	ld	l,a			; 19cc
-	ld	h,#0x91			; 19cd
-	ld	(hl),#0x04		; 19cf
-	ret				; 19d1
+	ld	a,(0x9829)
+	add	a,#0x0d
+	ld	l,a
+	ld	h,#0x91
+	ld	(hl),#0x04
+	ret
 l_19d2:
-	ld	c,#MSG_FIGHTER_CAPTURED	; 19d2
-	rst	0x30			; 19d4
-	ld	a,#0x06			; 19d5
-	ld	(0x92ad),a		; 19d7
+	ld	c,#MSG_FIGHTER_CAPTURED
+	rst	0x30
+	ld	a,#0x06
+	ld	(0x92ad),a
 	.if	REVB				; galaga
-	inc	a			; 19da
-	ld	(0x8b63),a		; 19db
-	xor	a			; 19de
-	ld	(BEAM_STATE),a		; 19df
-	ld	(0x928e),a		; 19e2
-	ret				; 19e5
+	inc	a
+	ld	(0x8b63),a
+	xor	a
+	ld	(BEAM_STATE),a
+	ld	(0x928e),a
+	ret
 l_19e6_b:
-	ld	a,(0x82d1)		; 19e6
-	cp	#0x24			; 19e9
-	jr	z,l_1a10		; 19eb
+	ld	a,(0x82d1)
+	cp	#0x24
+	jr	z,l_1a10
 	.else					; galagao
 	.endif
-	ld	hl,#FIGHTER_POSN	; 19da
-	ld	a,(BEAM_BOSS_SLOT)	; 19dd
-	and	#0x07			; 19e0
-	ld	e,a			; 19e2
-	ld	d,h			; 19e3
-	ld	a,(hl)			; 19e4
-	ld	(de),a			; 19e5
-	ld	(hl),#0x00		; 19e6
-	inc	l			; 19e8
-	inc	e			; 19e9
-	ld	a,(hl)			; 19ea
-	ld	(de),a			; 19eb
-	ld	h,#0x9b			; 19ec
-	ld	d,h			; 19ee
+	ld	hl,#FIGHTER_POSN
+	ld	a,(BEAM_BOSS_SLOT)
+	and	#0x07
+	ld	e,a
+	ld	d,h
+	ld	a,(hl)
+	ld	(de),a
+	ld	(hl),#0x00
+	inc	l
+	inc	e
+	ld	a,(hl)
+	ld	(de),a
+	ld	h,#0x9b
+	ld	d,h
 	.if	REVB				; galaga
-	ldd				; 1a02
-	ldi				; 1a04
+	ldd
+	ldi
 	.else					; galagao
-	ld	a,(hl)			; 19ef
-	ld	(de),a			; 19f0
+	ld	a,(hl)
+	ld	(de),a
 	.endif
-	ld	h,#0x8b			; 19f1
-	ld	l,e			; 19f3
-	ld	(hl),#0x07		; 19f4
-	dec	l			; 19f6
-	ld	(hl),#0x07		; 19f7
+	ld	h,#0x8b
+	ld	l,e
+	ld	(hl),#0x07
+	dec	l
+	ld	(hl),#0x07
 	.if	REVB				; galaga
 	.else					; galagao
-	xor	a			; 19f9
-	ld	(BEAM_STATE),a		; 19fa
-	ld	(0x928e),a		; 19fd
-	ret				; 1a00
+	xor	a
+	ld	(BEAM_STATE),a
+	ld	(0x928e),a
+	ret
 l_1a01:
-	ld	a,(0x82d1)		; 1a01
-	cp	#0x24			; 1a04
-	jr	z,l_1a10		; 1a06
+	ld	a,(0x82d1)
+	cp	#0x24
+	jr	z,l_1a10
 	.endif
-	ld	c,#0x0b			; 1a08
-	ld	hl,#0x83b1		; 1a0a
-	call	print_message_at	; 1a0d
+	ld	c,#0x0b
+	ld	hl,#0x83b1
+	call	print_message_at
 l_1a10:
-	ld	a,(BEAM_BOSS_SLOT)	; 1a10
-	ld	l,a			; 1a13
-	and	#0x07			; 1a14
-	ld	e,a			; 1a16
-	ld	h,#0x88			; 1a17
-	ld	a,(SCREEN_FLIPPED)	; 1a19
-	ld	c,a			; 1a1c
-	ld	a,(hl)			; 1a1d
-	cp	#0x09			; 1a1e
-	jr	nz,l_1a3f		; 1a20
-	ld	h,#0x93			; 1a22
-	ld	d,h			; 1a24
-	ld	a,(hl)			; 1a25
-	ld	(de),a			; 1a26
-	inc	l			; 1a27
-	inc	e			; 1a28
-	ld	a,#0x10			; 1a29
-	bit	0,c			; 1a2b
-	jr	z,l_1a31		; 1a2d
-	neg				; 1a2f
+	ld	a,(BEAM_BOSS_SLOT)
+	ld	l,a
+	and	#0x07
+	ld	e,a
+	ld	h,#0x88
+	ld	a,(SCREEN_FLIPPED)
+	ld	c,a
+	ld	a,(hl)
+	cp	#0x09
+	jr	nz,l_1a3f
+	ld	h,#0x93
+	ld	d,h
+	ld	a,(hl)
+	ld	(de),a
+	inc	l
+	inc	e
+	ld	a,#0x10
+	bit	0,c
+	jr	z,l_1a31
+	neg
 l_1a31:
-	ld	b,a			; 1a31
-	add	a,(hl)			; 1a32
-	ld	(de),a			; 1a33
-	rra				; 1a34
-	xor	b			; 1a35
-	rlca				; 1a36
-	and	#0x01			; 1a37
-	ld	h,#0x9b			; 1a39
-	ld	d,h			; 1a3b
-	xor	(hl)			; 1a3c
-	ld	(de),a			; 1a3d
-	ret				; 1a3e
+	ld	b,a
+	add	a,(hl)
+	ld	(de),a
+	rra
+	xor	b
+	rlca
+	and	#0x01
+	ld	h,#0x9b
+	ld	d,h
+	xor	(hl)
+	ld	(de),a
+	ret
 l_1a3f:
-	ld	hl,#BEAM_STATE		; 1a3f
-	ld	a,(hl)			; 1a42
-	and	a			; 1a43
-	jr	nz,l_1a4b		; 1a44
-	ld	d,#0x8b			; 1a46
-	ld	a,#0x06			; 1a48
-	ld	(de),a			; 1a4a
+	ld	hl,#BEAM_STATE
+	ld	a,(hl)
+	and	a
+	jr	nz,l_1a4b
+	ld	d,#0x8b
+	ld	a,#0x06
+	ld	(de),a
 l_1a4b:
-	inc	(hl)			; 1a4b
-	cp	#0x24			; 1a4c
-	jr	z,l_1a6a		; 1a4e
-	ld	b,#0x01			; 1a50
-	bit	0,c			; 1a52
-	jr	nz,l_1a58		; 1a54
-	dec	b			; 1a56
-	dec	b			; 1a57
+	inc	(hl)
+	cp	#0x24
+	jr	z,l_1a6a
+	ld	b,#0x01
+	bit	0,c
+	jr	nz,l_1a58
+	dec	b
+	dec	b
 l_1a58:
-	ld	l,e			; 1a58
-	inc	l			; 1a59
-	ld	h,#0x93			; 1a5a
-	ld	a,b			; 1a5c
-	add	a,(hl)			; 1a5d
-	ld	(hl),a			; 1a5e
-	rra				; 1a5f
-	xor	b			; 1a60
-	rlca				; 1a61
-	ret	nc			; 1a62
-	ld	h,#0x9b			; 1a63
-	ld	a,(hl)			; 1a65
-	xor	#0x01			; 1a66
-	ld	(hl),a			; 1a68
-	ret				; 1a69
+	ld	l,e
+	inc	l
+	ld	h,#0x93
+	ld	a,b
+	add	a,(hl)
+	ld	(hl),a
+	rra
+	xor	b
+	rlca
+	ret	nc
+	ld	h,#0x9b
+	ld	a,(hl)
+	xor	#0x01
+	ld	(hl),a
+	ret
 l_1a6a:
-	xor	a			; 1a6a
-	ld	(TASKEN_CAPTURED),a	; 1a6b
-	ld	(0x9aa9),a		; 1a6e
-	ld	d,#0x88			; 1a71
-	inc	a			; 1a73
-	ld	(de),a			; 1a74
-	ld	(BEAM_BOSS_SLOT),a	; 1a75
-	ld	(0x99b9),a		; 1a78
-	inc	a			; 1a7b
-	ld	(FIGHTER_LOST),a	; 1a7c
-	ret				; 1a7f
+	xor	a
+	ld	(TASKEN_CAPTURED),a
+	ld	(0x9aa9),a
+	ld	d,#0x88
+	inc	a
+	ld	(de),a
+	ld	(BEAM_BOSS_SLOT),a
+	ld	(0x99b9),a
+	inc	a
+	ld	(FIGHTER_LOST),a
+	ret
 ;; task_04 (CPU0 task 4).
 ;; pick_attacker: CPU0 task 4; while (0x92a7) < (0x99ca) and (0x9841) == 0: find an object in
 ;; state 1 (formation) in slots 0x08-0x2e / 0x40-0x5e; record slot and code at 0x982d, 0x9841 = 0xc0.
 pick_attacker:
-	ld	a,(0x99ca)		; 1a80
-	ld	c,a			; 1a83
-	ld	a,(ENEMIES_LEFT)	; 1a84
-	cp	c			; 1a87
-	ret	nc			; 1a88
-	ld	a,(0x9841)		; 1a89
-	and	a			; 1a8c
-	jr	nz,l_1ad5		; 1a8d
-	ld	hl,#0x8807		; 1a8f
-	ld	bc,#0x14ff		; 1a92
-	ld	a,#0x01			; 1a95
+	ld	a,(0x99ca)
+	ld	c,a
+	ld	a,(ENEMIES_LEFT)
+	cp	c
+	ret	nc
+	ld	a,(0x9841)
+	and	a
+	jr	nz,l_1ad5
+	ld	hl,#0x8807
+	ld	bc,#0x14ff
+	ld	a,#0x01
 l_1a97:
-	inc	l			; 1a97
-	cpi				; 1a98
-	jr	z,l_1aab		; 1a9a
-	djnz	l_1a97			; 1a9c
-	ld	hl,#0x883f		; 1a9e
-	ld	b,#0x10			; 1aa1
+	inc	l
+	cpi
+	jr	z,l_1aab
+	djnz	l_1a97
+	ld	hl,#0x883f
+	ld	b,#0x10
 l_1aa3:
-	inc	l			; 1aa3
-	cpi				; 1aa4
-	jr	z,l_1aab		; 1aa6
-	djnz	l_1aa3			; 1aa8
-	ret				; 1aaa
+	inc	l
+	cpi
+	jr	z,l_1aab
+	djnz	l_1aa3
+	ret
 l_1aab:
-	ld	a,#0xc0			; 1aab
-	ld	(0x9841),a		; 1aad
-	dec	l			; 1ab0
-	ld	e,l			; 1ab1
-	ld	d,#0x8b			; 1ab2
-	inc	e			; 1ab4
-	ld	a,(de)			; 1ab5
-	dec	e			; 1ab6
-	ld	c,a			; 1ab7
-	ld	a,(STAGE)		; 1ab8
-	srl	a			; 1abb
-	srl	a			; 1abd
-	ld	l,a			; 1abf
-	ld	h,#0x00			; 1ac0
-	ld	a,#0x03			; 1ac2
-	call	l_1061			; 1ac4
-	add	a,#0x04			; 1ac7
-	ld	hl,#0x982d		; 1ac9
-	ld	(hl),e			; 1acc
-	inc	l			; 1acd
-	ld	(hl),c			; 1ace
-	inc	l			; 1acf
-	ld	(hl),a			; 1ad0
-	ld	(0x9ab2),a		; 1ad1
-	ret				; 1ad4
+	ld	a,#0xc0
+	ld	(0x9841),a
+	dec	l
+	ld	e,l
+	ld	d,#0x8b
+	inc	e
+	ld	a,(de)
+	dec	e
+	ld	c,a
+	ld	a,(STAGE)
+	srl	a
+	srl	a
+	ld	l,a
+	ld	h,#0x00
+	ld	a,#0x03
+	call	l_1061
+	add	a,#0x04
+	ld	hl,#0x982d
+	ld	(hl),e
+	inc	l
+	ld	(hl),c
+	inc	l
+	ld	(hl),a
+	ld	(0x9ab2),a
+	ret
 l_1ad5:
-	inc	a			; 1ad5
-	jr	z,l_1af4		; 1ad6
-	ld	(0x9841),a		; 1ad8
-	.if	REVB				; galaga
-	ex	af,af'			; 1ae1
-	.else					; galagao
-	ex	af,af'			; 1adb
-	.endif
-	ld	hl,#0x982d		; 1adc
-	ld	e,(hl)			; 1adf
-	ld	d,#0x88			; 1ae0
-	ld	a,(de)			; 1ae2
-	dec	a			; 1ae3
-	jp	nz,l_1b54		; 1ae4
-	ld	d,#0x8b			; 1ae7
-	inc	l			; 1ae9
-	.if	REVB				; galaga
-	ex	af,af'			; 1af0
-	.else					; galagao
-	ex	af,af'			; 1aea
-	.endif
-	bit	4,a			; 1aeb
-	jr	z,l_1af0		; 1aed
-	inc	l			; 1aef
+	inc	a
+	jr	z,l_1af4
+	ld	(0x9841),a
+	ex	af,af'
+	ld	hl,#0x982d
+	ld	e,(hl)
+	ld	d,#0x88
+	ld	a,(de)
+	dec	a
+	jp	nz,l_1b54
+	ld	d,#0x8b
+	inc	l
+	ex	af,af'
+	bit	4,a
+	jr	z,l_1af0
+	inc	l
 l_1af0:
-	ld	a,(hl)			; 1af0
-	inc	e			; 1af1
-	ld	(de),a			; 1af2
-	ret				; 1af3
+	ld	a,(hl)
+	inc	e
+	ld	(de),a
+	ret
 l_1af4:
-	ld	a,(TASKEN_CHECK_FIRE)	; 1af4
-	and	a			; 1af7
-	jr	nz,l_1b00		; 1af8
-	ld	a,#0xe0			; 1afa
-	ld	(0x9841),a		; 1afc
-	ret				; 1aff
+	ld	a,(TASKEN_CHECK_FIRE)
+	and	a
+	jr	nz,l_1b00
+	ld	a,#0xe0
+	ld	(0x9841),a
+	ret
 l_1b00:
-	ld	a,(0x982d)		; 1b00
-	ld	l,a			; 1b03
-	ld	h,#0x88			; 1b04
-	ld	a,(hl)			; 1b06
-	dec	a			; 1b07
-	jr	nz,l_1b54		; 1b08
-	ld	h,#0x92			; 1b0a
-	ld	a,(hl)			; 1b0c
-	bit	7,a			; 1b0d
-	jr	nz,l_1b54		; 1b0f
-	ld	a,(0x982f)		; 1b11
-	sub	#0x04			; 1b14
-	ld	hl,#d_1b59		; 1b16
-	rst	0x08			; 1b19
-	ld	de,#0x99b0		; 1b1a
-	ld	a,#0x03			; 1b1d
-	ld	(de),a			; 1b1f
-	inc	e			; 1b20
-	ldi				; 1b21
-	ldi				; 1b23
-	ld	a,(0x982f)		; 1b25
-	sub	#0x04			; 1b28
-	and	#0x0f			; 1b2a
-	ld	c,a			; 1b2c
-	ld	hl,#d_1b5f		; 1b2d
-	rst	0x08			; 1b30
-	ld	e,(hl)			; 1b31
-	inc	hl			; 1b32
-	ld	d,(hl)			; 1b33
-	ld	h,#0x8b			; 1b34
-	ld	a,(0x982d)		; 1b36
-	ld	l,a			; 1b39
-	ld	a,c			; 1b3a
-	rlca				; 1b3b
-	rlca				; 1b3c
-	rlca				; 1b3d
-	add	a,#SPR_ENEMY_A_6	; 1b3e
-	ld	c,(hl)			; 1b40
-	ld	(hl),a			; 1b41
-	ld	a,c			; 1b42
-	and	#0xf8			; 1b43
-	ld	c,a			; 1b45
-	ld	a,(0x982e)		; 1b46
-	and	#0x07			; 1b49
-	or	c			; 1b4b
-	ld	(0x982e),a		; 1b4c
-	ld	h,#0x88			; 1b4f
-	call	start_motion		; 1b51
+	ld	a,(0x982d)
+	ld	l,a
+	ld	h,#0x88
+	ld	a,(hl)
+	dec	a
+	jr	nz,l_1b54
+	ld	h,#0x92
+	ld	a,(hl)
+	bit	7,a
+	jr	nz,l_1b54
+	ld	a,(0x982f)
+	sub	#0x04
+	ld	hl,#d_1b59
+	rst	0x08
+	ld	de,#0x99b0
+	ld	a,#0x03
+	ld	(de),a
+	inc	e
+	ldi
+	ldi
+	ld	a,(0x982f)
+	sub	#0x04
+	and	#0x0f
+	ld	c,a
+	ld	hl,#d_1b5f
+	rst	0x08
+	ld	e,(hl)
+	inc	hl
+	ld	d,(hl)
+	ld	h,#0x8b
+	ld	a,(0x982d)
+	ld	l,a
+	ld	a,c
+	rlca
+	rlca
+	rlca
+	add	a,#SPR_ENEMY_A_6
+	ld	c,(hl)
+	ld	(hl),a
+	ld	a,c
+	and	#0xf8
+	ld	c,a
+	ld	a,(0x982e)
+	and	#0x07
+	or	c
+	ld	(0x982e),a
+	ld	h,#0x88
+	call	start_motion
 l_1b54:
-	xor	a			; 1b54
-	ld	(TASKEN_PICK_ATTACK),a	; 1b55
-	ret				; 1b58
+	xor	a
+	ld	(TASKEN_PICK_ATTACK),a
+	ret
 d_1b59:
-	.db	0x1e,0xbd,0x0a,0xb8,0x14,0xbc	; 1b59
+	.db	0x1e,0xbd,0x0a,0xb8,0x14,0xbc
 d_1b5f:
-	.dw	0x04ea			; 1b5f
-	.dw	0x0473			; 1b61
-	.dw	0x04ab			; 1b63
+	.dw	0x04ea
+	.dw	0x0473
+	.dw	0x04ab
 ;; launch_queued_attacks: CPU0 task 16; start the motion of queued entries (4 x 3 bytes at 0x92ca)
 ;; with start_motion_alt; gated while the capture sequence runs (TASKEN_29).
 launch_queued_attacks:
-	ld	a,(0x920b)		; 1b65
-	and	a			; 1b68
-	jr	z,l_1b75		; 1b69
-	ld	a,(TASKEN_CHECK_FIRE)	; 1b6b
-	ld	c,a			; 1b6e
-	ld	a,(TASKEN_29)		; 1b6f
-	cpl				; 1b72
-	and	c			; 1b73
-	ret	z			; 1b74
+	ld	a,(0x920b)
+	and	a
+	jr	z,l_1b75
+	ld	a,(TASKEN_CHECK_FIRE)
+	ld	c,a
+	ld	a,(TASKEN_29)
+	cpl
+	and	c
+	ret	z
 l_1b75:
-	ld	b,#0x04			; 1b75
-	ld	hl,#0x92ca		; 1b77
+	ld	b,#0x04
+	ld	hl,#0x92ca
 l_1b7a:
-	ld	a,(hl)			; 1b7a
-	inc	a			; 1b7b
-	jr	nz,l_1b8b		; 1b7c
-	inc	l			; 1b7e
-	inc	l			; 1b7f
-	inc	l			; 1b80
-	djnz	l_1b7a			; 1b81
-	ld	a,(0x92a0)		; 1b83
-	and	#0x0f			; 1b86
-	jr	z,l_1ba8		; 1b88
-	ret				; 1b8a
+	ld	a,(hl)
+	inc	a
+	jr	nz,l_1b8b
+	inc	l
+	inc	l
+	inc	l
+	djnz	l_1b7a
+	ld	a,(0x92a0)
+	and	#0x0f
+	jr	z,l_1ba8
+	ret
 l_1b8b:
-	ld	(hl),#0xff		; 1b8b
-	dec	a			; 1b8d
-	ld	d,#0x88			; 1b8e
-	ld	e,a			; 1b90
-	res	7,e			; 1b91
-	.if	REVB				; galaga
-	ex	af,af'			; 1b99
-	.else					; galagao
-	ex	af,af'			; 1b93
-	.endif
-	ld	a,(de)			; 1b94
-	dec	a			; 1b95
-	ret	nz			; 1b96
-	inc	l			; 1b97
-	ld	e,(hl)			; 1b98
-	inc	l			; 1b99
-	ld	d,(hl)			; 1b9a
-	.if	REVB				; galaga
-	ex	af,af'			; 1ba1
-	.else					; galagao
-	ex	af,af'			; 1b9b
-	.endif
-	ld	l,a			; 1b9c
-	ld	h,#0x88			; 1b9d
-	call	start_motion_alt	; 1b9f
-	ld	a,#0x01			; 1ba2
-	ld	(0x9ab3),a		; 1ba4
-	ret				; 1ba7
+	ld	(hl),#0xff
+	dec	a
+	ld	d,#0x88
+	ld	e,a
+	res	7,e
+	ex	af,af'
+	ld	a,(de)
+	dec	a
+	ret	nz
+	inc	l
+	ld	e,(hl)
+	inc	l
+	ld	d,(hl)
+	ex	af,af'
+	ld	l,a
+	ld	h,#0x88
+	call	start_motion_alt
+	ld	a,#0x01
+	ld	(0x9ab3),a
+	ret
 l_1ba8:
-	ld	hl,#0x92c0		; 1ba8
-	ld	b,#0x03			; 1bab
+	ld	hl,#0x92c0
+	ld	b,#0x03
 l_1bad:
-	dec	(hl)			; 1bad
-	jr	z,l_1bb4		; 1bae
-	inc	l			; 1bb0
-	djnz	l_1bad			; 1bb1
-	ret				; 1bb3
+	dec	(hl)
+	jr	z,l_1bb4
+	inc	l
+	djnz	l_1bad
+	ret
 l_1bb4:
-	ld	a,(0x99c4)		; 1bb4
-	ld	c,a			; 1bb7
-	ld	a,(0x9287)		; 1bb8
-	cp	c			; 1bbb
-	jr	c,l_1bc0		; 1bbc
-	inc	(hl)			; 1bbe
-	ret				; 1bbf
+	ld	a,(0x99c4)
+	ld	c,a
+	ld	a,(0x9287)
+	cp	c
+	jr	c,l_1bc0
+	inc	(hl)
+	ret
 l_1bc0:
-	set	2,l			; 1bc0
-	ld	a,(hl)			; 1bc2
-	res	2,l			; 1bc3
-	ld	(hl),a			; 1bc5
-	ld	a,b			; 1bc6
-	dec	a			; 1bc7
-	ld	hl,#d_1bd1		; 1bc8
-	rst	0x08			; 1bcb
-	ld	a,(hl)			; 1bcc
-	inc	hl			; 1bcd
-	ld	h,(hl)			; 1bce
-	ld	l,a			; 1bcf
-	jp	(hl)			; 1bd0
+	set	2,l
+	ld	a,(hl)
+	res	2,l
+	ld	(hl),a
+	ld	a,b
+	dec	a
+	ld	hl,#d_1bd1
+	rst	0x08
+	ld	a,(hl)
+	inc	hl
+	ld	h,(hl)
+	ld	l,a
+	jp	(hl)
 d_1bd1:
-	.dw	l_1bd7			; 1bd1
-	.dw	l_1bf7			; 1bd3
-	.dw	l_1c01			; 1bd5
+	.dw	l_1bd7
+	.dw	l_1bf7
+	.dw	l_1c01
 l_1bd7:
-	ld	b,#0x14			; 1bd7
-	ld	hl,#0x8808		; 1bd9
-	ld	de,#0x034f		; 1bdc
+	ld	b,#0x14
+	ld	hl,#0x8808
+	ld	de,#0x034f
 l_1bdf:
-	ld	a,(0x982d)		; 1bdf
-	ld	c,a			; 1be2
+	ld	a,(0x982d)
+	ld	c,a
 l_1be3:
-	ld	a,(hl)			; 1be3
-	dec	a			; 1be4
-	jr	nz,l_1beb		; 1be5
-	ld	a,c			; 1be7
-	cp	l			; 1be8
-	jr	nz,l_1bf0		; 1be9
+	ld	a,(hl)
+	dec	a
+	jr	nz,l_1beb
+	ld	a,c
+	cp	l
+	jr	nz,l_1bf0
 l_1beb:
-	inc	l			; 1beb
-	inc	l			; 1bec
-	djnz	l_1be3			; 1bed
-	ret				; 1bef
+	inc	l
+	inc	l
+	djnz	l_1be3
+	ret
 l_1bf0:
-	ld	(0x9ab3),a		; 1bf0
-	call	start_motion		; 1bf3
-	ret				; 1bf6
+	ld	(0x9ab3),a
+	call	start_motion
+	ret
 l_1bf7:
-	ld	b,#0x10			; 1bf7
-	ld	hl,#0x8840		; 1bf9
-	ld	de,#0x03a9		; 1bfc
-	jr	l_1bdf			; 1bff
+	ld	b,#0x10
+	ld	hl,#0x8840
+	ld	de,#0x03a9
+	jr	l_1bdf
 l_1c01:
-	ld	a,(0x982b)		; 1c01
-	and	a			; 1c04
-	jr	nz,l_1c30		; 1c05
-	ld	hl,#0x982c		; 1c07
-	inc	(hl)			; 1c0a
-	bit	0,(hl)			; 1c0b
-	jr	nz,l_1c30		; 1c0d
-	.db	0xdd			; 1c0f  undecodable/undocumented
-	ld	l,#0x02			; 1c10
-	ld	iy,#0x0454		; 1c12
-	ld	de,#0x8830		; 1c16
-	ld	b,#0x04			; 1c19
+	ld	a,(0x982b)
+	and	a
+	jr	nz,l_1c30
+	ld	hl,#0x982c
+	inc	(hl)
+	bit	0,(hl)
+	jr	nz,l_1c30
+	.db	0xdd			; undecodable/undocumented
+	ld	l,#0x02
+	ld	iy,#0x0454
+	ld	de,#0x8830
+	ld	b,#0x04
 l_1c1b:
-	ld	a,(de)			; 1c1b
-	dec	a			; 1c1c
-	jr	z,l_1c24		; 1c1d
-	inc	e			; 1c1f
-	inc	e			; 1c20
-	djnz	l_1c1b			; 1c21
-	ret				; 1c23
+	ld	a,(de)
+	dec	a
+	jr	z,l_1c24
+	inc	e
+	inc	e
+	djnz	l_1c1b
+	ret
 l_1c24:
-	ld	a,#0x01			; 1c24
-	ld	(0x982b),a		; 1c26
-	ld	a,e			; 1c29
-	ld	(BEAM_BOSS_SLOT),a	; 1c2a
-	jp	l_1cae			; 1c2d
+	ld	a,#0x01
+	ld	(0x982b),a
+	ld	a,e
+	ld	(BEAM_BOSS_SLOT),a
+	jp	l_1cae
 l_1c30:
-	ld	hl,#d_1d2c		; 1c30
-	ld	d,#0x88			; 1c33
-	ld	bc,#0x0600		; 1c35
+	ld	hl,#d_1d2c
+	ld	d,#0x88
+	ld	bc,#0x0600
 l_1c38:
-	ld	e,(hl)			; 1c38
-	inc	hl			; 1c39
-	ld	a,(0x982d)		; 1c3a
-	cp	e			; 1c3d
-	jr	z,l_1c44		; 1c3e
-	ld	a,(de)			; 1c40
-	dec	a			; 1c41
-	sub	#0x01			; 1c42
+	ld	e,(hl)
+	inc	hl
+	ld	a,(0x982d)
+	cp	e
+	jr	z,l_1c44
+	ld	a,(de)
+	dec	a
+	sub	#0x01
 l_1c44:
-	rl	c			; 1c44
-	djnz	l_1c38			; 1c46
-	.db	0xdd			; 1c48  undecodable/undocumented
-	ld	l,#0x00			; 1c49
-	ld	b,#0x04			; 1c4b
-	.db	0xdd			; 1c4d  undecodable/undocumented
-	ld	h,c			; 1c4e
+	rl	c
+	djnz	l_1c38
+	.db	0xdd			; undecodable/undocumented
+	ld	l,#0x00
+	ld	b,#0x04
+	.db	0xdd			; undecodable/undocumented
+	ld	h,c
 l_1c4f:
-	ld	a,c			; 1c4f
-	and	#0x07			; 1c50
-	cp	#0x04			; 1c52
-	jr	z,l_1c5b		; 1c54
-	cp	#0x03			; 1c56
-	call	nc,l_1c8d		; 1c58
+	ld	a,c
+	and	#0x07
+	cp	#0x04
+	jr	z,l_1c5b
+	cp	#0x03
+	call	nc,l_1c8d
 l_1c5b:
-	rr	c			; 1c5b
-	djnz	l_1c4f			; 1c5d
-	.db	0xdd			; 1c5f  undecodable/undocumented
-	inc	l			; 1c60
-	.db	0xdd			; 1c61  undecodable/undocumented
-	ld	c,h			; 1c62
-	ld	b,#0x04			; 1c63
+	rr	c
+	djnz	l_1c4f
+	.db	0xdd			; undecodable/undocumented
+	inc	l
+	.db	0xdd			; undecodable/undocumented
+	ld	c,h
+	ld	b,#0x04
 l_1c65:
-	ld	a,c			; 1c65
-	and	#0x07			; 1c66
-	call	nz,l_1c8d		; 1c68
-	rr	c			; 1c6b
-	djnz	l_1c65			; 1c6d
-	.db	0xdd			; 1c6f  undecodable/undocumented
-	inc	l			; 1c70
-	ld	de,#0x8830		; 1c71
-	ld	b,#0x04			; 1c74
+	ld	a,c
+	and	#0x07
+	call	nz,l_1c8d
+	rr	c
+	djnz	l_1c65
+	.db	0xdd			; undecodable/undocumented
+	inc	l
+	ld	de,#0x8830
+	ld	b,#0x04
 l_1c76:
-	ld	a,(de)			; 1c76
-	dec	a			; 1c77
-	jr	z,l_1ca0		; 1c78
-	inc	e			; 1c7a
-	inc	e			; 1c7b
-	djnz	l_1c76			; 1c7c
-	ld	hl,#OBJ_STATE		; 1c7e
-	ld	b,#0x04			; 1c81
+	ld	a,(de)
+	dec	a
+	jr	z,l_1ca0
+	inc	e
+	inc	e
+	djnz	l_1c76
+	ld	hl,#OBJ_STATE
+	ld	b,#0x04
 l_1c83:
-	ld	a,(hl)			; 1c83
-	dec	a			; 1c84
-	jp	z,l_1d25		; 1c85
-	inc	l			; 1c88
-	inc	l			; 1c89
-	djnz	l_1c83			; 1c8a
-	ret				; 1c8c
+	ld	a,(hl)
+	dec	a
+	jp	z,l_1d25
+	inc	l
+	inc	l
+	djnz	l_1c83
+	ret
 l_1c8d:
-	ld	a,b			; 1c8d
-	bit	1,a			; 1c8e
-	jr	z,l_1c94		; 1c90
-	xor	#0x01			; 1c92
+	ld	a,b
+	bit	1,a
+	jr	z,l_1c94
+	xor	#0x01
 l_1c94:
-	and	#0x03			; 1c94
-	sla	a			; 1c96
-	add	a,#0x30			; 1c98
-	ld	e,a			; 1c9a
-	ld	a,(de)			; 1c9b
-	cp	#0x01			; 1c9c
-	ret	nz			; 1c9e
-	pop	hl			; 1c9f
+	and	#0x03
+	sla	a
+	add	a,#0x30
+	ld	e,a
+	ld	a,(de)
+	cp	#0x01
+	ret	nz
+	pop	hl
 l_1ca0:
-	ld	iy,#0x0411		; 1ca0
-	ld	a,(0x920b)		; 1ca4
-	and	a			; 1ca7
-	jr	nz,l_1cae		; 1ca8
-	ld	iy,#0x00f1		; 1caa
+	ld	iy,#0x0411
+	ld	a,(0x920b)
+	and	a
+	jr	nz,l_1cae
+	ld	iy,#0x00f1
 l_1cae:
-	ld	a,e			; 1cae
-	rrca				; 1caf
-	rrca				; 1cb0
-	ld	a,e			; 1cb1
-	rla				; 1cb2
-	rrca				; 1cb3
-	ld	(0x92ca),a		; 1cb4
-	.if	REVB				; galaga
-	ex	af,af'			; 1cbd
-	.else					; galagao
-	ex	af,af'			; 1cb7
-	.endif
-	ld	(0x92cb),iy		; 1cb8
-	inc	b			; 1cbc
-	ld	a,e			; 1cbd
-	and	#0x07			; 1cbe
-	ld	hl,#0x9830		; 1cc0
-	rst	0x10			; 1cc3
-	.db	0xdd			; 1cc4  undecodable/undocumented
-	ld	a,l			; 1cc5
-	ex	de,hl			; 1cc6
-	ld	hl,#d_1cfd		; 1cc7
-	rst	0x08			; 1cca
-	ld	a,(hl)			; 1ccb
-	ld	(de),a			; 1ccc
-	inc	hl			; 1ccd
-	inc	e			; 1cce
-	ld	a,(hl)			; 1ccf
-	ld	(de),a			; 1cd0
-	.db	0xdd			; 1cd1  undecodable/undocumented
-	ld	a,l			; 1cd2
-	cp	#0x02			; 1cd3
-	jr	z,l_1ce3		; 1cd5
-	ld	de,#0x92cd		; 1cd7
-	dec	a			; 1cda
-	jr	z,l_1ce0		; 1cdb
-	call	l_1d03			; 1cdd
+	ld	a,e
+	rrca
+	rrca
+	ld	a,e
+	rla
+	rrca
+	ld	(0x92ca),a
+	ex	af,af'
+	ld	(0x92cb),iy
+	inc	b
+	ld	a,e
+	and	#0x07
+	ld	hl,#0x9830
+	rst	0x10
+	.db	0xdd			; undecodable/undocumented
+	ld	a,l
+	ex	de,hl
+	ld	hl,#d_1cfd
+	rst	0x08
+	ld	a,(hl)
+	ld	(de),a
+	inc	hl
+	inc	e
+	ld	a,(hl)
+	ld	(de),a
+	.db	0xdd			; undecodable/undocumented
+	ld	a,l
+	cp	#0x02
+	jr	z,l_1ce3
+	ld	de,#0x92cd
+	dec	a
+	jr	z,l_1ce0
+	call	l_1d03
 l_1ce0:
-	call	l_1d03			; 1ce0
+	call	l_1d03
 l_1ce3:
-	ld	a,(0x92ca)		; 1ce3
-	and	#0x07			; 1ce6
-	ld	l,a			; 1ce8
-	ld	h,#0x88			; 1ce9
-	ld	a,(hl)			; 1ceb
-	dec	a			; 1cec
-	ret	nz			; 1ced
-	ld	c,l			; 1cee
-	ld	hl,#0x92ca		; 1cef
+	ld	a,(0x92ca)
+	and	#0x07
+	ld	l,a
+	ld	h,#0x88
+	ld	a,(hl)
+	dec	a
+	ret	nz
+	ld	c,l
+	ld	hl,#0x92ca
 l_1cf2:
-	inc	l			; 1cf2
-	inc	l			; 1cf3
-	inc	l			; 1cf4
-	ld	a,(hl)			; 1cf5
-	inc	a			; 1cf6
-	jr	nz,l_1cf2		; 1cf7
-	.if	REVB				; galaga
-	ex	af,af'			; 1cff
-	.else					; galagao
-	ex	af,af'			; 1cf9
-	.endif
-	ld	a,c			; 1cfa
-	jr	l_1d16			; 1cfb
+	inc	l
+	inc	l
+	inc	l
+	ld	a,(hl)
+	inc	a
+	jr	nz,l_1cf2
+	ex	af,af'
+	ld	a,c
+	jr	l_1d16
 d_1cfd:
-	.db	0x0d,0xba,0x05,0xb7,0x01,0xb5	; 1cfd
+	.db	0x0d,0xba,0x05,0xb7,0x01,0xb5
 l_1d03:
-	rrc	c			; 1d03
-	jr	c,l_1d0d		; 1d05
-	dec	b			; 1d07
-	rrc	c			; 1d08
-	jr	c,l_1d0d		; 1d0a
-	dec	b			; 1d0c
+	rrc	c
+	jr	c,l_1d0d
+	dec	b
+	rrc	c
+	jr	c,l_1d0d
+	dec	b
 l_1d0d:
-	ld	a,b			; 1d0d
-	dec	b			; 1d0e
-	ld	hl,#d_1d2c		; 1d0f
-	rst	0x10			; 1d12
-	.if	REVB				; galaga
-	ex	af,af'			; 1d19
-	.else					; galagao
-	ex	af,af'			; 1d13
-	.endif
-	ld	a,(hl)			; 1d14
-	ex	de,hl			; 1d15
+	ld	a,b
+	dec	b
+	ld	hl,#d_1d2c
+	rst	0x10
+	ex	af,af'
+	ld	a,(hl)
+	ex	de,hl
 l_1d16:
-	rla				; 1d16
-	rrca				; 1d17
-	ld	(hl),a			; 1d18
-	.if	REVB				; galaga
-	ex	af,af'			; 1d1f
-	.else					; galagao
-	ex	af,af'			; 1d19
-	.endif
-	inc	l			; 1d1a
-	.db	0xfd			; 1d1b  undecodable/undocumented
-	ld	a,l			; 1d1c
-	ld	(hl),a			; 1d1d
-	inc	l			; 1d1e
-	.db	0xfd			; 1d1f  undecodable/undocumented
-	ld	a,h			; 1d20
-	ld	(hl),a			; 1d21
-	inc	l			; 1d22
-	ex	de,hl			; 1d23
-	ret				; 1d24
+	rla
+	rrca
+	ld	(hl),a
+	ex	af,af'
+	inc	l
+	.db	0xfd			; undecodable/undocumented
+	ld	a,l
+	ld	(hl),a
+	inc	l
+	.db	0xfd			; undecodable/undocumented
+	ld	a,h
+	ld	(hl),a
+	inc	l
+	ex	de,hl
+	ret
 l_1d25:
-	ld	de,#0x0444		; 1d25
-	call	start_motion		; 1d28
-	ret				; 1d2b
+	ld	de,#0x0444
+	call	start_motion
+	ret
 d_1d2c:
-	.db	0x4a,0x52,0x5a,0x58,0x50,0x48	; 1d2c
+	.db	0x4a,0x52,0x5a,0x58,0x50,0x48
 ;; task_14 (CPU0 task 14).
 task_14:
-	ld	hl,#0x99b4		; 1d32
-	ld	a,(hl)			; 1d35
-	and	#0x7f			; 1d36
-	sub	#0x7e			; 1d38
-	jr	z,l_1d72		; 1d3a
-	ld	c,(hl)			; 1d3c
-	inc	(hl)			; 1d3d
-	ld	a,(SCREEN_FLIPPED)	; 1d3e
-	rlc	c			; 1d41
-	xor	c			; 1d43
-	rrca				; 1d44
-	ld	a,#0x01			; 1d45
-	jr	c,l_1d4b		; 1d47
-	neg				; 1d49
+	ld	hl,#0x99b4
+	ld	a,(hl)
+	and	#0x7f
+	sub	#0x7e
+	jr	z,l_1d72
+	ld	c,(hl)
+	inc	(hl)
+	ld	a,(SCREEN_FLIPPED)
+	rlc	c
+	xor	c
+	rrca
+	ld	a,#0x01
+	jr	c,l_1d4b
+	neg
 l_1d4b:
-	ld	c,a			; 1d4b
-	ld	hl,#0x9814		; 1d4c
-	ld	b,#0x06			; 1d4f
+	ld	c,a
+	ld	hl,#0x9814
+	ld	b,#0x06
 l_1d51:
-	ld	a,(hl)			; 1d51
-	add	a,c			; 1d52
-	ld	(hl),a			; 1d53
-	rra				; 1d54
-	xor	c			; 1d55
-	inc	l			; 1d56
-	rlca				; 1d57
-	jr	nc,l_1d5e		; 1d58
-	ld	a,(hl)			; 1d5a
-	xor	#0x01			; 1d5b
-	ld	(hl),a			; 1d5d
+	ld	a,(hl)
+	add	a,c
+	ld	(hl),a
+	rra
+	xor	c
+	inc	l
+	rlca
+	jr	nc,l_1d5e
+	ld	a,(hl)
+	xor	#0x01
+	ld	(hl),a
 l_1d5e:
-	inc	l			; 1d5e
-	djnz	l_1d51			; 1d5f
-	ld	a,(0x92a0)		; 1d61
-	and	#0xfc			; 1d64
-	inc	a			; 1d66
-	push	af			; 1d67
-	call	l_23e0			; 1d68
-	pop	af			; 1d6b
-	add	a,#0x02			; 1d6c
-	call	l_23e0			; 1d6e
-	ret				; 1d71
+	inc	l
+	djnz	l_1d51
+	ld	a,(0x92a0)
+	and	#0xfc
+	inc	a
+	push	af
+	call	l_23e0
+	pop	af
+	add	a,#0x02
+	call	l_23e0
+	ret
 l_1d72:
-	ld	(TASKEN_14),a		; 1d72
-	ret				; 1d75
+	ld	(TASKEN_14),a
+	ret
 ;; task_18 (CPU0 task 18).
 task_18:
-	ld	a,(SCREEN_FLIPPED)	; 1d76
-	ld	b,a			; 1d79
-	ld	hl,#0x99b9		; 1d7a
-	ld	a,(hl)			; 1d7d
-	inc	l			; 1d7e
-	and	a			; 1d7f
-	jr	z,l_1da8		; 1d80
-	ld	a,(hl)			; 1d82
-	and	a			; 1d83
-	ld	a,#0xfd			; 1d84
-	jr	nz,l_1d9b		; 1d86
-	inc	l			; 1d88
-	ld	a,(hl)			; 1d89
-	inc	l			; 1d8a
-	cp	(hl)			; 1d8b
-	jr	z,l_1d8f		; 1d8c
-	inc	(hl)			; 1d8e
+	ld	a,(SCREEN_FLIPPED)
+	ld	b,a
+	ld	hl,#0x99b9
+	ld	a,(hl)
+	inc	l
+	and	a
+	jr	z,l_1da8
+	ld	a,(hl)
+	and	a
+	ld	a,#0xfd
+	jr	nz,l_1d9b
+	inc	l
+	ld	a,(hl)
+	inc	l
+	cp	(hl)
+	jr	z,l_1d8f
+	inc	(hl)
 l_1d8f:
-	ld	a,(hl)			; 1d8f
-	inc	l			; 1d90
-	add	a,(hl)			; 1d91
-	ld	c,a			; 1d92
-	and	#0x3f			; 1d93
-	ld	(hl),a			; 1d95
-	ld	a,c			; 1d96
-	rlca				; 1d97
-	rlca				; 1d98
-	and	#0x03			; 1d99
+	ld	a,(hl)
+	inc	l
+	add	a,(hl)
+	ld	c,a
+	and	#0x3f
+	ld	(hl),a
+	ld	a,c
+	rlca
+	rlca
+	and	#0x03
 l_1d9b:
-	bit	0,b			; 1d9b
-	jr	nz,l_1da1		; 1d9d
-	neg				; 1d9f
+	bit	0,b
+	jr	nz,l_1da1
+	neg
 l_1da1:
-	dec	a			; 1da1
-	and	#0x07			; 1da2
+	dec	a
+	and	#0x07
 l_1da4:
-	ld	(0x99be),a		; 1da4
-	ret				; 1da7
+	ld	(0x99be),a
+	ret
 l_1da8:
-	xor	a			; 1da8
-	ld	(hl),a			; 1da9
-	inc	l			; 1daa
-	inc	l			; 1dab
-	ld	(hl),a			; 1dac
-	inc	l			; 1dad
-	ld	(hl),a			; 1dae
-	ld	a,#0x07			; 1daf
-	jr	l_1da4			; 1db1
+	xor	a
+	ld	(hl),a
+	inc	l
+	inc	l
+	ld	(hl),a
+	inc	l
+	ld	(hl),a
+	ld	a,#0x07
+	jr	l_1da4
 ;; start_explosions: CPU0 task 11; for each slot with HIT_FLAGS bit 7 set: clear it, OBJ_STATE =
 ;; OBJST_EXPLODE with counter 0x40, code 0x0a.
 start_explosions:
-	ld	hl,#HIT_FLAGS		; 1db3
-	ld	b,#0x30			; 1db6
+	ld	hl,#HIT_FLAGS
+	ld	b,#0x30
 l_1db8:
-	bit	7,(hl)			; 1db8
-	jr	nz,l_1dc1		; 1dba
-	inc	l			; 1dbc
+	bit	7,(hl)
+	jr	nz,l_1dc1
+	inc	l
 l_1dbd:
-	inc	l			; 1dbd
-	djnz	l_1db8			; 1dbe
-	ret				; 1dc0
+	inc	l
+	djnz	l_1db8
+	ret
 l_1dc1:
-	res	7,(hl)			; 1dc1
-	ld	h,#0x88			; 1dc3
-	ld	(hl),#0x04		; 1dc5
-	inc	l			; 1dc7
-	ld	(hl),#0x40		; 1dc8
-	ld	h,#0x8b			; 1dca
-	ld	(hl),#0x0a		; 1dcc
-	ld	h,#0x92			; 1dce
-	jr	l_1dbd			; 1dd0
+	res	7,(hl)
+	ld	h,#0x88
+	ld	(hl),#0x04
+	inc	l
+	ld	(hl),#0x40
+	ld	h,#0x8b
+	ld	(hl),#0x0a
+	ld	h,#0x92
+	jr	l_1dbd
 ;; dec_timers: CPU0 task 23; on even frames decrement the 4 nonzero timers at 0x92ac.
 dec_timers:
-	ld	a,(0x92a2)		; 1dd2
-	and	#0x01			; 1dd5
-	ret	nz			; 1dd7
-	ld	hl,#TIMERS		; 1dd8
-	ld	b,#0x04			; 1ddb
+	ld	a,(0x92a2)
+	and	#0x01
+	ret	nz
+	ld	hl,#TIMERS
+	ld	b,#0x04
 l_1ddd:
-	ld	a,(hl)			; 1ddd
-	and	a			; 1dde
-	jr	z,l_1de2		; 1ddf
-	dec	(hl)			; 1de1
+	ld	a,(hl)
+	and	a
+	jr	z,l_1de2
+	dec	(hl)
 l_1de2:
-	inc	l			; 1de2
-	djnz	l_1ddd			; 1de3
-	ret				; 1de5
+	inc	l
+	djnz	l_1ddd
+	ret
 ;; formation_breathe: CPU0 task 9; every 4th frame step 0x920f between 0x01 and 0x1f (bit 7 = direction);
 ;; copies a 16-byte block from 0x1e64 to 0x9920 and adjusts the position arrays 0x9800/0x9900.
 formation_breathe:
-	ld	a,(0x92a0)		; 1de6
-	and	#0x03			; 1de9
-	ret	nz			; 1deb
-	ld	hl,#0x920f		; 1dec
-	ld	a,(hl)			; 1def
-	ld	e,a			; 1df0
-	ld	d,#0xff			; 1df1
-	bit	7,a			; 1df3
-	jr	nz,l_1dfc		; 1df5
-	inc	d			; 1df7
-	inc	d			; 1df8
-	inc	(hl)			; 1df9
-	jr	l_1dfd			; 1dfa
+	ld	a,(0x92a0)
+	and	#0x03
+	ret	nz
+	ld	hl,#0x920f
+	ld	a,(hl)
+	ld	e,a
+	ld	d,#0xff
+	bit	7,a
+	jr	nz,l_1dfc
+	inc	d
+	inc	d
+	inc	(hl)
+	jr	l_1dfd
 l_1dfc:
-	dec	(hl)			; 1dfc
+	dec	(hl)
 l_1dfd:
-	cp	#0x1f			; 1dfd
-	jr	nz,l_1e03		; 1dff
-	set	7,(hl)			; 1e01
+	cp	#0x1f
+	jr	nz,l_1e03
+	set	7,(hl)
 l_1e03:
-	cp	#0x81			; 1e03
-	jr	nz,l_1e09		; 1e05
-	res	7,(hl)			; 1e07
+	cp	#0x81
+	jr	nz,l_1e09
+	res	7,(hl)
 l_1e09:
-	ld	c,(hl)			; 1e09
-	and	#0x07			; 1e0a
-	ld	a,d			; 1e0c
-	ld	(0x9211),a		; 1e0d
-	ld	a,e			; 1e10
-	jr	nz,l_1e23		; 1e11
-	ld	hl,#d_1e64		; 1e13
-	ld	a,c			; 1e16
-	and	#0x18			; 1e17
-	rst	0x08			; 1e19
-	ld	a,e			; 1e1a
-	ld	de,#0x9920		; 1e1b
-	ld	bc,#rst10_add_hl_a	; 1e1e
-	ldir				; 1e21
+	ld	c,(hl)
+	and	#0x07
+	ld	a,d
+	ld	(0x9211),a
+	ld	a,e
+	jr	nz,l_1e23
+	ld	hl,#d_1e64
+	ld	a,c
+	and	#0x18
+	rst	0x08
+	ld	a,e
+	ld	de,#0x9920
+	ld	bc,#rst10_add_hl_a
+	ldir
 l_1e23:
-	ld	hl,#SCREEN_FLIPPED	; 1e23
-	rlca				; 1e26
-	xor	(hl)			; 1e27
-	rrca				; 1e28
-	ld	hl,#0x9920		; 1e29
-	ld	de,#0x9900		; 1e2c
-	jr	nc,l_1e36		; 1e2f
-	ld	bc,#0x01ff		; 1e31
-	jr	l_1e39			; 1e34
+	ld	hl,#SCREEN_FLIPPED
+	rlca
+	xor	(hl)
+	rrca
+	ld	hl,#0x9920
+	ld	de,#0x9900
+	jr	nc,l_1e36
+	ld	bc,#0x01ff
+	jr	l_1e39
 l_1e36:
-	ld	bc,#0xff01		; 1e36
+	ld	bc,#0xff01
 l_1e39:
-	.db	0xdd			; 1e39  undecodable/undocumented
-	ld	l,#0x05			; 1e3a
-	call	l_1e43			; 1e3c
-	ld	b,c			; 1e3f
-	.db	0xdd			; 1e40  undecodable/undocumented
-	ld	l,#0x0b			; 1e41
+	.db	0xdd			; undecodable/undocumented
+	ld	l,#0x05
+	call	l_1e43
+	ld	b,c
+	.db	0xdd			; undecodable/undocumented
+	ld	l,#0x0b
 l_1e43:
-	rrc	(hl)			; 1e43
-	jr	nc,l_1e5c		; 1e45
-	ld	a,(de)			; 1e47
-	add	a,b			; 1e48
-	ld	(de),a			; 1e49
-	ld	d,#0x98			; 1e4a
-	ld	a,(de)			; 1e4c
-	add	a,b			; 1e4d
-	ld	(de),a			; 1e4e
-	rra				; 1e4f
-	xor	b			; 1e50
-	rlca				; 1e51
-	jr	nc,l_1e5a		; 1e52
-	inc	e			; 1e54
-	ld	a,(de)			; 1e55
-	xor	#0x01			; 1e56
-	ld	(de),a			; 1e58
-	dec	e			; 1e59
+	rrc	(hl)
+	jr	nc,l_1e5c
+	ld	a,(de)
+	add	a,b
+	ld	(de),a
+	ld	d,#0x98
+	ld	a,(de)
+	add	a,b
+	ld	(de),a
+	rra
+	xor	b
+	rlca
+	jr	nc,l_1e5a
+	inc	e
+	ld	a,(de)
+	xor	#0x01
+	ld	(de),a
+	dec	e
 l_1e5a:
-	ld	d,#0x99			; 1e5a
+	ld	d,#0x99
 l_1e5c:
-	inc	e			; 1e5c
-	inc	e			; 1e5d
-	inc	l			; 1e5e
-	.db	0xdd			; 1e5f  undecodable/undocumented
-	dec	l			; 1e60
-	jr	nz,l_1e43		; 1e61
-	ret				; 1e63
+	inc	e
+	inc	e
+	inc	l
+	.db	0xdd			; undecodable/undocumented
+	dec	l
+	jr	nz,l_1e43
+	ret
 d_1e64:
-	.db	0xff,0x77,0x55,0x14,0x10,0x10,0x14,0x55	; 1e64
-	.db	0x77,0xff,0x00,0x10,0x14,0x55,0x77,0xff	; 1e6c
-	.db	0xff,0x77,0x55,0x51,0x10,0x10,0x51,0x55	; 1e74
-	.db	0x77,0xff,0x00,0x10,0x51,0x55,0x77,0xff	; 1e7c
-	.db	0xff,0x77,0x57,0x15,0x10,0x10,0x15,0x57	; 1e84
-	.db	0x77,0xff,0x00,0x10,0x15,0x57,0x77,0xff	; 1e8c
-	.db	0xff,0xf7,0xd5,0x91,0x10,0x10,0x91,0xd5	; 1e94
-	.db	0xf7,0xff,0x00,0x10,0x91,0xd5,0xf7,0xff	; 1e9c
+	.db	0xff,0x77,0x55,0x14,0x10,0x10,0x14,0x55
+	.db	0x77,0xff,0x00,0x10,0x14,0x55,0x77,0xff
+	.db	0xff,0x77,0x55,0x51,0x10,0x10,0x51,0x55
+	.db	0x77,0xff,0x00,0x10,0x51,0x55,0x77,0xff
+	.db	0xff,0x77,0x57,0x15,0x10,0x10,0x15,0x57
+	.db	0x77,0xff,0x00,0x10,0x15,0x57,0x77,0xff
+	.db	0xff,0xf7,0xd5,0x91,0x10,0x10,0x91,0xd5
+	.db	0xf7,0xff,0x00,0x10,0x91,0xd5,0xf7,0xff
 ;; move_enemy_shots: move the 8 enemy shot slots 0x68-0x76 (code SPR_SHOT_V). CPU0 task 13.
 move_enemy_shots:
-	ld	a,(0x92a0)		; 1ea4
-	and	#0x01			; 1ea7
-	add	a,#0x02			; 1ea9
-	ld	b,a			; 1eab
-	ld	a,(SCREEN_FLIPPED)	; 1eac
-	and	a			; 1eaf
-	ld	a,b			; 1eb0
-	jr	z,l_1eb5		; 1eb1
-	neg				; 1eb3
+	ld	a,(0x92a0)
+	and	#0x01
+	add	a,#0x02
+	ld	b,a
+	ld	a,(SCREEN_FLIPPED)
+	and	a
+	ld	a,b
+	jr	z,l_1eb5
+	neg
 l_1eb5:
-	.db	0xdd			; 1eb5  undecodable/undocumented
-	ld	h,a			; 1eb6
-	ld	l,#0x68			; 1eb7
-	ld	de,#0x92b0		; 1eb9
-	.db	0xdd			; 1ebc  undecodable/undocumented
-	ld	l,#0x08			; 1ebd
+	.db	0xdd			; undecodable/undocumented
+	ld	h,a
+	ld	l,#0x68
+	ld	de,#0x92b0
+	.db	0xdd			; undecodable/undocumented
+	ld	l,#0x08
 l_1ebf:
-	ld	h,#0x8b			; 1ebf
-	ld	a,(hl)			; 1ec1
-	cp	#SPR_SHOT_V		; 1ec2
+	ld	h,#0x8b
+	ld	a,(hl)
+	cp	#SPR_SHOT_V
 	.if	REVB				; galaga
-	jr	nz,l_1f05_b		; 1eca
+	jr	nz,l_1f05_b
 	.else					; galagao
-	jr	nz,l_1eff		; 1ec4
+	jr	nz,l_1eff
 	.endif
-	ld	h,#0x93			; 1ec6
-	ld	a,(hl)			; 1ec8
-	and	a			; 1ec9
+	ld	h,#0x93
+	ld	a,(hl)
+	and	a
 	.if	REVB				; galaga
-	jr	z,l_1f05_b		; 1ed0
+	jr	z,l_1f05_b
 	.else					; galagao
-	jr	z,l_1eff		; 1eca
+	jr	z,l_1eff
 	.endif
-	ex	de,hl			; 1ecc
-	ld	b,(hl)			; 1ecd
-	ld	a,b			; 1ece
-	and	#0x7e			; 1ecf
-	inc	l			; 1ed1
-	add	a,(hl)			; 1ed2
-	ld	c,a			; 1ed3
-	and	#0x1f			; 1ed4
-	ld	(hl),a			; 1ed6
-	inc	l			; 1ed7
-	ld	a,c			; 1ed8
-	rlca				; 1ed9
-	rlca				; 1eda
-	rlca				; 1edb
-	and	#0x07			; 1edc
-	bit	7,b			; 1ede
-	jr	z,l_1ee4		; 1ee0
-	neg				; 1ee2
+	ex	de,hl
+	ld	b,(hl)
+	ld	a,b
+	and	#0x7e
+	inc	l
+	add	a,(hl)
+	ld	c,a
+	and	#0x1f
+	ld	(hl),a
+	inc	l
+	ld	a,c
+	rlca
+	rlca
+	rlca
+	and	#0x07
+	bit	7,b
+	jr	z,l_1ee4
+	neg
 l_1ee4:
-	ex	de,hl			; 1ee4
-	add	a,(hl)			; 1ee5
-	ld	(hl),a			; 1ee6
-	inc	l			; 1ee7
-	ld	a,(hl)			; 1ee8
-	.db	0xdd			; 1ee9  undecodable/undocumented
-	add	a,h			; 1eea
-	ld	(hl),a			; 1eeb
-	rra				; 1eec
-	.db	0xdd			; 1eed  undecodable/undocumented
-	xor	h			; 1eee
-	rlca				; 1eef
-	jr	nc,l_1ef9		; 1ef0
-	ld	h,#0x9b			; 1ef2
-	rrc	(hl)			; 1ef4
-	ccf				; 1ef6
-	rl	(hl)			; 1ef7
+	ex	de,hl
+	add	a,(hl)
+	ld	(hl),a
+	inc	l
+	ld	a,(hl)
+	.db	0xdd			; undecodable/undocumented
+	add	a,h
+	ld	(hl),a
+	rra
+	.db	0xdd			; undecodable/undocumented
+	xor	h
+	rlca
+	jr	nc,l_1ef9
+	ld	h,#0x9b
+	rrc	(hl)
+	ccf
+	rl	(hl)
 l_1ef9:
-	inc	l			; 1ef9
-	.db	0xdd			; 1efa  undecodable/undocumented
-	dec	l			; 1efb
-	jr	nz,l_1ebf		; 1efc
-	ret				; 1efe
+	inc	l
+	.db	0xdd			; undecodable/undocumented
+	dec	l
+	jr	nz,l_1ebf
+	ret
 	.if	REVB				; galaga
 l_1f05_b:
-	ld	h,#0x88			; 1f05
-	ld	(hl),#0x80		; 1f07
+	ld	h,#0x88
+	ld	(hl),#0x80
 	.else					; galagao
 l_1eff:
 	.endif
-	inc	l			; 1eff
-	inc	e			; 1f00
-	inc	e			; 1f01
-	jr	l_1ef9			; 1f02
+	inc	l
+	inc	e
+	inc	e
+	jr	l_1ef9
 ;; check_fire: CPU0 task 21; return if input bit 4 (0x99b6 + player) is set, else fire_shot.
 check_fire:
-	ld	a,(SCREEN_FLIPPED)	; 1f04
-	add	a,#0xb6			; 1f07
-	ld	l,a			; 1f09
-	ld	h,#0x99			; 1f0a
-	bit	4,(hl)			; 1f0c
-	ret	nz			; 1f0e
+	ld	a,(SCREEN_FLIPPED)
+	add	a,#0xb6
+	ld	l,a
+	ld	h,#0x99
+	bit	4,(hl)
+	ret	nz
 ;; fire_shot: start a player shot in a free slot (0x64/0x66) at the fighter position;
 ;; shot code from the fighter rotation frame.
 fire_shot:
-	ld	hl,#0x9364		; 1f0f
-	ld	de,#0x92a4		; 1f12
-	xor	a			; 1f15
-	cp	(hl)			; 1f16
-	jr	z,l_1f1e		; 1f17
-	ld	l,#0x66			; 1f19
-	inc	e			; 1f1b
-	cp	(hl)			; 1f1c
-	ret	nz			; 1f1d
+	ld	hl,#0x9364
+	ld	de,#0x92a4
+	xor	a
+	cp	(hl)
+	jr	z,l_1f1e
+	ld	l,#0x66
+	inc	e
+	cp	(hl)
+	ret	nz
 l_1f1e:
-	push	de			; 1f1e
-	ex	de,hl			; 1f1f
-	ld	hl,#0x9b63		; 1f20
-	ld	d,h			; 1f23
-	inc	e			; 1f24
-	bit	2,(hl)			; 1f25
-	jr	z,l_1f2b		; 1f27
-	pop	de			; 1f29
-	ret				; 1f2a
+	push	de
+	ex	de,hl
+	ld	hl,#0x9b63
+	ld	d,h
+	inc	e
+	bit	2,(hl)
+	jr	z,l_1f2b
+	pop	de
+	ret
 l_1f2b:
-	ldd				; 1f2b
-	ld	h,#0x93			; 1f2d
-	ld	d,h			; 1f2f
-	ldi				; 1f30
-	ldd				; 1f32
-	ld	h,#0x9b			; 1f34
-	ld	d,h			; 1f36
-	ld	b,(hl)			; 1f37
-	ex	de,hl			; 1f38
-	ld	a,(0x9827)		; 1f39
-	and	#0x01			; 1f3c
-	rlca				; 1f3e
-	rlca				; 1f3f
-	rlca				; 1f40
-	or	b			; 1f41
-	ld	(hl),a			; 1f42
-	ld	d,#0x8b			; 1f43
-	ld	a,(de)			; 1f45
-	ld	h,d			; 1f46
-	and	#0x07			; 1f47
-	ld	c,#SPR_SHOT_V		; 1f49
-	cp	#0x05			; 1f4b
-	jr	nc,l_1f56		; 1f4d
-	inc	c			; 1f4f
-	cp	#0x02			; 1f50
-	jr	nc,l_1f56		; 1f52
-	inc	c			; 1f54
-	inc	c			; 1f55
+	ldd
+	ld	h,#0x93
+	ld	d,h
+	ldi
+	ldd
+	ld	h,#0x9b
+	ld	d,h
+	ld	b,(hl)
+	ex	de,hl
+	ld	a,(0x9827)
+	and	#0x01
+	rlca
+	rlca
+	rlca
+	or	b
+	ld	(hl),a
+	ld	d,#0x8b
+	ld	a,(de)
+	ld	h,d
+	and	#0x07
+	ld	c,#SPR_SHOT_V
+	cp	#0x05
+	jr	nc,l_1f56
+	inc	c
+	cp	#0x02
+	jr	nc,l_1f56
+	inc	c
+	inc	c
 l_1f56:
-	ld	(hl),c			; 1f56
-	cp	#0x04			; 1f57
-	jr	c,l_1f5e		; 1f59
-	cpl				; 1f5b
-	add	a,#0x47			; 1f5c
+	ld	(hl),c
+	cp	#0x04
+	jr	c,l_1f5e
+	cpl
+	add	a,#0x47
 l_1f5e:
-	sla	a			; 1f5e
-	ld	c,a			; 1f60
-	ld	a,b			; 1f61
-	rrca				; 1f62
-	rrca				; 1f63
-	rrca				; 1f64
-	and	#0x60			; 1f65
-	ld	b,a			; 1f67
-	ld	a,(SCREEN_FLIPPED)	; 1f68
-	and	a			; 1f6b
-	ld	a,b			; 1f6c
-	jr	nz,l_1f71		; 1f6d
-	xor	#0x60			; 1f6f
+	sla	a
+	ld	c,a
+	ld	a,b
+	rrca
+	rrca
+	rrca
+	and	#0x60
+	ld	b,a
+	ld	a,(SCREEN_FLIPPED)
+	and	a
+	ld	a,b
+	jr	nz,l_1f71
+	xor	#0x60
 l_1f71:
-	or	c			; 1f71
-	pop	de			; 1f72
-	ld	(de),a			; 1f73
-	ld	h,#0x88			; 1f74
-	ld	(hl),#0x06		; 1f76
-	ld	a,#0x01			; 1f78
-	ld	(0x9aaf),a		; 1f7a
-	ld	hl,(SHOTS_FIRED)	; 1f7d
-	inc	hl			; 1f80
-	ld	(SHOTS_FIRED),hl	; 1f81
-	ret				; 1f84
+	or	c
+	pop	de
+	ld	(de),a
+	ld	h,#0x88
+	ld	(hl),#0x06
+	ld	a,#0x01
+	ld	(0x9aaf),a
+	ld	hl,(SHOTS_FIRED)
+	inc	hl
+	ld	(SHOTS_FIRED),hl
+	ret
 ;; move_fighter: move FIGHTER_POSN by the controls within bounds.
 ;; CPU0 task 20.
 move_fighter:
-	ld	a,(0x9827)		; 1f85
-	ld	e,a			; 1f88
-	ld	a,(SCREEN_FLIPPED)	; 1f89
-	add	a,#0xb6			; 1f8c
-	ld	l,a			; 1f8e
-	ld	h,#0x99			; 1f8f
-	ld	a,(hl)			; 1f91
+	ld	a,(0x9827)
+	ld	e,a
+	ld	a,(SCREEN_FLIPPED)
+	add	a,#0xb6
+	ld	l,a
+	ld	h,#0x99
+	ld	a,(hl)
 l_1f92:
-	and	#0x0a			; 1f92
-	cp	#0x0a			; 1f94
-	jr	z,l_1fcf		; 1f96
-	ld	hl,#SCREEN_FLIPPED	; 1f98
-	bit	0,(hl)			; 1f9b
-	jr	z,l_1fa1		; 1f9d
-	xor	#0x0a			; 1f9f
+	and	#0x0a
+	cp	#0x0a
+	jr	z,l_1fcf
+	ld	hl,#SCREEN_FLIPPED
+	bit	0,(hl)
+	jr	z,l_1fa1
+	xor	#0x0a
 l_1fa1:
-	ld	hl,#0x92a3		; 1fa1
-	ld	b,a			; 1fa4
-	ld	c,#0x01			; 1fa5
-	ld	a,(hl)			; 1fa7
-	xor	#0x01			; 1fa8
-	ld	(hl),a			; 1faa
-	jr	nz,l_1fae		; 1fab
-	inc	c			; 1fad
+	ld	hl,#0x92a3
+	ld	b,a
+	ld	c,#0x01
+	ld	a,(hl)
+	xor	#0x01
+	ld	(hl),a
+	jr	nz,l_1fae
+	inc	c
 l_1fae:
-	ld	hl,#FIGHTER_POSN	; 1fae
-	ld	a,(hl)			; 1fb1
-	and	a			; 1fb2
-	ret	z			; 1fb3
-	bit	1,b			; 1fb4
-	jr	nz,l_1fc7		; 1fb6
-	ld	a,(hl)			; 1fb8
-	cp	#0xd1			; 1fb9
-	jr	c,l_1fc0		; 1fbb
-	bit	0,e			; 1fbd
-	ret	nz			; 1fbf
+	ld	hl,#FIGHTER_POSN
+	ld	a,(hl)
+	and	a
+	ret	z
+	bit	1,b
+	jr	nz,l_1fc7
+	ld	a,(hl)
+	cp	#0xd1
+	jr	c,l_1fc0
+	bit	0,e
+	ret	nz
 l_1fc0:
-	cp	#0xe1			; 1fc0
-	ret	nc			; 1fc2
-	add	a,c			; 1fc3
-	ld	(hl),a			; 1fc4
-	jr	l_1fd4			; 1fc5
+	cp	#0xe1
+	ret	nc
+	add	a,c
+	ld	(hl),a
+	jr	l_1fd4
 l_1fc7:
-	ld	a,(hl)			; 1fc7
-	cp	#0x12			; 1fc8
-	ret	c			; 1fca
-	sub	c			; 1fcb
-	ld	(hl),a			; 1fcc
-	jr	l_1fd4			; 1fcd
+	ld	a,(hl)
+	cp	#0x12
+	ret	c
+	sub	c
+	ld	(hl),a
+	jr	l_1fd4
 l_1fcf:
-	xor	a			; 1fcf
-	ld	(0x92a3),a		; 1fd0
-	ret				; 1fd3
+	xor	a
+	ld	(0x92a3),a
+	ret
 l_1fd4:
-	bit	0,e			; 1fd4
-	ret	z			; 1fd6
-	add	a,#0x0f			; 1fd7
-	ld	(0x9360),a		; 1fd9
-	ret				; 1fdc
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 1fdd  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 1fe5  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 1fed  ?
+	bit	0,e
+	ret	z
+	add	a,#0x0f
+	ld	(0x9360),a
+	ret
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.if	REVB				; galaga
-	.db	0xb6			; 1fff  checksum
+	.db	0xb6			; checksum
 	.else					; galagao
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 1ff5  ?
-	.db	0xff,0xff		; 1ffd  ?
-	.db	0x8c			; 1fff  checksum
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff		; unused (0xFF)
+	.db	0x8c			; checksum
 	.endif

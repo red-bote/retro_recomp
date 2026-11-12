@@ -2,7 +2,7 @@
 #
 #   make [SET=galagao|galaga]  assemble src/shared (REVB=0|1), link per CPU, split, build gfx/PROM
 #                        chips from gfx/, verify SHA1 of all
-#   make gen [BYTES=1]   regenerate src/shared: port hints galagao -> galaga, generate both
+#   make gen [ADDR=1|BYTES=1]  regenerate src/shared (address / opcode comments only on request): port hints galagao -> galaga, generate both
 #                        sets into build/gen/, merge with .if REVB (SPEC.md D25-D27);
 #                        BYTES=1 adds opcode bytes to instruction comments
 #   make coverage        code/data/unknown byte report
@@ -36,6 +36,8 @@ REVB_galagao := 0
 REVB_galaga  := 1
 REVB    ?= $(REVB_$(SET))
 GEN     := build/gen
+# make gen ADDR=1: address comments; BYTES=1: address + opcode bytes (SPEC.md D32; not committed)
+GENOPT  := $(if $(BYTES),--bytes,$(if $(ADDR),--addr))
 BLD     := build/$(SET)
 ROMOUT  := $(BLD)/roms
 INC     := $(sort $(wildcard src/inc/*.inc) src/inc/gfx.inc)
@@ -63,8 +65,9 @@ $(BLD)/$(1)/%.rel: $(SRC)/$(1)/%.s $(INC)
 	cd $$(<D) && $(ASEZ80) -i "REVB=$(REVB)" -l -o -s -c -p -w ../../../$$(basename $$@) $$(<F)
 
 # Link order follows machine.py chip order (area placement is by -b, not order).
+# -u: listings with linked (absolute) addresses as build/<set>/<cpu>/*.rst (SPEC.md D32).
 $(BLD)/$(1)/$(1).ihx: $$($(1)_OBJS)
-	$(ASLINK) -i -m -w $$(shell $(ROMTOOL) linkargs $(SET) $(1)) $$(basename $$@) \
+	$(ASLINK) -i -m -u -w $$(shell $(ROMTOOL) linkargs $(SET) $(1)) $$(basename $$@) \
 		$$(foreach m,$$(shell $(ROMTOOL) modules $(SET) $(1)),$(BLD)/$(1)/$$(m).rel)
 	@test -f $$@ || { f=$$$$(ls $(BLD)/$(1)/$(1).i* | head -1); mv $$$$f $$@; }
 
@@ -113,8 +116,8 @@ refs:
 
 gen: src/inc/gfx.inc | ref/galagao ref/galaga
 	$(PYTHON) $(TOOLS)/porthints.py galagao galaga
-	$(PYTHON) $(TOOLS)/gen.py galagao --out $(GEN)/galagao $(if $(BYTES),--bytes)
-	$(PYTHON) $(TOOLS)/gen.py galaga --labelmap galagao --out $(GEN)/galaga $(if $(BYTES),--bytes)
+	$(PYTHON) $(TOOLS)/gen.py galagao --out $(GEN)/galagao $(GENOPT)
+	$(PYTHON) $(TOOLS)/gen.py galaga --labelmap galagao --out $(GEN)/galaga $(GENOPT)
 	rm -rf src/shared.new
 	$(PYTHON) $(TOOLS)/merge.py galagao galaga $(GEN)/galagao $(GEN)/galaga src/shared.new REVB
 	rm -rf src/shared && mv src/shared.new src/shared

@@ -30,7 +30,8 @@ Reverse engineering of arcade machine program ROMs: commented assembly that rebu
 ```
 make [SET=galagao|galaga]    # assemble src/shared (REVB=0|1), link per CPU, split chips, build gfx/PROM
                              # chips from gfx/, SHA1-verify all vs ref/ (default SET=galagao)
-make gen [BYTES=1]           # regenerate src/shared: porthints galagao->galaga, gen both into build/gen/,
+make gen [ADDR=1|BYTES=1]    # (ADDR/BYTES: temporary address / opcode comments, never commit; SPEC D32)
+                             # regenerate src/shared: porthints galagao->galaga, gen both into build/gen/,
                              # merge with .if REVB (overwrites src/shared);
                              # BYTES=1 adds opcode bytes to instruction comments (default: address only)
 make coverage                # code/data/unknown bytes per chip
@@ -49,6 +50,10 @@ Hints are edited for `galagao` only (`hints/galagao/`); `hints/galaga/*.hints` a
 P4 (naming, SPEC.md D28-D31): names and comments also enter only through hints (`label`, `comment`, `eol`, `addr`); RAM variables live in `src/inc/ram.inc` (only verified roles); message numbers in `src/inc/msg.inc`; equate values must be written in hex (`0x..`) for `gen.py` to read them.
 
 Graphics symbols enter the `.s` files only through hints (`sym`, `sym16`, `dbsym`, `rec`, `str`, `text`; format in `machine/galaga/SPEC.md` 5a), never by hand-editing generated source while `gen.py` is active (P2). `gen.py` checks each `sym` value against `src/inc/gfx.inc`. Renaming an entry in `gfx/*.txt` requires `make gen` (and updating any `sym` hints that use the old name).
+
+## Addresses
+
+`src/shared` has no address comments (SPEC.md D32). Absolute addresses and opcode bytes per line: `build/<set>/<cpu>/<module>.rst` (written by `aslink -u` during `make`); `.lst` files are area-relative.
 
 ## Editor
 

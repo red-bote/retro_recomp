@@ -13,2323 +13,2323 @@
 	.area	GG1_5	(REL,CON)
 
 RESET:
-	ld	sp,#STACK_CPU1		; 0000
-	jp	l_057c			; 0003
-	.db	0xff,0xff		; 0006  ?
+	ld	sp,#STACK_CPU1
+	jp	l_057c
+	.db	0xff,0xff		; unused (0xFF)
 l_0008:
-	add	a,a			; 0008
-	jr	nc,l_0010		; 0009
-	inc	h			; 000b
-	jp	l_0010			; 000c
-	.db	0xff			; 000f  ?
+	add	a,a
+	jr	nc,l_0010
+	inc	h
+	jp	l_0010
+	.db	0xff			; unused (0xFF)
 l_0010:
-	add	a,l			; 0010
-	ld	l,a			; 0011
-	ret	nc			; 0012
-	inc	h			; 0013
-	ret				; 0014
-	.db	0xff,0xff,0xff		; 0015  ?
+	add	a,l
+	ld	l,a
+	ret	nc
+	inc	h
+	ret
+	.db	0xff,0xff,0xff		; unused (0xFF)
 rst18_fill:
-	ld	(hl),a			; 0018
-	inc	hl			; 0019
-	djnz	rst18_fill		; 001a
-	ret				; 001c
+	ld	(hl),a
+	inc	hl
+	djnz	rst18_fill
+	ret
 d_001d:
-	.db	0x23,0x06,0x16		; 001d  step speed/heading/duration
-	.db	0x23,0x00,0x19		; 0020  step speed/heading/duration
-	.db	0xf7			; 0023  goto if slot & 0x38 == 0x38
-	.dw	d_004b			
-	.db	0x23,0xf0,0x02		; 0026  step speed/heading/duration
-	.db	0xf0			; 0029  goto if (0x99c8)
-	.dw	d_005e			
-	.db	0x23,0xf0,0x24		; 002c  step speed/heading/duration
-	.db	0xfb			; 002f  cmd_fb (formation target)
-	.db	0x23,0x00,0xff		; 0030  step speed/heading/duration
-	.db	0xff			; 0033  end
+	.db	0x23,0x06,0x16		; step speed/heading/duration
+	.db	0x23,0x00,0x19		; step speed/heading/duration
+	.db	0xf7			; goto if slot & 0x38 == 0x38
+	.dw	d_004b
+	.db	0x23,0xf0,0x02		; step speed/heading/duration
+	.db	0xf0			; goto if (0x99c8)
+	.dw	d_005e
+	.db	0x23,0xf0,0x24		; step speed/heading/duration
+	.db	0xfb			; cmd_fb (formation target)
+	.db	0x23,0x00,0xff		; step speed/heading/duration
+	.db	0xff			; end
 jp_hl:
-	jp	(hl)			; 0034
-	.db	0xff,0xff,0xff		; 0035  ?
+	jp	(hl)
+	.db	0xff,0xff,0xff		; unused (0xFF)
 RST38_IRQ:
-	jp	l_0513			; 0038
+	jp	l_0513
 task_table:
-	.dw	task_null		; 003b
-	.dw	copy_sprites_lo		; 003d
-	.dw	motion_task		; 003f
-	.dw	task_null		; 0041
-	.dw	move_player_shots	; 0043
-	.dw	task_05			; 0045
-	.dw	task_null		; 0047
-	.dw	task_07			; 0049
+	.dw	task_null
+	.dw	copy_sprites_lo
+	.dw	motion_task
+	.dw	task_null
+	.dw	move_player_shots
+	.dw	task_05
+	.dw	task_null
+	.dw	task_07
 d_004b:
-	.db	0x23,0xf0,0x26		; 004b  step speed/heading/duration
-	.db	0x23,0x14,0x13		; 004e  step speed/heading/duration
-	.db	0xfe,0x0d,0x0b,0x0a,0x08,0x06,0x04,0x03,0x01	; 0051  cmd_fe +8 duration table (angle to player)
-	.db	0x23,0xff,0xff		; 005a  step speed/heading/duration
-	.db	0xff			; 005d  end
+	.db	0x23,0xf0,0x26		; step speed/heading/duration
+	.db	0x23,0x14,0x13		; step speed/heading/duration
+	.db	0xfe,0x0d,0x0b,0x0a,0x08,0x06,0x04,0x03,0x01	; cmd_fe +8 duration table (angle to player)
+	.db	0x23,0xff,0xff		; step speed/heading/duration
+	.db	0xff			; end
 d_005e:
-	.db	0x44,0xe4,0x18		; 005e  step speed/heading/duration
-	.db	0xfb			; 0061  cmd_fb (formation target)
-	.db	0x44,0x00,0xff		; 0062  step speed/heading/duration
-	.db	0xff			; 0065  end
+	.db	0x44,0xe4,0x18		; step speed/heading/duration
+	.db	0xfb			; cmd_fb (formation target)
+	.db	0x44,0x00,0xff		; step speed/heading/duration
+	.db	0xff			; end
 nmi_stub:
-	ret				; 0066
+	ret
 d_0067:
-	.db	0x23,0x08,0x08		; 0067  step speed/heading/duration
-	.db	0x23,0x03,0x1b		; 006a  step speed/heading/duration
-	.db	0x23,0x08,0x0f		; 006d  step speed/heading/duration
-	.db	0x23,0x16,0x15		; 0070  step speed/heading/duration
-	.db	0xf7			; 0073  goto if slot & 0x38 == 0x38
-	.dw	d_0084			
-	.db	0x23,0x16,0x03		; 0076  step speed/heading/duration
-	.db	0xf0			; 0079  goto if (0x99c8)
-	.dw	d_0097			
-	.db	0x23,0x16,0x19		; 007c  step speed/heading/duration
-	.db	0xfb			; 007f  cmd_fb (formation target)
-	.db	0x23,0x00,0xff		; 0080  step speed/heading/duration
-	.db	0xff			; 0083  end
+	.db	0x23,0x08,0x08		; step speed/heading/duration
+	.db	0x23,0x03,0x1b		; step speed/heading/duration
+	.db	0x23,0x08,0x0f		; step speed/heading/duration
+	.db	0x23,0x16,0x15		; step speed/heading/duration
+	.db	0xf7			; goto if slot & 0x38 == 0x38
+	.dw	d_0084
+	.db	0x23,0x16,0x03		; step speed/heading/duration
+	.db	0xf0			; goto if (0x99c8)
+	.dw	d_0097
+	.db	0x23,0x16,0x19		; step speed/heading/duration
+	.db	0xfb			; cmd_fb (formation target)
+	.db	0x23,0x00,0xff		; step speed/heading/duration
+	.db	0xff			; end
 d_0084:
-	.db	0x23,0x16,0x01		; 0084  step speed/heading/duration
-	.db	0xfe,0x0d,0x0c,0x0a,0x08,0x06,0x04,0x03,0x01	; 0087  cmd_fe +8 duration table (angle to player)
-	.db	0x23,0xfc,0x30		; 0090  step speed/heading/duration
-	.db	0x23,0x00,0xff		; 0093  step speed/heading/duration
-	.db	0xff			; 0096  end
+	.db	0x23,0x16,0x01		; step speed/heading/duration
+	.db	0xfe,0x0d,0x0c,0x0a,0x08,0x06,0x04,0x03,0x01	; cmd_fe +8 duration table (angle to player)
+	.db	0x23,0xfc,0x30		; step speed/heading/duration
+	.db	0x23,0x00,0xff		; step speed/heading/duration
+	.db	0xff			; end
 d_0097:
-	.db	0x44,0x27,0x0e		; 0097  step speed/heading/duration
-	.db	0xfb			; 009a  cmd_fb (formation target)
-	.db	0x44,0x00,0xff		; 009b  step speed/heading/duration
-	.db	0xff			; 009e  end
+	.db	0x44,0x27,0x0e		; step speed/heading/duration
+	.db	0xfb			; cmd_fb (formation target)
+	.db	0x44,0x00,0xff		; step speed/heading/duration
+	.db	0xff			; end
 d_009f:
-	.db	0x33,0x06,0x18		; 009f  step speed/heading/duration
-	.db	0x23,0x00,0x18		; 00a2  step speed/heading/duration
-	.db	0xf7			; 00a5  goto if slot & 0x38 == 0x38
-	.dw	d_00b6			
-	.db	0x23,0xf0,0x08		; 00a8  step speed/heading/duration
-	.db	0xf0			; 00ab  goto if (0x99c8)
-	.dw	d_00cc			
-	.db	0x23,0xf0,0x20		; 00ae  step speed/heading/duration
-	.db	0xfb			; 00b1  cmd_fb (formation target)
-	.db	0x23,0x00,0xff		; 00b2  step speed/heading/duration
-	.db	0xff			; 00b5  end
+	.db	0x33,0x06,0x18		; step speed/heading/duration
+	.db	0x23,0x00,0x18		; step speed/heading/duration
+	.db	0xf7			; goto if slot & 0x38 == 0x38
+	.dw	d_00b6
+	.db	0x23,0xf0,0x08		; step speed/heading/duration
+	.db	0xf0			; goto if (0x99c8)
+	.dw	d_00cc
+	.db	0x23,0xf0,0x20		; step speed/heading/duration
+	.db	0xfb			; cmd_fb (formation target)
+	.db	0x23,0x00,0xff		; step speed/heading/duration
+	.db	0xff			; end
 d_00b6:
-	.db	0x23,0xf0,0x20		; 00b6  step speed/heading/duration
-	.db	0x23,0x10,0x0d		; 00b9  step speed/heading/duration
-	.db	0xfe,0x1a,0x18,0x15,0x10,0x0c,0x08,0x05,0x03	; 00bc  cmd_fe +8 duration table (angle to player)
-	.db	0x23,0xfe,0x30		; 00c5  step speed/heading/duration
-	.db	0x23,0x00,0xff		; 00c8  step speed/heading/duration
-	.db	0xff			; 00cb  end
+	.db	0x23,0xf0,0x20		; step speed/heading/duration
+	.db	0x23,0x10,0x0d		; step speed/heading/duration
+	.db	0xfe,0x1a,0x18,0x15,0x10,0x0c,0x08,0x05,0x03	; cmd_fe +8 duration table (angle to player)
+	.db	0x23,0xfe,0x30		; step speed/heading/duration
+	.db	0x23,0x00,0xff		; step speed/heading/duration
+	.db	0xff			; end
 d_00cc:
-	.db	0x33,0xe0,0x10		; 00cc  step speed/heading/duration
-	.db	0xfb			; 00cf  cmd_fb (formation target)
-	.db	0x44,0x00,0xff		; 00d0  step speed/heading/duration
-	.db	0xff			; 00d3  end
+	.db	0x33,0xe0,0x10		; step speed/heading/duration
+	.db	0xfb			; cmd_fb (formation target)
+	.db	0x44,0x00,0xff		; step speed/heading/duration
+	.db	0xff			; end
 d_00d4:
-	.db	0x23,0x03,0x18		; 00d4  step speed/heading/duration
-	.db	0x33,0x04,0x10		; 00d7  step speed/heading/duration
-	.db	0x23,0x08,0x0a		; 00da  step speed/heading/duration
-	.db	0x44,0x16,0x12		; 00dd  step speed/heading/duration
-	.db	0xf7			; 00e0  goto if slot & 0x38 == 0x38
-	.dw	d_0160			
-	.db	0x44,0x16,0x03		; 00e3  step speed/heading/duration
-	.db	0xf0			; 00e6  goto if (0x99c8)
-	.dw	d_0173			
-	.db	0x44,0x16,0x1d		; 00e9  step speed/heading/duration
-	.db	0xfb			; 00ec  cmd_fb (formation target)
-	.db	0x23,0x00,0xff		; 00ed  step speed/heading/duration
-	.db	0xff			; 00f0  end
+	.db	0x23,0x03,0x18		; step speed/heading/duration
+	.db	0x33,0x04,0x10		; step speed/heading/duration
+	.db	0x23,0x08,0x0a		; step speed/heading/duration
+	.db	0x44,0x16,0x12		; step speed/heading/duration
+	.db	0xf7			; goto if slot & 0x38 == 0x38
+	.dw	d_0160
+	.db	0x44,0x16,0x03		; step speed/heading/duration
+	.db	0xf0			; goto if (0x99c8)
+	.dw	d_0173
+	.db	0x44,0x16,0x1d		; step speed/heading/duration
+	.db	0xfb			; cmd_fb (formation target)
+	.db	0x23,0x00,0xff		; step speed/heading/duration
+	.db	0xff			; end
 d_00f1:
-	.db	0x12,0x18,0x17		; 00f1  step speed/heading/duration
-	.db	0x12,0x00,0x80		; 00f4  step speed/heading/duration
-	.db	0xff			; 00f7  end
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 00f8  ?
+	.db	0x12,0x18,0x17		; step speed/heading/duration
+	.db	0x12,0x00,0x80		; step speed/heading/duration
+	.db	0xff			; end
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 formation_map:
-	.db	0x14,0x06,0x14,0x0c,0x14,0x08,0x14,0x0a	; 0100
-	.db	0x1c,0x00,0x1c,0x12,0x1e,0x00,0x1e,0x12	; 0108
-	.db	0x1c,0x02,0x1c,0x10,0x1e,0x02,0x1e,0x10	; 0110
-	.db	0x1c,0x04,0x1c,0x0e,0x1e,0x04,0x1e,0x0e	; 0118
-	.db	0x1c,0x06,0x1c,0x0c,0x1e,0x06,0x1e,0x0c	; 0120
-	.db	0x1c,0x08,0x1c,0x0a,0x1e,0x08,0x1e,0x0a	; 0128
-	.db	0x16,0x06,0x16,0x0c,0x16,0x08,0x16,0x0a	; 0130
-	.db	0x18,0x00,0x18,0x12,0x1a,0x00,0x1a,0x12	; 0138
-	.db	0x18,0x02,0x18,0x10,0x1a,0x02,0x1a,0x10	; 0140
-	.db	0x18,0x04,0x18,0x0e,0x1a,0x04,0x1a,0x0e	; 0148
-	.db	0x18,0x06,0x18,0x0c,0x1a,0x06,0x1a,0x0c	; 0150
-	.db	0x18,0x08,0x18,0x0a,0x1a,0x08,0x1a,0x0a	; 0158
+	.db	0x14,0x06,0x14,0x0c,0x14,0x08,0x14,0x0a
+	.db	0x1c,0x00,0x1c,0x12,0x1e,0x00,0x1e,0x12
+	.db	0x1c,0x02,0x1c,0x10,0x1e,0x02,0x1e,0x10
+	.db	0x1c,0x04,0x1c,0x0e,0x1e,0x04,0x1e,0x0e
+	.db	0x1c,0x06,0x1c,0x0c,0x1e,0x06,0x1e,0x0c
+	.db	0x1c,0x08,0x1c,0x0a,0x1e,0x08,0x1e,0x0a
+	.db	0x16,0x06,0x16,0x0c,0x16,0x08,0x16,0x0a
+	.db	0x18,0x00,0x18,0x12,0x1a,0x00,0x1a,0x12
+	.db	0x18,0x02,0x18,0x10,0x1a,0x02,0x1a,0x10
+	.db	0x18,0x04,0x18,0x0e,0x1a,0x04,0x1a,0x0e
+	.db	0x18,0x06,0x18,0x0c,0x1a,0x06,0x1a,0x0c
+	.db	0x18,0x08,0x18,0x0a,0x1a,0x08,0x1a,0x0a
 d_0160:
-	.db	0x44,0x16,0x06		; 0160  step speed/heading/duration
-	.db	0xfe,0x0c,0x0b,0x0a,0x08,0x06,0x04,0x02,0x01	; 0163  cmd_fe +8 duration table (angle to player)
-	.db	0x23,0xfe,0x30		; 016c  step speed/heading/duration
-	.db	0x23,0x00,0xff		; 016f  step speed/heading/duration
-	.db	0xff			; 0172  end
+	.db	0x44,0x16,0x06		; step speed/heading/duration
+	.db	0xfe,0x0c,0x0b,0x0a,0x08,0x06,0x04,0x02,0x01	; cmd_fe +8 duration table (angle to player)
+	.db	0x23,0xfe,0x30		; step speed/heading/duration
+	.db	0x23,0x00,0xff		; step speed/heading/duration
+	.db	0xff			; end
 d_0173:
-	.db	0x66,0x20,0x14		; 0173  step speed/heading/duration
-	.db	0xfb			; 0176  cmd_fb (formation target)
-	.db	0x44,0x00,0xff		; 0177  step speed/heading/duration
-	.db	0xff			; 017a  end
+	.db	0x66,0x20,0x14		; step speed/heading/duration
+	.db	0xfb			; cmd_fb (formation target)
+	.db	0x44,0x00,0xff		; step speed/heading/duration
+	.db	0xff			; end
 d_017b:
-	.db	0x23,0x06,0x18		; 017b  step speed/heading/duration
-	.db	0x23,0x00,0x18		; 017e  step speed/heading/duration
-	.db	0xf7			; 0181  goto if slot & 0x38 == 0x38
-	.dw	d_0192			
-	.db	0x44,0xf0,0x08		; 0184  step speed/heading/duration
-	.db	0xf0			; 0187  goto if (0x99c8)
-	.dw	d_01a8			
-	.db	0x44,0xf0,0x20		; 018a  step speed/heading/duration
-	.db	0xfb			; 018d  cmd_fb (formation target)
-	.db	0x23,0x00,0xff		; 018e  step speed/heading/duration
-	.db	0xff			; 0191  end
+	.db	0x23,0x06,0x18		; step speed/heading/duration
+	.db	0x23,0x00,0x18		; step speed/heading/duration
+	.db	0xf7			; goto if slot & 0x38 == 0x38
+	.dw	d_0192
+	.db	0x44,0xf0,0x08		; step speed/heading/duration
+	.db	0xf0			; goto if (0x99c8)
+	.dw	d_01a8
+	.db	0x44,0xf0,0x20		; step speed/heading/duration
+	.db	0xfb			; cmd_fb (formation target)
+	.db	0x23,0x00,0xff		; step speed/heading/duration
+	.db	0xff			; end
 d_0192:
-	.db	0x44,0xf0,0x26		; 0192  step speed/heading/duration
-	.db	0x23,0x10,0x0b		; 0195  step speed/heading/duration
-	.db	0xfe,0x22,0x20,0x1e,0x1b,0x18,0x15,0x12,0x10	; 0198  cmd_fe +8 duration table (angle to player)
-	.db	0x23,0xfe,0x30		; 01a1  step speed/heading/duration
-	.db	0x23,0x00,0xff		; 01a4  step speed/heading/duration
-	.db	0xff			; 01a7  end
+	.db	0x44,0xf0,0x26		; step speed/heading/duration
+	.db	0x23,0x10,0x0b		; step speed/heading/duration
+	.db	0xfe,0x22,0x20,0x1e,0x1b,0x18,0x15,0x12,0x10	; cmd_fe +8 duration table (angle to player)
+	.db	0x23,0xfe,0x30		; step speed/heading/duration
+	.db	0x23,0x00,0xff		; step speed/heading/duration
+	.db	0xff			; end
 d_01a8:
-	.db	0x66,0xe0,0x10		; 01a8  step speed/heading/duration
-	.db	0xfb			; 01ab  cmd_fb (formation target)
-	.db	0x44,0x00,0xff		; 01ac  step speed/heading/duration
-	.db	0xff			; 01af  end
+	.db	0x66,0xe0,0x10		; step speed/heading/duration
+	.db	0xfb			; cmd_fb (formation target)
+	.db	0x44,0x00,0xff		; step speed/heading/duration
+	.db	0xff			; end
 d_01b0:
-	.db	0x23,0x03,0x20		; 01b0  step speed/heading/duration
-	.db	0x23,0x08,0x0f		; 01b3  step speed/heading/duration
-	.db	0x23,0x16,0x12		; 01b6  step speed/heading/duration
-	.db	0xf7			; 01b9  goto if slot & 0x38 == 0x38
-	.dw	d_01ca			
-	.db	0x23,0x16,0x03		; 01bc  step speed/heading/duration
-	.db	0xf0			; 01bf  goto if (0x99c8)
-	.dw	d_01e0			
-	.db	0x23,0x16,0x1d		; 01c2  step speed/heading/duration
-	.db	0xfb			; 01c5  cmd_fb (formation target)
-	.db	0x23,0x00,0xff		; 01c6  step speed/heading/duration
-	.db	0xff			; 01c9  end
+	.db	0x23,0x03,0x20		; step speed/heading/duration
+	.db	0x23,0x08,0x0f		; step speed/heading/duration
+	.db	0x23,0x16,0x12		; step speed/heading/duration
+	.db	0xf7			; goto if slot & 0x38 == 0x38
+	.dw	d_01ca
+	.db	0x23,0x16,0x03		; step speed/heading/duration
+	.db	0xf0			; goto if (0x99c8)
+	.dw	d_01e0
+	.db	0x23,0x16,0x1d		; step speed/heading/duration
+	.db	0xfb			; cmd_fb (formation target)
+	.db	0x23,0x00,0xff		; step speed/heading/duration
+	.db	0xff			; end
 d_01ca:
-	.db	0x23,0x16,0x01		; 01ca  step speed/heading/duration
-	.db	0xfe,0x0d,0x0c,0x0b,0x09,0x07,0x05,0x03,0x02	; 01cd  cmd_fe +8 duration table (angle to player)
-	.db	0x23,0x02,0x20		; 01d6  step speed/heading/duration
-	.db	0x23,0xfc,0x12		; 01d9  step speed/heading/duration
-	.db	0x23,0x00,0xff		; 01dc  step speed/heading/duration
-	.db	0xff			; 01df  end
+	.db	0x23,0x16,0x01		; step speed/heading/duration
+	.db	0xfe,0x0d,0x0c,0x0b,0x09,0x07,0x05,0x03,0x02	; cmd_fe +8 duration table (angle to player)
+	.db	0x23,0x02,0x20		; step speed/heading/duration
+	.db	0x23,0xfc,0x12		; step speed/heading/duration
+	.db	0x23,0x00,0xff		; step speed/heading/duration
+	.db	0xff			; end
 d_01e0:
-	.db	0x44,0x20,0x14		; 01e0  step speed/heading/duration
-	.db	0xfb			; 01e3  cmd_fb (formation target)
-	.db	0x44,0x00,0xff		; 01e4  step speed/heading/duration
-	.db	0xff			; 01e7  end
+	.db	0x44,0x20,0x14		; step speed/heading/duration
+	.db	0xfb			; cmd_fb (formation target)
+	.db	0x44,0x00,0xff		; step speed/heading/duration
+	.db	0xff			; end
 d_01e8:
-	.db	0x23,0x00,0x10		; 01e8  step speed/heading/duration
-	.db	0x23,0x01,0x40		; 01eb  step speed/heading/duration
-	.db	0x22,0x0c,0x37		; 01ee  step speed/heading/duration
-	.db	0x23,0x00,0xff		; 01f1  step speed/heading/duration
-	.db	0xff			; 01f4  end
+	.db	0x23,0x00,0x10		; step speed/heading/duration
+	.db	0x23,0x01,0x40		; step speed/heading/duration
+	.db	0x22,0x0c,0x37		; step speed/heading/duration
+	.db	0x23,0x00,0xff		; step speed/heading/duration
+	.db	0xff			; end
 d_01f5:
-	.db	0x23,0x02,0x3a		; 01f5  step speed/heading/duration
-	.db	0x23,0x10,0x09		; 01f8  step speed/heading/duration
-	.db	0x23,0x00,0x18		; 01fb  step speed/heading/duration
-	.db	0x23,0x20,0x10		; 01fe  step speed/heading/duration
-	.db	0x23,0x00,0x18		; 0201  step speed/heading/duration
-	.db	0x23,0x20,0x0d		; 0204  step speed/heading/duration
-	.db	0x23,0x00,0xff		; 0207  step speed/heading/duration
-	.db	0xff			; 020a  end
+	.db	0x23,0x02,0x3a		; step speed/heading/duration
+	.db	0x23,0x10,0x09		; step speed/heading/duration
+	.db	0x23,0x00,0x18		; step speed/heading/duration
+	.db	0x23,0x20,0x10		; step speed/heading/duration
+	.db	0x23,0x00,0x18		; step speed/heading/duration
+	.db	0x23,0x20,0x0d		; step speed/heading/duration
+	.db	0x23,0x00,0xff		; step speed/heading/duration
+	.db	0xff			; end
 d_020b:
-	.db	0x23,0x00,0x10		; 020b  step speed/heading/duration
-	.db	0x23,0x01,0x30		; 020e  step speed/heading/duration
-	.db	0x00,0x40,0x08		; 0211  step speed/heading/duration
-	.db	0x23,0xff,0x30		; 0214  step speed/heading/duration
-	.db	0x23,0x00,0xff		; 0217  step speed/heading/duration
-	.db	0xff			; 021a  end
+	.db	0x23,0x00,0x10		; step speed/heading/duration
+	.db	0x23,0x01,0x30		; step speed/heading/duration
+	.db	0x00,0x40,0x08		; step speed/heading/duration
+	.db	0x23,0xff,0x30		; step speed/heading/duration
+	.db	0x23,0x00,0xff		; step speed/heading/duration
+	.db	0xff			; end
 d_021b:
-	.db	0x23,0x00,0x30		; 021b  step speed/heading/duration
-	.db	0x23,0x05,0x80		; 021e  step speed/heading/duration
-	.db	0x23,0x05,0x4c		; 0221  step speed/heading/duration
-	.db	0x23,0x04,0x01		; 0224  step speed/heading/duration
-	.db	0x23,0x00,0x50		; 0227  step speed/heading/duration
-	.db	0xff			; 022a  end
+	.db	0x23,0x00,0x30		; step speed/heading/duration
+	.db	0x23,0x05,0x80		; step speed/heading/duration
+	.db	0x23,0x05,0x4c		; step speed/heading/duration
+	.db	0x23,0x04,0x01		; step speed/heading/duration
+	.db	0x23,0x00,0x50		; step speed/heading/duration
+	.db	0xff			; end
 d_022b:
-	.db	0x23,0x00,0x28		; 022b  step speed/heading/duration
-	.db	0x23,0x06,0x1d		; 022e  step speed/heading/duration
-	.db	0x23,0x00,0x11		; 0231  step speed/heading/duration
-	.db	0x00,0x40,0x08		; 0234  step speed/heading/duration
-	.db	0x23,0x00,0x11		; 0237  step speed/heading/duration
-	.db	0x23,0xfa,0x1d		; 023a  step speed/heading/duration
-	.db	0x23,0x00,0x50		; 023d  step speed/heading/duration
-	.db	0xff			; 0240  end
+	.db	0x23,0x00,0x28		; step speed/heading/duration
+	.db	0x23,0x06,0x1d		; step speed/heading/duration
+	.db	0x23,0x00,0x11		; step speed/heading/duration
+	.db	0x00,0x40,0x08		; step speed/heading/duration
+	.db	0x23,0x00,0x11		; step speed/heading/duration
+	.db	0x23,0xfa,0x1d		; step speed/heading/duration
+	.db	0x23,0x00,0x50		; step speed/heading/duration
+	.db	0xff			; end
 d_0241:
-	.db	0x23,0x00,0x21		; 0241  step speed/heading/duration
-	.db	0x00,0x20,0x10		; 0244  step speed/heading/duration
-	.db	0x23,0xf8,0x20		; 0247  step speed/heading/duration
-	.db	0x23,0xff,0x20		; 024a  step speed/heading/duration
-	.db	0x23,0xf8,0x1b		; 024d  step speed/heading/duration
-	.db	0x23,0xe8,0x0b		; 0250  step speed/heading/duration
-	.db	0x23,0x00,0x21		; 0253  step speed/heading/duration
-	.db	0x00,0x20,0x08		; 0256  step speed/heading/duration
-	.db	0x23,0x00,0x42		; 0259  step speed/heading/duration
-	.db	0xff			; 025c  end
+	.db	0x23,0x00,0x21		; step speed/heading/duration
+	.db	0x00,0x20,0x10		; step speed/heading/duration
+	.db	0x23,0xf8,0x20		; step speed/heading/duration
+	.db	0x23,0xff,0x20		; step speed/heading/duration
+	.db	0x23,0xf8,0x1b		; step speed/heading/duration
+	.db	0x23,0xe8,0x0b		; step speed/heading/duration
+	.db	0x23,0x00,0x21		; step speed/heading/duration
+	.db	0x00,0x20,0x08		; step speed/heading/duration
+	.db	0x23,0x00,0x42		; step speed/heading/duration
+	.db	0xff			; end
 d_025d:
-	.db	0x23,0x00,0x08		; 025d  step speed/heading/duration
-	.db	0x00,0x20,0x08		; 0260  step speed/heading/duration
-	.db	0x23,0xf0,0x20		; 0263  step speed/heading/duration
-	.db	0x23,0x10,0x20		; 0266  step speed/heading/duration
-	.db	0x23,0xf0,0x40		; 0269  step speed/heading/duration
-	.db	0x23,0x10,0x20		; 026c  step speed/heading/duration
-	.db	0x23,0xf0,0x20		; 026f  step speed/heading/duration
-	.db	0x00,0x20,0x08		; 0272  step speed/heading/duration
-	.db	0x23,0x00,0x30		; 0275  step speed/heading/duration
-	.db	0xff			; 0278  end
+	.db	0x23,0x00,0x08		; step speed/heading/duration
+	.db	0x00,0x20,0x08		; step speed/heading/duration
+	.db	0x23,0xf0,0x20		; step speed/heading/duration
+	.db	0x23,0x10,0x20		; step speed/heading/duration
+	.db	0x23,0xf0,0x40		; step speed/heading/duration
+	.db	0x23,0x10,0x20		; step speed/heading/duration
+	.db	0x23,0xf0,0x20		; step speed/heading/duration
+	.db	0x00,0x20,0x08		; step speed/heading/duration
+	.db	0x23,0x00,0x30		; step speed/heading/duration
+	.db	0xff			; end
 d_0279:
-	.db	0x23,0x10,0x0c		; 0279  step speed/heading/duration
-	.db	0x23,0x00,0x20		; 027c  step speed/heading/duration
-	.db	0x23,0xe8,0x10		; 027f  step speed/heading/duration
-	.db	0x23,0xf4,0x10		; 0282  step speed/heading/duration
-	.db	0x23,0xe8,0x10		; 0285  step speed/heading/duration
-	.db	0x23,0xf4,0x32		; 0288  step speed/heading/duration
-	.db	0x23,0xe8,0x10		; 028b  step speed/heading/duration
-	.db	0x23,0xf4,0x32		; 028e  step speed/heading/duration
-	.db	0x23,0xe8,0x10		; 0291  step speed/heading/duration
-	.db	0x23,0xf4,0x10		; 0294  step speed/heading/duration
-	.db	0x23,0xe8,0x0e		; 0297  step speed/heading/duration
-	.db	0x23,0x02,0x30		; 029a  step speed/heading/duration
-	.db	0xff			; 029d  end
+	.db	0x23,0x10,0x0c		; step speed/heading/duration
+	.db	0x23,0x00,0x20		; step speed/heading/duration
+	.db	0x23,0xe8,0x10		; step speed/heading/duration
+	.db	0x23,0xf4,0x10		; step speed/heading/duration
+	.db	0x23,0xe8,0x10		; step speed/heading/duration
+	.db	0x23,0xf4,0x32		; step speed/heading/duration
+	.db	0x23,0xe8,0x10		; step speed/heading/duration
+	.db	0x23,0xf4,0x32		; step speed/heading/duration
+	.db	0x23,0xe8,0x10		; step speed/heading/duration
+	.db	0x23,0xf4,0x10		; step speed/heading/duration
+	.db	0x23,0xe8,0x0e		; step speed/heading/duration
+	.db	0x23,0x02,0x30		; step speed/heading/duration
+	.db	0xff			; end
 d_029e:
-	.db	0x23,0xf1,0x08		; 029e  step speed/heading/duration
-	.db	0x23,0x00,0x10		; 02a1  step speed/heading/duration
-	.db	0x23,0x05,0x3c		; 02a4  step speed/heading/duration
-	.db	0x23,0x07,0x42		; 02a7  step speed/heading/duration
-	.db	0x23,0x0a,0x40		; 02aa  step speed/heading/duration
-	.db	0x23,0x10,0x2d		; 02ad  step speed/heading/duration
-	.db	0x23,0x20,0x19		; 02b0  step speed/heading/duration
-	.db	0x00,0xfc,0x14		; 02b3  step speed/heading/duration
-	.db	0x23,0x02,0x4a		; 02b6  step speed/heading/duration
-	.db	0xff			; 02b9  end
+	.db	0x23,0xf1,0x08		; step speed/heading/duration
+	.db	0x23,0x00,0x10		; step speed/heading/duration
+	.db	0x23,0x05,0x3c		; step speed/heading/duration
+	.db	0x23,0x07,0x42		; step speed/heading/duration
+	.db	0x23,0x0a,0x40		; step speed/heading/duration
+	.db	0x23,0x10,0x2d		; step speed/heading/duration
+	.db	0x23,0x20,0x19		; step speed/heading/duration
+	.db	0x00,0xfc,0x14		; step speed/heading/duration
+	.db	0x23,0x02,0x4a		; step speed/heading/duration
+	.db	0xff			; end
 d_02ba:
-	.db	0x23,0x04,0x20		; 02ba  step speed/heading/duration
-	.db	0x23,0x00,0x16		; 02bd  step speed/heading/duration
-	.db	0x23,0xf0,0x30		; 02c0  step speed/heading/duration
-	.db	0x23,0x00,0x12		; 02c3  step speed/heading/duration
-	.db	0x23,0x10,0x30		; 02c6  step speed/heading/duration
-	.db	0x23,0x00,0x12		; 02c9  step speed/heading/duration
-	.db	0x23,0x10,0x30		; 02cc  step speed/heading/duration
-	.db	0x23,0x00,0x16		; 02cf  step speed/heading/duration
-	.db	0x23,0x04,0x20		; 02d2  step speed/heading/duration
-	.db	0x23,0x00,0x10		; 02d5  step speed/heading/duration
-	.db	0xff			; 02d8  end
+	.db	0x23,0x04,0x20		; step speed/heading/duration
+	.db	0x23,0x00,0x16		; step speed/heading/duration
+	.db	0x23,0xf0,0x30		; step speed/heading/duration
+	.db	0x23,0x00,0x12		; step speed/heading/duration
+	.db	0x23,0x10,0x30		; step speed/heading/duration
+	.db	0x23,0x00,0x12		; step speed/heading/duration
+	.db	0x23,0x10,0x30		; step speed/heading/duration
+	.db	0x23,0x00,0x16		; step speed/heading/duration
+	.db	0x23,0x04,0x20		; step speed/heading/duration
+	.db	0x23,0x00,0x10		; step speed/heading/duration
+	.db	0xff			; end
 d_02d9:
-	.db	0x23,0x00,0x15		; 02d9  step speed/heading/duration
-	.db	0x00,0x20,0x08		; 02dc  step speed/heading/duration
-	.db	0x23,0x00,0x11		; 02df  step speed/heading/duration
-	.db	0x00,0xe0,0x08		; 02e2  step speed/heading/duration
-	.db	0x23,0x00,0x18		; 02e5  step speed/heading/duration
-	.db	0x00,0x20,0x08		; 02e8  step speed/heading/duration
-	.db	0x23,0x00,0x13		; 02eb  step speed/heading/duration
-	.db	0x00,0xe0,0x08		; 02ee  step speed/heading/duration
-	.db	0x23,0x00,0x1f		; 02f1  step speed/heading/duration
-	.db	0x00,0x20,0x08		; 02f4  step speed/heading/duration
-	.db	0x23,0x00,0x30		; 02f7  step speed/heading/duration
-	.db	0xff			; 02fa  end
+	.db	0x23,0x00,0x15		; step speed/heading/duration
+	.db	0x00,0x20,0x08		; step speed/heading/duration
+	.db	0x23,0x00,0x11		; step speed/heading/duration
+	.db	0x00,0xe0,0x08		; step speed/heading/duration
+	.db	0x23,0x00,0x18		; step speed/heading/duration
+	.db	0x00,0x20,0x08		; step speed/heading/duration
+	.db	0x23,0x00,0x13		; step speed/heading/duration
+	.db	0x00,0xe0,0x08		; step speed/heading/duration
+	.db	0x23,0x00,0x1f		; step speed/heading/duration
+	.db	0x00,0x20,0x08		; step speed/heading/duration
+	.db	0x23,0x00,0x30		; step speed/heading/duration
+	.db	0xff			; end
 d_02fb:
-	.db	0x23,0x02,0x0e		; 02fb  step speed/heading/duration
-	.db	0x23,0x00,0x34		; 02fe  step speed/heading/duration
-	.db	0x23,0x12,0x19		; 0301  step speed/heading/duration
-	.db	0x23,0x00,0x20		; 0304  step speed/heading/duration
-	.db	0x23,0xe0,0x0e		; 0307  step speed/heading/duration
-	.db	0x23,0x00,0x12		; 030a  step speed/heading/duration
-	.db	0x23,0x20,0x0e		; 030d  step speed/heading/duration
-	.db	0x23,0x00,0x0c		; 0310  step speed/heading/duration
-	.db	0x23,0xe0,0x0e		; 0313  step speed/heading/duration
-	.db	0x23,0x1b,0x08		; 0316  step speed/heading/duration
-	.db	0x23,0x00,0x10		; 0319  step speed/heading/duration
-	.db	0xff			; 031c  end
+	.db	0x23,0x02,0x0e		; step speed/heading/duration
+	.db	0x23,0x00,0x34		; step speed/heading/duration
+	.db	0x23,0x12,0x19		; step speed/heading/duration
+	.db	0x23,0x00,0x20		; step speed/heading/duration
+	.db	0x23,0xe0,0x0e		; step speed/heading/duration
+	.db	0x23,0x00,0x12		; step speed/heading/duration
+	.db	0x23,0x20,0x0e		; step speed/heading/duration
+	.db	0x23,0x00,0x0c		; step speed/heading/duration
+	.db	0x23,0xe0,0x0e		; step speed/heading/duration
+	.db	0x23,0x1b,0x08		; step speed/heading/duration
+	.db	0x23,0x00,0x10		; step speed/heading/duration
+	.db	0xff			; end
 d_031d:
-	.db	0x23,0x00,0x0d		; 031d  step speed/heading/duration
-	.db	0x00,0xc0,0x04		; 0320  step speed/heading/duration
-	.db	0x23,0x00,0x21		; 0323  step speed/heading/duration
-	.db	0x00,0x40,0x06		; 0326  step speed/heading/duration
-	.db	0x23,0x00,0x51		; 0329  step speed/heading/duration
-	.db	0x00,0xc0,0x06		; 032c  step speed/heading/duration
-	.db	0x23,0x00,0x73		; 032f  step speed/heading/duration
-	.db	0xff			; 0332  end
+	.db	0x23,0x00,0x0d		; step speed/heading/duration
+	.db	0x00,0xc0,0x04		; step speed/heading/duration
+	.db	0x23,0x00,0x21		; step speed/heading/duration
+	.db	0x00,0x40,0x06		; step speed/heading/duration
+	.db	0x23,0x00,0x51		; step speed/heading/duration
+	.db	0x00,0xc0,0x06		; step speed/heading/duration
+	.db	0x23,0x00,0x73		; step speed/heading/duration
+	.db	0xff			; end
 d_0333:
-	.db	0x23,0x08,0x20		; 0333  step speed/heading/duration
-	.db	0x23,0x00,0x16		; 0336  step speed/heading/duration
-	.db	0x23,0xe0,0x0c		; 0339  step speed/heading/duration
-	.db	0x23,0x02,0x0b		; 033c  step speed/heading/duration
-	.db	0x23,0x11,0x0c		; 033f  step speed/heading/duration
-	.db	0x23,0x02,0x0b		; 0342  step speed/heading/duration
-	.db	0x23,0xe0,0x0c		; 0345  step speed/heading/duration
-	.db	0x23,0x00,0x16		; 0348  step speed/heading/duration
-	.db	0x23,0x08,0x20		; 034b  step speed/heading/duration
-	.db	0xff			; 034e  end
+	.db	0x23,0x08,0x20		; step speed/heading/duration
+	.db	0x23,0x00,0x16		; step speed/heading/duration
+	.db	0x23,0xe0,0x0c		; step speed/heading/duration
+	.db	0x23,0x02,0x0b		; step speed/heading/duration
+	.db	0x23,0x11,0x0c		; step speed/heading/duration
+	.db	0x23,0x02,0x0b		; step speed/heading/duration
+	.db	0x23,0xe0,0x0c		; step speed/heading/duration
+	.db	0x23,0x00,0x16		; step speed/heading/duration
+	.db	0x23,0x08,0x20		; step speed/heading/duration
+	.db	0xff			; end
 d_034f:
-	.db	0x12,0x18,0x1e		; 034f  step speed/heading/duration
+	.db	0x12,0x18,0x1e		; step speed/heading/duration
 d_0352:
-	.db	0x12,0x00,0x34		; 0352  step speed/heading/duration
-	.db	0x12,0xfb,0x26		; 0355  step speed/heading/duration
+	.db	0x12,0x00,0x34		; step speed/heading/duration
+	.db	0x12,0xfb,0x26		; step speed/heading/duration
 d_0358:
-	.db	0x12,0x00,0x02		; 0358  step speed/heading/duration
-	.db	0xfc,0x2e		; 035b  cmd_fc
-	.db	0x12,0xfa,0x3c		; 035d  step speed/heading/duration
-	.db	0xfa			; 0360  goto if (0x901d-1) & (0x92aa)
-	.dw	d_039e			
+	.db	0x12,0x00,0x02		; step speed/heading/duration
+	.db	0xfc,0x2e		; cmd_fc
+	.db	0x12,0xfa,0x3c		; step speed/heading/duration
+	.db	0xfa			; goto if (0x901d-1) & (0x92aa)
+	.dw	d_039e
 d_0363:
-	.db	0x12,0xf8,0x10		; 0363  step speed/heading/duration
-	.db	0x12,0xfa,0x5c		; 0366  step speed/heading/duration
-	.db	0x12,0x00,0x23		; 0369  step speed/heading/duration
+	.db	0x12,0xf8,0x10		; step speed/heading/duration
+	.db	0x12,0xfa,0x5c		; step speed/heading/duration
+	.db	0x12,0x00,0x23		; step speed/heading/duration
 d_036c:
-	.db	0xf8			; 036c  cmd_f8
-	.db	0xf9			; 036d  cmd_f9
-	.db	0xef			; 036e  goto if (0x99c9)
-	.dw	d_037c			
-	.db	0xf6,0xab		; 0371  cmd_f6
-	.db	0x12,0x01,0x28		; 0373  step speed/heading/duration
-	.db	0x12,0x0a,0x18		; 0376  step speed/heading/duration
-	.db	0xfd			; 0379  goto
-	.dw	d_0352			
+	.db	0xf8			; cmd_f8
+	.db	0xf9			; cmd_f9
+	.db	0xef			; goto if (0x99c9)
+	.dw	d_037c
+	.db	0xf6,0xab		; cmd_f6
+	.db	0x12,0x01,0x28		; step speed/heading/duration
+	.db	0x12,0x0a,0x18		; step speed/heading/duration
+	.db	0xfd			; goto
+	.dw	d_0352
 d_037c:
-	.db	0xf6,0xb0		; 037c  cmd_f6
-	.db	0x23,0x08,0x1e		; 037e  step speed/heading/duration
-	.db	0x23,0x00,0x19		; 0381  step speed/heading/duration
-	.db	0x23,0xf8,0x16		; 0384  step speed/heading/duration
-	.db	0x23,0x00,0x02		; 0387  step speed/heading/duration
-	.db	0xfc,0x30		; 038a  cmd_fc
-	.db	0x23,0xf7,0x26		; 038c  step speed/heading/duration
-	.db	0xfa			; 038f  goto if (0x901d-1) & (0x92aa)
-	.dw	d_039e			
-	.db	0x23,0xf0,0x0a		; 0392  step speed/heading/duration
-	.db	0x23,0xf5,0x31		; 0395  step speed/heading/duration
-	.db	0x23,0x00,0x10		; 0398  step speed/heading/duration
-	.db	0xfd			; 039b  goto
-	.dw	d_036c			
+	.db	0xf6,0xb0		; cmd_f6
+	.db	0x23,0x08,0x1e		; step speed/heading/duration
+	.db	0x23,0x00,0x19		; step speed/heading/duration
+	.db	0x23,0xf8,0x16		; step speed/heading/duration
+	.db	0x23,0x00,0x02		; step speed/heading/duration
+	.db	0xfc,0x30		; cmd_fc
+	.db	0x23,0xf7,0x26		; step speed/heading/duration
+	.db	0xfa			; goto if (0x901d-1) & (0x92aa)
+	.dw	d_039e
+	.db	0x23,0xf0,0x0a		; step speed/heading/duration
+	.db	0x23,0xf5,0x31		; step speed/heading/duration
+	.db	0x23,0x00,0x10		; step speed/heading/duration
+	.db	0xfd			; goto
+	.dw	d_036c
 d_039e:
-	.db	0x12,0xf8,0x10		; 039e  step speed/heading/duration
-	.db	0x12,0x00,0x40		; 03a1  step speed/heading/duration
-	.db	0xfb			; 03a4  cmd_fb (formation target)
-	.db	0x12,0x00,0xff		; 03a5  step speed/heading/duration
-	.db	0xff			; 03a8  end
+	.db	0x12,0xf8,0x10		; step speed/heading/duration
+	.db	0x12,0x00,0x40		; step speed/heading/duration
+	.db	0xfb			; cmd_fb (formation target)
+	.db	0x12,0x00,0xff		; step speed/heading/duration
+	.db	0xff			; end
 d_03a9:
-	.db	0x12,0x18,0x1d		; 03a9  step speed/heading/duration
+	.db	0x12,0x18,0x1d		; step speed/heading/duration
 d_03ac:
-	.db	0x12,0x00,0x28		; 03ac  step speed/heading/duration
-	.db	0x12,0xfa,0x02		; 03af  step speed/heading/duration
-	.db	0xf3,0x3f,0x3b,0x36,0x32,0x28,0x26,0x24,0x22	; 03b2  cmd_f3 +8 table (player x)
-	.db	0x12,0x04,0x30		; 03bb  step speed/heading/duration
-	.db	0x12,0xfc,0x30		; 03be  step speed/heading/duration
-	.db	0x12,0x00,0x18		; 03c1  step speed/heading/duration
-	.db	0xf8			; 03c4  cmd_f8
-	.db	0xf9			; 03c5  cmd_f9
-	.db	0xfa			; 03c6  goto if (0x901d-1) & (0x92aa)
-	.dw	d_040c			
-	.db	0xef			; 03c9  goto if (0x99c9)
-	.dw	d_03d7			
+	.db	0x12,0x00,0x28		; step speed/heading/duration
+	.db	0x12,0xfa,0x02		; step speed/heading/duration
+	.db	0xf3,0x3f,0x3b,0x36,0x32,0x28,0x26,0x24,0x22	; cmd_f3 +8 table (player x)
+	.db	0x12,0x04,0x30		; step speed/heading/duration
+	.db	0x12,0xfc,0x30		; step speed/heading/duration
+	.db	0x12,0x00,0x18		; step speed/heading/duration
+	.db	0xf8			; cmd_f8
+	.db	0xf9			; cmd_f9
+	.db	0xfa			; goto if (0x901d-1) & (0x92aa)
+	.dw	d_040c
+	.db	0xef			; goto if (0x99c9)
+	.dw	d_03d7
 d_03cc:
-	.db	0xf6,0xb0		; 03cc  cmd_f6
-	.db	0x12,0x01,0x28		; 03ce  step speed/heading/duration
-	.db	0x12,0x0a,0x15		; 03d1  step speed/heading/duration
-	.db	0xfd			; 03d4  goto
-	.dw	d_03ac			
+	.db	0xf6,0xb0		; cmd_f6
+	.db	0x12,0x01,0x28		; step speed/heading/duration
+	.db	0x12,0x0a,0x15		; step speed/heading/duration
+	.db	0xfd			; goto
+	.dw	d_03ac
 d_03d7:
-	.db	0xf6,0xc0		; 03d7  cmd_f6
-	.db	0x23,0x08,0x10		; 03d9  step speed/heading/duration
-	.db	0x23,0x00,0x23		; 03dc  step speed/heading/duration
-	.db	0x23,0xf8,0x0f		; 03df  step speed/heading/duration
-	.db	0x23,0x00,0x48		; 03e2  step speed/heading/duration
-	.db	0xf8			; 03e5  cmd_f8
-	.db	0xf9			; 03e6  cmd_f9
-	.db	0xfa			; 03e7  goto if (0x901d-1) & (0x92aa)
-	.dw	d_040c			
-	.db	0xf6,0xb0		; 03ea  cmd_f6
-	.db	0x23,0x08,0x20		; 03ec  step speed/heading/duration
-	.db	0x23,0x00,0x08		; 03ef  step speed/heading/duration
-	.db	0x23,0xf8,0x02		; 03f2  step speed/heading/duration
-	.db	0xf3,0x34,0x31,0x2d,0x29,0x22,0x26,0x1f,0x18	; 03f5  cmd_f3 +8 table (player x)
-	.db	0x23,0x08,0x18		; 03fe  step speed/heading/duration
-	.db	0x23,0xf8,0x18		; 0401  step speed/heading/duration
-	.db	0x23,0x00,0x10		; 0404  step speed/heading/duration
-	.db	0xf8			; 0407  cmd_f8
-	.db	0xf9			; 0408  cmd_f9
-	.db	0xfd			; 0409  goto
-	.dw	d_03cc			
+	.db	0xf6,0xc0		; cmd_f6
+	.db	0x23,0x08,0x10		; step speed/heading/duration
+	.db	0x23,0x00,0x23		; step speed/heading/duration
+	.db	0x23,0xf8,0x0f		; step speed/heading/duration
+	.db	0x23,0x00,0x48		; step speed/heading/duration
+	.db	0xf8			; cmd_f8
+	.db	0xf9			; cmd_f9
+	.db	0xfa			; goto if (0x901d-1) & (0x92aa)
+	.dw	d_040c
+	.db	0xf6,0xb0		; cmd_f6
+	.db	0x23,0x08,0x20		; step speed/heading/duration
+	.db	0x23,0x00,0x08		; step speed/heading/duration
+	.db	0x23,0xf8,0x02		; step speed/heading/duration
+	.db	0xf3,0x34,0x31,0x2d,0x29,0x22,0x26,0x1f,0x18	; cmd_f3 +8 table (player x)
+	.db	0x23,0x08,0x18		; step speed/heading/duration
+	.db	0x23,0xf8,0x18		; step speed/heading/duration
+	.db	0x23,0x00,0x10		; step speed/heading/duration
+	.db	0xf8			; cmd_f8
+	.db	0xf9			; cmd_f9
+	.db	0xfd			; goto
+	.dw	d_03cc
 d_040c:
-	.db	0xfb			; 040c  cmd_fb (formation target)
-	.db	0x12,0x00,0xff		; 040d  step speed/heading/duration
-	.db	0xff			; 0410  end
+	.db	0xfb			; cmd_fb (formation target)
+	.db	0x12,0x00,0xff		; step speed/heading/duration
+	.db	0xff			; end
 d_0411:
-	.db	0x12,0x18,0x14		; 0411  step speed/heading/duration
+	.db	0x12,0x18,0x14		; step speed/heading/duration
 d_0414:
-	.db	0x12,0x03,0x2a		; 0414  step speed/heading/duration
-	.db	0x12,0x10,0x40		; 0417  step speed/heading/duration
-	.db	0x12,0x01,0x20		; 041a  step speed/heading/duration
-	.db	0x12,0xfe,0x71		; 041d  step speed/heading/duration
+	.db	0x12,0x03,0x2a		; step speed/heading/duration
+	.db	0x12,0x10,0x40		; step speed/heading/duration
+	.db	0x12,0x01,0x20		; step speed/heading/duration
+	.db	0x12,0xfe,0x71		; step speed/heading/duration
 d_0420:
-	.db	0xf9			; 0420  cmd_f9
-	.db	0xf1			; 0421  cmd_f1
-	.db	0xfa			; 0422  goto if (0x901d-1) & (0x92aa)
-	.dw	d_040c			
+	.db	0xf9			; cmd_f9
+	.db	0xf1			; cmd_f1
+	.db	0xfa			; goto if (0x901d-1) & (0x92aa)
+	.dw	d_040c
 d_0425:
-	.db	0xef			; 0425  goto if (0x99c9)
-	.dw	d_0430			
-	.db	0xf6,0xab		; 0428  cmd_f6
-	.db	0x12,0x02,0x20		; 042a  step speed/heading/duration
-	.db	0xfd			; 042d  goto
-	.dw	d_0414			
+	.db	0xef			; goto if (0x99c9)
+	.dw	d_0430
+	.db	0xf6,0xab		; cmd_f6
+	.db	0x12,0x02,0x20		; step speed/heading/duration
+	.db	0xfd			; goto
+	.dw	d_0414
 d_0430:
-	.db	0xf6,0xb0		; 0430  cmd_f6
-	.db	0x23,0x04,0x1a		; 0432  step speed/heading/duration
-	.db	0x23,0x03,0x1d		; 0435  step speed/heading/duration
-	.db	0x23,0x1a,0x25		; 0438  step speed/heading/duration
-	.db	0x23,0x03,0x10		; 043b  step speed/heading/duration
-	.db	0x23,0xfd,0x48		; 043e  step speed/heading/duration
-	.db	0xfd			; 0441  goto
-	.dw	d_0420			
+	.db	0xf6,0xb0		; cmd_f6
+	.db	0x23,0x04,0x1a		; step speed/heading/duration
+	.db	0x23,0x03,0x1d		; step speed/heading/duration
+	.db	0x23,0x1a,0x25		; step speed/heading/duration
+	.db	0x23,0x03,0x10		; step speed/heading/duration
+	.db	0x23,0xfd,0x48		; step speed/heading/duration
+	.db	0xfd			; goto
+	.dw	d_0420
 d_0444:
-	.db	0x12,0x18,0x14		; 0444  step speed/heading/duration
-	.db	0x12,0x03,0x2a		; 0447  step speed/heading/duration
-	.db	0x12,0x10,0x40		; 044a  step speed/heading/duration
-	.db	0x12,0x01,0x20		; 044d  step speed/heading/duration
-	.db	0x12,0xfe,0x78		; 0450  step speed/heading/duration
-	.db	0xff			; 0453  end
+	.db	0x12,0x18,0x14		; step speed/heading/duration
+	.db	0x12,0x03,0x2a		; step speed/heading/duration
+	.db	0x12,0x10,0x40		; step speed/heading/duration
+	.db	0x12,0x01,0x20		; step speed/heading/duration
+	.db	0x12,0xfe,0x78		; step speed/heading/duration
+	.db	0xff			; end
 d_0454:
-	.db	0x12,0x18,0x14		; 0454  step speed/heading/duration
-	.db	0xf4			; 0457  cmd_f4 (aim at player x)
-	.db	0x12,0x00,0x04		; 0458  step speed/heading/duration
-	.db	0xfc,0x48		; 045b  cmd_fc
-	.db	0x00,0xfc,0xff		; 045d  step speed/heading/duration
-	.db	0x23,0x00,0x30		; 0460  step speed/heading/duration
-	.db	0xf8			; 0463  cmd_f8
-	.db	0xf9			; 0464  cmd_f9
-	.db	0xfa			; 0465  goto if (0x901d-1) & (0x92aa)
-	.dw	d_040c			
-	.db	0xfd			; 0468  goto
-	.dw	d_0425			
+	.db	0x12,0x18,0x14		; step speed/heading/duration
+	.db	0xf4			; cmd_f4 (aim at player x)
+	.db	0x12,0x00,0x04		; step speed/heading/duration
+	.db	0xfc,0x48		; cmd_fc
+	.db	0x00,0xfc,0xff		; step speed/heading/duration
+	.db	0x23,0x00,0x30		; step speed/heading/duration
+	.db	0xf8			; cmd_f8
+	.db	0xf9			; cmd_f9
+	.db	0xfa			; goto if (0x901d-1) & (0x92aa)
+	.dw	d_040c
+	.db	0xfd			; goto
+	.dw	d_0425
 d_046b:
-	.db	0x12,0x18,0x14		; 046b  step speed/heading/duration
-	.db	0xfb			; 046e  cmd_fb (formation target)
-	.db	0x12,0x00,0xff		; 046f  step speed/heading/duration
-	.db	0xff			; 0472  end
+	.db	0x12,0x18,0x14		; step speed/heading/duration
+	.db	0xfb			; cmd_fb (formation target)
+	.db	0x12,0x00,0xff		; step speed/heading/duration
+	.db	0xff			; end
 d_0473:
-	.db	0x12,0x18,0x1e		; 0473  step speed/heading/duration
-	.db	0x12,0x00,0x08		; 0476  step speed/heading/duration
-	.db	0xf2			; 0479  spawn child with script
-	.dw	d_0499			
-	.db	0x00,0x00,0x0a		; 047c  step speed/heading/duration
-	.db	0xf2			; 047f  spawn child with script
-	.dw	d_0499			
-	.db	0x00,0x00,0x0a		; 0482  step speed/heading/duration
-	.db	0x12,0x00,0x2c		; 0485  step speed/heading/duration
-	.db	0x12,0xfb,0x26		; 0488  step speed/heading/duration
-	.db	0x12,0x00,0x02		; 048b  step speed/heading/duration
-	.db	0xfc,0x2e		; 048e  cmd_fc
-	.db	0x12,0xfa,0x3c		; 0490  step speed/heading/duration
-	.db	0xfa			; 0493  goto if (0x901d-1) & (0x92aa)
-	.dw	d_039e			
-	.db	0xfd			; 0496  goto
-	.dw	d_0363			
+	.db	0x12,0x18,0x1e		; step speed/heading/duration
+	.db	0x12,0x00,0x08		; step speed/heading/duration
+	.db	0xf2			; spawn child with script
+	.dw	d_0499
+	.db	0x00,0x00,0x0a		; step speed/heading/duration
+	.db	0xf2			; spawn child with script
+	.dw	d_0499
+	.db	0x00,0x00,0x0a		; step speed/heading/duration
+	.db	0x12,0x00,0x2c		; step speed/heading/duration
+	.db	0x12,0xfb,0x26		; step speed/heading/duration
+	.db	0x12,0x00,0x02		; step speed/heading/duration
+	.db	0xfc,0x2e		; cmd_fc
+	.db	0x12,0xfa,0x3c		; step speed/heading/duration
+	.db	0xfa			; goto if (0x901d-1) & (0x92aa)
+	.dw	d_039e
+	.db	0xfd			; goto
+	.dw	d_0363
 d_0499:
-	.db	0x12,0x00,0x2c		; 0499  step speed/heading/duration
-	.db	0x12,0xfb,0x26		; 049c  step speed/heading/duration
-	.db	0x12,0x00,0x02		; 049f  step speed/heading/duration
-	.db	0xfc,0x2e		; 04a2  cmd_fc
-	.db	0x12,0xfa,0x18		; 04a4  step speed/heading/duration
-	.db	0x12,0x00,0x10		; 04a7  step speed/heading/duration
-	.db	0xff			; 04aa  end
+	.db	0x12,0x00,0x2c		; step speed/heading/duration
+	.db	0x12,0xfb,0x26		; step speed/heading/duration
+	.db	0x12,0x00,0x02		; step speed/heading/duration
+	.db	0xfc,0x2e		; cmd_fc
+	.db	0x12,0xfa,0x18		; step speed/heading/duration
+	.db	0x12,0x00,0x10		; step speed/heading/duration
+	.db	0xff			; end
 d_04ab:
-	.db	0x12,0x18,0x13		; 04ab  step speed/heading/duration
-	.db	0xf2			; 04ae  spawn child with script
-	.dw	d_04c6			
-	.db	0x00,0x00,0x08		; 04b1  step speed/heading/duration
-	.db	0xf2			; 04b4  spawn child with script
-	.dw	d_04cf			
-	.db	0x00,0x00,0x08		; 04b7  step speed/heading/duration
-	.db	0x12,0x18,0x0b		; 04ba  step speed/heading/duration
-	.db	0x12,0x00,0x34		; 04bd  step speed/heading/duration
-	.db	0x12,0xfb,0x26		; 04c0  step speed/heading/duration
-	.db	0xfd			; 04c3  goto
-	.dw	d_0358			
+	.db	0x12,0x18,0x13		; step speed/heading/duration
+	.db	0xf2			; spawn child with script
+	.dw	d_04c6
+	.db	0x00,0x00,0x08		; step speed/heading/duration
+	.db	0xf2			; spawn child with script
+	.dw	d_04cf
+	.db	0x00,0x00,0x08		; step speed/heading/duration
+	.db	0x12,0x18,0x0b		; step speed/heading/duration
+	.db	0x12,0x00,0x34		; step speed/heading/duration
+	.db	0x12,0xfb,0x26		; step speed/heading/duration
+	.db	0xfd			; goto
+	.dw	d_0358
 d_04c6:
-	.db	0x12,0x00,0x10		; 04c6  step speed/heading/duration
-	.db	0x12,0x18,0x0b		; 04c9  step speed/heading/duration
-	.db	0xfd			; 04cc  goto
-	.dw	d_04d8			
+	.db	0x12,0x00,0x10		; step speed/heading/duration
+	.db	0x12,0x18,0x0b		; step speed/heading/duration
+	.db	0xfd			; goto
+	.dw	d_04d8
 d_04cf:
-	.db	0x12,0x00,0x08		; 04cf  step speed/heading/duration
-	.db	0x12,0x18,0x0b		; 04d2  step speed/heading/duration
-	.db	0x12,0x00,0x06		; 04d5  step speed/heading/duration
+	.db	0x12,0x00,0x08		; step speed/heading/duration
+	.db	0x12,0x18,0x0b		; step speed/heading/duration
+	.db	0x12,0x00,0x06		; step speed/heading/duration
 d_04d8:
-	.db	0x12,0x00,0x22		; 04d8  step speed/heading/duration
-	.db	0x12,0xfb,0x26		; 04db  step speed/heading/duration
-	.db	0x12,0x00,0x02		; 04de  step speed/heading/duration
-	.db	0xfc,0x2e		; 04e1  cmd_fc
-	.db	0x12,0xfa,0x18		; 04e3  step speed/heading/duration
-	.db	0x12,0x00,0x20		; 04e6  step speed/heading/duration
-	.db	0xff			; 04e9  end
+	.db	0x12,0x00,0x22		; step speed/heading/duration
+	.db	0x12,0xfb,0x26		; step speed/heading/duration
+	.db	0x12,0x00,0x02		; step speed/heading/duration
+	.db	0xfc,0x2e		; cmd_fc
+	.db	0x12,0xfa,0x18		; step speed/heading/duration
+	.db	0x12,0x00,0x20		; step speed/heading/duration
+	.db	0xff			; end
 d_04ea:
-	.db	0x12,0x18,0x1e		; 04ea  step speed/heading/duration
-	.db	0x12,0x00,0x14		; 04ed  step speed/heading/duration
-	.db	0xf2			; 04f0  spawn child with script
-	.dw	d_0502			
-	.db	0x12,0x00,0x08		; 04f3  step speed/heading/duration
-	.db	0xf2			; 04f6  spawn child with script
-	.dw	d_0502			
-	.db	0x12,0x00,0x18		; 04f9  step speed/heading/duration
-	.db	0x12,0xfb,0x26		; 04fc  step speed/heading/duration
-	.db	0xfd			; 04ff  goto
-	.dw	d_0358			
+	.db	0x12,0x18,0x1e		; step speed/heading/duration
+	.db	0x12,0x00,0x14		; step speed/heading/duration
+	.db	0xf2			; spawn child with script
+	.dw	d_0502
+	.db	0x12,0x00,0x08		; step speed/heading/duration
+	.db	0xf2			; spawn child with script
+	.dw	d_0502
+	.db	0x12,0x00,0x18		; step speed/heading/duration
+	.db	0x12,0xfb,0x26		; step speed/heading/duration
+	.db	0xfd			; goto
+	.dw	d_0358
 d_0502:
-	.db	0x12,0xe2,0x01		; 0502  step speed/heading/duration
-	.db	0xf3,0x08,0x07,0x06,0x05,0x04,0x03,0x02,0x01	; 0505  cmd_f3 +8 table (player x)
-	.db	0xf5			; 050e  cmd_f5
-	.db	0x23,0x00,0x48		; 050f  step speed/heading/duration
-	.db	0xff			; 0512  end
+	.db	0x12,0xe2,0x01		; step speed/heading/duration
+	.db	0xf3,0x08,0x07,0x06,0x05,0x04,0x03,0x02,0x01	; cmd_f3 +8 table (player x)
+	.db	0xf5			; cmd_f5
+	.db	0x23,0x00,0x48		; step speed/heading/duration
+	.db	0xff			; end
 l_0513:
-	xor	a			; 0513
-	ld	(LATCH_IRQ2),a		; 0514
-	ld	a,(0x6804)		; 0517
-	and	#0x02			; 051a
-	jp	z,l_0575		; 051c
-	ld	a,(0x92a0)		; 051f
-	inc	a			; 0522
-	ld	(0x92a0),a		; 0523
-	ld	hl,(0x92a1)		; 0526
-	and	#0x1f			; 0529
-	dec	a			; 052b
-	jr	z,l_0536		; 052c
-	inc	a			; 052e
-	jr	nz,l_0537		; 052f
-	ld	a,h			; 0531
-	or	#0x01			; 0532
-	ld	h,a			; 0534
-	inc	l			; 0535
+	xor	a
+	ld	(LATCH_IRQ2),a
+	ld	a,(0x6804)
+	and	#0x02
+	jp	z,l_0575
+	ld	a,(0x92a0)
+	inc	a
+	ld	(0x92a0),a
+	ld	hl,(0x92a1)
+	and	#0x1f
+	dec	a
+	jr	z,l_0536
+	inc	a
+	jr	nz,l_0537
+	ld	a,h
+	or	#0x01
+	ld	h,a
+	inc	l
 l_0536:
-	inc	h			; 0536
+	inc	h
 l_0537:
-	ld	(0x92a1),hl		; 0537
-	ld	a,(0x99c7)		; 053a
-	ld	e,a			; 053d
-	ld	a,(ENEMIES_LEFT)	; 053e
-	cp	e			; 0541
-	rl	b			; 0542
-	ld	a,(TASKEN_CHECK_FIRE)	; 0544
-	and	b			; 0547
-	and	#0x01			; 0548
-	ld	(0x92aa),a		; 054a
-	ld	c,#0x00			; 054d
+	ld	(0x92a1),hl
+	ld	a,(0x99c7)
+	ld	e,a
+	ld	a,(ENEMIES_LEFT)
+	cp	e
+	rl	b
+	ld	a,(TASKEN_CHECK_FIRE)
+	and	b
+	and	#0x01
+	ld	(0x92aa),a
+	ld	c,#0x00
 l_054f:
-	ld	hl,#TASK_EN_CPU1	; 054f
-	ld	a,c			; 0552
-	add	a,l			; 0553
-	ld	l,a			; 0554
-	ld	a,(hl)			; 0555
-	and	a			; 0556
-	jr	nz,l_055c		; 0557
-	inc	c			; 0559
-	jr	l_054f			; 055a
+	ld	hl,#TASK_EN_CPU1
+	ld	a,c
+	add	a,l
+	ld	l,a
+	ld	a,(hl)
+	and	a
+	jr	nz,l_055c
+	inc	c
+	jr	l_054f
 l_055c:
-	ld	b,a			; 055c
-	ld	hl,#task_table		; 055d
-	ld	a,c			; 0560
-	sla	a			; 0561
-	add	a,l			; 0563
-	ld	l,a			; 0564
-	ld	e,(hl)			; 0565
-	inc	hl			; 0566
-	ld	d,(hl)			; 0567
-	ex	de,hl			; 0568
-	push	bc			; 0569
-	call	jp_hl			; 056a
-	pop	bc			; 056d
-	ld	a,b			; 056e
-	add	a,c			; 056f
-	ld	c,a			; 0570
-	and	#0xf8			; 0571
-	jr	z,l_054f		; 0573
+	ld	b,a
+	ld	hl,#task_table
+	ld	a,c
+	sla	a
+	add	a,l
+	ld	l,a
+	ld	e,(hl)
+	inc	hl
+	ld	d,(hl)
+	ex	de,hl
+	push	bc
+	call	jp_hl
+	pop	bc
+	ld	a,b
+	add	a,c
+	ld	c,a
+	and	#0xf8
+	jr	z,l_054f
 l_0575:
-	ld	a,#0x01			; 0575
-	ld	(LATCH_IRQ2),a		; 0577
-	ei				; 057a
-	ret				; 057b
+	ld	a,#0x01
+	ld	(LATCH_IRQ2),a
+	ei
+	ret
 l_057c:
-	ld	de,#MOT_RECS		; 057c
+	ld	de,#MOT_RECS
 l_057f:
-	ld	a,(de)			; 057f
-	and	a			; 0580
-	jr	nz,l_057f		; 0581
-	ld	h,a			; 0583
-	ld	l,a			; 0584
-	ld	bc,#0x0010		; 0585
+	ld	a,(de)
+	and	a
+	jr	nz,l_057f
+	ld	h,a
+	ld	l,a
+	ld	bc,#0x0010
 l_0588:
-	add	a,(hl)			; 0588
-	inc	hl			; 0589
-	djnz	l_0588			; 058a
-	dec	c			; 058c
-	jr	nz,l_0588		; 058d
-	cp	#0xff			; 058f
-	jr	z,l_0595		; 0591
-	ld	a,#0x11			; 0593
+	add	a,(hl)
+	inc	hl
+	djnz	l_0588
+	dec	c
+	jr	nz,l_0588
+	cp	#0xff
+	jr	z,l_0595
+	ld	a,#0x11
 l_0595:
-	ld	(de),a			; 0595
+	ld	(de),a
 l_0596:
-	ld	a,(de)			; 0596
-	and	a			; 0597
-	jr	nz,l_0596		; 0598
-	im	1			; 059a
-	xor	a			; 059c
-	ld	(0x89e0),a		; 059d
-	ld	hl,#task_enable_init	; 05a0
-	ld	de,#TASKEN_COPY_SPRITES_LO	; 05a3
-	ld	bc,#0x0007		; 05a6
-	ldir				; 05a9
-	ld	a,#0x01			; 05ab
-	ld	(LATCH_IRQ2),a		; 05ad
-	ei				; 05b0
+	ld	a,(de)
+	and	a
+	jr	nz,l_0596
+	im	1
+	xor	a
+	ld	(0x89e0),a
+	ld	hl,#task_enable_init
+	ld	de,#TASKEN_COPY_SPRITES_LO
+	ld	bc,#0x0007
+	ldir
+	ld	a,#0x01
+	ld	(LATCH_IRQ2),a
+	ei
 l_05b1:
-	ld	sp,#STACK_CPU1		; 05b1
-	jp	l_05b1			; 05b4
+	ld	sp,#STACK_CPU1
+	jp	l_05b1
 task_enable_init:
-	.db	0x01,0x01,0x00,0x01,0x01,0x00,0x0a	; 05b7
+	.db	0x01,0x01,0x00,0x01,0x01,0x00,0x0a
 ;; task_null: empty task (tasks 0, 3, 6).
 task_null:
-	ret				; 05be
+	ret
 ;; copy_sprites_lo: copy sprite slots 0x00-0x3E from the shadow buffers to sprite RAM,
 ;; then wait for CPU0 (SPR_COPY_BUSY0).
 ;; CPU1 task 1.
 copy_sprites_lo:
-	ld	a,#0x01			; 05bf
-	ld	(SPR_COPY_BUSY1),a	; 05c1
-	ld	hl,#SPR_CODE_BUF	; 05c4
-	ld	de,#SPRITE_CODE		; 05c7
-	ld	bc,#0x0040		; 05ca
-	ldir				; 05cd
-	ld	hl,#SPR_POSN_BUF	; 05cf
-	ld	de,#SPRITE_POSN		; 05d2
-	ld	c,#0x40			; 05d5
-	ldir				; 05d7
-	ld	hl,#SPR_CTRL_BUF	; 05d9
-	ld	de,#SPRITE_CTRL		; 05dc
-	ld	c,#0x40			; 05df
-	ldir				; 05e1
-	xor	a			; 05e3
-	ld	(SPR_COPY_BUSY1),a	; 05e4
+	ld	a,#0x01
+	ld	(SPR_COPY_BUSY1),a
+	ld	hl,#SPR_CODE_BUF
+	ld	de,#SPRITE_CODE
+	ld	bc,#0x0040
+	ldir
+	ld	hl,#SPR_POSN_BUF
+	ld	de,#SPRITE_POSN
+	ld	c,#0x40
+	ldir
+	ld	hl,#SPR_CTRL_BUF
+	ld	de,#SPRITE_CTRL
+	ld	c,#0x40
+	ldir
+	xor	a
+	ld	(SPR_COPY_BUSY1),a
 l_05e7:
-	ld	a,(SPR_COPY_BUSY0)	; 05e7
-	dec	a			; 05ea
-	jr	z,l_05e7		; 05eb
-	ret				; 05ed
+	ld	a,(SPR_COPY_BUSY0)
+	dec	a
+	jr	z,l_05e7
+	ret
 ;; task_05: CPU1 task 5; runs while move_fighter is enabled; sets the fighter 2x2 flags (0x0c) and
 ;; FIGHTER_LOST = 1 (0x0668-0x067d).
 task_05:
-	ld	a,(TASKEN_MOVE_FIGHTER)	; 05ee
-	and	a			; 05f1
-	ret	z			; 05f2
-	ld	(0x9217),a		; 05f3
-	ld	a,(0x9827)		; 05f6
-	and	a			; 05f9
-	jr	z,l_0613		; 05fa
-	ld	hl,#0x9360		; 05fc
-	ld	a,(hl)			; 05ff
-	and	a			; 0600
-	jr	z,l_0613		; 0601
-	call	l_0681			; 0603
-	ld	a,(0x99bf)		; 0606
-	and	a			; 0609
-	jr	z,l_0613		; 060a
-	call	l_0649			; 060c
-	xor	a			; 060f
-	ld	(0x982b),a		; 0610
+	ld	a,(TASKEN_MOVE_FIGHTER)
+	and	a
+	ret	z
+	ld	(0x9217),a
+	ld	a,(0x9827)
+	and	a
+	jr	z,l_0613
+	ld	hl,#0x9360
+	ld	a,(hl)
+	and	a
+	jr	z,l_0613
+	call	l_0681
+	ld	a,(0x99bf)
+	and	a
+	jr	z,l_0613
+	call	l_0649
+	xor	a
+	ld	(0x982b),a
 l_0613:
-	ld	hl,#FIGHTER_POSN	; 0613
-	ld	a,(hl)			; 0616
-	and	a			; 0617
-	ret	z			; 0618
-	call	l_0681			; 0619
-	ld	a,(0x99bf)		; 061c
-	and	a			; 061f
-	ret	z			; 0620
-	ld	a,(0x9827)		; 0621
-	and	a			; 0624
-	jr	z,l_0639		; 0625
-	xor	a			; 0627
-	ld	(0x982b),a		; 0628
-	ld	a,(0x9360)		; 062b
-	ld	(FIGHTER_POSN),a	; 062e
-	ld	a,(0x93e2)		; 0631
-	ld	hl,#0x93e0		; 0634
-	jr	l_064f			; 0637
+	ld	hl,#FIGHTER_POSN
+	ld	a,(hl)
+	and	a
+	ret	z
+	call	l_0681
+	ld	a,(0x99bf)
+	and	a
+	ret	z
+	ld	a,(0x9827)
+	and	a
+	jr	z,l_0639
+	xor	a
+	ld	(0x982b),a
+	ld	a,(0x9360)
+	ld	(FIGHTER_POSN),a
+	ld	a,(0x93e2)
+	ld	hl,#0x93e0
+	jr	l_064f
 l_0639:
-	xor	a			; 0639
-	ld	(TASKEN_MOVE_FIGHTER),a	; 063a
-	ld	(TASKEN_CHECK_FIRE),a	; 063d
-	ld	(TASKEN_C1_05),a	; 0640
-	ld	(0x99b9),a		; 0643
-	ld	(0x9217),a		; 0646
+	xor	a
+	ld	(TASKEN_MOVE_FIGHTER),a
+	ld	(TASKEN_CHECK_FIRE),a
+	ld	(TASKEN_C1_05),a
+	ld	(0x99b9),a
+	ld	(0x9217),a
 l_0649:
-	ex	de,hl			; 0649
-	ld	h,#0x93			; 064a
-	set	7,l			; 064c
-	ld	a,(hl)			; 064e
+	ex	de,hl
+	ld	h,#0x93
+	set	7,l
+	ld	a,(hl)
 l_064f:
-	sub	#0x08			; 064f
-	res	7,l			; 0651
-	ld	(hl),a			; 0653
-	inc	l			; 0654
-	ld	a,(hl)			; 0655
-	sub	#0x08			; 0656
-	ld	(hl),a			; 0658
-	ld	h,#0x8b			; 0659
-	ld	(hl),#0x0b		; 065b
-	dec	l			; 065d
-	ld	(hl),#0x20		; 065e
-	ld	h,#0x88			; 0660
-	ld	(hl),#0x08		; 0662
-	inc	l			; 0664
-	ld	(hl),#0x0f		; 0665
-	dec	l			; 0667
-	ld	h,#0x9b			; 0668
-	ld	(hl),#0x0c		; 066a
-	xor	a			; 066c
-	ld	(0x9827),a		; 066d
-	ld	a,(GAME_MODE)		; 0670
-	dec	a			; 0673
-	ld	(0x9ab9),a		; 0674
-	ld	a,(0x9217)		; 0677
-	and	a			; 067a
-	ret	nz			; 067b
-	inc	a			; 067c
-	ld	(FIGHTER_LOST),a	; 067d
-	ret				; 0680
+	sub	#0x08
+	res	7,l
+	ld	(hl),a
+	inc	l
+	ld	a,(hl)
+	sub	#0x08
+	ld	(hl),a
+	ld	h,#0x8b
+	ld	(hl),#0x0b
+	dec	l
+	ld	(hl),#0x20
+	ld	h,#0x88
+	ld	(hl),#0x08
+	inc	l
+	ld	(hl),#0x0f
+	dec	l
+	ld	h,#0x9b
+	ld	(hl),#0x0c
+	xor	a
+	ld	(0x9827),a
+	ld	a,(GAME_MODE)
+	dec	a
+	ld	(0x9ab9),a
+	ld	a,(0x9217)
+	and	a
+	ret	nz
+	inc	a
+	ld	(FIGHTER_LOST),a
+	ret
 l_0681:
-	xor	a			; 0681
-	ld	(0x99bf),a		; 0682
-	ld	h,#0x88			; 0685
-	ld	a,(hl)			; 0687
-	ld	h,#0x93			; 0688
-	cp	#0x08			; 068a
-	ret	z			; 068c
-	ld	a,(hl)			; 068d
-	.db	0xdd			; 068e  undecodable/undocumented
-	ld	l,a			; 068f
-	inc	l			; 0690
-	ld	b,(hl)			; 0691
-	ld	h,#0x9b			; 0692
-	ld	a,(hl)			; 0694
-	rrca				; 0695
-	rr	b			; 0696
-	.db	0xdd			; 0698  undecodable/undocumented
-	ld	h,b			; 0699
-	dec	l			; 069a
-	ld	e,l			; 069b
-	ld	a,(TASKEN_WAVE_ENTRY)	; 069c
-	and	a			; 069f
-	jr	z,l_06a8		; 06a0
-	ld	l,#0x38			; 06a2
-	ld	b,#0x04			; 06a4
-	jr	l_06ac			; 06a6
+	xor	a
+	ld	(0x99bf),a
+	ld	h,#0x88
+	ld	a,(hl)
+	ld	h,#0x93
+	cp	#0x08
+	ret	z
+	ld	a,(hl)
+	.db	0xdd			; undecodable/undocumented
+	ld	l,a
+	inc	l
+	ld	b,(hl)
+	ld	h,#0x9b
+	ld	a,(hl)
+	rrca
+	rr	b
+	.db	0xdd			; undecodable/undocumented
+	ld	h,b
+	dec	l
+	ld	e,l
+	ld	a,(TASKEN_WAVE_ENTRY)
+	and	a
+	jr	z,l_06a8
+	ld	l,#0x38
+	ld	b,#0x04
+	jr	l_06ac
 l_06a8:
-	ld	l,#0x00			; 06a8
-	ld	b,#0x30			; 06aa
+	ld	l,#0x00
+	ld	b,#0x30
 l_06ac:
-	call	l_06b7			; 06ac
-	ld	l,#0x68			; 06af
-	ld	b,#0x08			; 06b1
-	call	l_06b7			; 06b3
-	ret				; 06b6
+	call	l_06b7
+	ld	l,#0x68
+	ld	b,#0x08
+	call	l_06b7
+	ret
 l_06b7:
-	ld	h,#0x92			; 06b7
-	ld	a,(hl)			; 06b9
-	ld	h,#0x88			; 06ba
-	or	(hl)			; 06bc
-	rlca				; 06bd
-	jr	c,l_06f0		; 06be
-	ld	a,(hl)			; 06c0
-	and	#0xfe			; 06c1
-	cp	#0x04			; 06c3
-	jr	z,l_06f0		; 06c5
-	ld	h,#0x93			; 06c7
-	ld	a,(hl)			; 06c9
-	and	a			; 06ca
-	jr	z,l_06f0		; 06cb
-	.db	0xdd			; 06cd  undecodable/undocumented
-	sub	l			; 06ce
-	sub	#0x07			; 06cf
-	add	a,#0x0d			; 06d1
-	jr	nc,l_06f0		; 06d3
-	inc	l			; 06d5
-	ld	a,(hl)			; 06d6
-	ld	h,#0x9b			; 06d7
-	ld	c,(hl)			; 06d9
-	dec	l			; 06da
-	rrc	c			; 06db
-	rra				; 06dd
-	.db	0xdd			; 06de  undecodable/undocumented
-	sub	h			; 06df
-	sub	#0x04			; 06e0
-	add	a,#0x07			; 06e2
-	jr	nc,l_06f0		; 06e4
-	ld	a,#0x01			; 06e6
-	ld	(0x99bf),a		; 06e8
-	or	a			; 06eb
-	ex	af,af'			; 06ec
-	jp	l_07c2			; 06ed
+	ld	h,#0x92
+	ld	a,(hl)
+	ld	h,#0x88
+	or	(hl)
+	rlca
+	jr	c,l_06f0
+	ld	a,(hl)
+	and	#0xfe
+	cp	#0x04
+	jr	z,l_06f0
+	ld	h,#0x93
+	ld	a,(hl)
+	and	a
+	jr	z,l_06f0
+	.db	0xdd			; undecodable/undocumented
+	sub	l
+	sub	#0x07
+	add	a,#0x0d
+	jr	nc,l_06f0
+	inc	l
+	ld	a,(hl)
+	ld	h,#0x9b
+	ld	c,(hl)
+	dec	l
+	rrc	c
+	rra
+	.db	0xdd			; undecodable/undocumented
+	sub	h
+	sub	#0x04
+	add	a,#0x07
+	jr	nc,l_06f0
+	ld	a,#0x01
+	ld	(0x99bf),a
+	or	a
+	ex	af,af'
+	jp	l_07c2
 l_06f0:
-	inc	l			; 06f0
-	inc	l			; 06f1
-	djnz	l_06b7			; 06f2
-	ret				; 06f4
+	inc	l
+	inc	l
+	djnz	l_06b7
+	ret
 ;; move_player_shots: CPU1 task 4; move shot slots 0x64 (0x92a4) and 0x66 (0x92a5) via 0x0704.
 move_player_shots:
-	ld	de,#0x92a4		; 06f5
-	ld	hl,#0x9364		; 06f8
-	call	l_0704			; 06fb
-	ld	de,#0x92a5		; 06fe
-	ld	hl,#0x9366		; 0701
+	ld	de,#0x92a4
+	ld	hl,#0x9364
+	call	l_0704
+	ld	de,#0x92a5
+	ld	hl,#0x9366
 l_0704:
-	ld	a,(hl)			; 0704
-	and	a			; 0705
-	ret	z			; 0706
-	ld	a,(de)			; 0707
-	ld	b,a			; 0708
-	and	#0x07			; 0709
-	ex	af,af'			; 070b
-	ld	a,#0x06			; 070c
-	bit	7,b			; 070e
-	jr	z,l_0713		; 0710
-	ex	af,af'			; 0712
+	ld	a,(hl)
+	and	a
+	ret	z
+	ld	a,(de)
+	ld	b,a
+	and	#0x07
+	ex	af,af'
+	ld	a,#0x06
+	bit	7,b
+	jr	z,l_0713
+	ex	af,af'
 l_0713:
-	bit	6,b			; 0713
-	jr	z,l_0719		; 0715
-	neg				; 0717
+	bit	6,b
+	jr	z,l_0719
+	neg
 l_0719:
-	add	a,(hl)			; 0719
-	ld	(hl),a			; 071a
-	cp	#0xf0			; 071b
-	jr	nc,l_0763		; 071d
-	.db	0xdd			; 071f  undecodable/undocumented
-	ld	l,a			; 0720
-	inc	l			; 0721
-	ex	af,af'			; 0722
-	bit	5,b			; 0723
-	jr	z,l_0729		; 0725
-	neg				; 0727
+	add	a,(hl)
+	ld	(hl),a
+	cp	#0xf0
+	jr	nc,l_0763
+	.db	0xdd			; undecodable/undocumented
+	ld	l,a
+	inc	l
+	ex	af,af'
+	bit	5,b
+	jr	z,l_0729
+	neg
 l_0729:
-	ld	c,a			; 0729
-	add	a,(hl)			; 072a
-	ld	(hl),a			; 072b
-	rra				; 072c
-	xor	c			; 072d
-	ld	h,#0x9b			; 072e
-	rlca				; 0730
-	jr	nc,l_0738		; 0731
-	rrc	(hl)			; 0733
-	ccf				; 0735
-	rl	(hl)			; 0736
+	ld	c,a
+	add	a,(hl)
+	ld	(hl),a
+	rra
+	xor	c
+	ld	h,#0x9b
+	rlca
+	jr	nc,l_0738
+	rrc	(hl)
+	ccf
+	rl	(hl)
 l_0738:
-	ld	c,(hl)			; 0738
-	ld	h,#0x93			; 0739
-	ld	a,(hl)			; 073b
-	rrc	c			; 073c
-	rra				; 073e
-	.db	0xdd			; 073f  undecodable/undocumented
-	ld	h,a			; 0740
-	cp	#0x14			; 0741
-	jr	c,l_0760		; 0743
-	cp	#0x9c			; 0745
-	jr	nc,l_0760		; 0747
-	ld	e,l			; 0749
-	ld	a,(TASKEN_29)		; 074a
-	and	a			; 074d
-	jr	z,l_0757		; 074e
-	ld	hl,#0x9308		; 0750
-	ld	b,#0x2c			; 0753
-	jr	l_075c			; 0755
+	ld	c,(hl)
+	ld	h,#0x93
+	ld	a,(hl)
+	rrc	c
+	rra
+	.db	0xdd			; undecodable/undocumented
+	ld	h,a
+	cp	#0x14
+	jr	c,l_0760
+	cp	#0x9c
+	jr	nc,l_0760
+	ld	e,l
+	ld	a,(TASKEN_29)
+	and	a
+	jr	z,l_0757
+	ld	hl,#0x9308
+	ld	b,#0x2c
+	jr	l_075c
 l_0757:
-	ld	hl,#SPR_POSN_BUF	; 0757
-	ld	b,#0x30			; 075a
+	ld	hl,#SPR_POSN_BUF
+	ld	b,#0x30
 l_075c:
-	call	l_076a			; 075c
-	ret				; 075f
+	call	l_076a
+	ret
 l_0760:
-	dec	l			; 0760
-	ld	h,#0x93			; 0761
+	dec	l
+	ld	h,#0x93
 l_0763:
-	ld	(hl),#0x00		; 0763
-	ld	h,#0x9b			; 0765
-	ld	(hl),#0x00		; 0767
-	ret				; 0769
+	ld	(hl),#0x00
+	ld	h,#0x9b
+	ld	(hl),#0x00
+	ret
 l_076a:
-	ld	h,#0x92			; 076a
-	ld	a,(hl)			; 076c
-	ld	h,#0x88			; 076d
-	or	(hl)			; 076f
-	rlca				; 0770
-	jr	c,l_07b4		; 0771
-	ld	a,(hl)			; 0773
-	ld	c,a			; 0774
-	and	#0xfe			; 0775
-	cp	#0x04			; 0777
-	jr	z,l_07b4		; 0779
-	inc	l			; 077b
-	ld	h,#0x9b			; 077c
-	ld	d,(hl)			; 077e
-	ld	h,#0x93			; 077f
-	ld	a,(hl)			; 0781
-	rrc	d			; 0782
-	rra				; 0784
-	dec	l			; 0785
-	.db	0xdd			; 0786  undecodable/undocumented
-	sub	h			; 0787
-	sub	#0x03			; 0788
-	add	a,#0x06			; 078a
-	jr	nc,l_07b4		; 078c
-	ld	a,c			; 078e
-	dec	a			; 078f
-	and	#0xfe			; 0790
-	ex	af,af'			; 0792
-	ld	a,(0x9827)		; 0793
-	and	a			; 0796
-	ld	a,(hl)			; 0797
-	jr	nz,l_07a4		; 0798
-	.db	0xdd			; 079a  undecodable/undocumented
-	sub	l			; 079b
-	sub	#0x06			; 079c
-	add	a,#0x0b			; 079e
-	jr	c,l_07b9		; 07a0
-	jr	l_07b4			; 07a2
+	ld	h,#0x92
+	ld	a,(hl)
+	ld	h,#0x88
+	or	(hl)
+	rlca
+	jr	c,l_07b4
+	ld	a,(hl)
+	ld	c,a
+	and	#0xfe
+	cp	#0x04
+	jr	z,l_07b4
+	inc	l
+	ld	h,#0x9b
+	ld	d,(hl)
+	ld	h,#0x93
+	ld	a,(hl)
+	rrc	d
+	rra
+	dec	l
+	.db	0xdd			; undecodable/undocumented
+	sub	h
+	sub	#0x03
+	add	a,#0x06
+	jr	nc,l_07b4
+	ld	a,c
+	dec	a
+	and	#0xfe
+	ex	af,af'
+	ld	a,(0x9827)
+	and	a
+	ld	a,(hl)
+	jr	nz,l_07a4
+	.db	0xdd			; undecodable/undocumented
+	sub	l
+	sub	#0x06
+	add	a,#0x0b
+	jr	c,l_07b9
+	jr	l_07b4
 l_07a4:
-	.db	0xdd			; 07a4  undecodable/undocumented
-	sub	l			; 07a5
-	sub	#0x14			; 07a6
-	add	a,#0x0b			; 07a8
-	jr	c,l_07b9		; 07aa
-	add	a,#0x04			; 07ac
-	jr	c,l_07b4		; 07ae
-	add	a,#0x0b			; 07b0
-	jr	c,l_07b9		; 07b2
+	.db	0xdd			; undecodable/undocumented
+	sub	l
+	sub	#0x14
+	add	a,#0x0b
+	jr	c,l_07b9
+	add	a,#0x04
+	jr	c,l_07b4
+	add	a,#0x0b
+	jr	c,l_07b9
 l_07b4:
-	inc	l			; 07b4
-	inc	l			; 07b5
-	djnz	l_076a			; 07b6
-	ret				; 07b8
+	inc	l
+	inc	l
+	djnz	l_076a
+	ret
 l_07b9:
-	ld	a,l			; 07b9
-	ld	hl,(HITS)		; 07ba
-	inc	hl			; 07bd
-	ld	(HITS),hl		; 07be
-	ld	l,a			; 07c1
+	ld	a,l
+	ld	hl,(HITS)
+	inc	hl
+	ld	(HITS),hl
+	ld	l,a
 l_07c2:
-	ld	d,#0x93			; 07c2
-	xor	a			; 07c4
-	ld	(de),a			; 07c5
-	ld	d,#0x9b			; 07c6
-	ld	(de),a			; 07c8
-	inc	l			; 07c9
-	ld	h,#0x8b			; 07ca
-	ld	a,(hl)			; 07cc
-	ld	c,a			; 07cd
-	and	a			; 07ce
-	jp	z,l_08ca		; 07cf
-	dec	l			; 07d2
-	cp	#0x0b			; 07d3
-	jr	z,l_0815		; 07d5
-	ex	af,af'			; 07d7
-	jr	nz,l_081e		; 07d8
-	ex	af,af'			; 07da
+	ld	d,#0x93
+	xor	a
+	ld	(de),a
+	ld	d,#0x9b
+	ld	(de),a
+	inc	l
+	ld	h,#0x8b
+	ld	a,(hl)
+	ld	c,a
+	and	a
+	jp	z,l_08ca
+	dec	l
+	cp	#0x0b
+	jr	z,l_0815
+	ex	af,af'
+	jr	nz,l_081e
+	ex	af,af'
 l_07db:
-	ld	h,#0x92			; 07db
-	ld	(hl),#0x81		; 07dd
+	ld	h,#0x92
+	ld	(hl),#0x81
 l_07df:
-	ld	a,(BEAM_BOSS_SLOT)	; 07df
-	sub	l			; 07e2
-	jr	nz,l_07ec		; 07e3
-	ld	(0x982b),a		; 07e5
-	inc	a			; 07e8
-	ld	(BEAM_BOSS_SLOT),a	; 07e9
+	ld	a,(BEAM_BOSS_SLOT)
+	sub	l
+	jr	nz,l_07ec
+	ld	(0x982b),a
+	inc	a
+	ld	(BEAM_BOSS_SLOT),a
 l_07ec:
-	push	hl			; 07ec
-	ld	a,c			; 07ed
-	cp	#0x07			; 07ee
-	jr	nz,l_07f5		; 07f0
-	dec	a			; 07f2
-	jr	l_07f8			; 07f3
+	push	hl
+	ld	a,c
+	cp	#0x07
+	jr	nz,l_07f5
+	dec	a
+	jr	l_07f8
 l_07f5:
-	dec	a			; 07f5
-	and	#0x03			; 07f6
+	dec	a
+	and	#0x03
 l_07f8:
-	ld	hl,#0x9aa1		; 07f8
-	rst	0x10			; 07fb
-	ld	(hl),#0x01		; 07fc
-	ld	a,c			; 07fe
-	cp	#0x07			; 07ff
-	jr	nz,l_0808		; 0801
-	ld	hl,#0x982b		; 0803
-	ld	(hl),#0x00		; 0806
+	ld	hl,#0x9aa1
+	rst	0x10
+	ld	(hl),#0x01
+	ld	a,c
+	cp	#0x07
+	jr	nz,l_0808
+	ld	hl,#0x982b
+	ld	(hl),#0x00
 l_0808:
-	ld	hl,#SCORE_PENDING	; 0808
-	rst	0x10			; 080b
-	inc	(hl)			; 080c
-	ex	af,af'			; 080d
-	jr	z,l_0811		; 080e
-	inc	(hl)			; 0810
+	ld	hl,#SCORE_PENDING
+	rst	0x10
+	inc	(hl)
+	ex	af,af'
+	jr	z,l_0811
+	inc	(hl)
 l_0811:
-	pop	hl			; 0811
-	jp	l_07b4			; 0812
+	pop	hl
+	jp	l_07b4
 l_0815:
-	ld	h,#0x93			; 0815
-	ld	(hl),#0x00		; 0817
-	ld	h,#0x88			; 0819
-	ld	(hl),#0x80		; 081b
-	ret				; 081d
+	ld	h,#0x93
+	ld	(hl),#0x00
+	ld	h,#0x88
+	ld	(hl),#0x80
+	ret
 l_081e:
-	ld	h,#0x88			; 081e
-	push	hl			; 0820
-	ex	af,af'			; 0821
-	inc	l			; 0822
-	ld	a,(hl)			; 0823
-	ld	h,#0x91			; 0824
-	add	a,#0x13			; 0826
-	ld	l,a			; 0828
-	ld	(hl),#0x00		; 0829
-	ld	hl,#0x9288		; 082b
-	inc	(hl)			; 082e
-	ld	hl,#0x92a8		; 082f
-	dec	(hl)			; 0832
-	pop	hl			; 0833
-	jr	nz,l_0849		; 0834
-	ld	h,#0x92			; 0836
-	ld	a,(0x9285)		; 0838
-	ld	(hl),a			; 083b
-	ld	a,(0x9284)		; 083c
-	ld	h,a			; 083f
-	ld	a,(0x929f)		; 0840
-	add	a,h			; 0843
-	ld	(0x929f),a		; 0844
-	jr	l_07df			; 0847
+	ld	h,#0x88
+	push	hl
+	ex	af,af'
+	inc	l
+	ld	a,(hl)
+	ld	h,#0x91
+	add	a,#0x13
+	ld	l,a
+	ld	(hl),#0x00
+	ld	hl,#0x9288
+	inc	(hl)
+	ld	hl,#0x92a8
+	dec	(hl)
+	pop	hl
+	jr	nz,l_0849
+	ld	h,#0x92
+	ld	a,(0x9285)
+	ld	(hl),a
+	ld	a,(0x9284)
+	ld	h,a
+	ld	a,(0x929f)
+	add	a,h
+	ld	(0x929f),a
+	jr	l_07df
 l_0849:
-	ld	a,c			; 0849
-	cp	#0x07			; 084a
-	jr	nz,l_0852		; 084c
-	ld	d,#0xb8			; 084e
-	jr	l_08b0			; 0850
+	ld	a,c
+	cp	#0x07
+	jr	nz,l_0852
+	ld	d,#0xb8
+	jr	l_08b0
 l_0852:
-	ld	a,(0x982d)		; 0852
-	cp	l			; 0855
-	jp	z,l_08b6		; 0856
-	ld	a,l			; 0859
-	and	#0x38			; 085a
-	cp	#0x38			; 085c
-	jp	z,l_08b6		; 085e
-	ld	a,c			; 0861
-	cp	#0x01			; 0862
-	jp	nz,l_07db		; 0864
-	push	de			; 0867
-	ld	a,l			; 0868
-	and	#0x07			; 0869
-	ld	e,a			; 086b
-	ld	d,#0x88			; 086c
-	ld	a,(de)			; 086e
-	cp	#0x09			; 086f
-	jr	nz,l_0899		; 0871
-	push	hl			; 0873
-	ex	de,hl			; 0874
-	inc	l			; 0875
-	ld	a,(hl)			; 0876
-	add	a,#0x13			; 0877
-	ld	e,a			; 0879
-	ld	d,#0x91			; 087a
-	xor	a			; 087c
-	ld	(de),a			; 087d
-	ld	h,#0x8b			; 087e
-	ld	(hl),#0x09		; 0880
-	dec	l			; 0882
-	ld	a,l			; 0883
-	ld	(BEAM_BOSS_SLOT),a	; 0884
-	ld	h,#0x88			; 0887
-	xor	a			; 0889
-	ld	(hl),a			; 088a
-	ld	(BEAM_STATE),a		; 088b
-	inc	a			; 088e
-	ld	(TASKEN_29),a		; 088f
-	ld	(0x928d),a		; 0892
-	ld	(0x9ab1),a		; 0895
-	pop	hl			; 0898
+	ld	a,(0x982d)
+	cp	l
+	jp	z,l_08b6
+	ld	a,l
+	and	#0x38
+	cp	#0x38
+	jp	z,l_08b6
+	ld	a,c
+	cp	#0x01
+	jp	nz,l_07db
+	push	de
+	ld	a,l
+	and	#0x07
+	ld	e,a
+	ld	d,#0x88
+	ld	a,(de)
+	cp	#0x09
+	jr	nz,l_0899
+	push	hl
+	ex	de,hl
+	inc	l
+	ld	a,(hl)
+	add	a,#0x13
+	ld	e,a
+	ld	d,#0x91
+	xor	a
+	ld	(de),a
+	ld	h,#0x8b
+	ld	(hl),#0x09
+	dec	l
+	ld	a,l
+	ld	(BEAM_BOSS_SLOT),a
+	ld	h,#0x88
+	xor	a
+	ld	(hl),a
+	ld	(BEAM_STATE),a
+	inc	a
+	ld	(TASKEN_29),a
+	ld	(0x928d),a
+	ld	(0x9ab1),a
+	pop	hl
 l_0899:
-	pop	de			; 0899
-	push	hl			; 089a
-	ld	a,#0x06			; 089b
-	ld	(0x92ad),a		; 089d
-	ld	a,l			; 08a0
-	and	#0x07			; 08a1
-	ld	hl,#0x9830		; 08a3
-	rst	0x10			; 08a6
-	ld	a,(hl)			; 08a7
-	inc	l			; 08a8
-	ld	d,(hl)			; 08a9
+	pop	de
+	push	hl
+	ld	a,#0x06
+	ld	(0x92ad),a
+	ld	a,l
+	and	#0x07
+	ld	hl,#0x9830
+	rst	0x10
+	ld	a,(hl)
+	inc	l
+	ld	d,(hl)
 l_08aa:
-	ld	hl,#0x929f		; 08aa
-	add	a,(hl)			; 08ad
-	ld	(hl),a			; 08ae
-	pop	hl			; 08af
+	ld	hl,#0x929f
+	add	a,(hl)
+	ld	(hl),a
+	pop	hl
 l_08b0:
-	ld	h,#0x92			; 08b0
-	ld	(hl),d			; 08b2
-	jp	l_07df			; 08b3
+	ld	h,#0x92
+	ld	(hl),d
+	jp	l_07df
 l_08b6:
-	push	hl			; 08b6
-	ld	hl,#0x99b0		; 08b7
-	dec	(hl)			; 08ba
-	pop	hl			; 08bb
-	jp	nz,l_07db		; 08bc
-	ld	a,(0x99b2)		; 08bf
-	ld	d,a			; 08c2
-	ld	a,(0x99b1)		; 08c3
-	push	hl			; 08c6
-	jp	l_08aa			; 08c7
+	push	hl
+	ld	hl,#0x99b0
+	dec	(hl)
+	pop	hl
+	jp	nz,l_07db
+	ld	a,(0x99b2)
+	ld	d,a
+	ld	a,(0x99b1)
+	push	hl
+	jp	l_08aa
 l_08ca:
-	inc	a			; 08ca
-	ld	(hl),a			; 08cb
-	ld	(0x9aa4),a		; 08cc
-	dec	l			; 08cf
-	jp	l_07b4			; 08d0
+	inc	a
+	ld	(hl),a
+	ld	(0x9aa4),a
+	dec	l
+	jp	l_07b4
 ;; motion_task: run the motion interpreter for the 12 records at MOT_RECS.
 ;; CPU1 task 2.
 motion_task:
-	ld	ix,#MOT_RECS		; 08d3
-	ld	a,#0x0c			; 08d7
-	ld	(0x9289),a		; 08d9
-	ld	hl,#0x9286		; 08dc
-	ld	a,(hl)			; 08df
-	ld	(hl),#0x00		; 08e0
-	inc	hl			; 08e2
-	ld	(hl),a			; 08e3
+	ld	ix,#MOT_RECS
+	ld	a,#0x0c
+	ld	(0x9289),a
+	ld	hl,#0x9286
+	ld	a,(hl)
+	ld	(hl),#0x00
+	inc	hl
+	ld	(hl),a
 ;; motion_obj: one record (IX). Skip if inactive (+19 bit 0).
 motion_obj:
-	bit	0,(ix+19)		; 08e4
-	jp	z,motion_next_obj	; 08e8
-	ld	hl,#0x9286		; 08eb
-	inc	(hl)			; 08ee
-	ld	l,(ix+16)		; 08ef
-	ld	h,#0x88			; 08f2
-	ld	a,(hl)			; 08f4
-	cp	#0x03			; 08f5
-	jr	z,motion_exec		; 08f7
-	cp	#0x09			; 08f9
-	jr	z,motion_exec		; 08fb
-	cp	#0x07			; 08fd
-	jp	nz,mcmd_ff_end		; 08ff
+	bit	0,(ix+19)
+	jp	z,motion_next_obj
+	ld	hl,#0x9286
+	inc	(hl)
+	ld	l,(ix+16)
+	ld	h,#0x88
+	ld	a,(hl)
+	cp	#0x03
+	jr	z,motion_exec
+	cp	#0x09
+	jr	z,motion_exec
+	cp	#0x07
+	jp	nz,mcmd_ff_end
 ;; motion_exec: when the step duration (+13) expires, execute script bytes:
 ;; >= 0xEF command via motion_cmd_table (index ~byte), else movement step.
 motion_exec:
-	dec	(ix+13)			; 0902
-	jp	nz,motion_move		; 0905
-	ld	l,(ix+8)		; 0908
-	ld	h,(ix+9)		; 090b
+	dec	(ix+13)
+	jp	nz,motion_move
+	ld	l,(ix+8)
+	ld	h,(ix+9)
 motion_fetch:
-	ld	a,(hl)			; 090e
-	cp	#0xef			; 090f
-	jp	c,motion_step		; 0911
-	push	hl			; 0914
-	cpl				; 0915
-	ld	hl,#motion_cmd_table	; 0916
-	rst	0x08			; 0919
-	ld	a,(hl)			; 091a
-	inc	hl			; 091b
-	ld	h,(hl)			; 091c
-	ld	l,a			; 091d
-	ex	(sp),hl			; 091e
-	ret				; 091f
+	ld	a,(hl)
+	cp	#0xef
+	jp	c,motion_step
+	push	hl
+	cpl
+	ld	hl,#motion_cmd_table
+	rst	0x08
+	ld	a,(hl)
+	inc	hl
+	ld	h,(hl)
+	ld	l,a
+	ex	(sp),hl
+	ret
 motion_cmd_table:
-	.dw	mcmd_ff_end		; 0920
-	.dw	mcmd_fe			; 0922
-	.dw	mcmd_fd_goto		; 0924
-	.dw	mcmd_fc			; 0926
-	.dw	mcmd_fb_formation	; 0928
-	.dw	mcmd_fa_goto_if		; 092a
-	.dw	mcmd_f9			; 092c
-	.dw	mcmd_f8			; 092e
-	.dw	mcmd_f7_goto_if_slot	; 0930
-	.dw	mcmd_f6			; 0932
-	.dw	mcmd_f5			; 0934
-	.dw	mcmd_f4_aim		; 0936
-	.dw	mcmd_f3			; 0938
-	.dw	mcmd_f2_spawn		; 093a
-	.dw	mcmd_f1			; 093c
-	.dw	mcmd_f0_goto_if		; 093e
-	.dw	mcmd_ef_goto_if		; 0940
+	.dw	mcmd_ff_end
+	.dw	mcmd_fe
+	.dw	mcmd_fd_goto
+	.dw	mcmd_fc
+	.dw	mcmd_fb_formation
+	.dw	mcmd_fa_goto_if
+	.dw	mcmd_f9
+	.dw	mcmd_f8
+	.dw	mcmd_f7_goto_if_slot
+	.dw	mcmd_f6
+	.dw	mcmd_f5
+	.dw	mcmd_f4_aim
+	.dw	mcmd_f3
+	.dw	mcmd_f2_spawn
+	.dw	mcmd_f1
+	.dw	mcmd_f0_goto_if
+	.dw	mcmd_ef_goto_if
 mcmd_f5:
-	ld	e,(ix+16)		; 0942
-	ld	d,#0x88			; 0945
-	ld	a,#OBJST_FLYING		; 0947
-	ld	(de),a			; 0949
-	inc	hl			; 094a
-	jp	motion_fetch		; 094b
+	ld	e,(ix+16)
+	ld	d,#0x88
+	ld	a,#OBJST_FLYING
+	ld	(de),a
+	inc	hl
+	jp	motion_fetch
 mcmd_ef_goto_if:
-	ld	a,(0x99c9)		; 094e
-	and	a			; 0951
-	jp	l_0959			; 0952
+	ld	a,(0x99c9)
+	and	a
+	jp	l_0959
 mcmd_f0_goto_if:
-	ld	a,(0x99c8)		; 0955
-	and	a			; 0958
+	ld	a,(0x99c8)
+	and	a
 l_0959:
-	jr	z,l_0963		; 0959
-	inc	hl			; 095b
-	ld	a,(hl)			; 095c
-	inc	hl			; 095d
-	ld	h,(hl)			; 095e
-	ld	l,a			; 095f
-	jp	l_0b8c			; 0960
+	jr	z,l_0963
+	inc	hl
+	ld	a,(hl)
+	inc	hl
+	ld	h,(hl)
+	ld	l,a
+	jp	l_0b8c
 l_0963:
-	inc	hl			; 0963
-	inc	hl			; 0964
-	jp	l_0b8b			; 0965
+	inc	hl
+	inc	hl
+	jp	l_0b8b
 mcmd_f1:
-	ld	e,(ix+16)		; 0968
-	ld	d,#0x01			; 096b
-	ld	a,(de)			; 096d
-	ld	e,a			; 096e
-	ld	d,#0x99			; 096f
-	inc	e			; 0971
-	ld	a,(de)			; 0972
-	add	a,#0x20			; 0973
-	ld	(ix+1),a		; 0975
-	jp	l_0b8b			; 0978
+	ld	e,(ix+16)
+	ld	d,#0x01
+	ld	a,(de)
+	ld	e,a
+	ld	d,#0x99
+	inc	e
+	ld	a,(de)
+	add	a,#0x20
+	ld	(ix+1),a
+	jp	l_0b8b
 mcmd_f2_spawn:
-	push	hl			; 097b
-	ld	e,(ix+16)		; 097c
-	ld	hl,#0x8838		; 097f
-	ld	b,#0x04			; 0982
+	push	hl
+	ld	e,(ix+16)
+	ld	hl,#0x8838
+	ld	b,#0x04
 l_0984:
-	ld	a,(hl)			; 0984
-	rlca				; 0985
-	jr	c,l_098f		; 0986
-	inc	l			; 0988
-	inc	l			; 0989
-	djnz	l_0984			; 098a
-	jp	l_09fa			; 098c
+	ld	a,(hl)
+	rlca
+	jr	c,l_098f
+	inc	l
+	inc	l
+	djnz	l_0984
+	jp	l_09fa
 l_098f:
-	ld	h,#0x8b			; 098f
-	ld	d,h			; 0991
-	ld	a,(de)			; 0992
-	ld	(hl),a			; 0993
-	inc	l			; 0994
-	inc	e			; 0995
-	ld	a,(de)			; 0996
-	ld	(hl),a			; 0997
-	dec	l			; 0998
-	ld	a,l			; 0999
-	ex	af,af'			; 099a
-	ld	hl,#0x91ef		; 099b
-	ld	de,#0xffec		; 099e
-	ld	b,#0x0c			; 09a1
+	ld	h,#0x8b
+	ld	d,h
+	ld	a,(de)
+	ld	(hl),a
+	inc	l
+	inc	e
+	ld	a,(de)
+	ld	(hl),a
+	dec	l
+	ld	a,l
+	ex	af,af'
+	ld	hl,#0x91ef
+	ld	de,#0xffec
+	ld	b,#0x0c
 l_09a3:
-	ld	a,(hl)			; 09a3
-	and	#0x01			; 09a4
-	jr	z,l_09ae		; 09a6
-	add	hl,de			; 09a8
-	djnz	l_09a3			; 09a9
-	jp	l_09fa			; 09ab
+	ld	a,(hl)
+	and	#0x01
+	jr	z,l_09ae
+	add	hl,de
+	djnz	l_09a3
+	jp	l_09fa
 l_09ae:
-	add	hl,de			; 09ae
-	inc	hl			; 09af
-	ld	a,(ix+0)		; 09b0
-	.db	0xdd			; 09b3  undecodable/undocumented
-	ld	e,l			; 09b4
-	.db	0xdd			; 09b5  undecodable/undocumented
-	ld	d,h			; 09b6
-	ex	de,hl			; 09b7
-	.db	0xfd			; 09b8  undecodable/undocumented
-	ld	l,e			; 09b9
-	.db	0xfd			; 09ba  undecodable/undocumented
-	ld	h,d			; 09bb
-	ld	bc,#0x0006		; 09bc
-	ldir				; 09bf
-	ld	c,#0x06			; 09c1
-	add	hl,bc			; 09c3
-	ex	de,hl			; 09c4
-	add	hl,de			; 09c5
-	ex	de,hl			; 09c6
-	ld	c,#0x04			; 09c7
-	ldir				; 09c9
-	ld	a,(ix+19)		; 09cb
-	ld	(iy+19),a		; 09ce
-	pop	hl			; 09d1
-	inc	hl			; 09d2
-	ld	a,(hl)			; 09d3
-	ld	(iy+8),a		; 09d4
-	inc	hl			; 09d7
-	ld	a,(hl)			; 09d8
-	ld	(iy+9),a		; 09d9
-	ld	(iy+10),#0x01		; 09dc
-	ld	(iy+11),#0x02		; 09e0
-	ld	(iy+13),#0x01		; 09e4
-	ex	af,af'			; 09e8
-	ld	(iy+16),a		; 09e9
-	ld	e,a			; 09ec
-	ld	d,#0x88			; 09ed
-	ld	a,#0x09			; 09ef
-	ld	(de),a			; 09f1
-	inc	e			; 09f2
-	.db	0xfd			; 09f3  undecodable/undocumented
-	ld	a,l			; 09f4
-	ld	(de),a			; 09f5
-	inc	hl			; 09f6
-	jp	motion_fetch		; 09f7
+	add	hl,de
+	inc	hl
+	ld	a,(ix+0)
+	.db	0xdd			; undecodable/undocumented
+	ld	e,l
+	.db	0xdd			; undecodable/undocumented
+	ld	d,h
+	ex	de,hl
+	.db	0xfd			; undecodable/undocumented
+	ld	l,e
+	.db	0xfd			; undecodable/undocumented
+	ld	h,d
+	ld	bc,#0x0006
+	ldir
+	ld	c,#0x06
+	add	hl,bc
+	ex	de,hl
+	add	hl,de
+	ex	de,hl
+	ld	c,#0x04
+	ldir
+	ld	a,(ix+19)
+	ld	(iy+19),a
+	pop	hl
+	inc	hl
+	ld	a,(hl)
+	ld	(iy+8),a
+	inc	hl
+	ld	a,(hl)
+	ld	(iy+9),a
+	ld	(iy+10),#0x01
+	ld	(iy+11),#0x02
+	ld	(iy+13),#0x01
+	ex	af,af'
+	ld	(iy+16),a
+	ld	e,a
+	ld	d,#0x88
+	ld	a,#0x09
+	ld	(de),a
+	inc	e
+	.db	0xfd			; undecodable/undocumented
+	ld	a,l
+	ld	(de),a
+	inc	hl
+	jp	motion_fetch
 l_09fa:
-	pop	hl			; 09fa
-	inc	hl			; 09fb
-	inc	hl			; 09fc
-	inc	hl			; 09fd
-	jp	motion_fetch		; 09fe
+	pop	hl
+	inc	hl
+	inc	hl
+	inc	hl
+	jp	motion_fetch
 mcmd_f3:
-	push	hl			; 0a01
-	ex	de,hl			; 0a02
-	ld	a,(SCREEN_FLIPPED)	; 0a03
-	ld	c,a			; 0a06
-	ld	a,(FIGHTER_POSN)	; 0a07
-	cp	#0x1e			; 0a0a
-	jr	nc,l_0a10		; 0a0c
-	ld	a,#0x1e			; 0a0e
+	push	hl
+	ex	de,hl
+	ld	a,(SCREEN_FLIPPED)
+	ld	c,a
+	ld	a,(FIGHTER_POSN)
+	cp	#0x1e
+	jr	nc,l_0a10
+	ld	a,#0x1e
 l_0a10:
-	cp	#0xd1			; 0a10
-	jr	c,l_0a16		; 0a12
-	ld	a,#0xd1			; 0a14
+	cp	#0xd1
+	jr	c,l_0a16
+	ld	a,#0xd1
 l_0a16:
-	bit	0,c			; 0a16
-	jr	z,l_0a1e		; 0a18
-	add	a,#0x0e			; 0a1a
-	neg				; 0a1c
+	bit	0,c
+	jr	z,l_0a1e
+	add	a,#0x0e
+	neg
 l_0a1e:
-	srl	a			; 0a1e
-	sub	(ix+3)			; 0a20
-	rra				; 0a23
-	bit	7,(ix+19)		; 0a24
-	jr	z,l_0a2c		; 0a28
-	neg				; 0a2a
+	srl	a
+	sub	(ix+3)
+	rra
+	bit	7,(ix+19)
+	jr	z,l_0a2c
+	neg
 l_0a2c:
-	add	a,#0x18			; 0a2c
-	jp	p,l_0a32		; 0a2e
-	xor	a			; 0a31
+	add	a,#0x18
+	jp	p,l_0a32
+	xor	a
 l_0a32:
-	cp	#0x30			; 0a32
-	jr	c,l_0a38		; 0a34
-	ld	a,#0x2f			; 0a36
+	cp	#0x30
+	jr	c,l_0a38
+	ld	a,#0x2f
 l_0a38:
-	ld	h,a			; 0a38
-	ld	a,#0x06			; 0a39
-	call	l_0eaa			; 0a3b
-	ld	a,h			; 0a3e
-	inc	a			; 0a3f
-	ex	de,hl			; 0a40
-	rst	0x10			; 0a41
-	ld	a,(hl)			; 0a42
-	ld	(ix+13),a		; 0a43
-	pop	hl			; 0a46
-	ld	a,#0x09			; 0a47
-	rst	0x10			; 0a49
-	ld	(ix+8),l		; 0a4a
-	ld	(ix+9),h		; 0a4d
-	jp	motion_save_ptr		; 0a50
+	ld	h,a
+	ld	a,#0x06
+	call	l_0eaa
+	ld	a,h
+	inc	a
+	ex	de,hl
+	rst	0x10
+	ld	a,(hl)
+	ld	(ix+13),a
+	pop	hl
+	ld	a,#0x09
+	rst	0x10
+	ld	(ix+8),l
+	ld	(ix+9),h
+	jp	motion_save_ptr
 mcmd_f4_aim:
-	push	hl			; 0a53
-	ld	a,(SCREEN_FLIPPED)	; 0a54
-	ld	c,a			; 0a57
-	ld	a,(FIGHTER_POSN)	; 0a58
-	add	a,#0x03			; 0a5b
-	and	#0xf8			; 0a5d
-	inc	a			; 0a5f
-	cp	#0x29			; 0a60
-	jr	nc,l_0a66		; 0a62
-	ld	a,#0x29			; 0a64
+	push	hl
+	ld	a,(SCREEN_FLIPPED)
+	ld	c,a
+	ld	a,(FIGHTER_POSN)
+	add	a,#0x03
+	and	#0xf8
+	inc	a
+	cp	#0x29
+	jr	nc,l_0a66
+	ld	a,#0x29
 l_0a66:
-	cp	#0xca			; 0a66
-	jr	c,l_0a6c		; 0a68
-	ld	a,#0xc9			; 0a6a
+	cp	#0xca
+	jr	c,l_0a6c
+	ld	a,#0xc9
 l_0a6c:
-	bit	0,c			; 0a6c
-	jr	z,l_0a73		; 0a6e
-	add	a,#0x0d			; 0a70
-	cpl				; 0a72
+	bit	0,c
+	jr	z,l_0a73
+	add	a,#0x0d
+	cpl
 l_0a73:
-	ld	(BEAM_COL),a		; 0a73
-	srl	a			; 0a76
-	ld	e,a			; 0a78
-	ld	d,#0x48			; 0a79
-	ld	h,(ix+1)		; 0a7b
-	ld	l,(ix+3)		; 0a7e
-	call	angle_to_target		; 0a81
-	srl	h			; 0a84
-	rr	l			; 0a86
-	ld	(ix+4),l		; 0a88
-	ld	(ix+5),h		; 0a8b
-	xor	a			; 0a8e
-	ld	(BEAM_STATE),a		; 0a8f
-	inc	a			; 0a92
-	ld	(TASKEN_BEAM_START),a	; 0a93
-	.db	0xdd			; 0a96  undecodable/undocumented
-	ld	a,l			; 0a97
-	ld	(0x9829),a		; 0a98
-	pop	hl			; 0a9b
-	inc	hl			; 0a9c
-	jp	motion_fetch		; 0a9d
+	ld	(BEAM_COL),a
+	srl	a
+	ld	e,a
+	ld	d,#0x48
+	ld	h,(ix+1)
+	ld	l,(ix+3)
+	call	angle_to_target
+	srl	h
+	rr	l
+	ld	(ix+4),l
+	ld	(ix+5),h
+	xor	a
+	ld	(BEAM_STATE),a
+	inc	a
+	ld	(TASKEN_BEAM_START),a
+	.db	0xdd			; undecodable/undocumented
+	ld	a,l
+	ld	(0x9829),a
+	pop	hl
+	inc	hl
+	jp	motion_fetch
 mcmd_fb_formation:
-	push	hl			; 0aa0
-	ld	l,(ix+16)		; 0aa1
-	ld	h,#0x88			; 0aa4
-	ld	(hl),#OBJST_TO_FORMATION	; 0aa6
-	ld	h,#0x01			; 0aa8
-	ld	c,(hl)			; 0aaa
-	inc	l			; 0aab
-	ld	l,(hl)			; 0aac
-	ld	h,#0x99			; 0aad
-	ld	b,(hl)			; 0aaf
-	inc	l			; 0ab0
-	ld	e,(hl)			; 0ab1
-	ld	l,c			; 0ab2
-	ld	c,(hl)			; 0ab3
-	inc	l			; 0ab4
-	ld	d,(hl)			; 0ab5
-	srl	e			; 0ab6
-	push	de			; 0ab8
-	ld	(ix+17),b		; 0ab9
-	ld	(ix+18),c		; 0abc
-	ld	a,(SCREEN_FLIPPED)	; 0abf
-	and	a			; 0ac2
-	jr	z,l_0acd		; 0ac3
-	ld	a,b			; 0ac5
-	neg				; 0ac6
-	ld	b,a			; 0ac8
-	ld	a,c			; 0ac9
-	neg				; 0aca
-	ld	c,a			; 0acc
+	push	hl
+	ld	l,(ix+16)
+	ld	h,#0x88
+	ld	(hl),#OBJST_TO_FORMATION
+	ld	h,#0x01
+	ld	c,(hl)
+	inc	l
+	ld	l,(hl)
+	ld	h,#0x99
+	ld	b,(hl)
+	inc	l
+	ld	e,(hl)
+	ld	l,c
+	ld	c,(hl)
+	inc	l
+	ld	d,(hl)
+	srl	e
+	push	de
+	ld	(ix+17),b
+	ld	(ix+18),c
+	ld	a,(SCREEN_FLIPPED)
+	and	a
+	jr	z,l_0acd
+	ld	a,b
+	neg
+	ld	b,a
+	ld	a,c
+	neg
+	ld	c,a
 l_0acd:
-	ld	l,(ix+0)		; 0acd
-	ld	h,(ix+1)		; 0ad0
-	ld	d,c			; 0ad3
-	ld	e,#0x00			; 0ad4
-	sra	d			; 0ad6
-	rr	e			; 0ad8
-	add	hl,de			; 0ada
-	ld	(ix+0),l		; 0adb
-	ld	(ix+1),h		; 0ade
-	ld	e,h			; 0ae1
-	ld	l,(ix+2)		; 0ae2
-	ld	h,(ix+3)		; 0ae5
-	ld	c,#0x00			; 0ae8
-	sra	b			; 0aea
-	rr	c			; 0aec
-	sbc	hl,bc			; 0aee
-	ld	(ix+2),l		; 0af0
-	ld	(ix+3),h		; 0af3
-	ld	l,h			; 0af6
-	ld	h,e			; 0af7
-	ld	c,d			; 0af8
-	pop	de			; 0af9
-	call	angle_to_target		; 0afa
-	srl	h			; 0afd
-	rr	l			; 0aff
-	ld	(ix+4),l		; 0b01
-	ld	(ix+5),h		; 0b04
-	ld	(ix+6),d		; 0b07
-	ld	(ix+7),e		; 0b0a
-	set	6,(ix+19)		; 0b0d
-	pop	hl			; 0b11
-	inc	hl			; 0b12
-	jp	motion_fetch		; 0b13
+	ld	l,(ix+0)
+	ld	h,(ix+1)
+	ld	d,c
+	ld	e,#0x00
+	sra	d
+	rr	e
+	add	hl,de
+	ld	(ix+0),l
+	ld	(ix+1),h
+	ld	e,h
+	ld	l,(ix+2)
+	ld	h,(ix+3)
+	ld	c,#0x00
+	sra	b
+	rr	c
+	sbc	hl,bc
+	ld	(ix+2),l
+	ld	(ix+3),h
+	ld	l,h
+	ld	h,e
+	ld	c,d
+	pop	de
+	call	angle_to_target
+	srl	h
+	rr	l
+	ld	(ix+4),l
+	ld	(ix+5),h
+	ld	(ix+6),d
+	ld	(ix+7),e
+	set	6,(ix+19)
+	pop	hl
+	inc	hl
+	jp	motion_fetch
 mcmd_fe:
-	push	hl			; 0b16
-	ex	de,hl			; 0b17
-	ld	a,(SCREEN_FLIPPED)	; 0b18
-	rrca				; 0b1b
-	ld	b,(ix+19)		; 0b1c
-	xor	b			; 0b1f
-	rlca				; 0b20
-	ld	a,(0x93e2)		; 0b21
-	inc	a			; 0b24
-	dec	a			; 0b25
-	jr	nz,l_0b2a		; 0b26
-	ld	a,#0x80			; 0b28
+	push	hl
+	ex	de,hl
+	ld	a,(SCREEN_FLIPPED)
+	rrca
+	ld	b,(ix+19)
+	xor	b
+	rlca
+	ld	a,(0x93e2)
+	inc	a
+	dec	a
+	jr	nz,l_0b2a
+	ld	a,#0x80
 l_0b2a:
-	jr	c,l_0b30		; 0b2a
-	neg				; 0b2c
-	add	a,#0xf2			; 0b2e
+	jr	c,l_0b30
+	neg
+	add	a,#0xf2
 l_0b30:
-	add	a,#0x0e			; 0b30
-	ld	h,a			; 0b32
-	ld	a,#0x1e			; 0b33
-	call	l_0eaa			; 0b35
-	ld	a,h			; 0b38
-	ex	de,hl			; 0b39
-	rst	0x10			; 0b3a
-	ld	a,(hl)			; 0b3b
-	ld	(ix+13),a		; 0b3c
-	pop	hl			; 0b3f
-	ld	a,#0x09			; 0b40
-	rst	0x10			; 0b42
-	jp	motion_save_ptr		; 0b43
+	add	a,#0x0e
+	ld	h,a
+	ld	a,#0x1e
+	call	l_0eaa
+	ld	a,h
+	ex	de,hl
+	rst	0x10
+	ld	a,(hl)
+	ld	(ix+13),a
+	pop	hl
+	ld	a,#0x09
+	rst	0x10
+	jp	motion_save_ptr
 mcmd_fd_goto:
-	inc	hl			; 0b46
-	ld	e,(hl)			; 0b47
-	inc	hl			; 0b48
-	ld	d,(hl)			; 0b49
-	ex	de,hl			; 0b4a
-	jp	motion_fetch		; 0b4b
+	inc	hl
+	ld	e,(hl)
+	inc	hl
+	ld	d,(hl)
+	ex	de,hl
+	jp	motion_fetch
 mcmd_fc:
-	inc	hl			; 0b4e
-	ld	e,(hl)			; 0b4f
-	inc	hl			; 0b50
-	ld	(ix+6),e		; 0b51
-	ld	(ix+7),#0x00		; 0b54
-	set	5,(ix+19)		; 0b58
-	jp	motion_save_ptr		; 0b5c
+	inc	hl
+	ld	e,(hl)
+	inc	hl
+	ld	(ix+6),e
+	ld	(ix+7),#0x00
+	set	5,(ix+19)
+	jp	motion_save_ptr
 mcmd_f9:
-	ld	a,(SCREEN_FLIPPED)	; 0b5f
-	ld	c,a			; 0b62
-	ld	e,(ix+16)		; 0b63
-	inc	e			; 0b66
-	ld	d,#0x01			; 0b67
-	ld	a,(de)			; 0b69
-	ld	e,a			; 0b6a
-	ld	d,#0x98			; 0b6b
-	ld	a,(de)			; 0b6d
-	bit	0,c			; 0b6e
-	jr	z,l_0b76		; 0b70
-	add	a,#0x0e			; 0b72
-	neg				; 0b74
+	ld	a,(SCREEN_FLIPPED)
+	ld	c,a
+	ld	e,(ix+16)
+	inc	e
+	ld	d,#0x01
+	ld	a,(de)
+	ld	e,a
+	ld	d,#0x98
+	ld	a,(de)
+	bit	0,c
+	jr	z,l_0b76
+	add	a,#0x0e
+	neg
 l_0b76:
-	srl	a			; 0b76
-	ld	(ix+3),a		; 0b78
-	ld	a,(0x92aa)		; 0b7b
-	and	a			; 0b7e
-	jp	z,l_0b8b		; 0b7f
-	ld	(0x9ab3),a		; 0b82
-	jr	l_0b8b			; 0b85
+	srl	a
+	ld	(ix+3),a
+	ld	a,(0x92aa)
+	and	a
+	jp	z,l_0b8b
+	ld	(0x9ab3),a
+	jr	l_0b8b
 mcmd_f8:
-	ld	(ix+1),#0x9c		; 0b87
+	ld	(ix+1),#0x9c
 l_0b8b:
-	inc	hl			; 0b8b
+	inc	hl
 l_0b8c:
-	ld	(ix+8),l		; 0b8c
-	ld	(ix+9),h		; 0b8f
-	inc	(ix+13)			; 0b92
-	jp	motion_next_obj		; 0b95
+	ld	(ix+8),l
+	ld	(ix+9),h
+	inc	(ix+13)
+	jp	motion_next_obj
 mcmd_f7_goto_if_slot:
-	ld	a,(ix+16)		; 0b98
-	and	#0x38			; 0b9b
-	cp	#0x38			; 0b9d
+	ld	a,(ix+16)
+	and	#0x38
+	cp	#0x38
 l_0b9f:
-	jp	z,mcmd_fd_goto		; 0b9f
-	inc	hl			; 0ba2
-	inc	hl			; 0ba3
-	inc	hl			; 0ba4
-	jp	motion_fetch		; 0ba5
+	jp	z,mcmd_fd_goto
+	inc	hl
+	inc	hl
+	inc	hl
+	jp	motion_fetch
 mcmd_f6:
-	inc	hl			; 0ba8
-	ld	a,(hl)			; 0ba9
-	bit	7,(ix+19)		; 0baa
-	jr	z,l_0bb4		; 0bae
-	add	a,#0x80			; 0bb0
-	neg				; 0bb2
+	inc	hl
+	ld	a,(hl)
+	bit	7,(ix+19)
+	jr	z,l_0bb4
+	add	a,#0x80
+	neg
 l_0bb4:
-	ld	c,#0x00			; 0bb4
-	sla	a			; 0bb6
-	rl	c			; 0bb8
-	sla	a			; 0bba
-	rl	c			; 0bbc
-	ld	(ix+4),a		; 0bbe
-	ld	(ix+5),c		; 0bc1
-	ld	(ix+14),#0x1e		; 0bc4
-	ld	a,(0x92c8)		; 0bc8
-	ld	(ix+15),a		; 0bcb
-	jp	l_0b8b			; 0bce
+	ld	c,#0x00
+	sla	a
+	rl	c
+	sla	a
+	rl	c
+	ld	(ix+4),a
+	ld	(ix+5),c
+	ld	(ix+14),#0x1e
+	ld	a,(0x92c8)
+	ld	(ix+15),a
+	jp	l_0b8b
 mcmd_fa_goto_if:
-	ld	a,(0x92aa)		; 0bd1
-	ld	c,a			; 0bd4
-	ld	a,(TASKEN_29)		; 0bd5
-	dec	a			; 0bd8
-	and	c			; 0bd9
-	jr	l_0b9f			; 0bda
+	ld	a,(0x92aa)
+	ld	c,a
+	ld	a,(TASKEN_29)
+	dec	a
+	and	c
+	jr	l_0b9f
 ;; motion_step: 3-byte step [speed hi:lo nibbles][heading delta][duration].
 motion_step:
-	ld	c,a			; 0bdc
-	and	#0x0f			; 0bdd
-	ld	(ix+10),a		; 0bdf
-	ld	a,c			; 0be2
-	rlca				; 0be3
-	rlca				; 0be4
-	rlca				; 0be5
-	rlca				; 0be6
-	and	#0x0f			; 0be7
-	inc	hl			; 0be9
-	ld	(ix+11),a		; 0bea
-	ld	a,(hl)			; 0bed
-	inc	hl			; 0bee
-	bit	7,(ix+19)		; 0bef
-	jr	z,l_0bf7		; 0bf3
-	neg				; 0bf5
+	ld	c,a
+	and	#0x0f
+	ld	(ix+10),a
+	ld	a,c
+	rlca
+	rlca
+	rlca
+	rlca
+	and	#0x0f
+	inc	hl
+	ld	(ix+11),a
+	ld	a,(hl)
+	inc	hl
+	bit	7,(ix+19)
+	jr	z,l_0bf7
+	neg
 l_0bf7:
-	ld	(ix+12),a		; 0bf7
-	ld	a,(hl)			; 0bfa
-	inc	hl			; 0bfb
-	ld	(ix+13),a		; 0bfc
+	ld	(ix+12),a
+	ld	a,(hl)
+	inc	hl
+	ld	(ix+13),a
 motion_save_ptr:
-	ld	(ix+8),l		; 0bff
-	ld	(ix+9),h		; 0c02
+	ld	(ix+8),l
+	ld	(ix+9),h
 motion_move:
-	bit	6,(ix+19)		; 0c05
-	jr	z,l_0c2d		; 0c09
-	ld	a,(ix+1)		; 0c0b
-	sub	(ix+6)			; 0c0e
-	jr	z,l_0c1b		; 0c11
-	jp	p,l_0c18		; 0c13
-	neg				; 0c16
+	bit	6,(ix+19)
+	jr	z,l_0c2d
+	ld	a,(ix+1)
+	sub	(ix+6)
+	jr	z,l_0c1b
+	jp	p,l_0c18
+	neg
 l_0c18:
-	dec	a			; 0c18
-	jr	nz,l_0c2d		; 0c19
+	dec	a
+	jr	nz,l_0c2d
 l_0c1b:
-	ld	a,(ix+3)		; 0c1b
-	sub	(ix+7)			; 0c1e
-	jp	z,l_0e08		; 0c21
-	jp	p,l_0c29		; 0c24
-	neg				; 0c27
+	ld	a,(ix+3)
+	sub	(ix+7)
+	jp	z,l_0e08
+	jp	p,l_0c29
+	neg
 l_0c29:
-	dec	a			; 0c29
-	jp	z,l_0e08		; 0c2a
+	dec	a
+	jp	z,l_0e08
 l_0c2d:
-	bit	5,(ix+19)		; 0c2d
-	jr	z,l_0c46		; 0c31
-	ld	a,(ix+1)		; 0c33
-	sub	(ix+6)			; 0c36
-	jr	z,l_0c3e		; 0c39
-	inc	a			; 0c3b
-	jr	nz,l_0c46		; 0c3c
+	bit	5,(ix+19)
+	jr	z,l_0c46
+	ld	a,(ix+1)
+	sub	(ix+6)
+	jr	z,l_0c3e
+	inc	a
+	jr	nz,l_0c46
 l_0c3e:
-	ld	(ix+13),#0x01		; 0c3e
-	res	5,(ix+19)		; 0c42
+	ld	(ix+13),#0x01
+	res	5,(ix+19)
 l_0c46:
-	ld	b,(ix+12)		; 0c46
-	ld	a,(ix+4)		; 0c49
-	ld	e,a			; 0c4c
-	add	a,b			; 0c4d
-	ld	(ix+4),a		; 0c4e
-	ld	d,(ix+5)		; 0c51
-	ld	l,#0x01			; 0c54
-	bit	7,b			; 0c56
-	jr	z,l_0c5c		; 0c58
-	ld	l,#0xff			; 0c5a
+	ld	b,(ix+12)
+	ld	a,(ix+4)
+	ld	e,a
+	add	a,b
+	ld	(ix+4),a
+	ld	d,(ix+5)
+	ld	l,#0x01
+	bit	7,b
+	jr	z,l_0c5c
+	ld	l,#0xff
 l_0c5c:
-	rra				; 0c5c
-	xor	b			; 0c5d
-	ld	a,d			; 0c5e
-	jp	p,l_0c63		; 0c5f
-	add	a,l			; 0c62
+	rra
+	xor	b
+	ld	a,d
+	jp	p,l_0c63
+	add	a,l
 l_0c63:
-	ld	(ix+5),a		; 0c63
-	ld	a,e			; 0c66
-	ld	c,d			; 0c67
-	bit	0,c			; 0c68
-	jr	z,l_0c6d		; 0c6a
-	cpl				; 0c6c
+	ld	(ix+5),a
+	ld	a,e
+	ld	c,d
+	bit	0,c
+	jr	z,l_0c6d
+	cpl
 l_0c6d:
-	add	a,#0x15			; 0c6d
-	jr	nc,l_0c75		; 0c6f
-	ld	b,#0x06			; 0c71
-	jr	l_0c81			; 0c73
+	add	a,#0x15
+	jr	nc,l_0c75
+	ld	b,#0x06
+	jr	l_0c81
 l_0c75:
-	srl	a			; 0c75
-	ld	b,a			; 0c77
-	srl	b			; 0c78
-	add	a,b			; 0c7a
-	rlca				; 0c7b
-	rlca				; 0c7c
-	rlca				; 0c7d
-	and	#0x07			; 0c7e
-	ld	b,a			; 0c80
+	srl	a
+	ld	b,a
+	srl	b
+	add	a,b
+	rlca
+	rlca
+	rlca
+	and	#0x07
+	ld	b,a
 l_0c81:
-	ld	h,#0x8b			; 0c81
-	ld	l,(ix+16)		; 0c83
-	ld	a,(hl)			; 0c86
-	and	#0xf8			; 0c87
-	or	b			; 0c89
-	ld	(hl),a			; 0c8a
-	ld	h,#0x9b			; 0c8b
-	ld	a,c			; 0c8d
-	rrc	c			; 0c8e
-	xor	c			; 0c90
-	inc	a			; 0c91
-	rrc	c			; 0c92
-	rla				; 0c94
-	and	#0x03			; 0c95
-	ld	(hl),a			; 0c97
-	ld	a,(0x92a0)		; 0c98
-	and	#0x01			; 0c9b
-	jr	z,l_0ca4		; 0c9d
-	ld	a,(ix+10)		; 0c9f
-	jr	l_0ca7			; 0ca2
+	ld	h,#0x8b
+	ld	l,(ix+16)
+	ld	a,(hl)
+	and	#0xf8
+	or	b
+	ld	(hl),a
+	ld	h,#0x9b
+	ld	a,c
+	rrc	c
+	xor	c
+	inc	a
+	rrc	c
+	rla
+	and	#0x03
+	ld	(hl),a
+	ld	a,(0x92a0)
+	and	#0x01
+	jr	z,l_0ca4
+	ld	a,(ix+10)
+	jr	l_0ca7
 l_0ca4:
-	ld	a,(ix+11)		; 0ca4
+	ld	a,(ix+11)
 l_0ca7:
-	and	a			; 0ca7
-	jp	z,l_0d03		; 0ca8
-	push	hl			; 0cab
-	push	ix			; 0cac
-	pop	hl			; 0cae
-	ld	b,a			; 0caf
-	ld	a,d			; 0cb0
-	and	#0x03			; 0cb1
-	ld	d,a			; 0cb3
-	rlc	e			; 0cb4
-	rl	d			; 0cb6
-	push	de			; 0cb8
-	xor	d			; 0cb9
-	rrca				; 0cba
-	jr	c,l_0cbf		; 0cbb
-	inc	l			; 0cbd
-	inc	l			; 0cbe
+	and	a
+	jp	z,l_0d03
+	push	hl
+	push	ix
+	pop	hl
+	ld	b,a
+	ld	a,d
+	and	#0x03
+	ld	d,a
+	rlc	e
+	rl	d
+	push	de
+	xor	d
+	rrca
+	jr	c,l_0cbf
+	inc	l
+	inc	l
 l_0cbf:
-	inc	d			; 0cbf
-	bit	2,d			; 0cc0
-	ld	a,b			; 0cc2
-	jr	z,l_0cc7		; 0cc3
-	neg				; 0cc5
+	inc	d
+	bit	2,d
+	ld	a,b
+	jr	z,l_0cc7
+	neg
 l_0cc7:
-	ld	c,a			; 0cc7
-	sra	c			; 0cc8
-	jr	nc,l_0cd0		; 0cca
-	ld	a,(hl)			; 0ccc
-	add	a,#0x80			; 0ccd
-	ld	(hl),a			; 0ccf
+	ld	c,a
+	sra	c
+	jr	nc,l_0cd0
+	ld	a,(hl)
+	add	a,#0x80
+	ld	(hl),a
 l_0cd0:
-	inc	l			; 0cd0
-	ld	a,(hl)			; 0cd1
-	adc	a,c			; 0cd2
-	ld	(hl),a			; 0cd3
-	dec	l			; 0cd4
-	ex	de,hl			; 0cd5
-	ld	a,e			; 0cd6
-	xor	#0x02			; 0cd7
-	ld	e,a			; 0cd9
-	pop	hl			; 0cda
-	srl	l			; 0cdb
-	jr	nc,l_0ce3		; 0cdd
-	ld	a,l			; 0cdf
-	xor	#0x7f			; 0ce0
-	ld	l,a			; 0ce2
+	inc	l
+	ld	a,(hl)
+	adc	a,c
+	ld	(hl),a
+	dec	l
+	ex	de,hl
+	ld	a,e
+	xor	#0x02
+	ld	e,a
+	pop	hl
+	srl	l
+	jr	nc,l_0ce3
+	ld	a,l
+	xor	#0x7f
+	ld	l,a
 l_0ce3:
-	ld	a,b			; 0ce3
-	ld	b,h			; 0ce4
-	ld	h,#0x00			; 0ce5
-	call	l_0e97			; 0ce7
-	ld	a,b			; 0cea
-	xor	#0x02			; 0ceb
-	dec	a			; 0ced
-	bit	2,a			; 0cee
-	jr	z,l_0cfa		; 0cf0
-	ld	b,h			; 0cf2
-	ld	c,l			; 0cf3
-	ld	hl,#RESET		; 0cf4
-	and	a			; 0cf7
-	sbc	hl,bc			; 0cf8
+	ld	a,b
+	ld	b,h
+	ld	h,#0x00
+	call	l_0e97
+	ld	a,b
+	xor	#0x02
+	dec	a
+	bit	2,a
+	jr	z,l_0cfa
+	ld	b,h
+	ld	c,l
+	ld	hl,#RESET
+	and	a
+	sbc	hl,bc
 l_0cfa:
-	ex	de,hl			; 0cfa
-	ld	a,e			; 0cfb
-	add	a,(hl)			; 0cfc
-	ld	(hl),a			; 0cfd
-	inc	l			; 0cfe
-	ld	a,d			; 0cff
-	adc	a,(hl)			; 0d00
-	ld	(hl),a			; 0d01
-	pop	hl			; 0d02
+	ex	de,hl
+	ld	a,e
+	add	a,(hl)
+	ld	(hl),a
+	inc	l
+	ld	a,d
+	adc	a,(hl)
+	ld	(hl),a
+	pop	hl
 l_0d03:
-	ld	a,(SCREEN_FLIPPED)	; 0d03
-	ld	c,a			; 0d06
-	ld	h,#0x93			; 0d07
-	ld	d,(ix+3)		; 0d09
-	ld	a,#0x7f			; 0d0c
-	cp	(ix+2)			; 0d0e
-	ld	a,d			; 0d11
-	rla				; 0d12
-	bit	0,c			; 0d13
-	jr	z,l_0d1a		; 0d15
-	add	a,#0x0d			; 0d17
-	cpl				; 0d19
+	ld	a,(SCREEN_FLIPPED)
+	ld	c,a
+	ld	h,#0x93
+	ld	d,(ix+3)
+	ld	a,#0x7f
+	cp	(ix+2)
+	ld	a,d
+	rla
+	bit	0,c
+	jr	z,l_0d1a
+	add	a,#0x0d
+	cpl
 l_0d1a:
-	bit	6,(ix+19)		; 0d1a
-	jr	z,l_0d23		; 0d1e
-	add	a,(ix+17)		; 0d20
+	bit	6,(ix+19)
+	jr	z,l_0d23
+	add	a,(ix+17)
 l_0d23:
-	ld	(hl),a			; 0d23
-	inc	l			; 0d24
-	ld	b,(ix+1)		; 0d25
-	ld	a,#0x7f			; 0d28
-	cp	(ix+0)			; 0d2a
-	rl	e			; 0d2d
-	ld	a,b			; 0d2f
-	bit	0,c			; 0d30
-	jr	nz,l_0d38		; 0d32
-	add	a,#0x4f			; 0d34
-	cpl				; 0d36
-	dec	e			; 0d37
+	ld	(hl),a
+	inc	l
+	ld	b,(ix+1)
+	ld	a,#0x7f
+	cp	(ix+0)
+	rl	e
+	ld	a,b
+	bit	0,c
+	jr	nz,l_0d38
+	add	a,#0x4f
+	cpl
+	dec	e
 l_0d38:
-	rr	e			; 0d38
-	rla				; 0d3a
-	rl	e			; 0d3b
-	bit	6,(ix+19)		; 0d3d
-	jr	z,l_0d50		; 0d41
-	add	a,(ix+18)		; 0d43
-	ld	d,a			; 0d46
-	rra				; 0d47
-	xor	(ix+18)			; 0d48
-	rlca				; 0d4b
-	ld	a,d			; 0d4c
-	jr	nc,l_0d50		; 0d4d
-	inc	e			; 0d4f
+	rr	e
+	rla
+	rl	e
+	bit	6,(ix+19)
+	jr	z,l_0d50
+	add	a,(ix+18)
+	ld	d,a
+	rra
+	xor	(ix+18)
+	rlca
+	ld	a,d
+	jr	nc,l_0d50
+	inc	e
 l_0d50:
-	ld	(hl),a			; 0d50
-	ld	h,#0x9b			; 0d51
-	rrc	(hl)			; 0d53
-	rrc	e			; 0d55
-	rl	(hl)			; 0d57
-	dec	(ix+14)			; 0d59
-	jp	nz,motion_next_obj	; 0d5c
-	srl	(ix+15)			; 0d5f
-	jp	nc,l_0df5		; 0d63
-	ld	a,(ix+1)		; 0d66
-	cp	#0x4c			; 0d69
-	jp	c,l_0df5		; 0d6b
-	ld	a,(TASKEN_CHECK_FIRE)	; 0d6e
-	and	a			; 0d71
-	jp	z,l_0df5		; 0d72
-	ld	a,(0x92ad)		; 0d75
-	and	a			; 0d78
-	jp	nz,l_0df5		; 0d79
-	ex	de,hl			; 0d7c
-	ld	hl,#0x8868		; 0d7d
-	ld	b,#0x08			; 0d80
+	ld	(hl),a
+	ld	h,#0x9b
+	rrc	(hl)
+	rrc	e
+	rl	(hl)
+	dec	(ix+14)
+	jp	nz,motion_next_obj
+	srl	(ix+15)
+	jp	nc,l_0df5
+	ld	a,(ix+1)
+	cp	#0x4c
+	jp	c,l_0df5
+	ld	a,(TASKEN_CHECK_FIRE)
+	and	a
+	jp	z,l_0df5
+	ld	a,(0x92ad)
+	and	a
+	jp	nz,l_0df5
+	ex	de,hl
+	ld	hl,#0x8868
+	ld	b,#0x08
 l_0d82:
-	ld	a,(hl)			; 0d82
-	cp	#0x80			; 0d83
-	jr	z,l_0d8d		; 0d85
-	inc	l			; 0d87
-	inc	l			; 0d88
-	djnz	l_0d82			; 0d89
-	jr	l_0df5			; 0d8b
+	ld	a,(hl)
+	cp	#0x80
+	jr	z,l_0d8d
+	inc	l
+	inc	l
+	djnz	l_0d82
+	jr	l_0df5
 l_0d8d:
-	ld	(hl),#0x06		; 0d8d
+	ld	(hl),#0x06
 	.if	REVB				; galaga
-	ld	h,#0x9b			; 0d8f
-	ld	(hl),#0x01		; 0d91
+	ld	h,#0x9b
+	ld	(hl),#0x01
 	.else					; galagao
 	.endif
-	push	hl			; 0d8f
-	ld	h,#0x93			; 0d90
-	ld	d,h			; 0d92
-	dec	e			; 0d93
-	ld	a,(de)			; 0d94
-	ld	c,a			; 0d95
-	ld	(hl),a			; 0d96
-	inc	e			; 0d97
-	inc	l			; 0d98
-	ld	a,(de)			; 0d99
-	ld	b,a			; 0d9a
-	ld	(hl),a			; 0d9b
-	ld	h,#0x9b			; 0d9c
-	ld	d,h			; 0d9e
-	ld	a,(de)			; 0d9f
-	rrc	(hl)			; 0da0
-	rrca				; 0da2
-	rl	(hl)			; 0da3
-	rlca				; 0da5
-	rr	b			; 0da6
-	ld	a,(FIGHTER_POSN)	; 0da8
-	sub	c			; 0dab
-	push	af			; 0dac
-	jr	nc,l_0db1		; 0dad
-	neg				; 0daf
+	push	hl
+	ld	h,#0x93
+	ld	d,h
+	dec	e
+	ld	a,(de)
+	ld	c,a
+	ld	(hl),a
+	inc	e
+	inc	l
+	ld	a,(de)
+	ld	b,a
+	ld	(hl),a
+	ld	h,#0x9b
+	ld	d,h
+	ld	a,(de)
+	rrc	(hl)
+	rrca
+	rl	(hl)
+	rlca
+	rr	b
+	ld	a,(FIGHTER_POSN)
+	sub	c
+	push	af
+	jr	nc,l_0db1
+	neg
 l_0db1:
-	ld	h,a			; 0db1
-	ld	a,(SCREEN_FLIPPED)	; 0db2
-	and	a			; 0db5
-	ld	a,#0x95			; 0db6
-	jr	z,l_0dbc		; 0db8
-	ld	a,#0x1c			; 0dba
+	ld	h,a
+	ld	a,(SCREEN_FLIPPED)
+	and	a
+	ld	a,#0x95
+	jr	z,l_0dbc
+	ld	a,#0x1c
 l_0dbc:
-	sub	b			; 0dbc
-	jr	nc,l_0dc1		; 0dbd
-	neg				; 0dbf
+	sub	b
+	jr	nc,l_0dc1
+	neg
 l_0dc1:
-	call	l_0eaa			; 0dc1
-	ld	b,h			; 0dc4
-	ld	c,l			; 0dc5
-	srl	h			; 0dc6
-	rr	l			; 0dc8
-	srl	h			; 0dca
-	rr	l			; 0dcc
-	add	hl,bc			; 0dce
-	srl	h			; 0dcf
-	rr	l			; 0dd1
-	srl	h			; 0dd3
-	rr	l			; 0dd5
-	ld	a,h			; 0dd7
-	and	a			; 0dd8
-	jr	nz,l_0de0		; 0dd9
-	ld	a,l			; 0ddb
-	cp	#0x60			; 0ddc
-	jr	c,l_0de2		; 0dde
+	call	l_0eaa
+	ld	b,h
+	ld	c,l
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+	add	hl,bc
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+	ld	a,h
+	and	a
+	jr	nz,l_0de0
+	ld	a,l
+	cp	#0x60
+	jr	c,l_0de2
 l_0de0:
-	ld	a,#0x60			; 0de0
+	ld	a,#0x60
 l_0de2:
-	ld	b,a			; 0de2
-	pop	af			; 0de3
-	rr	b			; 0de4
-	pop	hl			; 0de6
-	ld	a,l			; 0de7
-	add	a,#0x08			; 0de8
-	and	#0x0f			; 0dea
-	ld	hl,#0x92b0		; 0dec
-	add	a,l			; 0def
-	ld	l,a			; 0df0
-	ld	(hl),b			; 0df1
-	inc	hl			; 0df2
-	ld	(hl),#0x00		; 0df3
+	ld	b,a
+	pop	af
+	rr	b
+	pop	hl
+	ld	a,l
+	add	a,#0x08
+	and	#0x0f
+	ld	hl,#0x92b0
+	add	a,l
+	ld	l,a
+	ld	(hl),b
+	inc	hl
+	ld	(hl),#0x00
 l_0df5:
-	ld	a,(0x92e2)		; 0df5
-	ld	(ix+14),a		; 0df8
+	ld	a,(0x92e2)
+	ld	(ix+14),a
 motion_next_obj:
-	ld	hl,#0x9289		; 0dfb
-	dec	(hl)			; 0dfe
-	ret	z			; 0dff
-	ld	de,#0x0014		; 0e00
-	add	ix,de			; 0e03
-	jp	motion_obj		; 0e05
+	ld	hl,#0x9289
+	dec	(hl)
+	ret	z
+	ld	de,#0x0014
+	add	ix,de
+	jp	motion_obj
 l_0e08:
-	xor	a			; 0e08
-	res	0,(ix+19)		; 0e09
-	ld	(ix+0),a		; 0e0d
-	ld	(ix+2),a		; 0e10
-	ld	h,#0x88			; 0e13
-	ld	l,(ix+16)		; 0e15
-	ld	(hl),#0x02		; 0e18
-	ld	h,#0x8b			; 0e1a
-	inc	l			; 0e1c
-	ld	a,(hl)			; 0e1d
-	dec	l			; 0e1e
-	inc	a			; 0e1f
-	and	#0x07			; 0e20
-	cp	#0x05			; 0e22
-	jr	c,l_0e3a		; 0e24
-	ld	a,(0x982e)		; 0e26
-	ld	c,a			; 0e29
-	and	#0xf8			; 0e2a
-	add	a,#0x06			; 0e2c
-	ld	(hl),a			; 0e2e
-	inc	l			; 0e2f
-	ld	a,c			; 0e30
-	and	#0x07			; 0e31
-	ld	(hl),a			; 0e33
-	dec	l			; 0e34
-	ld	a,#0x01			; 0e35
-	ld	(0x982d),a		; 0e37
+	xor	a
+	res	0,(ix+19)
+	ld	(ix+0),a
+	ld	(ix+2),a
+	ld	h,#0x88
+	ld	l,(ix+16)
+	ld	(hl),#0x02
+	ld	h,#0x8b
+	inc	l
+	ld	a,(hl)
+	dec	l
+	inc	a
+	and	#0x07
+	cp	#0x05
+	jr	c,l_0e3a
+	ld	a,(0x982e)
+	ld	c,a
+	and	#0xf8
+	add	a,#0x06
+	ld	(hl),a
+	inc	l
+	ld	a,c
+	and	#0x07
+	ld	(hl),a
+	dec	l
+	ld	a,#0x01
+	ld	(0x982d),a
 l_0e3a:
-	ld	a,(ix+6)		; 0e3a
-	ld	(ix+1),a		; 0e3d
-	ld	a,(ix+7)		; 0e40
-	ld	(ix+3),a		; 0e43
-	jp	l_0d03			; 0e46
+	ld	a,(ix+6)
+	ld	(ix+1),a
+	ld	a,(ix+7)
+	ld	(ix+3),a
+	jp	l_0d03
 mcmd_ff_end:
-	ld	h,#0x88			; 0e49
-	ld	l,(ix+16)		; 0e4b
-	ld	(hl),#0x80		; 0e4e
-	ld	h,#0x93			; 0e50
-	ld	(hl),#0x00		; 0e52
-	ld	(ix+19),#0x00		; 0e54
-	jp	motion_next_obj		; 0e58
+	ld	h,#0x88
+	ld	l,(ix+16)
+	ld	(hl),#0x80
+	ld	h,#0x93
+	ld	(hl),#0x00
+	ld	(ix+19),#0x00
+	jp	motion_next_obj
 angle_to_target:
-	push	bc			; 0e5b
-	push	de			; 0e5c
-	ld	a,e			; 0e5d
-	sub	l			; 0e5e
-	ld	b,#0x00			; 0e5f
-	jr	nc,l_0e67		; 0e61
-	set	0,b			; 0e63
-	neg				; 0e65
+	push	bc
+	push	de
+	ld	a,e
+	sub	l
+	ld	b,#0x00
+	jr	nc,l_0e67
+	set	0,b
+	neg
 l_0e67:
-	ld	c,a			; 0e67
-	ld	a,d			; 0e68
-	sub	h			; 0e69
-	jr	nc,l_0e76		; 0e6a
-	ld	d,a			; 0e6c
-	ld	a,b			; 0e6d
-	xor	#0x01			; 0e6e
-	or	#0x02			; 0e70
-	ld	b,a			; 0e72
-	ld	a,d			; 0e73
-	neg				; 0e74
+	ld	c,a
+	ld	a,d
+	sub	h
+	jr	nc,l_0e76
+	ld	d,a
+	ld	a,b
+	xor	#0x01
+	or	#0x02
+	ld	b,a
+	ld	a,d
+	neg
 l_0e76:
-	cp	c			; 0e76
-	push	af			; 0e77
-	rla				; 0e78
-	xor	b			; 0e79
-	rra				; 0e7a
-	ccf				; 0e7b
-	rl	b			; 0e7c
-	pop	af			; 0e7e
-	jr	nc,l_0e84		; 0e7f
-	ld	d,c			; 0e81
-	ld	c,a			; 0e82
-	ld	a,d			; 0e83
+	cp	c
+	push	af
+	rla
+	xor	b
+	rra
+	ccf
+	rl	b
+	pop	af
+	jr	nc,l_0e84
+	ld	d,c
+	ld	c,a
+	ld	a,d
 l_0e84:
-	ld	h,c			; 0e84
-	ld	l,#0x00			; 0e85
-	call	l_0eaa			; 0e87
-	ld	a,h			; 0e8a
-	xor	b			; 0e8b
-	and	#0x01			; 0e8c
-	jr	z,l_0e93		; 0e8e
-	ld	a,l			; 0e90
-	cpl				; 0e91
-	ld	l,a			; 0e92
+	ld	h,c
+	ld	l,#0x00
+	call	l_0eaa
+	ld	a,h
+	xor	b
+	and	#0x01
+	jr	z,l_0e93
+	ld	a,l
+	cpl
+	ld	l,a
 l_0e93:
-	ld	h,b			; 0e93
-	pop	de			; 0e94
-	pop	bc			; 0e95
-	ret				; 0e96
+	ld	h,b
+	pop	de
+	pop	bc
+	ret
 l_0e97:
-	push	de			; 0e97
-	ex	de,hl			; 0e98
-	ld	hl,#RESET		; 0e99
+	push	de
+	ex	de,hl
+	ld	hl,#RESET
 l_0e9c:
-	srl	a			; 0e9c
-	jr	nc,l_0ea1		; 0e9e
-	add	hl,de			; 0ea0
+	srl	a
+	jr	nc,l_0ea1
+	add	hl,de
 l_0ea1:
-	sla	e			; 0ea1
-	rl	d			; 0ea3
-	and	a			; 0ea5
-	jr	nz,l_0e9c		; 0ea6
-	pop	de			; 0ea8
-	ret				; 0ea9
+	sla	e
+	rl	d
+	and	a
+	jr	nz,l_0e9c
+	pop	de
+	ret
 l_0eaa:
-	push	bc			; 0eaa
-	ld	c,a			; 0eab
-	xor	a			; 0eac
-	ld	b,#0x11			; 0ead
+	push	bc
+	ld	c,a
+	xor	a
+	ld	b,#0x11
 l_0eaf:
-	adc	a,a			; 0eaf
-	jr	c,l_0ebd		; 0eb0
-	cp	c			; 0eb2
-	jr	c,l_0eb6		; 0eb3
-	sub	c			; 0eb5
+	adc	a,a
+	jr	c,l_0ebd
+	cp	c
+	jr	c,l_0eb6
+	sub	c
 l_0eb6:
-	ccf				; 0eb6
+	ccf
 l_0eb7:
-	adc	hl,hl			; 0eb7
-	djnz	l_0eaf			; 0eb9
-	pop	bc			; 0ebb
-	ret				; 0ebc
+	adc	hl,hl
+	djnz	l_0eaf
+	pop	bc
+	ret
 l_0ebd:
-	sub	c			; 0ebd
-	scf				; 0ebe
-	jp	l_0eb7			; 0ebf
+	sub	c
+	scf
+	jp	l_0eb7
 	.if	REVB				; galaga
-	.db	0xff,0xff,0xff,0xff	; 0ec6  ?
+	.db	0xff,0xff,0xff,0xff	; unused (0xFF)
 	.else					; galagao
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0ec2  ?
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.endif
 ;; task_07: if DIP 0x6802 bit 1 clear, read 0x10ff/0x10df (above ROM; see read10_offsets). CPU1 task 7.
 task_07:
-	ld	a,(0x6802)		; 0eca
-	and	#0x02			; 0ecd
-	ret	nz			; 0ecf
-	ld	hl,#0x10ff		; 0ed0
-	ld	a,(hl)			; 0ed3
-	ld	l,#0xdf			; 0ed4
-	ld	c,(hl)			; 0ed6
-	ld	a,(hl)			; 0ed7
-	xor	c			; 0ed8
-	bit	4,a			; 0ed9
-	jr	nz,l_0ede		; 0edb
-	rst	0x00			; 0edd
+	ld	a,(0x6802)
+	and	#0x02
+	ret	nz
+	ld	hl,#0x10ff
+	ld	a,(hl)
+	ld	l,#0xdf
+	ld	c,(hl)
+	ld	a,(hl)
+	xor	c
+	bit	4,a
+	jr	nz,l_0ede
+	rst	0x00
 l_0ede:
-	ld	de,#0x89f7		; 0ede
-	ld	hl,#0x89f6		; 0ee1
-	ld	bc,#0x0013		; 0ee4
-	lddr				; 0ee7
-	ld	ix,#read10_offsets	; 0ee9
-	ld	e,#0xe0			; 0eed
-	ld	bc,#0x0504		; 0eef
+	ld	de,#0x89f7
+	ld	hl,#0x89f6
+	ld	bc,#0x0013
+	lddr
+	ld	ix,#read10_offsets
+	ld	e,#0xe0
+	ld	bc,#0x0504
 l_0ef2:
-	ld	a,(ix+0)		; 0ef2
-	inc	ix			; 0ef5
-	ld	l,a			; 0ef7
-	ld	h,#0x10			; 0ef8
-	ld	a,(hl)			; 0efa
-	ld	a,e			; 0efb
-	add	a,c			; 0efc
-	ld	e,a			; 0efd
-	ld	a,(hl)			; 0efe
-	ld	(de),a			; 0eff
-	djnz	l_0ef2			; 0f00
-	ld	b,#0x05			; 0f02
-	ld	hl,#0x89e4		; 0f04
+	ld	a,(ix+0)
+	inc	ix
+	ld	l,a
+	ld	h,#0x10
+	ld	a,(hl)
+	ld	a,e
+	add	a,c
+	ld	e,a
+	ld	a,(hl)
+	ld	(de),a
+	djnz	l_0ef2
+	ld	b,#0x05
+	ld	hl,#0x89e4
 l_0f07:
-	ld	a,(hl)			; 0f07
-	inc	l			; 0f08
-	or	(hl)			; 0f09
-	inc	l			; 0f0a
-	cpl				; 0f0b
-	and	(hl)			; 0f0c
-	inc	l			; 0f0d
-	and	(hl)			; 0f0e
-	inc	l			; 0f0f
-	and	#0x0f			; 0f10
-	jr	nz,l_0f18		; 0f12
-	djnz	l_0f07			; 0f14
-	jr	l_0f58			; 0f16
+	ld	a,(hl)
+	inc	l
+	or	(hl)
+	inc	l
+	cpl
+	and	(hl)
+	inc	l
+	and	(hl)
+	inc	l
+	and	#0x0f
+	jr	nz,l_0f18
+	djnz	l_0f07
+	jr	l_0f58
 l_0f18:
-	dec	b			; 0f18
-	jr	z,l_0f6a		; 0f19
-	dec	b			; 0f1b
-	sla	b			; 0f1c
-	sla	b			; 0f1e
+	dec	b
+	jr	z,l_0f6a
+	dec	b
+	sla	b
+	sla	b
 l_0f20:
-	rrca				; 0f20
-	jr	c,l_0f26		; 0f21
-	inc	b			; 0f23
-	jr	l_0f20			; 0f24
+	rrca
+	jr	c,l_0f26
+	inc	b
+	jr	l_0f20
 l_0f26:
-	ld	a,(0x89e0)		; 0f26
-	srl	a			; 0f29
-	ld	e,a			; 0f2b
-	rl	c			; 0f2c
-	add	a,#0xe1			; 0f2e
-	ld	l,a			; 0f30
-	ld	h,#0x89			; 0f31
-	ld	a,(hl)			; 0f33
-	bit	0,c			; 0f34
-	jr	z,l_0f3c		; 0f36
-	rlca				; 0f38
-	rlca				; 0f39
-	rlca				; 0f3a
-	rlca				; 0f3b
+	ld	a,(0x89e0)
+	srl	a
+	ld	e,a
+	rl	c
+	add	a,#0xe1
+	ld	l,a
+	ld	h,#0x89
+	ld	a,(hl)
+	bit	0,c
+	jr	z,l_0f3c
+	rlca
+	rlca
+	rlca
+	rlca
 l_0f3c:
-	and	#0xf0			; 0f3c
-	or	b			; 0f3e
-	bit	0,c			; 0f3f
-	jr	z,l_0f47		; 0f41
-	rlca				; 0f43
-	rlca				; 0f44
-	rlca				; 0f45
-	rlca				; 0f46
+	and	#0xf0
+	or	b
+	bit	0,c
+	jr	z,l_0f47
+	rlca
+	rlca
+	rlca
+	rlca
 l_0f47:
-	ld	(hl),a			; 0f47
-	ld	a,(0x89e0)		; 0f48
-	and	a			; 0f4b
-	jr	nz,l_0f50		; 0f4c
-	ld	a,#0x02			; 0f4e
+	ld	(hl),a
+	ld	a,(0x89e0)
+	and	a
+	jr	nz,l_0f50
+	ld	a,#0x02
 l_0f50:
-	dec	a			; 0f50
-	ld	(0x89e0),a		; 0f51
-	ld	a,e			; 0f54
-	and	a			; 0f55
-	jr	z,l_0f61		; 0f56
+	dec	a
+	ld	(0x89e0),a
+	ld	a,e
+	and	a
+	jr	z,l_0f61
 l_0f58:
-	ld	hl,(0x89e2)		; 0f58
-	ld	a,(hl)			; 0f5b
-	ld	(0x89e1),a		; 0f5c
-	jr	l_0fa3			; 0f5f
+	ld	hl,(0x89e2)
+	ld	a,(hl)
+	ld	(0x89e1),a
+	jr	l_0fa3
 l_0f61:
-	ld	hl,(0x89e2)		; 0f61
-	ld	a,(0x89e1)		; 0f64
-	ld	(hl),a			; 0f67
-	jr	l_0fa3			; 0f68
+	ld	hl,(0x89e2)
+	ld	a,(0x89e1)
+	ld	(hl),a
+	jr	l_0fa3
 l_0f6a:
-	ld	c,a			; 0f6a
-	ld	hl,#0x89e0		; 0f6b
-	bit	0,c			; 0f6e
-	jr	nz,l_0f9f		; 0f70
-	ld	a,(hl)			; 0f72
-	srl	a			; 0f73
-	jr	z,l_0f8a		; 0f75
-	bit	3,c			; 0f77
-	jr	nz,l_0f87		; 0f79
-	ld	a,(hl)			; 0f7b
-	cp	#0x05			; 0f7c
-	jr	nc,l_0f83		; 0f7e
-	inc	(hl)			; 0f80
-	jr	l_0f58			; 0f81
+	ld	c,a
+	ld	hl,#0x89e0
+	bit	0,c
+	jr	nz,l_0f9f
+	ld	a,(hl)
+	srl	a
+	jr	z,l_0f8a
+	bit	3,c
+	jr	nz,l_0f87
+	ld	a,(hl)
+	cp	#0x05
+	jr	nc,l_0f83
+	inc	(hl)
+	jr	l_0f58
 l_0f83:
-	ld	(hl),#0x05		; 0f83
-	jr	l_0f58			; 0f85
+	ld	(hl),#0x05
+	jr	l_0f58
 l_0f87:
-	dec	(hl)			; 0f87
-	jr	l_0f58			; 0f88
+	dec	(hl)
+	jr	l_0f58
 l_0f8a:
-	ld	hl,(0x89e2)		; 0f8a
-	bit	3,c			; 0f8d
-	jr	nz,l_0f94		; 0f8f
-	dec	hl			; 0f91
-	jr	l_0f95			; 0f92
+	ld	hl,(0x89e2)
+	bit	3,c
+	jr	nz,l_0f94
+	dec	hl
+	jr	l_0f95
 l_0f94:
-	inc	hl			; 0f94
+	inc	hl
 l_0f95:
-	ld	(0x89e2),hl		; 0f95
-	ld	a,#0x01			; 0f98
-	ld	(0x89e0),a		; 0f9a
-	jr	l_0f58			; 0f9d
+	ld	(0x89e2),hl
+	ld	a,#0x01
+	ld	(0x89e0),a
+	jr	l_0f58
 l_0f9f:
-	ld	(hl),#0x05		; 0f9f
-	jr	l_0f58			; 0fa1
+	ld	(hl),#0x05
+	jr	l_0f58
 l_0fa3:
-	ld	hl,#0x83ca		; 0fa3
-	ld	de,#0x89e1		; 0fa6
-	ld	b,#0x03			; 0fa9
+	ld	hl,#0x83ca
+	ld	de,#0x89e1
+	ld	b,#0x03
 l_0fab:
-	ld	a,(de)			; 0fab
-	inc	e			; 0fac
-	call	l_0fc6			; 0fad
-	djnz	l_0fab			; 0fb0
-	ld	hl,#0x87ca		; 0fb2
-	ld	a,(0x89e0)		; 0fb5
-	ld	b,#0x06			; 0fb8
+	ld	a,(de)
+	inc	e
+	call	l_0fc6
+	djnz	l_0fab
+	ld	hl,#0x87ca
+	ld	a,(0x89e0)
+	ld	b,#0x06
 l_0fba:
-	and	a			; 0fba
-	ld	c,a			; 0fbb
-	jr	z,l_0fc0		; 0fbc
-	ld	c,#0x01			; 0fbe
+	and	a
+	ld	c,a
+	jr	z,l_0fc0
+	ld	c,#0x01
 l_0fc0:
-	ld	(hl),c			; 0fc0
-	inc	l			; 0fc1
-	dec	a			; 0fc2
-	djnz	l_0fba			; 0fc3
-	ret				; 0fc5
+	ld	(hl),c
+	inc	l
+	dec	a
+	djnz	l_0fba
+	ret
 l_0fc6:
-	ld	c,a			; 0fc6
-	and	#0x0f			; 0fc7
-	ld	(hl),a			; 0fc9
-	inc	l			; 0fca
-	ld	a,c			; 0fcb
-	rlca				; 0fcc
-	rlca				; 0fcd
-	rlca				; 0fce
-	rlca				; 0fcf
-	and	#0x0f			; 0fd0
-	ld	(hl),a			; 0fd2
-	inc	l			; 0fd3
-	ret				; 0fd4
+	ld	c,a
+	and	#0x0f
+	ld	(hl),a
+	inc	l
+	ld	a,c
+	rlca
+	rlca
+	rlca
+	rlca
+	and	#0x0f
+	ld	(hl),a
+	inc	l
+	ret
 read10_offsets:
-	.db	0xfd,0xfb,0xf7,0xef,0xfe	; 0fd5
+	.db	0xfd,0xfb,0xf7,0xef,0xfe
 d_0fda:
-	.db	0x23,0x00,0x1b		; 0fda  step speed/heading/duration
-	.db	0x23,0xf0,0x40		; 0fdd  step speed/heading/duration
-	.db	0x23,0x00,0x09		; 0fe0  step speed/heading/duration
-	.db	0x23,0x05,0x11		; 0fe3  step speed/heading/duration
-	.db	0x23,0x00,0x10		; 0fe6  step speed/heading/duration
-	.db	0x23,0x10,0x40		; 0fe9  step speed/heading/duration
-	.db	0x23,0x04,0x30		; 0fec  step speed/heading/duration
-	.db	0xff			; 0fef  end
+	.db	0x23,0x00,0x1b		; step speed/heading/duration
+	.db	0x23,0xf0,0x40		; step speed/heading/duration
+	.db	0x23,0x00,0x09		; step speed/heading/duration
+	.db	0x23,0x05,0x11		; step speed/heading/duration
+	.db	0x23,0x00,0x10		; step speed/heading/duration
+	.db	0x23,0x10,0x40		; step speed/heading/duration
+	.db	0x23,0x04,0x30		; step speed/heading/duration
+	.db	0xff			; end
 d_0ff0:
-	.db	0x23,0x02,0x35		; 0ff0  step speed/heading/duration
-	.db	0x23,0x08,0x10		; 0ff3  step speed/heading/duration
-	.db	0x23,0x10,0x3c		; 0ff6  step speed/heading/duration
-	.db	0x23,0x00,0xff		; 0ff9  step speed/heading/duration
-	.db	0xff			; 0ffc  end
+	.db	0x23,0x02,0x35		; step speed/heading/duration
+	.db	0x23,0x08,0x10		; step speed/heading/duration
+	.db	0x23,0x10,0x3c		; step speed/heading/duration
+	.db	0x23,0x00,0xff		; step speed/heading/duration
+	.db	0xff			; end
 	.if	REVB				; galaga
-	.db	0xe2,0xff		; 0ffd  ?
+	.db	0xe2,0xff		; ?
 	.else					; galagao
-	.db	0x32,0xff		; 0ffd  ?
+	.db	0x32,0xff		; ?
 	.endif
-	.db	0xff			; 0fff  checksum
+	.db	0xff			; checksum

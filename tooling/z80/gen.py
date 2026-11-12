@@ -161,8 +161,10 @@ class Hints:
 
 
 class Cpu:
-    def __init__(self, setname, cpu, show_bytes=False, labelmap=None):
+    def __init__(self, setname, cpu, show_bytes=False, labelmap=None, show_addr=False):
         self.setname, self.cpu = setname, cpu
+        # address (and opcode byte) comments only on request (galaga SPEC D32)
+        self.show_addr = show_addr or show_bytes
         # --labelmap <set>: auto labels named by the address in <set> (SPEC D25)
         self.lmap = {}
         if labelmap:
@@ -436,10 +438,7 @@ class Cpu:
                     line = "\t.db\t%s" % ",".join("0x%02x" % x for x in raw)
                     note = ins.note or "undecodable/undocumented"
                     self.hints.eol.setdefault(a, note)
-                # opcode bytes in the comment only with --bytes (default off)
-                ob = (" " + raw.hex(" ")) if self.show_bytes and ins.mnem is not None else ""
-                W(self.pad(line) + "; %04x%s%s\n" % (a, ob,
-                  ("  " + self.hints.eol[a]) if a in self.hints.eol else ""))
+                W(self.out(line, a, self.hints.eol.get(a, ""), raw if ins.mnem is not None else None))
                 a += ins.size
                 continue
             # data run: up to next label/code/type boundary
@@ -463,8 +462,7 @@ class Cpu:
                     sv = self.labels[v]
                 else:
                     sv = "0x%04x" % v
-                W(self.pad("\t.dw\t%s" % sv) + "; %04x%s\n" % (a,
-                  ("  " + self.hints.eol[a]) if a in self.hints.eol else ""))
+                W(self.out("\t.dw\t%s" % sv, a, self.hints.eol.get(a, "")))
                 a += 2
                 continue
             n = 1
@@ -473,17 +471,27 @@ class Cpu:
                     and self.cls[a + n] == c and (c != DATA or self.dtype[a + n] == self.dtype[a]):
                 n += 1
             raw = self.mem[a:a + n]
-            tag = "" if c == DATA else "  ?"
+            tag = "" if c == DATA else ("unused (0xFF)" if all(x == 0xFF for x in raw) else "?")
             if a == end - 1 and n == 1:
-                tag = "  checksum"
+                tag = "checksum"
             names = {}
             if c == DATA and kind == "dbsym":
                 names = SHEETSYM[self.hints.dbsheet[self.dtype[a][1]]]
             elif c == DATA and kind == "text" and TEXT_SHEET:
                 names = SHEETSYM.get(TEXT_SHEET, {})
-            W(self.pad("\t.db\t%s" % ",".join(names.get(x, "0x%02x" % x) for x in raw)) + "; %04x%s%s\n" % (
-                a, tag, ("  " + self.hints.eol[a]) if a in self.hints.eol else ""))
+            W(self.out("\t.db\t%s" % ",".join(names.get(x, "0x%02x" % x) for x in raw), a,
+                       "  ".join(t for t in (tag, self.hints.eol.get(a, "")) if t)))
             a += n
+
+    def out(self, text, a, note="", raw=None, col=40):
+        """Source line with comment: address/bytes only with --addr/--bytes,
+        then the descriptive note; no comment when both are empty."""
+        parts = []
+        if self.show_addr:
+            parts.append("%04x" % a + ((" " + bytes(raw).hex(" ")) if self.show_bytes and raw else ""))
+        if note:
+            parts.append(note)
+        return (self.pad(text, col) + "; " + "  ".join(parts) + "\n") if parts else text + "\n"
 
     def subst_imm8(self, line, ins, name):
         """Replace the 8-bit immediate equal to SYMS[name] (hint 'sym')."""
@@ -529,7 +537,7 @@ class Cpu:
             sys.exit("ascii 0x%04x-0x%04x: byte 0x%02x at 0x%04x not printable/quotable"
                      % (a, end, raw[bad[0]], a + bad[0]))
         for i in range(0, len(raw), 32):
-            W(self.pad('\t.ascii\t"%s"' % raw[i:i + 32].decode("ascii"), 48) + "; %04x\n" % (a + i))
+            W(self.out('\t.ascii\t"%s"' % raw[i:i + 32].decode("ascii"), a + i, col=48))
         return end + 1
 
     def emit_bc(self, W, a):
@@ -553,7 +561,7 @@ class Cpu:
             if not vals:
                 continue
             txt = "\t.%s\t%s" % (d, ",".join(v if isinstance(v, str) else "0x%02x" % v for v in vals))
-            W(self.pad(txt) + ("; %04x  %s\n" % (a, mn) if first else "\n"))
+            W(self.out(txt, a, mn) if first else txt + "\n")
             first = False
         return a + n
 
@@ -584,7 +592,7 @@ class Cpu:
                 parts.append("\t.%s\t%s" % ("dw" if out[q][0] == "w" else "db", ",".join(x[1] for x in out[q:r])))
                 q = r
             for i, txt in enumerate(parts):
-                W(self.pad(txt) + ("; %04x\n" % a if i == 0 else "\n"))
+                W(self.out(txt, a) if i == 0 else txt + "\n")
             a = p
         return a
 
@@ -594,18 +602,18 @@ class Cpu:
         n = self.mem[a + 2]
         hdr = 3 if fmt == "plain" else 4
         dst = self.mem[a] | (self.mem[a + 1] << 8)
-        W(self.pad("\t.dw\t0x%04x" % dst) + "; %04x  tilemap address\n" % a)
+        W(self.out("\t.dw\t0x%04x" % dst, a, "tilemap address"))
         if fmt == "plain":
-            W(self.pad("\t.db\t%d" % n) + "; %04x  length\n" % (a + 2))
+            W(self.out("\t.db\t%d" % n, a + 2, "length"))
         else:
-            W(self.pad("\t.db\t%d,0x%02x" % (n, self.mem[a + 3])) + "; %04x  length, color set\n" % (a + 2))
+            W(self.out("\t.db\t%d,0x%02x" % (n, self.mem[a + 3]), a + 2, "length, color set"))
         names = SHEETSYM.get(TEXT_SHEET, {})
         chars = self.mem[a + hdr:end + 1]
         txt = "".join(self.glyph(names.get(x)) for x in chars)
         for i in range(0, len(chars), 8):
             part = chars[i:i + 8]
-            W(self.pad("\t.db\t%s" % ",".join(names.get(x, "0x%02x" % x) for x in part), 72)
-              + "; %04x%s\n" % (a + hdr + i, ("  \"%s\"" % txt) if i == 0 else ""))
+            W(self.out("\t.db\t%s" % ",".join(names.get(x, "0x%02x" % x) for x in part), a + hdr + i,
+                       ("\"%s\"" % txt) if i == 0 else "", col=72))
         return end + 1
 
     def ins_text(self, ins):
@@ -661,6 +669,7 @@ def main(argv):
     setname = argv[0]
     cov = "--coverage" in argv
     show_bytes = "--bytes" in argv
+    show_addr = "--addr" in argv
     opt = {}
     rest = []
     it = iter(argv[1:])
@@ -672,7 +681,7 @@ def main(argv):
     cpus = rest or list(sets.CPUS)
     rc = 0
     for cpu in cpus:
-        c = Cpu(setname, cpu, show_bytes=show_bytes, labelmap=opt.get("--labelmap"))
+        c = Cpu(setname, cpu, show_bytes=show_bytes, labelmap=opt.get("--labelmap"), show_addr=show_addr)
         c.run()
         c.finish_labels()
         for w in c.warn:

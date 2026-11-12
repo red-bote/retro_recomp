@@ -13,2176 +13,2176 @@
 	.area	GG1_7	(REL,CON)
 
 RESET:
-	ld	sp,#STACK_CPU2		; 0000
-	jp	cpu2_init		; 0003
-	.db	0xff,0xff		; 0006  ?
+	ld	sp,#STACK_CPU2
+	jp	cpu2_init
+	.db	0xff,0xff		; unused (0xFF)
 l_0008:
-	add	a,a			; 0008
-	jr	nc,l_0010		; 0009
-	inc	h			; 000b
-	jr	l_0010			; 000c
-	.db	0xff,0xff		; 000e  ?
+	add	a,a
+	jr	nc,l_0010
+	inc	h
+	jr	l_0010
+	.db	0xff,0xff		; unused (0xFF)
 l_0010:
-	add	a,l			; 0010
-	ld	l,a			; 0011
-	ret	nc			; 0012
-	inc	h			; 0013
-	ret				; 0014
-	.db	0xff,0xff,0xff		; 0015  ?
+	add	a,l
+	ld	l,a
+	ret	nc
+	inc	h
+	ret
+	.db	0xff,0xff,0xff		; unused (0xFF)
 l_0018:
-	ld	(hl),a			; 0018
-	inc	hl			; 0019
-	djnz	l_0018			; 001a
-	ret				; 001c
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 001d  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0025  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 002d  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0035  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 003d  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0045  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 004d  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0055  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 005d  ?
+	ld	(hl),a
+	inc	hl
+	djnz	l_0018
+	ret
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.if	REVB				; galaga
-	.db	0xff,0xf5,0x3a,0x8c,0x9a,0xa7,0x28,0x03	; 0065  ?
-	.db	0xf1,0xed,0x45		; 006d  ?
+	.db	0xff,0xf5,0x3a,0x8c,0x9a,0xa7,0x28,0x03	; ?
+	.db	0xf1,0xed,0x45		; ?
 	.else					; galagao
-	.db	0xff			; 0065  ?
+	.db	0xff			; unused (0xFF)
 	.endif
 ;; NMI: pulse the NMI enable latch, run sound_update.
 NMI:
-	ld	a,#0x01			; 0066
-	ld	(LATCH_NMION),a		; 0068
+	ld	a,#0x01
+	ld	(LATCH_NMION),a
 	.if	REVB				; galaga
-	ld	(0x9a8c),a		; 0075
+	ld	(0x9a8c),a
 	.else					; galagao
 	.endif
-	xor	a			; 006b
-	ld	(LATCH_NMION),a		; 006c
-	call	sound_update		; 006f
+	xor	a
+	ld	(LATCH_NMION),a
+	call	sound_update
 	.if	REVB				; galaga
-	xor	a			; 007f
-	ld	(0x9a8c),a		; 0080
-	pop	af			; 0083
+	xor	a
+	ld	(0x9a8c),a
+	pop	af
 	.else					; galagao
 	.endif
-	ret				; 0072
+	ret
 ;; cpu2_init: wait for (CPU2_ROM_STATUS) == 0, sum ROM 0x0000-0x0FFF, report 0xFF (sum ok) or 0x11,
 ;; wait for CPU0 to clear it, clear sound RAM 0x9A00-0x9AFF, then idle (sound runs in NMI).
 cpu2_init:
-	ld	a,#0x01			; 0073
-	ld	(LATCH_NMION),a		; 0075
-	ld	de,#CPU2_ROM_STATUS	; 0078
+	ld	a,#0x01
+	ld	(LATCH_NMION),a
+	ld	de,#CPU2_ROM_STATUS
 l_007b:
-	ld	a,(de)			; 007b
-	and	a			; 007c
-	jr	nz,l_007b		; 007d
-	ld	h,a			; 007f
-	ld	l,a			; 0080
-	ld	bc,#0x0010		; 0081
+	ld	a,(de)
+	and	a
+	jr	nz,l_007b
+	ld	h,a
+	ld	l,a
+	ld	bc,#0x0010
 l_0084:
-	add	a,(hl)			; 0084
-	inc	hl			; 0085
-	djnz	l_0084			; 0086
-	dec	c			; 0088
-	jr	nz,l_0084		; 0089
-	cp	#0xff			; 008b
-	jr	z,l_0091		; 008d
+	add	a,(hl)
+	inc	hl
+	djnz	l_0084
+	dec	c
+	jr	nz,l_0084
+	cp	#0xff
+	jr	z,l_0091
 	.if	REVB				; galaga
-	ld	a,#0x21			; 00a1
+	ld	a,#0x21
 	.else					; galagao
-	ld	a,#0x11			; 008f
+	ld	a,#0x11
 	.endif
 l_0091:
-	ld	(de),a			; 0091
+	ld	(de),a
 l_0092:
-	ld	a,(de)			; 0092
-	and	a			; 0093
-	jr	nz,l_0092		; 0094
-	xor	a			; 0096
-	ld	(LATCH_NMION),a		; 0097
-	ld	hl,#0x9a00		; 009a
-	ld	(hl),#0x00		; 009d
-	ld	de,#0x9a01		; 009f
-	ld	bc,#0x00ff		; 00a2
-	ldir				; 00a5
+	ld	a,(de)
+	and	a
+	jr	nz,l_0092
+	xor	a
+	ld	(LATCH_NMION),a
+	ld	hl,#0x9a00
+	ld	(hl),#0x00
+	ld	de,#0x9a01
+	ld	bc,#0x00ff
+	ldir
 idle:
-	jr	idle			; 00a7
+	jr	idle
 ;; sound_update: per NMI; SND_RESET != 0 -> sound_reset; frequency sweep (sweep_a/b),
 ;; then trigger checks dispatching to sound_play_a..d.
 sound_update:
-	ld	a,(SND_RESET)		; 00a9
-	and	a			; 00ac
-	jp	nz,sound_reset		; 00ad
-	ld	hl,#0x9a60		; 00b0
-	ld	(hl),#0x00		; 00b3
-	ld	de,#0x9a61		; 00b5
-	ld	bc,#0x000f		; 00b8
-	ldir				; 00bb
-	ld	a,(0x9ab7)		; 00bd
-	and	a			; 00c0
-	jp	nz,l_033d		; 00c1
-	ld	a,(0x9a79)		; 00c4
-	and	a			; 00c7
-	jr	z,l_00d3		; 00c8
-	ld	hl,#0x9aa8		; 00ca
-	add	a,(hl)			; 00cd
-	ld	(hl),a			; 00ce
-	xor	a			; 00cf
-	ld	(0x9a79),a		; 00d0
+	ld	a,(SND_RESET)
+	and	a
+	jp	nz,sound_reset
+	ld	hl,#0x9a60
+	ld	(hl),#0x00
+	ld	de,#0x9a61
+	ld	bc,#0x000f
+	ldir
+	ld	a,(0x9ab7)
+	and	a
+	jp	nz,l_033d
+	ld	a,(0x9a79)
+	and	a
+	jr	z,l_00d3
+	ld	hl,#0x9aa8
+	add	a,(hl)
+	ld	(hl),a
+	xor	a
+	ld	(0x9a79),a
 l_00d3:
-	ld	a,(SND_TRIG)		; 00d3
-	and	a			; 00d6
-	jr	z,l_0148		; 00d7
-	ld	a,(0x9211)		; 00d9
-	ld	hl,#0x9a80		; 00dc
-	cp	(hl)			; 00df
-	jr	z,l_0102		; 00e0
-	ld	(0x9a80),a		; 00e2
-	inc	a			; 00e5
-	jr	z,l_00f4		; 00e6
-	ld	hl,#sweep_a		; 00e8
-	ld	(SND_SWEEP_PTR),hl	; 00eb
-	xor	a			; 00ee
-	ld	(0x9a00),a		; 00ef
-	jr	l_00fd			; 00f2
+	ld	a,(SND_TRIG)
+	and	a
+	jr	z,l_0148
+	ld	a,(0x9211)
+	ld	hl,#0x9a80
+	cp	(hl)
+	jr	z,l_0102
+	ld	(0x9a80),a
+	inc	a
+	jr	z,l_00f4
+	ld	hl,#sweep_a
+	ld	(SND_SWEEP_PTR),hl
+	xor	a
+	ld	(0x9a00),a
+	jr	l_00fd
 l_00f4:
-	ld	hl,#sweep_b		; 00f4
-	ld	(SND_SWEEP_PTR),hl	; 00f7
-	ld	(0x9a00),a		; 00fa
+	ld	hl,#sweep_b
+	ld	(SND_SWEEP_PTR),hl
+	ld	(0x9a00),a
 l_00fd:
-	ld	(0x9a81),a		; 00fd
-	jr	l_0114			; 0100
+	ld	(0x9a81),a
+	jr	l_0114
 l_0102:
-	ld	hl,#0x9a00		; 0102
-	inc	(hl)			; 0105
-	ld	a,(hl)			; 0106
-	cp	#0x22			; 0107
-	jr	nz,l_0129		; 0109
-	ld	(hl),#0x00		; 010b
-	ld	a,(0x9a81)		; 010d
-	inc	a			; 0110
-	ld	(0x9a81),a		; 0111
+	ld	hl,#0x9a00
+	inc	(hl)
+	ld	a,(hl)
+	cp	#0x22
+	jr	nz,l_0129
+	ld	(hl),#0x00
+	ld	a,(0x9a81)
+	inc	a
+	ld	(0x9a81),a
 l_0114:
-	ld	hl,(SND_SWEEP_PTR)	; 0114
-	rst	0x08			; 0117
-	ld	e,(hl)			; 0118
-	inc	hl			; 0119
-	ld	d,(hl)			; 011a
-	ld	(0x9a84),de		; 011b
-	ld	a,#0x1f			; 011f
-	rst	0x10			; 0121
-	ld	e,(hl)			; 0122
-	inc	hl			; 0123
-	ld	d,(hl)			; 0124
-	ld	(0x9a86),de		; 0125
+	ld	hl,(SND_SWEEP_PTR)
+	rst	0x08
+	ld	e,(hl)
+	inc	hl
+	ld	d,(hl)
+	ld	(0x9a84),de
+	ld	a,#0x1f
+	rst	0x10
+	ld	e,(hl)
+	inc	hl
+	ld	d,(hl)
+	ld	(0x9a86),de
 l_0129:
-	ld	hl,(0x9a86)		; 0129
-	ld	de,(0x9a84)		; 012c
-	add	hl,de			; 0130
-	ld	(0x9a86),hl		; 0131
-	ld	a,h			; 0134
-	ld	(0x9a61),a		; 0135
-	rrca				; 0138
-	rrca				; 0139
-	rrca				; 013a
-	rrca				; 013b
-	ld	(0x9a62),a		; 013c
-	ld	a,#0x0a			; 013f
-	ld	(0x9a65),a		; 0141
-	xor	a			; 0144
-	ld	(0x9a70),a		; 0145
+	ld	hl,(0x9a86)
+	ld	de,(0x9a84)
+	add	hl,de
+	ld	(0x9a86),hl
+	ld	a,h
+	ld	(0x9a61),a
+	rrca
+	rrca
+	rrca
+	rrca
+	ld	(0x9a62),a
+	ld	a,#0x0a
+	ld	(0x9a65),a
+	xor	a
+	ld	(0x9a70),a
 l_0148:
-	ld	hl,#SND_INDEX		; 0148
-	ld	(hl),#0x13		; 014b
-	ld	a,(0x9ab3)		; 014d
-	and	a			; 0150
-	jr	z,l_015c		; 0151
-	xor	a			; 0153
-	ld	(0x9ab3),a		; 0154
-	call	sound_play_b		; 0157
-	jr	l_0165			; 015a
+	ld	hl,#SND_INDEX
+	ld	(hl),#0x13
+	ld	a,(0x9ab3)
+	and	a
+	jr	z,l_015c
+	xor	a
+	ld	(0x9ab3),a
+	call	sound_play_b
+	jr	l_0165
 l_015c:
-	ld	a,(0x9ad3)		; 015c
-	and	a			; 015f
-	jr	z,l_0165		; 0160
-	call	sound_play_c		; 0162
+	ld	a,(0x9ad3)
+	and	a
+	jr	z,l_0165
+	call	sound_play_c
 l_0165:
-	ld	hl,#SND_INDEX		; 0165
-	ld	(hl),#0x0f		; 0168
-	ld	a,(0x9aaf)		; 016a
-	and	a			; 016d
-	jr	z,l_0179		; 016e
-	xor	a			; 0170
-	ld	(0x9aaf),a		; 0171
-	call	sound_play_b		; 0174
-	jr	l_0182			; 0177
+	ld	hl,#SND_INDEX
+	ld	(hl),#0x0f
+	ld	a,(0x9aaf)
+	and	a
+	jr	z,l_0179
+	xor	a
+	ld	(0x9aaf),a
+	call	sound_play_b
+	jr	l_0182
 l_0179:
-	ld	a,(0x9acf)		; 0179
-	and	a			; 017c
-	jr	z,l_0182		; 017d
-	call	sound_play_c		; 017f
+	ld	a,(0x9acf)
+	and	a
+	jr	z,l_0182
+	call	sound_play_c
 l_0182:
-	ld	hl,#SND_INDEX		; 0182
-	ld	(hl),#0x03		; 0185
-	ld	a,(0x9aa3)		; 0187
-	and	a			; 018a
-	jr	z,l_0196		; 018b
-	xor	a			; 018d
-	ld	(0x9aa3),a		; 018e
-	call	sound_play_b		; 0191
-	jr	l_019f			; 0194
+	ld	hl,#SND_INDEX
+	ld	(hl),#0x03
+	ld	a,(0x9aa3)
+	and	a
+	jr	z,l_0196
+	xor	a
+	ld	(0x9aa3),a
+	call	sound_play_b
+	jr	l_019f
 l_0196:
-	ld	a,(0x9ac3)		; 0196
-	and	a			; 0199
-	jr	z,l_019f		; 019a
-	call	sound_play_c		; 019c
+	ld	a,(0x9ac3)
+	and	a
+	jr	z,l_019f
+	call	sound_play_c
 l_019f:
-	ld	hl,#SND_INDEX		; 019f
-	ld	(hl),#0x02		; 01a2
-	ld	a,(0x9aa2)		; 01a4
-	and	a			; 01a7
-	jr	z,l_01b3		; 01a8
-	xor	a			; 01aa
-	ld	(0x9aa2),a		; 01ab
-	call	sound_play_b		; 01ae
-	jr	l_01bc			; 01b1
+	ld	hl,#SND_INDEX
+	ld	(hl),#0x02
+	ld	a,(0x9aa2)
+	and	a
+	jr	z,l_01b3
+	xor	a
+	ld	(0x9aa2),a
+	call	sound_play_b
+	jr	l_01bc
 l_01b3:
-	ld	a,(0x9ac2)		; 01b3
-	and	a			; 01b6
-	jr	z,l_01bc		; 01b7
-	call	sound_play_c		; 01b9
+	ld	a,(0x9ac2)
+	and	a
+	jr	z,l_01bc
+	call	sound_play_c
 l_01bc:
-	ld	hl,#SND_INDEX		; 01bc
-	ld	(hl),#0x04		; 01bf
-	ld	a,(0x9aa4)		; 01c1
-	and	a			; 01c4
-	jr	z,l_01d0		; 01c5
-	xor	a			; 01c7
-	ld	(0x9aa4),a		; 01c8
-	call	sound_play_b		; 01cb
-	jr	l_01d9			; 01ce
+	ld	hl,#SND_INDEX
+	ld	(hl),#0x04
+	ld	a,(0x9aa4)
+	and	a
+	jr	z,l_01d0
+	xor	a
+	ld	(0x9aa4),a
+	call	sound_play_b
+	jr	l_01d9
 l_01d0:
-	ld	a,(0x9ac4)		; 01d0
-	and	a			; 01d3
-	jr	z,l_01d9		; 01d4
-	call	sound_play_c		; 01d6
+	ld	a,(0x9ac4)
+	and	a
+	jr	z,l_01d9
+	call	sound_play_c
 l_01d9:
-	ld	hl,#SND_INDEX		; 01d9
-	ld	(hl),#0x01		; 01dc
-	ld	a,(0x9aa1)		; 01de
-	and	a			; 01e1
-	jr	z,l_01ed		; 01e2
-	xor	a			; 01e4
-	ld	(0x9aa1),a		; 01e5
-	call	sound_play_b		; 01e8
-	jr	l_01f6			; 01eb
+	ld	hl,#SND_INDEX
+	ld	(hl),#0x01
+	ld	a,(0x9aa1)
+	and	a
+	jr	z,l_01ed
+	xor	a
+	ld	(0x9aa1),a
+	call	sound_play_b
+	jr	l_01f6
 l_01ed:
-	ld	a,(0x9ac1)		; 01ed
-	and	a			; 01f0
-	jr	z,l_01f6		; 01f1
-	call	sound_play_c		; 01f3
+	ld	a,(0x9ac1)
+	and	a
+	jr	z,l_01f6
+	call	sound_play_c
 l_01f6:
-	ld	a,(0x9ab2)		; 01f6
-	and	a			; 01f9
-	jr	z,l_0204		; 01fa
-	ld	hl,#SND_INDEX		; 01fc
-	ld	(hl),#0x12		; 01ff
-	call	sound_play_d		; 0201
+	ld	a,(0x9ab2)
+	and	a
+	jr	z,l_0204
+	ld	hl,#SND_INDEX
+	ld	(hl),#0x12
+	call	sound_play_d
 l_0204:
-	ld	a,(0x9aa5)		; 0204
-	and	a			; 0207
-	jr	z,l_0236		; 0208
-	ld	hl,#SND_INDEX		; 020a
-	ld	(hl),#0x05		; 020d
-	call	sound_play_a		; 020f
-	ld	hl,#0x9a7e		; 0212
-	inc	(hl)			; 0215
-	ld	a,(0x9a7e)		; 0216
-	cp	#0x06			; 0219
-	jr	c,l_022e		; 021b
-	ld	(hl),#0x00		; 021d
-	ld	a,(0x9a7c)		; 021f
-	cp	#0x04			; 0222
-	jr	c,l_0229		; 0224
-	dec	a			; 0226
-	jr	l_022b			; 0227
+	ld	a,(0x9aa5)
+	and	a
+	jr	z,l_0236
+	ld	hl,#SND_INDEX
+	ld	(hl),#0x05
+	call	sound_play_a
+	ld	hl,#0x9a7e
+	inc	(hl)
+	ld	a,(0x9a7e)
+	cp	#0x06
+	jr	c,l_022e
+	ld	(hl),#0x00
+	ld	a,(0x9a7c)
+	cp	#0x04
+	jr	c,l_0229
+	dec	a
+	jr	l_022b
 l_0229:
-	ld	a,#0x0c			; 0229
+	ld	a,#0x0c
 l_022b:
-	ld	(0x9a7c),a		; 022b
+	ld	(0x9a7c),a
 l_022e:
-	ld	a,(0x9a7c)		; 022e
-	ld	(0x9a6f),a		; 0231
-	jr	l_0239			; 0234
+	ld	a,(0x9a7c)
+	ld	(0x9a6f),a
+	jr	l_0239
 l_0236:
-	ld	(0x9ac5),a		; 0236
+	ld	(0x9ac5),a
 l_0239:
-	ld	a,(0x9aa6)		; 0239
-	and	a			; 023c
-	jr	z,l_0263		; 023d
-	ld	hl,#SND_INDEX		; 023f
-	ld	(hl),#0x06		; 0242
-	call	sound_play_a		; 0244
-	ld	hl,#0x9a7f		; 0247
-	inc	(hl)			; 024a
-	ld	a,(hl)			; 024b
-	cp	#0x1c			; 024c
-	jr	nz,l_025b		; 024e
-	xor	a			; 0250
-	ld	(0x9a7f),a		; 0251
-	ld	a,(0x9a7d)		; 0254
-	inc	a			; 0257
-	ld	(0x9a7d),a		; 0258
+	ld	a,(0x9aa6)
+	and	a
+	jr	z,l_0263
+	ld	hl,#SND_INDEX
+	ld	(hl),#0x06
+	call	sound_play_a
+	ld	hl,#0x9a7f
+	inc	(hl)
+	ld	a,(hl)
+	cp	#0x1c
+	jr	nz,l_025b
+	xor	a
+	ld	(0x9a7f),a
+	ld	a,(0x9a7d)
+	inc	a
+	ld	(0x9a7d),a
 l_025b:
-	ld	a,(0x9a7d)		; 025b
+	ld	a,(0x9a7d)
 	.if	REVB				; galaga
-	ld	(0x9a70),a		; 0270
+	ld	(0x9a70),a
 	.else					; galagao
-	ld	(0x9a72),a		; 025e
+	ld	(0x9a72),a
 	.endif
-	jr	l_0266			; 0261
+	jr	l_0266
 l_0263:
-	ld	(0x9ac6),a		; 0263
+	ld	(0x9ac6),a
 l_0266:
-	ld	a,(0x9aa9)		; 0266
-	and	a			; 0269
-	jr	z,l_0276		; 026a
-	ld	hl,#SND_INDEX		; 026c
-	ld	(hl),#0x09		; 026f
-	call	sound_play_a		; 0271
-	jr	l_0279			; 0274
+	ld	a,(0x9aa9)
+	and	a
+	jr	z,l_0276
+	ld	hl,#SND_INDEX
+	ld	(hl),#0x09
+	call	sound_play_a
+	jr	l_0279
 l_0276:
-	ld	(0x9ac9),a		; 0276
+	ld	(0x9ac9),a
 l_0279:
-	ld	a,(0x9aa7)		; 0279
-	and	a			; 027c
-	jr	z,l_0287		; 027d
-	ld	hl,#SND_INDEX		; 027f
-	ld	(hl),#0x07		; 0282
-	call	sound_play_d		; 0284
+	ld	a,(0x9aa7)
+	and	a
+	jr	z,l_0287
+	ld	hl,#SND_INDEX
+	ld	(hl),#0x07
+	call	sound_play_d
 	.if	REVB				; galaga
-	jp	l_032d			; 0299
+	jp	l_032d
 	.else					; galagao
 	.endif
 l_0287:
-	ld	a,(0x9ab1)		; 0287
-	and	a			; 028a
-	jr	z,l_0297		; 028b
-	ld	hl,#SND_INDEX		; 028d
-	ld	(hl),#0x11		; 0290
-	call	sound_play_a		; 0292
-	jr	l_029a			; 0295
+	ld	a,(0x9ab1)
+	and	a
+	jr	z,l_0297
+	ld	hl,#SND_INDEX
+	ld	(hl),#0x11
+	call	sound_play_a
+	jr	l_029a
 l_0297:
-	ld	(0x9ad1),a		; 0297
+	ld	(0x9ad1),a
 l_029a:
-	ld	a,(0x9aad)		; 029a
-	and	a			; 029d
-	jr	z,l_02a8		; 029e
-	ld	hl,#SND_INDEX		; 02a0
-	ld	(hl),#0x0d		; 02a3
-	call	sound_play_d		; 02a5
+	ld	a,(0x9aad)
+	and	a
+	jr	z,l_02a8
+	ld	hl,#SND_INDEX
+	ld	(hl),#0x0d
+	call	sound_play_d
 l_02a8:
-	ld	a,(0x9aae)		; 02a8
-	and	a			; 02ab
+	ld	a,(0x9aae)
+	and	a
 	.if	REVB				; galaga
-	jr	z,l_02c6		; 02c1
+	jr	z,l_02c6
 	.else					; galagao
-	jr	z,l_02b6		; 02ac
+	jr	z,l_02b6
 	.endif
-	ld	hl,#SND_INDEX		; 02ae
-	ld	(hl),#0x0e		; 02b1
-	call	sound_play_d		; 02b3
+	ld	hl,#SND_INDEX
+	ld	(hl),#0x0e
+	call	sound_play_d
 	.if	REVB				; galaga
 	.else					; galagao
 l_02b6:
-	ld	a,(0x9aae)		; 02b6
-	and	a			; 02b9
-	jr	z,l_02c6		; 02ba
+	ld	a,(0x9aae)
+	and	a
+	jr	z,l_02c6
 	.endif
-	ld	a,#0x09			; 02bc
-	ld	(0x9a6a),a		; 02be
-	ld	a,#0x06			; 02c1
-	ld	(0x9a6f),a		; 02c3
+	ld	a,#0x09
+	ld	(0x9a6a),a
+	ld	a,#0x06
+	ld	(0x9a6f),a
 l_02c6:
-	ld	a,(0x9ab4)		; 02c6
-	and	a			; 02c9
-	jr	z,l_02d4		; 02ca
-	ld	hl,#SND_INDEX		; 02cc
-	ld	(hl),#0x14		; 02cf
-	call	sound_play_d		; 02d1
+	ld	a,(0x9ab4)
+	and	a
+	jr	z,l_02d4
+	ld	hl,#SND_INDEX
+	ld	(hl),#0x14
+	call	sound_play_d
 l_02d4:
-	ld	a,(0x9ab5)		; 02d4
-	and	a			; 02d7
-	jr	z,l_02e2		; 02d8
-	ld	hl,#SND_INDEX		; 02da
-	ld	(hl),#0x15		; 02dd
-	call	sound_play_d		; 02df
+	ld	a,(0x9ab5)
+	and	a
+	jr	z,l_02e2
+	ld	hl,#SND_INDEX
+	ld	(hl),#0x15
+	call	sound_play_d
 l_02e2:
-	ld	a,(0x9aaa)		; 02e2
-	and	a			; 02e5
-	jr	z,l_02f0		; 02e6
-	ld	hl,#SND_INDEX		; 02e8
-	ld	(hl),#0x0a		; 02eb
-	call	sound_play_d		; 02ed
+	ld	a,(0x9aaa)
+	and	a
+	jr	z,l_02f0
+	ld	hl,#SND_INDEX
+	ld	(hl),#0x0a
+	call	sound_play_d
 l_02f0:
-	ld	a,(0x9aab)		; 02f0
-	and	a			; 02f3
-	jr	z,l_02fe		; 02f4
-	ld	hl,#SND_INDEX		; 02f6
-	ld	(hl),#0x0b		; 02f9
-	call	sound_play_d		; 02fb
+	ld	a,(0x9aab)
+	and	a
+	jr	z,l_02fe
+	ld	hl,#SND_INDEX
+	ld	(hl),#0x0b
+	call	sound_play_d
 l_02fe:
-	ld	a,(0x9ab0)		; 02fe
-	and	a			; 0301
-	jr	z,l_030e		; 0302
-	ld	hl,#SND_INDEX		; 0304
-	ld	(hl),#0x10		; 0307
-	call	sound_play_a		; 0309
-	jr	l_0311			; 030c
+	ld	a,(0x9ab0)
+	and	a
+	jr	z,l_030e
+	ld	hl,#SND_INDEX
+	ld	(hl),#0x10
+	call	sound_play_a
+	jr	l_0311
 l_030e:
-	ld	(0x9ad0),a		; 030e
+	ld	(0x9ad0),a
 l_0311:
-	ld	a,(0x9aac)		; 0311
-	and	a			; 0314
-	jr	z,l_031f		; 0315
-	ld	hl,#SND_INDEX		; 0317
-	ld	(hl),#0x0c		; 031a
-	call	sound_play_d		; 031c
+	ld	a,(0x9aac)
+	and	a
+	jr	z,l_031f
+	ld	hl,#SND_INDEX
+	ld	(hl),#0x0c
+	call	sound_play_d
 l_031f:
-	ld	a,(0x9ab6)		; 031f
-	and	a			; 0322
-	jr	z,l_032d		; 0323
-	ld	hl,#SND_INDEX		; 0325
-	ld	(hl),#0x16		; 0328
-	call	sound_play_d		; 032a
+	ld	a,(0x9ab6)
+	and	a
+	jr	z,l_032d
+	ld	hl,#SND_INDEX
+	ld	(hl),#0x16
+	call	sound_play_d
 l_032d:
-	ld	a,(0x9aa8)		; 032d
-	and	a			; 0330
-	jr	z,l_033b		; 0331
-	ld	hl,#SND_INDEX		; 0333
-	ld	(hl),#0x08		; 0336
-	call	sound_play_d		; 0338
+	ld	a,(0x9aa8)
+	and	a
+	jr	z,l_033b
+	ld	hl,#SND_INDEX
+	ld	(hl),#0x08
+	call	sound_play_d
 l_033b:
-	jr	l_0357			; 033b
+	jr	l_0357
 l_033d:
-	ld	hl,#SND_TRIG		; 033d
-	ld	(hl),#0x00		; 0340
-	ld	de,#0x9aa1		; 0342
-	ld	bc,#0x0015		; 0345
-	ldir				; 0348
-	ld	hl,#0x9ac0		; 034a
-	ld	(hl),#0x00		; 034d
-	ld	de,#0x9ac1		; 034f
-	ld	bc,#0x0016		; 0352
-	ldir				; 0355
+	ld	hl,#SND_TRIG
+	ld	(hl),#0x00
+	ld	de,#0x9aa1
+	ld	bc,#0x0015
+	ldir
+	ld	hl,#0x9ac0
+	ld	(hl),#0x00
+	ld	de,#0x9ac1
+	ld	bc,#0x0016
+	ldir
 l_0357:
-	ld	hl,#0x9a60		; 0357
-	ld	de,#0x6810		; 035a
-	ld	bc,#0x0010		; 035d
-	ldir				; 0360
-	ld	a,(0x9a70)		; 0362
-	ld	(0x6805),a		; 0365
-	ld	a,(0x9a71)		; 0368
-	ld	(0x680a),a		; 036b
-	ld	a,(0x9a72)		; 036e
-	ld	(0x680f),a		; 0371
-	ret				; 0374
+	ld	hl,#0x9a60
+	ld	de,#0x6810
+	ld	bc,#0x0010
+	ldir
+	ld	a,(0x9a70)
+	ld	(0x6805),a
+	ld	a,(0x9a71)
+	ld	(0x680a),a
+	ld	a,(0x9a72)
+	ld	(0x680f),a
+	ret
 ;; sound_play_a..d: copy sound_table[SND_INDEX] to SND_ENTRY (sound 0x0E: voice from 0x9A4C/0x9A4D),
 ;; then run the sound's streams. sound_play_b also counts plays at 0x9AC0+index.
 sound_play_a:
-	ld	hl,#SND_INDEX		; 0375
-	ld	a,(hl)			; 0378
-	add	a,a			; 0379
-	add	a,(hl)			; 037a
-	ld	hl,#sound_table		; 037b
-	rst	0x10			; 037e
-	ld	de,#SND_ENTRY		; 037f
-	ld	bc,#0x0003		; 0382
-	ldir				; 0385
-	ld	a,(SND_INDEX)		; 0387
-	cp	#0x0e			; 038a
-	jr	nz,l_03a6		; 038c
-	ld	a,(0x9a4c)		; 038e
-	and	a			; 0391
-	jr	z,l_03a1		; 0392
-	dec	a			; 0394
-	jr	z,l_039d		; 0395
-	ld	a,(0x9a4d)		; 0397
-	and	a			; 039a
-	jr	nz,l_03a6		; 039b
+	ld	hl,#SND_INDEX
+	ld	a,(hl)
+	add	a,a
+	add	a,(hl)
+	ld	hl,#sound_table
+	rst	0x10
+	ld	de,#SND_ENTRY
+	ld	bc,#0x0003
+	ldir
+	ld	a,(SND_INDEX)
+	cp	#0x0e
+	jr	nz,l_03a6
+	ld	a,(0x9a4c)
+	and	a
+	jr	z,l_03a1
+	dec	a
+	jr	z,l_039d
+	ld	a,(0x9a4d)
+	and	a
+	jr	nz,l_03a6
 l_039d:
-	ld	a,#0x02			; 039d
-	jr	l_03a3			; 039f
+	ld	a,#0x02
+	jr	l_03a3
 l_03a1:
-	ld	a,#0x01			; 03a1
+	ld	a,#0x01
 l_03a3:
-	ld	(0x9a76),a		; 03a3
+	ld	(0x9a76),a
 l_03a6:
-	ld	hl,#0x9ac0		; 03a6
-	ld	a,(SND_INDEX)		; 03a9
-	add	a,l			; 03ac
-	ld	l,a			; 03ad
-	ld	a,(hl)			; 03ae
-	and	a			; 03af
-	jr	nz,l_03cd		; 03b0
-	inc	(hl)			; 03b2
-	ld	hl,#0x9a76		; 03b3
-	ld	b,(hl)			; 03b6
-	ld	c,b			; 03b7
-	ld	hl,#0x9a30		; 03b8
-	ld	a,(SND_ENTRY)		; 03bb
-	add	a,l			; 03be
-	ld	l,a			; 03bf
-	xor	a			; 03c0
-	rst	0x18			; 03c1
-	ld	b,c			; 03c2
-	ld	hl,#0x9a00		; 03c3
-	ld	a,(SND_ENTRY)		; 03c6
-	add	a,l			; 03c9
-	ld	l,a			; 03ca
-	xor	a			; 03cb
-	rst	0x18			; 03cc
+	ld	hl,#0x9ac0
+	ld	a,(SND_INDEX)
+	add	a,l
+	ld	l,a
+	ld	a,(hl)
+	and	a
+	jr	nz,l_03cd
+	inc	(hl)
+	ld	hl,#0x9a76
+	ld	b,(hl)
+	ld	c,b
+	ld	hl,#0x9a30
+	ld	a,(SND_ENTRY)
+	add	a,l
+	ld	l,a
+	xor	a
+	rst	0x18
+	ld	b,c
+	ld	hl,#0x9a00
+	ld	a,(SND_ENTRY)
+	add	a,l
+	ld	l,a
+	xor	a
+	rst	0x18
 l_03cd:
-	call	stream_step		; 03cd
-	ld	hl,#0x9a76		; 03d0
-	dec	(hl)			; 03d3
-	jr	z,l_03e0		; 03d4
-	ld	hl,#SND_ENTRY		; 03d6
-	inc	(hl)			; 03d9
-	ld	hl,#0x9a77		; 03da
-	inc	(hl)			; 03dd
-	jr	l_03cd			; 03de
+	call	stream_step
+	ld	hl,#0x9a76
+	dec	(hl)
+	jr	z,l_03e0
+	ld	hl,#SND_ENTRY
+	inc	(hl)
+	ld	hl,#0x9a77
+	inc	(hl)
+	jr	l_03cd
 l_03e0:
-	ld	a,(0x9a78)		; 03e0
-	and	a			; 03e3
-	ret	z			; 03e4
-	xor	a			; 03e5
-	ld	(0x9a78),a		; 03e6
-	ld	hl,#0x9ac0		; 03e9
-	ld	a,(SND_INDEX)		; 03ec
-	add	a,l			; 03ef
-	ld	l,a			; 03f0
-	ld	(hl),#0x00		; 03f1
-	ret				; 03f3
+	ld	a,(0x9a78)
+	and	a
+	ret	z
+	xor	a
+	ld	(0x9a78),a
+	ld	hl,#0x9ac0
+	ld	a,(SND_INDEX)
+	add	a,l
+	ld	l,a
+	ld	(hl),#0x00
+	ret
 sound_play_b:
-	ld	hl,#0x9ac0		; 03f4
-	ld	a,(SND_INDEX)		; 03f7
-	add	a,l			; 03fa
-	ld	l,a			; 03fb
-	inc	(hl)			; 03fc
-	ld	hl,#SND_INDEX		; 03fd
-	ld	a,(hl)			; 0400
-	add	a,a			; 0401
-	add	a,(hl)			; 0402
-	ld	hl,#sound_table		; 0403
-	rst	0x10			; 0406
-	ld	de,#SND_ENTRY		; 0407
-	ld	bc,#0x0003		; 040a
-	ldir				; 040d
-	ld	a,(SND_INDEX)		; 040f
-	cp	#0x0e			; 0412
-	jr	nz,l_042e		; 0414
-	ld	a,(0x9a4c)		; 0416
-	and	a			; 0419
-	jr	z,l_0429		; 041a
-	dec	a			; 041c
-	jr	z,l_0425		; 041d
-	ld	a,(0x9a4d)		; 041f
-	and	a			; 0422
-	jr	nz,l_042e		; 0423
+	ld	hl,#0x9ac0
+	ld	a,(SND_INDEX)
+	add	a,l
+	ld	l,a
+	inc	(hl)
+	ld	hl,#SND_INDEX
+	ld	a,(hl)
+	add	a,a
+	add	a,(hl)
+	ld	hl,#sound_table
+	rst	0x10
+	ld	de,#SND_ENTRY
+	ld	bc,#0x0003
+	ldir
+	ld	a,(SND_INDEX)
+	cp	#0x0e
+	jr	nz,l_042e
+	ld	a,(0x9a4c)
+	and	a
+	jr	z,l_0429
+	dec	a
+	jr	z,l_0425
+	ld	a,(0x9a4d)
+	and	a
+	jr	nz,l_042e
 l_0425:
-	ld	a,#0x02			; 0425
-	jr	l_042b			; 0427
+	ld	a,#0x02
+	jr	l_042b
 l_0429:
-	ld	a,#0x01			; 0429
+	ld	a,#0x01
 l_042b:
-	ld	(0x9a76),a		; 042b
+	ld	(0x9a76),a
 l_042e:
-	ld	hl,#0x9a76		; 042e
-	ld	b,(hl)			; 0431
-	ld	c,b			; 0432
-	ld	hl,#0x9a30		; 0433
-	ld	a,(SND_ENTRY)		; 0436
-	add	a,l			; 0439
-	ld	l,a			; 043a
-	xor	a			; 043b
-	rst	0x18			; 043c
-	ld	b,c			; 043d
-	ld	hl,#0x9a00		; 043e
-	ld	a,(SND_ENTRY)		; 0441
-	add	a,l			; 0444
-	ld	l,a			; 0445
-	xor	a			; 0446
-	rst	0x18			; 0447
-	jr	l_047b			; 0448
+	ld	hl,#0x9a76
+	ld	b,(hl)
+	ld	c,b
+	ld	hl,#0x9a30
+	ld	a,(SND_ENTRY)
+	add	a,l
+	ld	l,a
+	xor	a
+	rst	0x18
+	ld	b,c
+	ld	hl,#0x9a00
+	ld	a,(SND_ENTRY)
+	add	a,l
+	ld	l,a
+	xor	a
+	rst	0x18
+	jr	l_047b
 sound_play_c:
-	ld	hl,#SND_INDEX		; 044a
-	ld	a,(hl)			; 044d
-	add	a,a			; 044e
-	add	a,(hl)			; 044f
-	ld	hl,#sound_table		; 0450
-	rst	0x10			; 0453
-	ld	de,#SND_ENTRY		; 0454
-	ld	bc,#0x0003		; 0457
-	ldir				; 045a
-	ld	a,(SND_INDEX)		; 045c
-	cp	#0x0e			; 045f
-	jr	nz,l_047b		; 0461
-	ld	a,(0x9a4c)		; 0463
-	and	a			; 0466
-	jr	z,l_0476		; 0467
-	dec	a			; 0469
-	jr	z,l_0472		; 046a
-	ld	a,(0x9a4d)		; 046c
-	and	a			; 046f
-	jr	nz,l_047b		; 0470
+	ld	hl,#SND_INDEX
+	ld	a,(hl)
+	add	a,a
+	add	a,(hl)
+	ld	hl,#sound_table
+	rst	0x10
+	ld	de,#SND_ENTRY
+	ld	bc,#0x0003
+	ldir
+	ld	a,(SND_INDEX)
+	cp	#0x0e
+	jr	nz,l_047b
+	ld	a,(0x9a4c)
+	and	a
+	jr	z,l_0476
+	dec	a
+	jr	z,l_0472
+	ld	a,(0x9a4d)
+	and	a
+	jr	nz,l_047b
 l_0472:
-	ld	a,#0x02			; 0472
-	jr	l_0478			; 0474
+	ld	a,#0x02
+	jr	l_0478
 l_0476:
-	ld	a,#0x01			; 0476
+	ld	a,#0x01
 l_0478:
-	ld	(0x9a76),a		; 0478
+	ld	(0x9a76),a
 l_047b:
-	call	stream_step		; 047b
-	ld	hl,#0x9a76		; 047e
-	dec	(hl)			; 0481
-	jr	z,l_048e		; 0482
-	ld	hl,#SND_ENTRY		; 0484
-	inc	(hl)			; 0487
-	ld	hl,#0x9a77		; 0488
-	inc	(hl)			; 048b
-	jr	l_047b			; 048c
+	call	stream_step
+	ld	hl,#0x9a76
+	dec	(hl)
+	jr	z,l_048e
+	ld	hl,#SND_ENTRY
+	inc	(hl)
+	ld	hl,#0x9a77
+	inc	(hl)
+	jr	l_047b
 l_048e:
-	ld	a,(0x9a78)		; 048e
-	and	a			; 0491
-	ret	z			; 0492
-	xor	a			; 0493
-	ld	(0x9a78),a		; 0494
-	ld	hl,#0x9ac0		; 0497
-	ld	a,(SND_INDEX)		; 049a
-	add	a,l			; 049d
-	ld	l,a			; 049e
-	ld	(hl),#0x00		; 049f
-	ret				; 04a1
+	ld	a,(0x9a78)
+	and	a
+	ret	z
+	xor	a
+	ld	(0x9a78),a
+	ld	hl,#0x9ac0
+	ld	a,(SND_INDEX)
+	add	a,l
+	ld	l,a
+	ld	(hl),#0x00
+	ret
 sound_play_d:
-	ld	hl,#SND_INDEX		; 04a2
-	ld	a,(hl)			; 04a5
-	add	a,a			; 04a6
-	add	a,(hl)			; 04a7
-	ld	hl,#sound_table		; 04a8
-	rst	0x10			; 04ab
-	ld	de,#SND_ENTRY		; 04ac
-	ld	bc,#0x0003		; 04af
-	ldir				; 04b2
-	ld	a,(SND_INDEX)		; 04b4
-	cp	#0x0e			; 04b7
-	jr	nz,l_04d3		; 04b9
-	ld	a,(0x9a4c)		; 04bb
-	and	a			; 04be
-	jr	z,l_04ce		; 04bf
-	dec	a			; 04c1
-	jr	z,l_04ca		; 04c2
-	ld	a,(0x9a4d)		; 04c4
-	and	a			; 04c7
-	jr	nz,l_04d3		; 04c8
+	ld	hl,#SND_INDEX
+	ld	a,(hl)
+	add	a,a
+	add	a,(hl)
+	ld	hl,#sound_table
+	rst	0x10
+	ld	de,#SND_ENTRY
+	ld	bc,#0x0003
+	ldir
+	ld	a,(SND_INDEX)
+	cp	#0x0e
+	jr	nz,l_04d3
+	ld	a,(0x9a4c)
+	and	a
+	jr	z,l_04ce
+	dec	a
+	jr	z,l_04ca
+	ld	a,(0x9a4d)
+	and	a
+	jr	nz,l_04d3
 l_04ca:
-	ld	a,#0x02			; 04ca
-	jr	l_04d0			; 04cc
+	ld	a,#0x02
+	jr	l_04d0
 l_04ce:
-	ld	a,#0x01			; 04ce
+	ld	a,#0x01
 l_04d0:
-	ld	(0x9a76),a		; 04d0
+	ld	(0x9a76),a
 l_04d3:
-	ld	hl,#0x9ac0		; 04d3
-	ld	a,(SND_INDEX)		; 04d6
-	add	a,l			; 04d9
-	ld	l,a			; 04da
-	ld	a,(hl)			; 04db
-	and	a			; 04dc
-	jr	nz,l_04fa		; 04dd
-	inc	(hl)			; 04df
-	ld	hl,#0x9a76		; 04e0
-	ld	b,(hl)			; 04e3
-	ld	c,b			; 04e4
-	ld	hl,#0x9a30		; 04e5
-	ld	a,(SND_ENTRY)		; 04e8
-	add	a,l			; 04eb
-	ld	l,a			; 04ec
-	xor	a			; 04ed
-	rst	0x18			; 04ee
-	ld	b,c			; 04ef
-	ld	hl,#0x9a00		; 04f0
-	ld	a,(SND_ENTRY)		; 04f3
-	add	a,l			; 04f6
-	ld	l,a			; 04f7
-	xor	a			; 04f8
-	rst	0x18			; 04f9
+	ld	hl,#0x9ac0
+	ld	a,(SND_INDEX)
+	add	a,l
+	ld	l,a
+	ld	a,(hl)
+	and	a
+	jr	nz,l_04fa
+	inc	(hl)
+	ld	hl,#0x9a76
+	ld	b,(hl)
+	ld	c,b
+	ld	hl,#0x9a30
+	ld	a,(SND_ENTRY)
+	add	a,l
+	ld	l,a
+	xor	a
+	rst	0x18
+	ld	b,c
+	ld	hl,#0x9a00
+	ld	a,(SND_ENTRY)
+	add	a,l
+	ld	l,a
+	xor	a
+	rst	0x18
 l_04fa:
-	call	stream_step		; 04fa
-	ld	hl,#0x9a76		; 04fd
-	dec	(hl)			; 0500
-	jr	z,l_050d		; 0501
-	ld	hl,#SND_ENTRY		; 0503
-	inc	(hl)			; 0506
-	ld	hl,#0x9a77		; 0507
-	inc	(hl)			; 050a
-	jr	l_04fa			; 050b
+	call	stream_step
+	ld	hl,#0x9a76
+	dec	(hl)
+	jr	z,l_050d
+	ld	hl,#SND_ENTRY
+	inc	(hl)
+	ld	hl,#0x9a77
+	inc	(hl)
+	jr	l_04fa
 l_050d:
-	ld	a,(0x9a78)		; 050d
-	and	a			; 0510
-	ret	z			; 0511
-	xor	a			; 0512
-	ld	(0x9a78),a		; 0513
-	ld	hl,#0x9ac0		; 0516
-	ld	a,(SND_INDEX)		; 0519
-	add	a,l			; 051c
-	ld	l,a			; 051d
-	ld	(hl),#0x00		; 051e
-	ld	hl,#SND_TRIG		; 0520
-	ld	a,(SND_INDEX)		; 0523
-	add	a,l			; 0526
-	ld	l,a			; 0527
-	ld	a,(SND_INDEX)		; 0528
-	cp	#0x08			; 052b
-	jr	z,l_053a		; 052d
-	cp	#0x0c			; 052f
-	jr	z,l_053c		; 0531
-	cp	#0x14			; 0533
-	jr	z,l_0548		; 0535
+	ld	a,(0x9a78)
+	and	a
+	ret	z
+	xor	a
+	ld	(0x9a78),a
+	ld	hl,#0x9ac0
+	ld	a,(SND_INDEX)
+	add	a,l
+	ld	l,a
+	ld	(hl),#0x00
+	ld	hl,#SND_TRIG
+	ld	a,(SND_INDEX)
+	add	a,l
+	ld	l,a
+	ld	a,(SND_INDEX)
+	cp	#0x08
+	jr	z,l_053a
+	cp	#0x0c
+	jr	z,l_053c
+	cp	#0x14
+	jr	z,l_0548
 	.if	REVB				; galaga
-	cp	#0x07			; 0546
-	jr	z,l_0563_b		; 0548
+	cp	#0x07
+	jr	z,l_0563_b
 	.else					; galagao
 	.endif
-	ld	(hl),#0x00		; 0537
-	ret				; 0539
+	ld	(hl),#0x00
+	ret
 l_053a:
-	dec	(hl)			; 053a
-	ret				; 053b
+	dec	(hl)
+	ret
 l_053c:
-	dec	(hl)			; 053c
-	jr	z,l_0542		; 053d
-	bit	0,(hl)			; 053f
-	ret	z			; 0541
+	dec	(hl)
+	jr	z,l_0542
+	bit	0,(hl)
+	ret	z
 l_0542:
-	ld	a,#0x01			; 0542
-	ld	(0x9ab6),a		; 0544
-	ret				; 0547
+	ld	a,#0x01
+	ld	(0x9ab6),a
+	ret
 l_0548:
-	ld	(hl),#0x00		; 0548
-	ld	hl,#0x9ab3		; 054a
-	ld	(hl),#0x01		; 054d
-	ret				; 054f
+	ld	(hl),#0x00
+	ld	hl,#0x9ab3
+	ld	(hl),#0x01
+	ret
 	.if	REVB				; galaga
 l_0563_b:
-	ld	(hl),#0x00		; 0563
-	ld	hl,#SND_TRIG		; 0565
-	xor	a			; 0568
-	ld	b,#0x08			; 0569
-	rst	0x18			; 056b
-	inc	hl			; 056c
-	ld	(hl),a			; 056d
-	inc	hl			; 056e
-	inc	hl			; 056f
-	ld	b,#0x0c			; 0570
-	rst	0x18			; 0572
-	ld	hl,#0x9ac0		; 0573
-	ld	b,#0x08			; 0576
-	rst	0x18			; 0578
-	inc	hl			; 0579
-	ld	(hl),a			; 057a
-	inc	hl			; 057b
-	inc	hl			; 057c
-	ld	b,#0x0c			; 057d
-	rst	0x18			; 057f
-	ret				; 0580
+	ld	(hl),#0x00
+	ld	hl,#SND_TRIG
+	xor	a
+	ld	b,#0x08
+	rst	0x18
+	inc	hl
+	ld	(hl),a
+	inc	hl
+	inc	hl
+	ld	b,#0x0c
+	rst	0x18
+	ld	hl,#0x9ac0
+	ld	b,#0x08
+	rst	0x18
+	inc	hl
+	ld	(hl),a
+	inc	hl
+	inc	hl
+	ld	b,#0x0c
+	rst	0x18
+	ret
 	.else					; galagao
 	.endif
 ;; stream_step: advance the current stream (stream_table[SND_ENTRY]) and set the voice frequency
 ;; from note_freq >> shift, scaled duration from sound_tempo.
 stream_step:
-	ld	hl,#0x9a00		; 0550
-	ld	a,(SND_ENTRY)		; 0553
-	add	a,l			; 0556
-	ld	l,a			; 0557
-	inc	(hl)			; 0558
-	ld	a,(SND_ENTRY)		; 0559
+	ld	hl,#0x9a00
+	ld	a,(SND_ENTRY)
+	add	a,l
+	ld	l,a
+	inc	(hl)
+	ld	a,(SND_ENTRY)
 	.if	REVB				; galaga
-	ld	hl,#0x0779		; 058d
+	ld	hl,#0x0779
 	.else					; galagao
-	ld	hl,#stream_table	; 055c
+	ld	hl,#stream_table
 	.endif
-	rst	0x08			; 055f
-	ld	e,(hl)			; 0560
-	inc	hl			; 0561
-	ld	d,(hl)			; 0562
-	ex	de,hl			; 0563
-	ld	de,#SND_STREAM_HDR	; 0564
-	ld	bc,#0x0003		; 0567
-	ldir				; 056a
-	ex	de,hl			; 056c
-	ld	hl,#0x9a30		; 056d
-	ld	a,(SND_ENTRY)		; 0570
-	add	a,l			; 0573
-	ld	l,a			; 0574
-	ld	a,(hl)			; 0575
-	ex	de,hl			; 0576
-	rst	0x10			; 0577
-	ld	(SND_NOTE_PTR),hl	; 0578
-	ld	a,(hl)			; 057b
-	inc	a			; 057c
-	jp	z,voice_off		; 057d
-	ld	de,#note_freq		; 0580
-	ld	hl,(SND_NOTE_PTR)	; 0583
-	ld	a,(hl)			; 0586
-	and	#0x0f			; 0587
-	ex	de,hl			; 0589
-	rst	0x08			; 058a
-	ld	c,(hl)			; 058b
-	inc	hl			; 058c
-	ld	b,(hl)			; 058d
-	ex	de,hl			; 058e
-	ld	a,(hl)			; 058f
-	rrca				; 0590
-	rrca				; 0591
-	rrca				; 0592
-	rrca				; 0593
-	and	#0x0f			; 0594
-	jr	z,l_059f		; 0596
+	rst	0x08
+	ld	e,(hl)
+	inc	hl
+	ld	d,(hl)
+	ex	de,hl
+	ld	de,#SND_STREAM_HDR
+	ld	bc,#0x0003
+	ldir
+	ex	de,hl
+	ld	hl,#0x9a30
+	ld	a,(SND_ENTRY)
+	add	a,l
+	ld	l,a
+	ld	a,(hl)
+	ex	de,hl
+	rst	0x10
+	ld	(SND_NOTE_PTR),hl
+	ld	a,(hl)
+	inc	a
+	jp	z,voice_off
+	ld	de,#note_freq
+	ld	hl,(SND_NOTE_PTR)
+	ld	a,(hl)
+	and	#0x0f
+	ex	de,hl
+	rst	0x08
+	ld	c,(hl)
+	inc	hl
+	ld	b,(hl)
+	ex	de,hl
+	ld	a,(hl)
+	rrca
+	rrca
+	rrca
+	rrca
+	and	#0x0f
+	jr	z,l_059f
 l_0598:
-	srl	b			; 0598
-	rr	c			; 059a
-	dec	a			; 059c
-	jr	nz,l_0598		; 059d
+	srl	b
+	rr	c
+	dec	a
+	jr	nz,l_0598
 l_059f:
-	ld	a,(0x9a77)		; 059f
-	and	a			; 05a2
-	jr	z,l_05b2		; 05a3
-	dec	a			; 05a5
-	jr	z,l_05ad		; 05a6
-	ld	hl,#0x9a6b		; 05a8
-	jr	l_05b5			; 05ab
+	ld	a,(0x9a77)
+	and	a
+	jr	z,l_05b2
+	dec	a
+	jr	z,l_05ad
+	ld	hl,#0x9a6b
+	jr	l_05b5
 l_05ad:
-	ld	hl,#0x9a66		; 05ad
-	jr	l_05b5			; 05b0
+	ld	hl,#0x9a66
+	jr	l_05b5
 l_05b2:
-	ld	hl,#0x9a61		; 05b2
+	ld	hl,#0x9a61
 l_05b5:
-	ld	(hl),c			; 05b5
-	ld	a,(hl)			; 05b6
-	rrca				; 05b7
-	rrca				; 05b8
-	rrca				; 05b9
-	rrca				; 05ba
-	inc	hl			; 05bb
-	ld	(hl),a			; 05bc
-	inc	hl			; 05bd
-	ld	(hl),b			; 05be
-	ld	a,(hl)			; 05bf
-	rrca				; 05c0
-	rrca				; 05c1
-	rrca				; 05c2
-	rrca				; 05c3
-	inc	hl			; 05c4
-	ld	(hl),a			; 05c5
-	ld	a,(0x9a77)		; 05c6
-	and	a			; 05c9
-	jr	z,l_05d9		; 05ca
-	dec	a			; 05cc
-	jr	z,l_05d4		; 05cd
-	ld	de,#0x9a6f		; 05cf
-	jr	l_05dc			; 05d2
+	ld	(hl),c
+	ld	a,(hl)
+	rrca
+	rrca
+	rrca
+	rrca
+	inc	hl
+	ld	(hl),a
+	inc	hl
+	ld	(hl),b
+	ld	a,(hl)
+	rrca
+	rrca
+	rrca
+	rrca
+	inc	hl
+	ld	(hl),a
+	ld	a,(0x9a77)
+	and	a
+	jr	z,l_05d9
+	dec	a
+	jr	z,l_05d4
+	ld	de,#0x9a6f
+	jr	l_05dc
 l_05d4:
-	ld	de,#0x9a6a		; 05d4
-	jr	l_05dc			; 05d7
+	ld	de,#0x9a6a
+	jr	l_05dc
 l_05d9:
-	ld	de,#0x9a65		; 05d9
+	ld	de,#0x9a65
 l_05dc:
-	ld	hl,(SND_NOTE_PTR)	; 05dc
-	ld	a,(hl)			; 05df
-	sub	#0x0c			; 05e0
-	jr	z,l_0628		; 05e2
-	ld	a,(SND_STREAM_HDR)	; 05e4
-	and	a			; 05e7
-	jr	z,l_060d		; 05e8
-	dec	a			; 05ea
-	jr	z,l_05fd		; 05eb
-	ld	hl,#0x9a00		; 05ed
-	ld	a,(SND_ENTRY)		; 05f0
-	add	a,l			; 05f3
-	ld	l,a			; 05f4
-	ld	a,(hl)			; 05f5
-	cp	#0x06			; 05f6
-	jr	nc,l_060d		; 05f8
-	cpl				; 05fa
-	jr	l_062d			; 05fb
+	ld	hl,(SND_NOTE_PTR)
+	ld	a,(hl)
+	sub	#0x0c
+	jr	z,l_0628
+	ld	a,(SND_STREAM_HDR)
+	and	a
+	jr	z,l_060d
+	dec	a
+	jr	z,l_05fd
+	ld	hl,#0x9a00
+	ld	a,(SND_ENTRY)
+	add	a,l
+	ld	l,a
+	ld	a,(hl)
+	cp	#0x06
+	jr	nc,l_060d
+	cpl
+	jr	l_062d
 l_05fd:
-	ld	hl,#0x9a00		; 05fd
-	ld	a,(SND_ENTRY)		; 0600
-	add	a,l			; 0603
-	ld	l,a			; 0604
-	ld	a,(hl)			; 0605
-	cp	#0x06			; 0606
-	jr	nc,l_060d		; 0608
-	add	a,a			; 060a
-	jr	l_062d			; 060b
+	ld	hl,#0x9a00
+	ld	a,(SND_ENTRY)
+	add	a,l
+	ld	l,a
+	ld	a,(hl)
+	cp	#0x06
+	jr	nc,l_060d
+	add	a,a
+	jr	l_062d
 l_060d:
-	ld	a,(0x9a89)		; 060d
-	and	a			; 0610
-	jr	z,l_062b		; 0611
-	ld	b,a			; 0613
-	ld	hl,#0x9a00		; 0614
-	ld	a,(SND_ENTRY)		; 0617
-	add	a,l			; 061a
-	ld	l,a			; 061b
-	ld	a,(hl)			; 061c
-	sub	b			; 061d
-	jr	c,l_062b		; 061e
-	sub	#0x0a			; 0620
-	jr	nc,l_0628		; 0622
-	neg				; 0624
-	jr	l_062d			; 0626
+	ld	a,(0x9a89)
+	and	a
+	jr	z,l_062b
+	ld	b,a
+	ld	hl,#0x9a00
+	ld	a,(SND_ENTRY)
+	add	a,l
+	ld	l,a
+	ld	a,(hl)
+	sub	b
+	jr	c,l_062b
+	sub	#0x0a
+	jr	nc,l_0628
+	neg
+	jr	l_062d
 l_0628:
-	xor	a			; 0628
-	jr	l_062d			; 0629
+	xor	a
+	jr	l_062d
 l_062b:
-	ld	a,#0x0a			; 062b
+	ld	a,#0x0a
 l_062d:
-	ld	(de),a			; 062d
-	ld	hl,#0x9a70		; 062e
-	ld	a,(0x9a77)		; 0631
-	add	a,l			; 0634
-	ld	l,a			; 0635
-	ld	a,(0x9a8a)		; 0636
-	ld	(hl),a			; 0639
-	ld	hl,#sound_tempo		; 063a
-	ld	a,(SND_INDEX)		; 063d
-	rst	0x10			; 0640
-	ld	a,(hl)			; 0641
-	ld	hl,(SND_NOTE_PTR)	; 0642
-	inc	hl			; 0645
-	ld	e,(hl)			; 0646
-	ld	d,#0x00			; 0647
-	ld	hl,#RESET		; 0649
-	ld	b,#0x08			; 064c
+	ld	(de),a
+	ld	hl,#0x9a70
+	ld	a,(0x9a77)
+	add	a,l
+	ld	l,a
+	ld	a,(0x9a8a)
+	ld	(hl),a
+	ld	hl,#sound_tempo
+	ld	a,(SND_INDEX)
+	rst	0x10
+	ld	a,(hl)
+	ld	hl,(SND_NOTE_PTR)
+	inc	hl
+	ld	e,(hl)
+	ld	d,#0x00
+	ld	hl,#RESET
+	ld	b,#0x08
 l_064e:
-	srl	a			; 064e
-	jr	nc,l_0653		; 0650
-	add	hl,de			; 0652
+	srl	a
+	jr	nc,l_0653
+	add	hl,de
 l_0653:
-	sla	e			; 0653
-	rl	d			; 0655
-	djnz	l_064e			; 0657
-	ld	b,l			; 0659
-	ld	hl,#0x9a00		; 065a
-	ld	a,(SND_ENTRY)		; 065d
-	add	a,l			; 0660
-	ld	l,a			; 0661
-	ld	a,b			; 0662
-	cp	(hl)			; 0663
-	ret	nz			; 0664
-	ld	hl,#0x9a30		; 0665
-	ld	a,(SND_ENTRY)		; 0668
-	add	a,l			; 066b
-	ld	l,a			; 066c
-	inc	(hl)			; 066d
-	inc	(hl)			; 066e
-	ld	hl,#0x9a00		; 066f
-	ld	a,(SND_ENTRY)		; 0672
-	add	a,l			; 0675
-	ld	l,a			; 0676
-	ld	(hl),#0x00		; 0677
-	ret				; 0679
+	sla	e
+	rl	d
+	djnz	l_064e
+	ld	b,l
+	ld	hl,#0x9a00
+	ld	a,(SND_ENTRY)
+	add	a,l
+	ld	l,a
+	ld	a,b
+	cp	(hl)
+	ret	nz
+	ld	hl,#0x9a30
+	ld	a,(SND_ENTRY)
+	add	a,l
+	ld	l,a
+	inc	(hl)
+	inc	(hl)
+	ld	hl,#0x9a00
+	ld	a,(SND_ENTRY)
+	add	a,l
+	ld	l,a
+	ld	(hl),#0x00
+	ret
 ;; sound_reset: clear sound RAM 0x9A00-0x9AFF, reset SP to STACK_CPU2.
 sound_reset:
-	ld	hl,#0x9a00		; 067a
-	ld	(hl),#0x00		; 067d
-	ld	de,#0x9a01		; 067f
-	ld	bc,#0x00ff		; 0682
-	ldir				; 0685
-	ld	sp,#STACK_CPU2		; 0687
-	ret				; 068a
+	ld	hl,#0x9a00
+	ld	(hl),#0x00
+	ld	de,#0x9a01
+	ld	bc,#0x00ff
+	ldir
+	ld	sp,#STACK_CPU2
+	ret
 ;; voice_off: zero the volume of voice (0x9A77), set 0x9A78 = 1.
 voice_off:
-	ld	a,(0x9a77)		; 068b
-	and	a			; 068e
-	jr	z,l_069e		; 068f
-	dec	a			; 0691
-	jr	z,l_0699		; 0692
-	ld	hl,#0x9a6f		; 0694
-	jr	l_06a1			; 0697
+	ld	a,(0x9a77)
+	and	a
+	jr	z,l_069e
+	dec	a
+	jr	z,l_0699
+	ld	hl,#0x9a6f
+	jr	l_06a1
 l_0699:
-	ld	hl,#0x9a6a		; 0699
-	jr	l_06a1			; 069c
+	ld	hl,#0x9a6a
+	jr	l_06a1
 l_069e:
-	ld	hl,#0x9a65		; 069e
+	ld	hl,#0x9a65
 l_06a1:
-	ld	(hl),#0x00		; 06a1
-	ld	a,#0x01			; 06a3
-	ld	(0x9a78),a		; 06a5
-	ret				; 06a8
+	ld	(hl),#0x00
+	ld	a,#0x01
+	ld	(0x9a78),a
+	ret
 note_freq:
-	.dw	0x8150			; 06a9
-	.dw	0x8900			; 06ab
-	.dw	0x9126			; 06ad
-	.dw	0x99c8			; 06af
-	.dw	0xa2ec			; 06b1
-	.dw	0xac9d			; 06b3
-	.dw	0xb6e0			; 06b5
-	.dw	0xc1c0			; 06b7
-	.dw	0xcd45			; 06b9
-	.dw	0xd97a			; 06bb
-	.dw	0xe669			; 06bd
-	.dw	0xf41c			; 06bf
-	.dw	0x0000			; 06c1
+	.dw	0x8150
+	.dw	0x8900
+	.dw	0x9126
+	.dw	0x99c8
+	.dw	0xa2ec
+	.dw	0xac9d
+	.dw	0xb6e0
+	.dw	0xc1c0
+	.dw	0xcd45
+	.dw	0xd97a
+	.dw	0xe669
+	.dw	0xf41c
+	.dw	0x0000
 sweep_a:
-	.dw	0x0130			; 06c3
-	.dw	0x0168			; 06c5
-	.dw	0x0136			; 06c7
-	.dw	0x01a8			; 06c9
-	.dw	0x0168			; 06cb
-	.dw	0x0200			; 06cd
-	.dw	0x01ac			; 06cf
-	.dw	0x0208			; 06d1
+	.dw	0x0130
+	.dw	0x0168
+	.dw	0x0136
+	.dw	0x01a8
+	.dw	0x0168
+	.dw	0x0200
+	.dw	0x01ac
+	.dw	0x0208
 sweep_b:
-	.dw	0xfe00			; 06d3
-	.dw	0xfe58			; 06d5
-	.dw	0xfe08			; 06d7
-	.dw	0xfe98			; 06d9
-	.dw	0xfe58			; 06db
-	.dw	0xfed0			; 06dd
-	.dw	0xfe98			; 06df
-	.dw	0xfed6			; 06e1
-	.dw	0x5b00			; 06e3
-	.dw	0x6c00			; 06e5
-	.dw	0x5b00			; 06e7
-	.dw	0x7e00			; 06e9
-	.dw	0x6c00			; 06eb
-	.dw	0x9700			; 06ed
-	.dw	0x8100			; 06ef
-	.dw	0x9900			; 06f1
-	.dw	0xd900			; 06f3
-	.dw	0xb600			; 06f5
-	.dw	0xd900			; 06f7
-	.dw	0x9700			; 06f9
-	.dw	0xb600			; 06fb
-	.dw	0x7e00			; 06fd
-	.dw	0x9900			; 06ff
-	.dw	0x8100			; 0701
+	.dw	0xfe00
+	.dw	0xfe58
+	.dw	0xfe08
+	.dw	0xfe98
+	.dw	0xfe58
+	.dw	0xfed0
+	.dw	0xfe98
+	.dw	0xfed6
+	.dw	0x5b00
+	.dw	0x6c00
+	.dw	0x5b00
+	.dw	0x7e00
+	.dw	0x6c00
+	.dw	0x9700
+	.dw	0x8100
+	.dw	0x9900
+	.dw	0xd900
+	.dw	0xb600
+	.dw	0xd900
+	.dw	0x9700
+	.dw	0xb600
+	.dw	0x7e00
+	.dw	0x9900
+	.dw	0x8100
 sound_table:
-	.db	0x00,0x01,0x00		; 0703
-	.db	0x01,0x01,0x01		; 0706
-	.db	0x02,0x01,0x01		; 0709
-	.db	0x03,0x01,0x01		; 070c
-	.db	0x04,0x01,0x01		; 070f
-	.db	0x05,0x01,0x00		; 0712
-	.db	0x06,0x01,0x00		; 0715
-	.db	0x20,0x03,0x00		; 0718
-	.db	0x0a,0x03,0x00		; 071b
-	.db	0x0d,0x03,0x00		; 071e
-	.db	0x07,0x03,0x00		; 0721
-	.db	0x13,0x03,0x00		; 0724
-	.db	0x16,0x03,0x00		; 0727
-	.db	0x19,0x03,0x00		; 072a
-	.db	0x1c,0x03,0x00		; 072d
-	.db	0x1f,0x01,0x02		; 0730
-	.db	0x2c,0x03,0x00		; 0733
-	.db	0x10,0x03,0x00		; 0736
-	.db	0x23,0x01,0x00		; 0739
-	.db	0x24,0x01,0x00		; 073c
-	.db	0x25,0x03,0x00		; 073f
-	.db	0x28,0x01,0x00		; 0742
-	.db	0x29,0x03,0x00		; 0745
+	.db	0x00,0x01,0x00
+	.db	0x01,0x01,0x01
+	.db	0x02,0x01,0x01
+	.db	0x03,0x01,0x01
+	.db	0x04,0x01,0x01
+	.db	0x05,0x01,0x00
+	.db	0x06,0x01,0x00
+	.db	0x20,0x03,0x00
+	.db	0x0a,0x03,0x00
+	.db	0x0d,0x03,0x00
+	.db	0x07,0x03,0x00
+	.db	0x13,0x03,0x00
+	.db	0x16,0x03,0x00
+	.db	0x19,0x03,0x00
+	.db	0x1c,0x03,0x00
+	.db	0x1f,0x01,0x02
+	.db	0x2c,0x03,0x00
+	.db	0x10,0x03,0x00
+	.db	0x23,0x01,0x00
+	.db	0x24,0x01,0x00
+	.db	0x25,0x03,0x00
+	.db	0x28,0x01,0x00
+	.db	0x29,0x03,0x00
 	.if	REVB				; galaga
-	.db	0xee,0x07,0x45,0x08,0x23,0x08,0xef,0x07	; 0779  ?
-	.db	0x8f,0x08,0xa9,0x08	; 0781  ?
+	.db	0xee,0x07,0x45,0x08,0x23,0x08,0xef,0x07	; ?
+	.db	0x8f,0x08,0xa9,0x08	; ?
 	.else					; galagao
 	.endif
 stream_table:
 	.if	REVB				; galaga
 	.else					; galagao
-	.dw	d_07bd			; 0748
-	.dw	d_0814			; 074a
-	.dw	d_07f2			; 074c
-	.dw	d_07be			; 074e
-	.dw	d_085e			; 0750
-	.dw	d_0878			; 0752
+	.dw	d_07bd
+	.dw	d_0814
+	.dw	d_07f2
+	.dw	d_07be
+	.dw	d_085e
+	.dw	d_0878
 	.endif
-	.dw	d_088c			; 0754
-	.dw	d_09d2			; 0756
-	.dw	d_09e2			; 0758
-	.dw	d_09f2			; 075a
-	.dw	d_099c			; 075c
-	.dw	d_09ae			; 075e
-	.dw	d_09c0			; 0760
-	.dw	d_0a02			; 0762
-	.dw	d_0a46			; 0764
-	.dw	d_0a8a			; 0766
-	.dw	d_0ab6			; 0768
-	.dw	d_0afa			; 076a
-	.dw	d_0b3e			; 076c
-	.dw	d_08a0			; 076e
-	.dw	d_08ec			; 0770
-	.dw	d_0936			; 0772
-	.dw	d_0c5c			; 0774
-	.dw	d_0cea			; 0776
-	.dw	d_0d38			; 0778
-	.dw	d_0966			; 077a
-	.dw	d_0978			; 077c
-	.dw	d_098a			; 077e
-	.dw	d_08a0			; 0780
-	.dw	d_08a0			; 0782
-	.dw	d_08a0			; 0784
-	.dw	d_0c08			; 0786
-	.dw	d_0b6a			; 0788
-	.dw	d_0ba0			; 078a
-	.dw	d_0bd6			; 078c
-	.dw	d_0bf4			; 078e
-	.dw	d_0c08			; 0790
-	.dw	d_0d6c			; 0792
-	.dw	d_0de0			; 0794
-	.dw	d_0e5c			; 0796
-	.dw	d_0d5e			; 0798
-	.dw	d_0ce0			; 079a
-	.dw	d_0d2e			; 079c
-	.dw	d_0d54			; 079e
-	.dw	d_0e9e			; 07a0
-	.dw	d_0eda			; 07a2
-	.dw	d_0f16			; 07a4
+	.dw	d_088c
+	.dw	d_09d2
+	.dw	d_09e2
+	.dw	d_09f2
+	.dw	d_099c
+	.dw	d_09ae
+	.dw	d_09c0
+	.dw	d_0a02
+	.dw	d_0a46
+	.dw	d_0a8a
+	.dw	d_0ab6
+	.dw	d_0afa
+	.dw	d_0b3e
+	.dw	d_08a0
+	.dw	d_08ec
+	.dw	d_0936
+	.dw	d_0c5c
+	.dw	d_0cea
+	.dw	d_0d38
+	.dw	d_0966
+	.dw	d_0978
+	.dw	d_098a
+	.dw	d_08a0
+	.dw	d_08a0
+	.dw	d_08a0
+	.dw	d_0c08
+	.dw	d_0b6a
+	.dw	d_0ba0
+	.dw	d_0bd6
+	.dw	d_0bf4
+	.dw	d_0c08
+	.dw	d_0d6c
+	.dw	d_0de0
+	.dw	d_0e5c
+	.dw	d_0d5e
+	.dw	d_0ce0
+	.dw	d_0d2e
+	.dw	d_0d54
+	.dw	d_0e9e
+	.dw	d_0eda
+	.dw	d_0f16
 sound_tempo:
-	.db	0x04,0x02,0x02,0x02,0x02,0x04,0x04,0x0a	; 07a6
-	.db	0x07,0x0c,0x0b,0x04,0x0a,0x0d,0x04,0x01	; 07ae
-	.db	0x04,0x0c,0x02,0x06,0x05,0x02,0x0a	; 07b6
+	.db	0x04,0x02,0x02,0x02,0x02,0x04,0x04,0x0a
+	.db	0x07,0x0c,0x0b,0x04,0x0a,0x0d,0x04,0x01
+	.db	0x04,0x0c,0x02,0x06,0x05,0x02,0x0a
 d_07bd:
-	.db	0xff			; 07bd
+	.db	0xff
 d_07be:
-	.db	0x00,0x00,0x06		; 07be  stream header (3 bytes, copied to 0x9a88)
-	.db	0x71,0x01		; 07c1  note 1 shr 7 dur 1
-	.db	0x72,0x01		; 07c3  note 2 shr 7 dur 1
-	.db	0x73,0x01		; 07c5  note 3 shr 7 dur 1
-	.db	0x75,0x01		; 07c7  note 5 shr 7 dur 1
-	.db	0x74,0x01		; 07c9  note 4 shr 7 dur 1
-	.db	0x73,0x01		; 07cb  note 3 shr 7 dur 1
-	.db	0x72,0x01		; 07cd  note 2 shr 7 dur 1
-	.db	0x71,0x01		; 07cf  note 1 shr 7 dur 1
-	.db	0x70,0x01		; 07d1  note 0 shr 7 dur 1
-	.db	0x8b,0x01		; 07d3  note 11 shr 8 dur 1
-	.db	0x8a,0x01		; 07d5  note 10 shr 8 dur 1
-	.db	0x0c,0x04		; 07d7  rest dur 4
-	.db	0x86,0x01		; 07d9  note 6 shr 8 dur 1
-	.db	0x87,0x01		; 07db  note 7 shr 8 dur 1
-	.db	0x88,0x01		; 07dd  note 8 shr 8 dur 1
-	.db	0x89,0x01		; 07df  note 9 shr 8 dur 1
-	.db	0x8a,0x01		; 07e1  note 10 shr 8 dur 1
-	.db	0x89,0x01		; 07e3  note 9 shr 8 dur 1
-	.db	0x88,0x01		; 07e5  note 8 shr 8 dur 1
-	.db	0x87,0x01		; 07e7  note 7 shr 8 dur 1
-	.db	0x86,0x01		; 07e9  note 6 shr 8 dur 1
-	.db	0x85,0x01		; 07eb  note 5 shr 8 dur 1
-	.db	0x84,0x01		; 07ed  note 4 shr 8 dur 1
-	.db	0x83,0x01		; 07ef  note 3 shr 8 dur 1
-	.db	0xff			; 07f1  end
+	.db	0x00,0x00,0x06		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x71,0x01		; note 1 shr 7 dur 1
+	.db	0x72,0x01		; note 2 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x74,0x01		; note 4 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x72,0x01		; note 2 shr 7 dur 1
+	.db	0x71,0x01		; note 1 shr 7 dur 1
+	.db	0x70,0x01		; note 0 shr 7 dur 1
+	.db	0x8b,0x01		; note 11 shr 8 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x0c,0x04		; rest dur 4
+	.db	0x86,0x01		; note 6 shr 8 dur 1
+	.db	0x87,0x01		; note 7 shr 8 dur 1
+	.db	0x88,0x01		; note 8 shr 8 dur 1
+	.db	0x89,0x01		; note 9 shr 8 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x89,0x01		; note 9 shr 8 dur 1
+	.db	0x88,0x01		; note 8 shr 8 dur 1
+	.db	0x87,0x01		; note 7 shr 8 dur 1
+	.db	0x86,0x01		; note 6 shr 8 dur 1
+	.db	0x85,0x01		; note 5 shr 8 dur 1
+	.db	0x84,0x01		; note 4 shr 8 dur 1
+	.db	0x83,0x01		; note 3 shr 8 dur 1
+	.db	0xff			; end
 d_07f2:
-	.db	0x00,0x00,0x04		; 07f2  stream header (3 bytes, copied to 0x9a88)
-	.db	0x88,0x01		; 07f5  note 8 shr 8 dur 1
-	.db	0x8a,0x01		; 07f7  note 10 shr 8 dur 1
-	.db	0x70,0x01		; 07f9  note 0 shr 7 dur 1
-	.db	0x71,0x01		; 07fb  note 1 shr 7 dur 1
-	.db	0x73,0x01		; 07fd  note 3 shr 7 dur 1
-	.db	0x75,0x01		; 07ff  note 5 shr 7 dur 1
-	.db	0x77,0x01		; 0801  note 7 shr 7 dur 1
-	.db	0x78,0x01		; 0803  note 8 shr 7 dur 1
-	.db	0x0c,0x06		; 0805  rest dur 6
-	.db	0x74,0x01		; 0807  note 4 shr 7 dur 1
-	.db	0x73,0x01		; 0809  note 3 shr 7 dur 1
-	.db	0x72,0x01		; 080b  note 2 shr 7 dur 1
-	.db	0x71,0x01		; 080d  note 1 shr 7 dur 1
-	.db	0x70,0x01		; 080f  note 0 shr 7 dur 1
-	.db	0x8b,0x01		; 0811  note 11 shr 8 dur 1
-	.db	0xff			; 0813  end
+	.db	0x00,0x00,0x04		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x88,0x01		; note 8 shr 8 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x70,0x01		; note 0 shr 7 dur 1
+	.db	0x71,0x01		; note 1 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x77,0x01		; note 7 shr 7 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x0c,0x06		; rest dur 6
+	.db	0x74,0x01		; note 4 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x72,0x01		; note 2 shr 7 dur 1
+	.db	0x71,0x01		; note 1 shr 7 dur 1
+	.db	0x70,0x01		; note 0 shr 7 dur 1
+	.db	0x8b,0x01		; note 11 shr 8 dur 1
+	.db	0xff			; end
 d_0814:
-	.db	0x00,0x00,0x07		; 0814  stream header (3 bytes, copied to 0x9a88)
-	.db	0x89,0x01		; 0817  note 9 shr 8 dur 1
-	.db	0x8a,0x01		; 0819  note 10 shr 8 dur 1
-	.db	0x8b,0x01		; 081b  note 11 shr 8 dur 1
-	.db	0x0c,0x01		; 081d  rest dur 1
-	.db	0x70,0x01		; 081f  note 0 shr 7 dur 1
-	.db	0x71,0x01		; 0821  note 1 shr 7 dur 1
-	.db	0x72,0x01		; 0823  note 2 shr 7 dur 1
-	.db	0x0c,0x01		; 0825  rest dur 1
-	.db	0x73,0x01		; 0827  note 3 shr 7 dur 1
-	.db	0x74,0x01		; 0829  note 4 shr 7 dur 1
-	.db	0x75,0x01		; 082b  note 5 shr 7 dur 1
-	.db	0x0c,0x03		; 082d  rest dur 3
-	.db	0x8b,0x01		; 082f  note 11 shr 8 dur 1
-	.db	0x70,0x01		; 0831  note 0 shr 7 dur 1
-	.db	0x71,0x01		; 0833  note 1 shr 7 dur 1
-	.db	0x0c,0x01		; 0835  rest dur 1
-	.db	0x72,0x01		; 0837  note 2 shr 7 dur 1
-	.db	0x73,0x01		; 0839  note 3 shr 7 dur 1
-	.db	0x74,0x01		; 083b  note 4 shr 7 dur 1
-	.db	0x0c,0x01		; 083d  rest dur 1
-	.db	0x75,0x01		; 083f  note 5 shr 7 dur 1
-	.db	0x76,0x01		; 0841  note 6 shr 7 dur 1
-	.db	0x77,0x01		; 0843  note 7 shr 7 dur 1
-	.db	0x0c,0x03		; 0845  rest dur 3
-	.db	0x71,0x01		; 0847  note 1 shr 7 dur 1
-	.db	0x72,0x01		; 0849  note 2 shr 7 dur 1
-	.db	0x73,0x01		; 084b  note 3 shr 7 dur 1
-	.db	0x0c,0x01		; 084d  rest dur 1
-	.db	0x74,0x01		; 084f  note 4 shr 7 dur 1
-	.db	0x75,0x01		; 0851  note 5 shr 7 dur 1
-	.db	0x76,0x01		; 0853  note 6 shr 7 dur 1
-	.db	0x0c,0x01		; 0855  rest dur 1
-	.db	0x77,0x01		; 0857  note 7 shr 7 dur 1
-	.db	0x78,0x01		; 0859  note 8 shr 7 dur 1
-	.db	0x79,0x01		; 085b  note 9 shr 7 dur 1
-	.db	0xff			; 085d  end
+	.db	0x00,0x00,0x07		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x89,0x01		; note 9 shr 8 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x8b,0x01		; note 11 shr 8 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x70,0x01		; note 0 shr 7 dur 1
+	.db	0x71,0x01		; note 1 shr 7 dur 1
+	.db	0x72,0x01		; note 2 shr 7 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x74,0x01		; note 4 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x0c,0x03		; rest dur 3
+	.db	0x8b,0x01		; note 11 shr 8 dur 1
+	.db	0x70,0x01		; note 0 shr 7 dur 1
+	.db	0x71,0x01		; note 1 shr 7 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x72,0x01		; note 2 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x74,0x01		; note 4 shr 7 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x76,0x01		; note 6 shr 7 dur 1
+	.db	0x77,0x01		; note 7 shr 7 dur 1
+	.db	0x0c,0x03		; rest dur 3
+	.db	0x71,0x01		; note 1 shr 7 dur 1
+	.db	0x72,0x01		; note 2 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x74,0x01		; note 4 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x76,0x01		; note 6 shr 7 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x77,0x01		; note 7 shr 7 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x79,0x01		; note 9 shr 7 dur 1
+	.db	0xff			; end
 d_085e:
-	.db	0x00,0x00,0x05		; 085e  stream header (3 bytes, copied to 0x9a88)
-	.db	0x71,0x01		; 0861  note 1 shr 7 dur 1
-	.db	0x72,0x01		; 0863  note 2 shr 7 dur 1
-	.db	0x73,0x01		; 0865  note 3 shr 7 dur 1
-	.db	0x0c,0x01		; 0867  rest dur 1
-	.db	0x74,0x01		; 0869  note 4 shr 7 dur 1
-	.db	0x75,0x01		; 086b  note 5 shr 7 dur 1
-	.db	0x76,0x01		; 086d  note 6 shr 7 dur 1
-	.db	0x0c,0x01		; 086f  rest dur 1
-	.db	0x77,0x01		; 0871  note 7 shr 7 dur 1
-	.db	0x78,0x01		; 0873  note 8 shr 7 dur 1
-	.db	0x79,0x01		; 0875  note 9 shr 7 dur 1
-	.db	0xff			; 0877  end
+	.db	0x00,0x00,0x05		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x71,0x01		; note 1 shr 7 dur 1
+	.db	0x72,0x01		; note 2 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x74,0x01		; note 4 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x76,0x01		; note 6 shr 7 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x77,0x01		; note 7 shr 7 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x79,0x01		; note 9 shr 7 dur 1
+	.db	0xff			; end
 d_0878:
-	.db	0x00,0x00,0x04		; 0878  stream header (3 bytes, copied to 0x9a88)
-	.db	0x61,0x01		; 087b  note 1 shr 6 dur 1
-	.db	0x7a,0x01		; 087d  note 10 shr 7 dur 1
-	.db	0x60,0x01		; 087f  note 0 shr 6 dur 1
-	.db	0x78,0x01		; 0881  note 8 shr 7 dur 1
-	.db	0x7a,0x01		; 0883  note 10 shr 7 dur 1
-	.db	0x76,0x01		; 0885  note 6 shr 7 dur 1
-	.db	0x78,0x01		; 0887  note 8 shr 7 dur 1
-	.db	0x75,0x01		; 0889  note 5 shr 7 dur 1
-	.db	0xff			; 088b  end
+	.db	0x00,0x00,0x04		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x61,0x01		; note 1 shr 6 dur 1
+	.db	0x7a,0x01		; note 10 shr 7 dur 1
+	.db	0x60,0x01		; note 0 shr 6 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x7a,0x01		; note 10 shr 7 dur 1
+	.db	0x76,0x01		; note 6 shr 7 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0xff			; end
 d_088c:
-	.db	0x00,0x00,0x00		; 088c  stream header (3 bytes, copied to 0x9a88)
-	.db	0x76,0x01		; 088f  note 6 shr 7 dur 1
-	.db	0x79,0x01		; 0891  note 9 shr 7 dur 1
-	.db	0x60,0x01		; 0893  note 0 shr 6 dur 1
-	.db	0x63,0x01		; 0895  note 3 shr 6 dur 1
-	.db	0x66,0x01		; 0897  note 6 shr 6 dur 1
-	.db	0x63,0x01		; 0899  note 3 shr 6 dur 1
-	.db	0x60,0x01		; 089b  note 0 shr 6 dur 1
-	.db	0x79,0x01		; 089d  note 9 shr 7 dur 1
-	.db	0xff			; 089f  end
+	.db	0x00,0x00,0x00		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x76,0x01		; note 6 shr 7 dur 1
+	.db	0x79,0x01		; note 9 shr 7 dur 1
+	.db	0x60,0x01		; note 0 shr 6 dur 1
+	.db	0x63,0x01		; note 3 shr 6 dur 1
+	.db	0x66,0x01		; note 6 shr 6 dur 1
+	.db	0x63,0x01		; note 3 shr 6 dur 1
+	.db	0x60,0x01		; note 0 shr 6 dur 1
+	.db	0x79,0x01		; note 9 shr 7 dur 1
+	.db	0xff			; end
 d_08a0:
-	.db	0x00,0x00,0x07		; 08a0  stream header (3 bytes, copied to 0x9a88)
-	.db	0x81,0x08		; 08a3  note 1 shr 8 dur 8
-	.db	0x81,0x01		; 08a5  note 1 shr 8 dur 1
-	.db	0x86,0x03		; 08a7  note 6 shr 8 dur 3
-	.db	0x88,0x09		; 08a9  note 8 shr 8 dur 9
-	.db	0x8b,0x03		; 08ab  note 11 shr 8 dur 3
-	.db	0x8a,0x09		; 08ad  note 10 shr 8 dur 9
-	.db	0x86,0x03		; 08af  note 6 shr 8 dur 3
-	.db	0x88,0x09		; 08b1  note 8 shr 8 dur 9
-	.db	0x73,0x03		; 08b3  note 3 shr 7 dur 3
-	.db	0x71,0x09		; 08b5  note 1 shr 7 dur 9
-	.db	0x86,0x03		; 08b7  note 6 shr 8 dur 3
-	.db	0x88,0x09		; 08b9  note 8 shr 8 dur 9
-	.db	0x8b,0x03		; 08bb  note 11 shr 8 dur 3
-	.db	0x8a,0x09		; 08bd  note 10 shr 8 dur 9
-	.db	0x86,0x03		; 08bf  note 6 shr 8 dur 3
-	.db	0x71,0x09		; 08c1  note 1 shr 7 dur 9
-	.db	0x75,0x03		; 08c3  note 5 shr 7 dur 3
-	.db	0x76,0x09		; 08c5  note 6 shr 7 dur 9
-	.db	0x74,0x03		; 08c7  note 4 shr 7 dur 3
-	.db	0x72,0x09		; 08c9  note 2 shr 7 dur 9
-	.db	0x71,0x03		; 08cb  note 1 shr 7 dur 3
-	.db	0x8b,0x09		; 08cd  note 11 shr 8 dur 9
-	.db	0x89,0x03		; 08cf  note 9 shr 8 dur 3
-	.db	0x88,0x09		; 08d1  note 8 shr 8 dur 9
-	.db	0x84,0x03		; 08d3  note 4 shr 8 dur 3
-	.db	0x74,0x09		; 08d5  note 4 shr 7 dur 9
-	.db	0x76,0x03		; 08d7  note 6 shr 7 dur 3
-	.db	0x74,0x09		; 08d9  note 4 shr 7 dur 9
-	.db	0x71,0x03		; 08db  note 1 shr 7 dur 3
-	.db	0x73,0x04		; 08dd  note 3 shr 7 dur 4
-	.db	0x8b,0x04		; 08df  note 11 shr 8 dur 4
-	.db	0x88,0x04		; 08e1  note 8 shr 8 dur 4
-	.db	0x71,0x04		; 08e3  note 1 shr 7 dur 4
-	.db	0x8a,0x04		; 08e5  note 10 shr 8 dur 4
-	.db	0x88,0x04		; 08e7  note 8 shr 8 dur 4
-	.db	0x0c,0x10		; 08e9  rest dur 16
-	.db	0xff			; 08eb  end
+	.db	0x00,0x00,0x07		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x81,0x08		; note 1 shr 8 dur 8
+	.db	0x81,0x01		; note 1 shr 8 dur 1
+	.db	0x86,0x03		; note 6 shr 8 dur 3
+	.db	0x88,0x09		; note 8 shr 8 dur 9
+	.db	0x8b,0x03		; note 11 shr 8 dur 3
+	.db	0x8a,0x09		; note 10 shr 8 dur 9
+	.db	0x86,0x03		; note 6 shr 8 dur 3
+	.db	0x88,0x09		; note 8 shr 8 dur 9
+	.db	0x73,0x03		; note 3 shr 7 dur 3
+	.db	0x71,0x09		; note 1 shr 7 dur 9
+	.db	0x86,0x03		; note 6 shr 8 dur 3
+	.db	0x88,0x09		; note 8 shr 8 dur 9
+	.db	0x8b,0x03		; note 11 shr 8 dur 3
+	.db	0x8a,0x09		; note 10 shr 8 dur 9
+	.db	0x86,0x03		; note 6 shr 8 dur 3
+	.db	0x71,0x09		; note 1 shr 7 dur 9
+	.db	0x75,0x03		; note 5 shr 7 dur 3
+	.db	0x76,0x09		; note 6 shr 7 dur 9
+	.db	0x74,0x03		; note 4 shr 7 dur 3
+	.db	0x72,0x09		; note 2 shr 7 dur 9
+	.db	0x71,0x03		; note 1 shr 7 dur 3
+	.db	0x8b,0x09		; note 11 shr 8 dur 9
+	.db	0x89,0x03		; note 9 shr 8 dur 3
+	.db	0x88,0x09		; note 8 shr 8 dur 9
+	.db	0x84,0x03		; note 4 shr 8 dur 3
+	.db	0x74,0x09		; note 4 shr 7 dur 9
+	.db	0x76,0x03		; note 6 shr 7 dur 3
+	.db	0x74,0x09		; note 4 shr 7 dur 9
+	.db	0x71,0x03		; note 1 shr 7 dur 3
+	.db	0x73,0x04		; note 3 shr 7 dur 4
+	.db	0x8b,0x04		; note 11 shr 8 dur 4
+	.db	0x88,0x04		; note 8 shr 8 dur 4
+	.db	0x71,0x04		; note 1 shr 7 dur 4
+	.db	0x8a,0x04		; note 10 shr 8 dur 4
+	.db	0x88,0x04		; note 8 shr 8 dur 4
+	.db	0x0c,0x10		; rest dur 16
+	.db	0xff			; end
 d_08ec:
-	.db	0x00,0x00,0x06		; 08ec  stream header (3 bytes, copied to 0x9a88)
-	.db	0x8a,0x09		; 08ef  note 10 shr 8 dur 9
-	.db	0x81,0x03		; 08f1  note 1 shr 8 dur 3
-	.db	0x88,0x09		; 08f3  note 8 shr 8 dur 9
-	.db	0x83,0x03		; 08f5  note 3 shr 8 dur 3
-	.db	0x86,0x09		; 08f7  note 6 shr 8 dur 9
-	.db	0x81,0x03		; 08f9  note 1 shr 8 dur 3
-	.db	0x83,0x09		; 08fb  note 3 shr 8 dur 9
-	.db	0x85,0x03		; 08fd  note 5 shr 8 dur 3
-	.db	0x8a,0x09		; 08ff  note 10 shr 8 dur 9
-	.db	0x81,0x03		; 0901  note 1 shr 8 dur 3
-	.db	0x88,0x09		; 0903  note 8 shr 8 dur 9
-	.db	0x83,0x03		; 0905  note 3 shr 8 dur 3
-	.db	0x86,0x09		; 0907  note 6 shr 8 dur 9
-	.db	0x81,0x03		; 0909  note 1 shr 8 dur 3
-	.db	0x88,0x09		; 090b  note 8 shr 8 dur 9
-	.db	0x71,0x03		; 090d  note 1 shr 7 dur 3
-	.db	0x72,0x09		; 090f  note 2 shr 7 dur 9
-	.db	0x71,0x03		; 0911  note 1 shr 7 dur 3
-	.db	0x8b,0x09		; 0913  note 11 shr 8 dur 9
-	.db	0x89,0x03		; 0915  note 9 shr 8 dur 3
-	.db	0x88,0x09		; 0917  note 8 shr 8 dur 9
-	.db	0x86,0x03		; 0919  note 6 shr 8 dur 3
-	.db	0x84,0x09		; 091b  note 4 shr 8 dur 9
-	.db	0x88,0x03		; 091d  note 8 shr 8 dur 3
-	.db	0x89,0x09		; 091f  note 9 shr 8 dur 9
-	.db	0x8b,0x03		; 0921  note 11 shr 8 dur 3
-	.db	0x89,0x09		; 0923  note 9 shr 8 dur 9
-	.db	0x86,0x03		; 0925  note 6 shr 8 dur 3
-	.db	0x8b,0x04		; 0927  note 11 shr 8 dur 4
-	.db	0x88,0x04		; 0929  note 8 shr 8 dur 4
-	.db	0x83,0x04		; 092b  note 3 shr 8 dur 4
-	.db	0x88,0x04		; 092d  note 8 shr 8 dur 4
-	.db	0x85,0x04		; 092f  note 5 shr 8 dur 4
-	.db	0x83,0x04		; 0931  note 3 shr 8 dur 4
-	.db	0x0c,0x10		; 0933  rest dur 16
-	.db	0xff			; 0935  end
+	.db	0x00,0x00,0x06		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x8a,0x09		; note 10 shr 8 dur 9
+	.db	0x81,0x03		; note 1 shr 8 dur 3
+	.db	0x88,0x09		; note 8 shr 8 dur 9
+	.db	0x83,0x03		; note 3 shr 8 dur 3
+	.db	0x86,0x09		; note 6 shr 8 dur 9
+	.db	0x81,0x03		; note 1 shr 8 dur 3
+	.db	0x83,0x09		; note 3 shr 8 dur 9
+	.db	0x85,0x03		; note 5 shr 8 dur 3
+	.db	0x8a,0x09		; note 10 shr 8 dur 9
+	.db	0x81,0x03		; note 1 shr 8 dur 3
+	.db	0x88,0x09		; note 8 shr 8 dur 9
+	.db	0x83,0x03		; note 3 shr 8 dur 3
+	.db	0x86,0x09		; note 6 shr 8 dur 9
+	.db	0x81,0x03		; note 1 shr 8 dur 3
+	.db	0x88,0x09		; note 8 shr 8 dur 9
+	.db	0x71,0x03		; note 1 shr 7 dur 3
+	.db	0x72,0x09		; note 2 shr 7 dur 9
+	.db	0x71,0x03		; note 1 shr 7 dur 3
+	.db	0x8b,0x09		; note 11 shr 8 dur 9
+	.db	0x89,0x03		; note 9 shr 8 dur 3
+	.db	0x88,0x09		; note 8 shr 8 dur 9
+	.db	0x86,0x03		; note 6 shr 8 dur 3
+	.db	0x84,0x09		; note 4 shr 8 dur 9
+	.db	0x88,0x03		; note 8 shr 8 dur 3
+	.db	0x89,0x09		; note 9 shr 8 dur 9
+	.db	0x8b,0x03		; note 11 shr 8 dur 3
+	.db	0x89,0x09		; note 9 shr 8 dur 9
+	.db	0x86,0x03		; note 6 shr 8 dur 3
+	.db	0x8b,0x04		; note 11 shr 8 dur 4
+	.db	0x88,0x04		; note 8 shr 8 dur 4
+	.db	0x83,0x04		; note 3 shr 8 dur 4
+	.db	0x88,0x04		; note 8 shr 8 dur 4
+	.db	0x85,0x04		; note 5 shr 8 dur 4
+	.db	0x83,0x04		; note 3 shr 8 dur 4
+	.db	0x0c,0x10		; rest dur 16
+	.db	0xff			; end
 d_0936:
-	.db	0x00,0x00,0x07		; 0936  stream header (3 bytes, copied to 0x9a88)
-	.db	0x81,0x0c		; 0939  note 1 shr 8 dur 12
-	.db	0x83,0x09		; 093b  note 3 shr 8 dur 9
-	.db	0x86,0x03		; 093d  note 6 shr 8 dur 3
-	.db	0x85,0x0c		; 093f  note 5 shr 8 dur 12
-	.db	0x81,0x0c		; 0941  note 1 shr 8 dur 12
-	.db	0x86,0x0c		; 0943  note 6 shr 8 dur 12
-	.db	0x88,0x09		; 0945  note 8 shr 8 dur 9
-	.db	0x8b,0x03		; 0947  note 11 shr 8 dur 3
-	.db	0x8a,0x0c		; 0949  note 10 shr 8 dur 12
-	.db	0x88,0x0c		; 094b  note 8 shr 8 dur 12
-	.db	0x89,0x0c		; 094d  note 9 shr 8 dur 12
-	.db	0x88,0x09		; 094f  note 8 shr 8 dur 9
-	.db	0x86,0x03		; 0951  note 6 shr 8 dur 3
-	.db	0x84,0x0c		; 0953  note 4 shr 8 dur 12
-	.db	0x89,0x0c		; 0955  note 9 shr 8 dur 12
-	.db	0x74,0x0c		; 0957  note 4 shr 7 dur 12
-	.db	0x71,0x09		; 0959  note 1 shr 7 dur 9
-	.db	0x89,0x03		; 095b  note 9 shr 8 dur 3
-	.db	0x88,0x0c		; 095d  note 8 shr 8 dur 12
-	.db	0x71,0x09		; 095f  note 1 shr 7 dur 9
-	.db	0x8a,0x03		; 0961  note 10 shr 8 dur 3
-	.db	0x0c,0x10		; 0963  rest dur 16
-	.db	0xff			; 0965  end
+	.db	0x00,0x00,0x07		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x81,0x0c		; note 1 shr 8 dur 12
+	.db	0x83,0x09		; note 3 shr 8 dur 9
+	.db	0x86,0x03		; note 6 shr 8 dur 3
+	.db	0x85,0x0c		; note 5 shr 8 dur 12
+	.db	0x81,0x0c		; note 1 shr 8 dur 12
+	.db	0x86,0x0c		; note 6 shr 8 dur 12
+	.db	0x88,0x09		; note 8 shr 8 dur 9
+	.db	0x8b,0x03		; note 11 shr 8 dur 3
+	.db	0x8a,0x0c		; note 10 shr 8 dur 12
+	.db	0x88,0x0c		; note 8 shr 8 dur 12
+	.db	0x89,0x0c		; note 9 shr 8 dur 12
+	.db	0x88,0x09		; note 8 shr 8 dur 9
+	.db	0x86,0x03		; note 6 shr 8 dur 3
+	.db	0x84,0x0c		; note 4 shr 8 dur 12
+	.db	0x89,0x0c		; note 9 shr 8 dur 12
+	.db	0x74,0x0c		; note 4 shr 7 dur 12
+	.db	0x71,0x09		; note 1 shr 7 dur 9
+	.db	0x89,0x03		; note 9 shr 8 dur 3
+	.db	0x88,0x0c		; note 8 shr 8 dur 12
+	.db	0x71,0x09		; note 1 shr 7 dur 9
+	.db	0x8a,0x03		; note 10 shr 8 dur 3
+	.db	0x0c,0x10		; rest dur 16
+	.db	0xff			; end
 d_0966:
-	.db	0x02,0x00,0x03		; 0966  stream header (3 bytes, copied to 0x9a88)
-	.db	0x78,0x02		; 0969  note 8 shr 7 dur 2
-	.db	0x0c,0x01		; 096b  rest dur 1
-	.db	0x78,0x01		; 096d  note 8 shr 7 dur 1
-	.db	0x79,0x01		; 096f  note 9 shr 7 dur 1
-	.db	0x7b,0x01		; 0971  note 11 shr 7 dur 1
-	.db	0x61,0x03		; 0973  note 1 shr 6 dur 3
-	.db	0x0c,0x03		; 0975  rest dur 3
-	.db	0xff			; 0977  end
+	.db	0x02,0x00,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x78,0x02		; note 8 shr 7 dur 2
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x79,0x01		; note 9 shr 7 dur 1
+	.db	0x7b,0x01		; note 11 shr 7 dur 1
+	.db	0x61,0x03		; note 1 shr 6 dur 3
+	.db	0x0c,0x03		; rest dur 3
+	.db	0xff			; end
 d_0978:
-	.db	0x02,0x00,0x03		; 0978  stream header (3 bytes, copied to 0x9a88)
-	.db	0x73,0x02		; 097b  note 3 shr 7 dur 2
-	.db	0x0c,0x01		; 097d  rest dur 1
-	.db	0x73,0x01		; 097f  note 3 shr 7 dur 1
-	.db	0x74,0x01		; 0981  note 4 shr 7 dur 1
-	.db	0x76,0x01		; 0983  note 6 shr 7 dur 1
-	.db	0x78,0x03		; 0985  note 8 shr 7 dur 3
-	.db	0x0c,0x02		; 0987  rest dur 2
-	.db	0xff			; 0989  end
+	.db	0x02,0x00,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x73,0x02		; note 3 shr 7 dur 2
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x74,0x01		; note 4 shr 7 dur 1
+	.db	0x76,0x01		; note 6 shr 7 dur 1
+	.db	0x78,0x03		; note 8 shr 7 dur 3
+	.db	0x0c,0x02		; rest dur 2
+	.db	0xff			; end
 d_098a:
-	.db	0x02,0x00,0x03		; 098a  stream header (3 bytes, copied to 0x9a88)
-	.db	0x70,0x02		; 098d  note 0 shr 7 dur 2
-	.db	0x0c,0x01		; 098f  rest dur 1
-	.db	0x70,0x01		; 0991  note 0 shr 7 dur 1
-	.db	0x71,0x01		; 0993  note 1 shr 7 dur 1
-	.db	0x73,0x01		; 0995  note 3 shr 7 dur 1
-	.db	0x75,0x03		; 0997  note 5 shr 7 dur 3
-	.db	0x0c,0x02		; 0999  rest dur 2
-	.db	0xff			; 099b  end
+	.db	0x02,0x00,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x70,0x02		; note 0 shr 7 dur 2
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x70,0x01		; note 0 shr 7 dur 1
+	.db	0x71,0x01		; note 1 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x75,0x03		; note 5 shr 7 dur 3
+	.db	0x0c,0x02		; rest dur 2
+	.db	0xff			; end
 d_099c:
-	.db	0x01,0x00,0x04		; 099c  stream header (3 bytes, copied to 0x9a88)
-	.db	0x78,0x01		; 099f  note 8 shr 7 dur 1
-	.db	0x7a,0x01		; 09a1  note 10 shr 7 dur 1
-	.db	0x63,0x01		; 09a3  note 3 shr 6 dur 1
-	.db	0x78,0x01		; 09a5  note 8 shr 7 dur 1
-	.db	0x7a,0x01		; 09a7  note 10 shr 7 dur 1
-	.db	0x63,0x01		; 09a9  note 3 shr 6 dur 1
-	.db	0x65,0x03		; 09ab  note 5 shr 6 dur 3
-	.db	0xff			; 09ad  end
+	.db	0x01,0x00,0x04		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x7a,0x01		; note 10 shr 7 dur 1
+	.db	0x63,0x01		; note 3 shr 6 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x7a,0x01		; note 10 shr 7 dur 1
+	.db	0x63,0x01		; note 3 shr 6 dur 1
+	.db	0x65,0x03		; note 5 shr 6 dur 3
+	.db	0xff			; end
 d_09ae:
-	.db	0x01,0x00,0x05		; 09ae  stream header (3 bytes, copied to 0x9a88)
-	.db	0x73,0x01		; 09b1  note 3 shr 7 dur 1
-	.db	0x78,0x01		; 09b3  note 8 shr 7 dur 1
-	.db	0x7a,0x01		; 09b5  note 10 shr 7 dur 1
-	.db	0x73,0x01		; 09b7  note 3 shr 7 dur 1
-	.db	0x78,0x01		; 09b9  note 8 shr 7 dur 1
-	.db	0x7a,0x01		; 09bb  note 10 shr 7 dur 1
-	.db	0x60,0x03		; 09bd  note 0 shr 6 dur 3
-	.db	0xff			; 09bf  end
+	.db	0x01,0x00,0x05		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x7a,0x01		; note 10 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x7a,0x01		; note 10 shr 7 dur 1
+	.db	0x60,0x03		; note 0 shr 6 dur 3
+	.db	0xff			; end
 d_09c0:
-	.db	0x01,0x00,0x07		; 09c0  stream header (3 bytes, copied to 0x9a88)
-	.db	0x8a,0x01		; 09c3  note 10 shr 8 dur 1
-	.db	0x73,0x01		; 09c5  note 3 shr 7 dur 1
-	.db	0x78,0x01		; 09c7  note 8 shr 7 dur 1
-	.db	0x8a,0x01		; 09c9  note 10 shr 8 dur 1
-	.db	0x73,0x01		; 09cb  note 3 shr 7 dur 1
-	.db	0x78,0x01		; 09cd  note 8 shr 7 dur 1
-	.db	0x7a,0x03		; 09cf  note 10 shr 7 dur 3
-	.db	0xff			; 09d1  end
+	.db	0x01,0x00,0x07		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x7a,0x03		; note 10 shr 7 dur 3
+	.db	0xff			; end
 d_09d2:
-	.db	0x01,0x06,0x04		; 09d2  stream header (3 bytes, copied to 0x9a88)
-	.db	0x7a,0x01		; 09d5  note 10 shr 7 dur 1
-	.db	0x78,0x01		; 09d7  note 8 shr 7 dur 1
-	.db	0x7a,0x01		; 09d9  note 10 shr 7 dur 1
-	.db	0x61,0x01		; 09db  note 1 shr 6 dur 1
-	.db	0x65,0x01		; 09dd  note 5 shr 6 dur 1
-	.db	0x68,0x03		; 09df  note 8 shr 6 dur 3
-	.db	0xff			; 09e1  end
+	.db	0x01,0x06,0x04		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x7a,0x01		; note 10 shr 7 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x7a,0x01		; note 10 shr 7 dur 1
+	.db	0x61,0x01		; note 1 shr 6 dur 1
+	.db	0x65,0x01		; note 5 shr 6 dur 1
+	.db	0x68,0x03		; note 8 shr 6 dur 3
+	.db	0xff			; end
 d_09e2:
-	.db	0x01,0x06,0x04		; 09e2  stream header (3 bytes, copied to 0x9a88)
-	.db	0x78,0x01		; 09e5  note 8 shr 7 dur 1
-	.db	0x75,0x01		; 09e7  note 5 shr 7 dur 1
-	.db	0x78,0x01		; 09e9  note 8 shr 7 dur 1
-	.db	0x7a,0x01		; 09eb  note 10 shr 7 dur 1
-	.db	0x61,0x01		; 09ed  note 1 shr 6 dur 1
-	.db	0x65,0x03		; 09ef  note 5 shr 6 dur 3
-	.db	0xff			; 09f1  end
+	.db	0x01,0x06,0x04		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x7a,0x01		; note 10 shr 7 dur 1
+	.db	0x61,0x01		; note 1 shr 6 dur 1
+	.db	0x65,0x03		; note 5 shr 6 dur 3
+	.db	0xff			; end
 d_09f2:
-	.db	0x01,0x06,0x04		; 09f2  stream header (3 bytes, copied to 0x9a88)
-	.db	0x75,0x01		; 09f5  note 5 shr 7 dur 1
-	.db	0x71,0x01		; 09f7  note 1 shr 7 dur 1
-	.db	0x75,0x01		; 09f9  note 5 shr 7 dur 1
-	.db	0x78,0x01		; 09fb  note 8 shr 7 dur 1
-	.db	0x7a,0x01		; 09fd  note 10 shr 7 dur 1
-	.db	0x60,0x03		; 09ff  note 0 shr 6 dur 3
-	.db	0xff			; 0a01  end
+	.db	0x01,0x06,0x04		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x71,0x01		; note 1 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x7a,0x01		; note 10 shr 7 dur 1
+	.db	0x60,0x03		; note 0 shr 6 dur 3
+	.db	0xff			; end
 d_0a02:
-	.db	0x02,0x04,0x03		; 0a02  stream header (3 bytes, copied to 0x9a88)
-	.db	0x7a,0x01		; 0a05  note 10 shr 7 dur 1
-	.db	0x76,0x01		; 0a07  note 6 shr 7 dur 1
-	.db	0x78,0x01		; 0a09  note 8 shr 7 dur 1
-	.db	0x75,0x01		; 0a0b  note 5 shr 7 dur 1
-	.db	0x76,0x01		; 0a0d  note 6 shr 7 dur 1
-	.db	0x73,0x01		; 0a0f  note 3 shr 7 dur 1
-	.db	0x75,0x01		; 0a11  note 5 shr 7 dur 1
-	.db	0x72,0x01		; 0a13  note 2 shr 7 dur 1
-	.db	0x73,0x01		; 0a15  note 3 shr 7 dur 1
-	.db	0x8a,0x01		; 0a17  note 10 shr 8 dur 1
-	.db	0x8b,0x01		; 0a19  note 11 shr 8 dur 1
-	.db	0x88,0x01		; 0a1b  note 8 shr 8 dur 1
-	.db	0x86,0x01		; 0a1d  note 6 shr 8 dur 1
-	.db	0x85,0x01		; 0a1f  note 5 shr 8 dur 1
-	.db	0x83,0x01		; 0a21  note 3 shr 8 dur 1
-	.db	0x82,0x01		; 0a23  note 2 shr 8 dur 1
-	.db	0x83,0x01		; 0a25  note 3 shr 8 dur 1
-	.db	0x86,0x01		; 0a27  note 6 shr 8 dur 1
-	.db	0x85,0x01		; 0a29  note 5 shr 8 dur 1
-	.db	0x88,0x01		; 0a2b  note 8 shr 8 dur 1
-	.db	0x86,0x01		; 0a2d  note 6 shr 8 dur 1
-	.db	0x8a,0x01		; 0a2f  note 10 shr 8 dur 1
-	.db	0x88,0x01		; 0a31  note 8 shr 8 dur 1
-	.db	0x8b,0x01		; 0a33  note 11 shr 8 dur 1
-	.db	0x8a,0x01		; 0a35  note 10 shr 8 dur 1
-	.db	0x73,0x01		; 0a37  note 3 shr 7 dur 1
-	.db	0x72,0x01		; 0a39  note 2 shr 7 dur 1
-	.db	0x73,0x01		; 0a3b  note 3 shr 7 dur 1
-	.db	0x75,0x01		; 0a3d  note 5 shr 7 dur 1
-	.db	0x8a,0x01		; 0a3f  note 10 shr 8 dur 1
-	.db	0x70,0x01		; 0a41  note 0 shr 7 dur 1
-	.db	0x72,0x01		; 0a43  note 2 shr 7 dur 1
-	.db	0xff			; 0a45  end
+	.db	0x02,0x04,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x7a,0x01		; note 10 shr 7 dur 1
+	.db	0x76,0x01		; note 6 shr 7 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x76,0x01		; note 6 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x72,0x01		; note 2 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x8b,0x01		; note 11 shr 8 dur 1
+	.db	0x88,0x01		; note 8 shr 8 dur 1
+	.db	0x86,0x01		; note 6 shr 8 dur 1
+	.db	0x85,0x01		; note 5 shr 8 dur 1
+	.db	0x83,0x01		; note 3 shr 8 dur 1
+	.db	0x82,0x01		; note 2 shr 8 dur 1
+	.db	0x83,0x01		; note 3 shr 8 dur 1
+	.db	0x86,0x01		; note 6 shr 8 dur 1
+	.db	0x85,0x01		; note 5 shr 8 dur 1
+	.db	0x88,0x01		; note 8 shr 8 dur 1
+	.db	0x86,0x01		; note 6 shr 8 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x88,0x01		; note 8 shr 8 dur 1
+	.db	0x8b,0x01		; note 11 shr 8 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x72,0x01		; note 2 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x70,0x01		; note 0 shr 7 dur 1
+	.db	0x72,0x01		; note 2 shr 7 dur 1
+	.db	0xff			; end
 d_0a46:
-	.db	0x02,0x04,0x03		; 0a46  stream header (3 bytes, copied to 0x9a88)
-	.db	0x76,0x01		; 0a49  note 6 shr 7 dur 1
-	.db	0x73,0x01		; 0a4b  note 3 shr 7 dur 1
-	.db	0x75,0x01		; 0a4d  note 5 shr 7 dur 1
-	.db	0x72,0x01		; 0a4f  note 2 shr 7 dur 1
-	.db	0x73,0x01		; 0a51  note 3 shr 7 dur 1
-	.db	0x70,0x01		; 0a53  note 0 shr 7 dur 1
-	.db	0x72,0x01		; 0a55  note 2 shr 7 dur 1
-	.db	0x8a,0x01		; 0a57  note 10 shr 8 dur 1
-	.db	0x8b,0x01		; 0a59  note 11 shr 8 dur 1
-	.db	0x86,0x01		; 0a5b  note 6 shr 8 dur 1
-	.db	0x88,0x01		; 0a5d  note 8 shr 8 dur 1
-	.db	0x85,0x01		; 0a5f  note 5 shr 8 dur 1
-	.db	0x83,0x01		; 0a61  note 3 shr 8 dur 1
-	.db	0x82,0x01		; 0a63  note 2 shr 8 dur 1
-	.db	0x80,0x01		; 0a65  note 0 shr 8 dur 1
-	.db	0x9a,0x01		; 0a67  note 10 shr 9 dur 1
-	.db	0x9a,0x01		; 0a69  note 10 shr 9 dur 1
-	.db	0x83,0x01		; 0a6b  note 3 shr 8 dur 1
-	.db	0x82,0x01		; 0a6d  note 2 shr 8 dur 1
-	.db	0x85,0x01		; 0a6f  note 5 shr 8 dur 1
-	.db	0x83,0x01		; 0a71  note 3 shr 8 dur 1
-	.db	0x86,0x01		; 0a73  note 6 shr 8 dur 1
-	.db	0x85,0x01		; 0a75  note 5 shr 8 dur 1
-	.db	0x88,0x01		; 0a77  note 8 shr 8 dur 1
-	.db	0x86,0x01		; 0a79  note 6 shr 8 dur 1
-	.db	0x8a,0x01		; 0a7b  note 10 shr 8 dur 1
-	.db	0x88,0x01		; 0a7d  note 8 shr 8 dur 1
-	.db	0x8b,0x01		; 0a7f  note 11 shr 8 dur 1
-	.db	0x8a,0x01		; 0a81  note 10 shr 8 dur 1
-	.db	0x88,0x01		; 0a83  note 8 shr 8 dur 1
-	.db	0x86,0x01		; 0a85  note 6 shr 8 dur 1
-	.db	0x85,0x01		; 0a87  note 5 shr 8 dur 1
-	.db	0xff			; 0a89  end
+	.db	0x02,0x04,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x76,0x01		; note 6 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x72,0x01		; note 2 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x70,0x01		; note 0 shr 7 dur 1
+	.db	0x72,0x01		; note 2 shr 7 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x8b,0x01		; note 11 shr 8 dur 1
+	.db	0x86,0x01		; note 6 shr 8 dur 1
+	.db	0x88,0x01		; note 8 shr 8 dur 1
+	.db	0x85,0x01		; note 5 shr 8 dur 1
+	.db	0x83,0x01		; note 3 shr 8 dur 1
+	.db	0x82,0x01		; note 2 shr 8 dur 1
+	.db	0x80,0x01		; note 0 shr 8 dur 1
+	.db	0x9a,0x01		; note 10 shr 9 dur 1
+	.db	0x9a,0x01		; note 10 shr 9 dur 1
+	.db	0x83,0x01		; note 3 shr 8 dur 1
+	.db	0x82,0x01		; note 2 shr 8 dur 1
+	.db	0x85,0x01		; note 5 shr 8 dur 1
+	.db	0x83,0x01		; note 3 shr 8 dur 1
+	.db	0x86,0x01		; note 6 shr 8 dur 1
+	.db	0x85,0x01		; note 5 shr 8 dur 1
+	.db	0x88,0x01		; note 8 shr 8 dur 1
+	.db	0x86,0x01		; note 6 shr 8 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x88,0x01		; note 8 shr 8 dur 1
+	.db	0x8b,0x01		; note 11 shr 8 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x88,0x01		; note 8 shr 8 dur 1
+	.db	0x86,0x01		; note 6 shr 8 dur 1
+	.db	0x85,0x01		; note 5 shr 8 dur 1
+	.db	0xff			; end
 d_0a8a:
-	.db	0x02,0x10,0x03		; 0a8a  stream header (3 bytes, copied to 0x9a88)
-	.db	0x93,0x02		; 0a8d  note 3 shr 9 dur 2
-	.db	0x9a,0x02		; 0a8f  note 10 shr 9 dur 2
-	.db	0x83,0x03		; 0a91  note 3 shr 8 dur 3
-	.db	0x9a,0x01		; 0a93  note 10 shr 9 dur 1
-	.db	0x98,0x01		; 0a95  note 8 shr 9 dur 1
-	.db	0x96,0x01		; 0a97  note 6 shr 9 dur 1
-	.db	0x95,0x01		; 0a99  note 5 shr 9 dur 1
-	.db	0x93,0x02		; 0a9b  note 3 shr 9 dur 2
-	.db	0x95,0x03		; 0a9d  note 5 shr 9 dur 3
-	.db	0x96,0x02		; 0a9f  note 6 shr 9 dur 2
-	.db	0x98,0x02		; 0aa1  note 8 shr 9 dur 2
-	.db	0x9a,0x02		; 0aa3  note 10 shr 9 dur 2
-	.db	0x9b,0x02		; 0aa5  note 11 shr 9 dur 2
-	.db	0x9a,0x02		; 0aa7  note 10 shr 9 dur 2
-	.db	0x98,0x01		; 0aa9  note 8 shr 9 dur 1
-	.db	0x96,0x01		; 0aab  note 6 shr 9 dur 1
-	.db	0x95,0x01		; 0aad  note 5 shr 9 dur 1
-	.db	0x92,0x01		; 0aaf  note 2 shr 9 dur 1
-	.db	0x93,0x01		; 0ab1  note 3 shr 9 dur 1
-	.db	0x95,0x01		; 0ab3  note 5 shr 9 dur 1
-	.db	0xff			; 0ab5  end
+	.db	0x02,0x10,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x93,0x02		; note 3 shr 9 dur 2
+	.db	0x9a,0x02		; note 10 shr 9 dur 2
+	.db	0x83,0x03		; note 3 shr 8 dur 3
+	.db	0x9a,0x01		; note 10 shr 9 dur 1
+	.db	0x98,0x01		; note 8 shr 9 dur 1
+	.db	0x96,0x01		; note 6 shr 9 dur 1
+	.db	0x95,0x01		; note 5 shr 9 dur 1
+	.db	0x93,0x02		; note 3 shr 9 dur 2
+	.db	0x95,0x03		; note 5 shr 9 dur 3
+	.db	0x96,0x02		; note 6 shr 9 dur 2
+	.db	0x98,0x02		; note 8 shr 9 dur 2
+	.db	0x9a,0x02		; note 10 shr 9 dur 2
+	.db	0x9b,0x02		; note 11 shr 9 dur 2
+	.db	0x9a,0x02		; note 10 shr 9 dur 2
+	.db	0x98,0x01		; note 8 shr 9 dur 1
+	.db	0x96,0x01		; note 6 shr 9 dur 1
+	.db	0x95,0x01		; note 5 shr 9 dur 1
+	.db	0x92,0x01		; note 2 shr 9 dur 1
+	.db	0x93,0x01		; note 3 shr 9 dur 1
+	.db	0x95,0x01		; note 5 shr 9 dur 1
+	.db	0xff			; end
 d_0ab6:
-	.db	0x02,0x04,0x03		; 0ab6  stream header (3 bytes, copied to 0x9a88)
-	.db	0x7a,0x01		; 0ab9  note 10 shr 7 dur 1
-	.db	0x77,0x01		; 0abb  note 7 shr 7 dur 1
-	.db	0x78,0x01		; 0abd  note 8 shr 7 dur 1
-	.db	0x75,0x01		; 0abf  note 5 shr 7 dur 1
-	.db	0x77,0x01		; 0ac1  note 7 shr 7 dur 1
-	.db	0x73,0x01		; 0ac3  note 3 shr 7 dur 1
-	.db	0x75,0x01		; 0ac5  note 5 shr 7 dur 1
-	.db	0x72,0x01		; 0ac7  note 2 shr 7 dur 1
-	.db	0x73,0x01		; 0ac9  note 3 shr 7 dur 1
-	.db	0x8a,0x01		; 0acb  note 10 shr 8 dur 1
-	.db	0x80,0x01		; 0acd  note 0 shr 8 dur 1
-	.db	0x88,0x01		; 0acf  note 8 shr 8 dur 1
-	.db	0x87,0x01		; 0ad1  note 7 shr 8 dur 1
-	.db	0x85,0x01		; 0ad3  note 5 shr 8 dur 1
-	.db	0x83,0x01		; 0ad5  note 3 shr 8 dur 1
-	.db	0x82,0x01		; 0ad7  note 2 shr 8 dur 1
-	.db	0x83,0x01		; 0ad9  note 3 shr 8 dur 1
-	.db	0x87,0x01		; 0adb  note 7 shr 8 dur 1
-	.db	0x85,0x01		; 0add  note 5 shr 8 dur 1
-	.db	0x88,0x01		; 0adf  note 8 shr 8 dur 1
-	.db	0x87,0x01		; 0ae1  note 7 shr 8 dur 1
-	.db	0x8a,0x01		; 0ae3  note 10 shr 8 dur 1
-	.db	0x88,0x01		; 0ae5  note 8 shr 8 dur 1
-	.db	0x80,0x01		; 0ae7  note 0 shr 8 dur 1
-	.db	0x8a,0x01		; 0ae9  note 10 shr 8 dur 1
-	.db	0x73,0x01		; 0aeb  note 3 shr 7 dur 1
-	.db	0x72,0x01		; 0aed  note 2 shr 7 dur 1
-	.db	0x73,0x01		; 0aef  note 3 shr 7 dur 1
-	.db	0x75,0x01		; 0af1  note 5 shr 7 dur 1
-	.db	0x8a,0x01		; 0af3  note 10 shr 8 dur 1
-	.db	0x70,0x01		; 0af5  note 0 shr 7 dur 1
-	.db	0x72,0x01		; 0af7  note 2 shr 7 dur 1
-	.db	0xff			; 0af9  end
+	.db	0x02,0x04,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x7a,0x01		; note 10 shr 7 dur 1
+	.db	0x77,0x01		; note 7 shr 7 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x77,0x01		; note 7 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x72,0x01		; note 2 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x80,0x01		; note 0 shr 8 dur 1
+	.db	0x88,0x01		; note 8 shr 8 dur 1
+	.db	0x87,0x01		; note 7 shr 8 dur 1
+	.db	0x85,0x01		; note 5 shr 8 dur 1
+	.db	0x83,0x01		; note 3 shr 8 dur 1
+	.db	0x82,0x01		; note 2 shr 8 dur 1
+	.db	0x83,0x01		; note 3 shr 8 dur 1
+	.db	0x87,0x01		; note 7 shr 8 dur 1
+	.db	0x85,0x01		; note 5 shr 8 dur 1
+	.db	0x88,0x01		; note 8 shr 8 dur 1
+	.db	0x87,0x01		; note 7 shr 8 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x88,0x01		; note 8 shr 8 dur 1
+	.db	0x80,0x01		; note 0 shr 8 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x72,0x01		; note 2 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x70,0x01		; note 0 shr 7 dur 1
+	.db	0x72,0x01		; note 2 shr 7 dur 1
+	.db	0xff			; end
 d_0afa:
-	.db	0x02,0x04,0x03		; 0afa  stream header (3 bytes, copied to 0x9a88)
-	.db	0x77,0x01		; 0afd  note 7 shr 7 dur 1
-	.db	0x73,0x01		; 0aff  note 3 shr 7 dur 1
-	.db	0x75,0x01		; 0b01  note 5 shr 7 dur 1
-	.db	0x72,0x01		; 0b03  note 2 shr 7 dur 1
-	.db	0x73,0x01		; 0b05  note 3 shr 7 dur 1
-	.db	0x70,0x01		; 0b07  note 0 shr 7 dur 1
-	.db	0x72,0x01		; 0b09  note 2 shr 7 dur 1
-	.db	0x8a,0x01		; 0b0b  note 10 shr 8 dur 1
-	.db	0x80,0x01		; 0b0d  note 0 shr 8 dur 1
-	.db	0x87,0x01		; 0b0f  note 7 shr 8 dur 1
-	.db	0x88,0x01		; 0b11  note 8 shr 8 dur 1
-	.db	0x85,0x01		; 0b13  note 5 shr 8 dur 1
-	.db	0x83,0x01		; 0b15  note 3 shr 8 dur 1
-	.db	0x82,0x01		; 0b17  note 2 shr 8 dur 1
-	.db	0x80,0x01		; 0b19  note 0 shr 8 dur 1
-	.db	0x9a,0x01		; 0b1b  note 10 shr 9 dur 1
-	.db	0x9a,0x01		; 0b1d  note 10 shr 9 dur 1
-	.db	0x83,0x01		; 0b1f  note 3 shr 8 dur 1
-	.db	0x82,0x01		; 0b21  note 2 shr 8 dur 1
-	.db	0x85,0x01		; 0b23  note 5 shr 8 dur 1
-	.db	0x83,0x01		; 0b25  note 3 shr 8 dur 1
-	.db	0x87,0x01		; 0b27  note 7 shr 8 dur 1
-	.db	0x85,0x01		; 0b29  note 5 shr 8 dur 1
-	.db	0x88,0x01		; 0b2b  note 8 shr 8 dur 1
-	.db	0x87,0x01		; 0b2d  note 7 shr 8 dur 1
-	.db	0x8a,0x01		; 0b2f  note 10 shr 8 dur 1
-	.db	0x88,0x01		; 0b31  note 8 shr 8 dur 1
-	.db	0x80,0x01		; 0b33  note 0 shr 8 dur 1
-	.db	0x8a,0x01		; 0b35  note 10 shr 8 dur 1
-	.db	0x88,0x01		; 0b37  note 8 shr 8 dur 1
-	.db	0x87,0x01		; 0b39  note 7 shr 8 dur 1
-	.db	0x85,0x01		; 0b3b  note 5 shr 8 dur 1
-	.db	0xff			; 0b3d  end
+	.db	0x02,0x04,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x77,0x01		; note 7 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x72,0x01		; note 2 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x70,0x01		; note 0 shr 7 dur 1
+	.db	0x72,0x01		; note 2 shr 7 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x80,0x01		; note 0 shr 8 dur 1
+	.db	0x87,0x01		; note 7 shr 8 dur 1
+	.db	0x88,0x01		; note 8 shr 8 dur 1
+	.db	0x85,0x01		; note 5 shr 8 dur 1
+	.db	0x83,0x01		; note 3 shr 8 dur 1
+	.db	0x82,0x01		; note 2 shr 8 dur 1
+	.db	0x80,0x01		; note 0 shr 8 dur 1
+	.db	0x9a,0x01		; note 10 shr 9 dur 1
+	.db	0x9a,0x01		; note 10 shr 9 dur 1
+	.db	0x83,0x01		; note 3 shr 8 dur 1
+	.db	0x82,0x01		; note 2 shr 8 dur 1
+	.db	0x85,0x01		; note 5 shr 8 dur 1
+	.db	0x83,0x01		; note 3 shr 8 dur 1
+	.db	0x87,0x01		; note 7 shr 8 dur 1
+	.db	0x85,0x01		; note 5 shr 8 dur 1
+	.db	0x88,0x01		; note 8 shr 8 dur 1
+	.db	0x87,0x01		; note 7 shr 8 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x88,0x01		; note 8 shr 8 dur 1
+	.db	0x80,0x01		; note 0 shr 8 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x88,0x01		; note 8 shr 8 dur 1
+	.db	0x87,0x01		; note 7 shr 8 dur 1
+	.db	0x85,0x01		; note 5 shr 8 dur 1
+	.db	0xff			; end
 d_0b3e:
-	.db	0x02,0x10,0x03		; 0b3e  stream header (3 bytes, copied to 0x9a88)
-	.db	0x93,0x02		; 0b41  note 3 shr 9 dur 2
-	.db	0x9a,0x02		; 0b43  note 10 shr 9 dur 2
-	.db	0x83,0x03		; 0b45  note 3 shr 8 dur 3
-	.db	0x9a,0x01		; 0b47  note 10 shr 9 dur 1
-	.db	0x98,0x01		; 0b49  note 8 shr 9 dur 1
-	.db	0x97,0x01		; 0b4b  note 7 shr 9 dur 1
-	.db	0x95,0x01		; 0b4d  note 5 shr 9 dur 1
-	.db	0x93,0x02		; 0b4f  note 3 shr 9 dur 2
-	.db	0x95,0x03		; 0b51  note 5 shr 9 dur 3
-	.db	0x97,0x02		; 0b53  note 7 shr 9 dur 2
-	.db	0x98,0x02		; 0b55  note 8 shr 9 dur 2
-	.db	0x9a,0x02		; 0b57  note 10 shr 9 dur 2
-	.db	0x90,0x02		; 0b59  note 0 shr 9 dur 2
-	.db	0x9a,0x02		; 0b5b  note 10 shr 9 dur 2
-	.db	0x98,0x01		; 0b5d  note 8 shr 9 dur 1
-	.db	0x97,0x01		; 0b5f  note 7 shr 9 dur 1
-	.db	0x95,0x01		; 0b61  note 5 shr 9 dur 1
-	.db	0x92,0x01		; 0b63  note 2 shr 9 dur 1
-	.db	0x93,0x01		; 0b65  note 3 shr 9 dur 1
-	.db	0x95,0x01		; 0b67  note 5 shr 9 dur 1
-	.db	0xff			; 0b69  end
+	.db	0x02,0x10,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x93,0x02		; note 3 shr 9 dur 2
+	.db	0x9a,0x02		; note 10 shr 9 dur 2
+	.db	0x83,0x03		; note 3 shr 8 dur 3
+	.db	0x9a,0x01		; note 10 shr 9 dur 1
+	.db	0x98,0x01		; note 8 shr 9 dur 1
+	.db	0x97,0x01		; note 7 shr 9 dur 1
+	.db	0x95,0x01		; note 5 shr 9 dur 1
+	.db	0x93,0x02		; note 3 shr 9 dur 2
+	.db	0x95,0x03		; note 5 shr 9 dur 3
+	.db	0x97,0x02		; note 7 shr 9 dur 2
+	.db	0x98,0x02		; note 8 shr 9 dur 2
+	.db	0x9a,0x02		; note 10 shr 9 dur 2
+	.db	0x90,0x02		; note 0 shr 9 dur 2
+	.db	0x9a,0x02		; note 10 shr 9 dur 2
+	.db	0x98,0x01		; note 8 shr 9 dur 1
+	.db	0x97,0x01		; note 7 shr 9 dur 1
+	.db	0x95,0x01		; note 5 shr 9 dur 1
+	.db	0x92,0x01		; note 2 shr 9 dur 1
+	.db	0x93,0x01		; note 3 shr 9 dur 1
+	.db	0x95,0x01		; note 5 shr 9 dur 1
+	.db	0xff			; end
 d_0b6a:
-	.db	0x02,0x04,0x03		; 0b6a  stream header (3 bytes, copied to 0x9a88)
-	.db	0x7a,0x01		; 0b6d  note 10 shr 7 dur 1
-	.db	0x76,0x01		; 0b6f  note 6 shr 7 dur 1
-	.db	0x78,0x01		; 0b71  note 8 shr 7 dur 1
-	.db	0x75,0x01		; 0b73  note 5 shr 7 dur 1
-	.db	0x76,0x01		; 0b75  note 6 shr 7 dur 1
-	.db	0x73,0x01		; 0b77  note 3 shr 7 dur 1
-	.db	0x75,0x01		; 0b79  note 5 shr 7 dur 1
-	.db	0x72,0x01		; 0b7b  note 2 shr 7 dur 1
-	.db	0x73,0x01		; 0b7d  note 3 shr 7 dur 1
-	.db	0x8a,0x01		; 0b7f  note 10 shr 8 dur 1
-	.db	0x8a,0x01		; 0b81  note 10 shr 8 dur 1
-	.db	0x88,0x01		; 0b83  note 8 shr 8 dur 1
-	.db	0x86,0x01		; 0b85  note 6 shr 8 dur 1
-	.db	0x85,0x01		; 0b87  note 5 shr 8 dur 1
-	.db	0x83,0x01		; 0b89  note 3 shr 8 dur 1
-	.db	0x82,0x01		; 0b8b  note 2 shr 8 dur 1
-	.db	0x83,0x01		; 0b8d  note 3 shr 8 dur 1
-	.db	0x85,0x01		; 0b8f  note 5 shr 8 dur 1
-	.db	0x86,0x01		; 0b91  note 6 shr 8 dur 1
-	.db	0x88,0x01		; 0b93  note 8 shr 8 dur 1
-	.db	0x86,0x01		; 0b95  note 6 shr 8 dur 1
-	.db	0x8a,0x01		; 0b97  note 10 shr 8 dur 1
-	.db	0x70,0x01		; 0b99  note 0 shr 7 dur 1
-	.db	0x72,0x01		; 0b9b  note 2 shr 7 dur 1
-	.db	0x73,0x04		; 0b9d  note 3 shr 7 dur 4
-	.db	0xff			; 0b9f  end
+	.db	0x02,0x04,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x7a,0x01		; note 10 shr 7 dur 1
+	.db	0x76,0x01		; note 6 shr 7 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x76,0x01		; note 6 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x72,0x01		; note 2 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x88,0x01		; note 8 shr 8 dur 1
+	.db	0x86,0x01		; note 6 shr 8 dur 1
+	.db	0x85,0x01		; note 5 shr 8 dur 1
+	.db	0x83,0x01		; note 3 shr 8 dur 1
+	.db	0x82,0x01		; note 2 shr 8 dur 1
+	.db	0x83,0x01		; note 3 shr 8 dur 1
+	.db	0x85,0x01		; note 5 shr 8 dur 1
+	.db	0x86,0x01		; note 6 shr 8 dur 1
+	.db	0x88,0x01		; note 8 shr 8 dur 1
+	.db	0x86,0x01		; note 6 shr 8 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x70,0x01		; note 0 shr 7 dur 1
+	.db	0x72,0x01		; note 2 shr 7 dur 1
+	.db	0x73,0x04		; note 3 shr 7 dur 4
+	.db	0xff			; end
 d_0ba0:
-	.db	0x02,0x04,0x03		; 0ba0  stream header (3 bytes, copied to 0x9a88)
-	.db	0x76,0x01		; 0ba3  note 6 shr 7 dur 1
-	.db	0x73,0x01		; 0ba5  note 3 shr 7 dur 1
-	.db	0x75,0x01		; 0ba7  note 5 shr 7 dur 1
-	.db	0x72,0x01		; 0ba9  note 2 shr 7 dur 1
-	.db	0x73,0x01		; 0bab  note 3 shr 7 dur 1
-	.db	0x70,0x01		; 0bad  note 0 shr 7 dur 1
-	.db	0x72,0x01		; 0baf  note 2 shr 7 dur 1
-	.db	0x8a,0x01		; 0bb1  note 10 shr 8 dur 1
-	.db	0x8a,0x01		; 0bb3  note 10 shr 8 dur 1
-	.db	0x86,0x01		; 0bb5  note 6 shr 8 dur 1
-	.db	0x86,0x01		; 0bb7  note 6 shr 8 dur 1
-	.db	0x85,0x01		; 0bb9  note 5 shr 8 dur 1
-	.db	0x83,0x01		; 0bbb  note 3 shr 8 dur 1
-	.db	0x82,0x01		; 0bbd  note 2 shr 8 dur 1
-	.db	0x80,0x01		; 0bbf  note 0 shr 8 dur 1
-	.db	0x9a,0x01		; 0bc1  note 10 shr 9 dur 1
-	.db	0x9a,0x01		; 0bc3  note 10 shr 9 dur 1
-	.db	0x8b,0x01		; 0bc5  note 11 shr 8 dur 1
-	.db	0x80,0x01		; 0bc7  note 0 shr 8 dur 1
-	.db	0x82,0x01		; 0bc9  note 2 shr 8 dur 1
-	.db	0x83,0x01		; 0bcb  note 3 shr 8 dur 1
-	.db	0x85,0x01		; 0bcd  note 5 shr 8 dur 1
-	.db	0x86,0x01		; 0bcf  note 6 shr 8 dur 1
-	.db	0x88,0x01		; 0bd1  note 8 shr 8 dur 1
-	.db	0x8a,0x04		; 0bd3  note 10 shr 8 dur 4
-	.db	0xff			; 0bd5  end
+	.db	0x02,0x04,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x76,0x01		; note 6 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x72,0x01		; note 2 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x70,0x01		; note 0 shr 7 dur 1
+	.db	0x72,0x01		; note 2 shr 7 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x86,0x01		; note 6 shr 8 dur 1
+	.db	0x86,0x01		; note 6 shr 8 dur 1
+	.db	0x85,0x01		; note 5 shr 8 dur 1
+	.db	0x83,0x01		; note 3 shr 8 dur 1
+	.db	0x82,0x01		; note 2 shr 8 dur 1
+	.db	0x80,0x01		; note 0 shr 8 dur 1
+	.db	0x9a,0x01		; note 10 shr 9 dur 1
+	.db	0x9a,0x01		; note 10 shr 9 dur 1
+	.db	0x8b,0x01		; note 11 shr 8 dur 1
+	.db	0x80,0x01		; note 0 shr 8 dur 1
+	.db	0x82,0x01		; note 2 shr 8 dur 1
+	.db	0x83,0x01		; note 3 shr 8 dur 1
+	.db	0x85,0x01		; note 5 shr 8 dur 1
+	.db	0x86,0x01		; note 6 shr 8 dur 1
+	.db	0x88,0x01		; note 8 shr 8 dur 1
+	.db	0x8a,0x04		; note 10 shr 8 dur 4
+	.db	0xff			; end
 d_0bd6:
-	.db	0x02,0x10,0x03		; 0bd6  stream header (3 bytes, copied to 0x9a88)
-	.db	0x73,0x02		; 0bd9  note 3 shr 7 dur 2
-	.db	0x75,0x02		; 0bdb  note 5 shr 7 dur 2
-	.db	0x76,0x02		; 0bdd  note 6 shr 7 dur 2
-	.db	0x75,0x02		; 0bdf  note 5 shr 7 dur 2
-	.db	0x73,0x02		; 0be1  note 3 shr 7 dur 2
-	.db	0x72,0x02		; 0be3  note 2 shr 7 dur 2
-	.db	0x70,0x02		; 0be5  note 0 shr 7 dur 2
-	.db	0x72,0x02		; 0be7  note 2 shr 7 dur 2
-	.db	0x73,0x02		; 0be9  note 3 shr 7 dur 2
-	.db	0x8b,0x02		; 0beb  note 11 shr 8 dur 2
-	.db	0x8a,0x02		; 0bed  note 10 shr 8 dur 2
-	.db	0x86,0x02		; 0bef  note 6 shr 8 dur 2
-	.db	0x83,0x04		; 0bf1  note 3 shr 8 dur 4
-	.db	0xff			; 0bf3  end
+	.db	0x02,0x10,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x73,0x02		; note 3 shr 7 dur 2
+	.db	0x75,0x02		; note 5 shr 7 dur 2
+	.db	0x76,0x02		; note 6 shr 7 dur 2
+	.db	0x75,0x02		; note 5 shr 7 dur 2
+	.db	0x73,0x02		; note 3 shr 7 dur 2
+	.db	0x72,0x02		; note 2 shr 7 dur 2
+	.db	0x70,0x02		; note 0 shr 7 dur 2
+	.db	0x72,0x02		; note 2 shr 7 dur 2
+	.db	0x73,0x02		; note 3 shr 7 dur 2
+	.db	0x8b,0x02		; note 11 shr 8 dur 2
+	.db	0x8a,0x02		; note 10 shr 8 dur 2
+	.db	0x86,0x02		; note 6 shr 8 dur 2
+	.db	0x83,0x04		; note 3 shr 8 dur 4
+	.db	0xff			; end
 d_0bf4:
-	.db	0x00,0x00,0x04		; 0bf4  stream header (3 bytes, copied to 0x9a88)
-	.db	0x71,0x04		; 0bf7  note 1 shr 7 dur 4
-	.db	0x73,0x04		; 0bf9  note 3 shr 7 dur 4
-	.db	0x71,0x04		; 0bfb  note 1 shr 7 dur 4
-	.db	0x73,0x04		; 0bfd  note 3 shr 7 dur 4
-	.db	0x76,0x04		; 0bff  note 6 shr 7 dur 4
-	.db	0x78,0x04		; 0c01  note 8 shr 7 dur 4
-	.db	0x76,0x04		; 0c03  note 6 shr 7 dur 4
-	.db	0x78,0x04		; 0c05  note 8 shr 7 dur 4
-	.db	0xff			; 0c07  end
+	.db	0x00,0x00,0x04		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x71,0x04		; note 1 shr 7 dur 4
+	.db	0x73,0x04		; note 3 shr 7 dur 4
+	.db	0x71,0x04		; note 1 shr 7 dur 4
+	.db	0x73,0x04		; note 3 shr 7 dur 4
+	.db	0x76,0x04		; note 6 shr 7 dur 4
+	.db	0x78,0x04		; note 8 shr 7 dur 4
+	.db	0x76,0x04		; note 6 shr 7 dur 4
+	.db	0x78,0x04		; note 8 shr 7 dur 4
+	.db	0xff			; end
 d_0c08:
-	.db	0x00,0x00,0x06		; 0c08  stream header (3 bytes, copied to 0x9a88)
-	.db	0x56,0x01		; 0c0b  note 6 shr 5 dur 1
-	.db	0x55,0x01		; 0c0d  note 5 shr 5 dur 1
-	.db	0x54,0x01		; 0c0f  note 4 shr 5 dur 1
-	.db	0x53,0x01		; 0c11  note 3 shr 5 dur 1
-	.db	0x52,0x01		; 0c13  note 2 shr 5 dur 1
-	.db	0x51,0x01		; 0c15  note 1 shr 5 dur 1
-	.db	0x50,0x01		; 0c17  note 0 shr 5 dur 1
-	.db	0x6b,0x01		; 0c19  note 11 shr 6 dur 1
-	.db	0x6a,0x01		; 0c1b  note 10 shr 6 dur 1
-	.db	0x69,0x01		; 0c1d  note 9 shr 6 dur 1
-	.db	0x68,0x01		; 0c1f  note 8 shr 6 dur 1
-	.db	0x67,0x01		; 0c21  note 7 shr 6 dur 1
-	.db	0x66,0x01		; 0c23  note 6 shr 6 dur 1
-	.db	0x65,0x01		; 0c25  note 5 shr 6 dur 1
-	.db	0x64,0x01		; 0c27  note 4 shr 6 dur 1
-	.db	0x63,0x01		; 0c29  note 3 shr 6 dur 1
-	.db	0x62,0x01		; 0c2b  note 2 shr 6 dur 1
-	.db	0x61,0x01		; 0c2d  note 1 shr 6 dur 1
-	.db	0x60,0x01		; 0c2f  note 0 shr 6 dur 1
-	.db	0x7b,0x01		; 0c31  note 11 shr 7 dur 1
-	.db	0x7a,0x01		; 0c33  note 10 shr 7 dur 1
-	.db	0x79,0x01		; 0c35  note 9 shr 7 dur 1
-	.db	0x78,0x01		; 0c37  note 8 shr 7 dur 1
-	.db	0x77,0x01		; 0c39  note 7 shr 7 dur 1
-	.db	0x76,0x01		; 0c3b  note 6 shr 7 dur 1
-	.db	0x75,0x01		; 0c3d  note 5 shr 7 dur 1
-	.db	0x74,0x01		; 0c3f  note 4 shr 7 dur 1
-	.db	0x73,0x01		; 0c41  note 3 shr 7 dur 1
-	.db	0x72,0x01		; 0c43  note 2 shr 7 dur 1
-	.db	0x71,0x01		; 0c45  note 1 shr 7 dur 1
-	.db	0x70,0x01		; 0c47  note 0 shr 7 dur 1
-	.db	0x8b,0x01		; 0c49  note 11 shr 8 dur 1
-	.db	0x8a,0x01		; 0c4b  note 10 shr 8 dur 1
-	.db	0x89,0x01		; 0c4d  note 9 shr 8 dur 1
-	.db	0x88,0x01		; 0c4f  note 8 shr 8 dur 1
-	.db	0x87,0x01		; 0c51  note 7 shr 8 dur 1
-	.db	0x86,0x01		; 0c53  note 6 shr 8 dur 1
-	.db	0x85,0x01		; 0c55  note 5 shr 8 dur 1
-	.db	0x84,0x01		; 0c57  note 4 shr 8 dur 1
-	.db	0x83,0x01		; 0c59  note 3 shr 8 dur 1
-	.db	0xff			; 0c5b  end
+	.db	0x00,0x00,0x06		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x56,0x01		; note 6 shr 5 dur 1
+	.db	0x55,0x01		; note 5 shr 5 dur 1
+	.db	0x54,0x01		; note 4 shr 5 dur 1
+	.db	0x53,0x01		; note 3 shr 5 dur 1
+	.db	0x52,0x01		; note 2 shr 5 dur 1
+	.db	0x51,0x01		; note 1 shr 5 dur 1
+	.db	0x50,0x01		; note 0 shr 5 dur 1
+	.db	0x6b,0x01		; note 11 shr 6 dur 1
+	.db	0x6a,0x01		; note 10 shr 6 dur 1
+	.db	0x69,0x01		; note 9 shr 6 dur 1
+	.db	0x68,0x01		; note 8 shr 6 dur 1
+	.db	0x67,0x01		; note 7 shr 6 dur 1
+	.db	0x66,0x01		; note 6 shr 6 dur 1
+	.db	0x65,0x01		; note 5 shr 6 dur 1
+	.db	0x64,0x01		; note 4 shr 6 dur 1
+	.db	0x63,0x01		; note 3 shr 6 dur 1
+	.db	0x62,0x01		; note 2 shr 6 dur 1
+	.db	0x61,0x01		; note 1 shr 6 dur 1
+	.db	0x60,0x01		; note 0 shr 6 dur 1
+	.db	0x7b,0x01		; note 11 shr 7 dur 1
+	.db	0x7a,0x01		; note 10 shr 7 dur 1
+	.db	0x79,0x01		; note 9 shr 7 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x77,0x01		; note 7 shr 7 dur 1
+	.db	0x76,0x01		; note 6 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x74,0x01		; note 4 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x72,0x01		; note 2 shr 7 dur 1
+	.db	0x71,0x01		; note 1 shr 7 dur 1
+	.db	0x70,0x01		; note 0 shr 7 dur 1
+	.db	0x8b,0x01		; note 11 shr 8 dur 1
+	.db	0x8a,0x01		; note 10 shr 8 dur 1
+	.db	0x89,0x01		; note 9 shr 8 dur 1
+	.db	0x88,0x01		; note 8 shr 8 dur 1
+	.db	0x87,0x01		; note 7 shr 8 dur 1
+	.db	0x86,0x01		; note 6 shr 8 dur 1
+	.db	0x85,0x01		; note 5 shr 8 dur 1
+	.db	0x84,0x01		; note 4 shr 8 dur 1
+	.db	0x83,0x01		; note 3 shr 8 dur 1
+	.db	0xff			; end
 d_0c5c:
-	.db	0x02,0x04,0x05		; 0c5c  stream header (3 bytes, copied to 0x9a88)
-	.db	0x60,0x01		; 0c5f  note 0 shr 6 dur 1
-	.db	0x78,0x01		; 0c61  note 8 shr 7 dur 1
-	.db	0x75,0x01		; 0c63  note 5 shr 7 dur 1
-	.db	0x71,0x01		; 0c65  note 1 shr 7 dur 1
-	.db	0x60,0x01		; 0c67  note 0 shr 6 dur 1
-	.db	0x78,0x01		; 0c69  note 8 shr 7 dur 1
-	.db	0x75,0x01		; 0c6b  note 5 shr 7 dur 1
-	.db	0x71,0x01		; 0c6d  note 1 shr 7 dur 1
-	.db	0x60,0x01		; 0c6f  note 0 shr 6 dur 1
-	.db	0x78,0x01		; 0c71  note 8 shr 7 dur 1
-	.db	0x75,0x01		; 0c73  note 5 shr 7 dur 1
-	.db	0x71,0x01		; 0c75  note 1 shr 7 dur 1
-	.db	0x60,0x01		; 0c77  note 0 shr 6 dur 1
-	.db	0x78,0x01		; 0c79  note 8 shr 7 dur 1
-	.db	0x75,0x01		; 0c7b  note 5 shr 7 dur 1
-	.db	0x71,0x01		; 0c7d  note 1 shr 7 dur 1
-	.db	0x60,0x01		; 0c7f  note 0 shr 6 dur 1
-	.db	0x78,0x01		; 0c81  note 8 shr 7 dur 1
-	.db	0x75,0x01		; 0c83  note 5 shr 7 dur 1
-	.db	0x71,0x01		; 0c85  note 1 shr 7 dur 1
-	.db	0x60,0x01		; 0c87  note 0 shr 6 dur 1
-	.db	0x78,0x01		; 0c89  note 8 shr 7 dur 1
-	.db	0x75,0x01		; 0c8b  note 5 shr 7 dur 1
-	.db	0x71,0x01		; 0c8d  note 1 shr 7 dur 1
-	.db	0x60,0x01		; 0c8f  note 0 shr 6 dur 1
-	.db	0x0c,0x01		; 0c91  rest dur 1
-	.db	0x78,0x01		; 0c93  note 8 shr 7 dur 1
-	.db	0x7a,0x01		; 0c95  note 10 shr 7 dur 1
-	.db	0x75,0x01		; 0c97  note 5 shr 7 dur 1
-	.db	0x78,0x01		; 0c99  note 8 shr 7 dur 1
-	.db	0x73,0x01		; 0c9b  note 3 shr 7 dur 1
-	.db	0x75,0x01		; 0c9d  note 5 shr 7 dur 1
-	.db	0x61,0x01		; 0c9f  note 1 shr 6 dur 1
-	.db	0x7a,0x01		; 0ca1  note 10 shr 7 dur 1
-	.db	0x76,0x01		; 0ca3  note 6 shr 7 dur 1
-	.db	0x73,0x01		; 0ca5  note 3 shr 7 dur 1
-	.db	0x61,0x01		; 0ca7  note 1 shr 6 dur 1
-	.db	0x7a,0x01		; 0ca9  note 10 shr 7 dur 1
-	.db	0x76,0x01		; 0cab  note 6 shr 7 dur 1
-	.db	0x73,0x01		; 0cad  note 3 shr 7 dur 1
-	.db	0x61,0x01		; 0caf  note 1 shr 6 dur 1
-	.db	0x7a,0x01		; 0cb1  note 10 shr 7 dur 1
-	.db	0x76,0x01		; 0cb3  note 6 shr 7 dur 1
-	.db	0x73,0x01		; 0cb5  note 3 shr 7 dur 1
-	.db	0x61,0x01		; 0cb7  note 1 shr 6 dur 1
-	.db	0x7a,0x01		; 0cb9  note 10 shr 7 dur 1
-	.db	0x76,0x01		; 0cbb  note 6 shr 7 dur 1
-	.db	0x73,0x01		; 0cbd  note 3 shr 7 dur 1
-	.db	0x61,0x01		; 0cbf  note 1 shr 6 dur 1
-	.db	0x79,0x01		; 0cc1  note 9 shr 7 dur 1
-	.db	0x76,0x01		; 0cc3  note 6 shr 7 dur 1
-	.db	0x73,0x01		; 0cc5  note 3 shr 7 dur 1
-	.db	0x61,0x01		; 0cc7  note 1 shr 6 dur 1
-	.db	0x79,0x01		; 0cc9  note 9 shr 7 dur 1
-	.db	0x76,0x01		; 0ccb  note 6 shr 7 dur 1
-	.db	0x73,0x01		; 0ccd  note 3 shr 7 dur 1
-	.db	0x61,0x01		; 0ccf  note 1 shr 6 dur 1
-	.db	0x0c,0x01		; 0cd1  rest dur 1
-	.db	0x79,0x01		; 0cd3  note 9 shr 7 dur 1
-	.db	0x61,0x01		; 0cd5  note 1 shr 6 dur 1
-	.db	0x78,0x01		; 0cd7  note 8 shr 7 dur 1
-	.db	0x79,0x01		; 0cd9  note 9 shr 7 dur 1
-	.db	0x75,0x01		; 0cdb  note 5 shr 7 dur 1
-	.db	0x78,0x01		; 0cdd  note 8 shr 7 dur 1
-	.db	0xff			; 0cdf  end
+	.db	0x02,0x04,0x05		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x60,0x01		; note 0 shr 6 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x71,0x01		; note 1 shr 7 dur 1
+	.db	0x60,0x01		; note 0 shr 6 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x71,0x01		; note 1 shr 7 dur 1
+	.db	0x60,0x01		; note 0 shr 6 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x71,0x01		; note 1 shr 7 dur 1
+	.db	0x60,0x01		; note 0 shr 6 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x71,0x01		; note 1 shr 7 dur 1
+	.db	0x60,0x01		; note 0 shr 6 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x71,0x01		; note 1 shr 7 dur 1
+	.db	0x60,0x01		; note 0 shr 6 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x71,0x01		; note 1 shr 7 dur 1
+	.db	0x60,0x01		; note 0 shr 6 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x7a,0x01		; note 10 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x61,0x01		; note 1 shr 6 dur 1
+	.db	0x7a,0x01		; note 10 shr 7 dur 1
+	.db	0x76,0x01		; note 6 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x61,0x01		; note 1 shr 6 dur 1
+	.db	0x7a,0x01		; note 10 shr 7 dur 1
+	.db	0x76,0x01		; note 6 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x61,0x01		; note 1 shr 6 dur 1
+	.db	0x7a,0x01		; note 10 shr 7 dur 1
+	.db	0x76,0x01		; note 6 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x61,0x01		; note 1 shr 6 dur 1
+	.db	0x7a,0x01		; note 10 shr 7 dur 1
+	.db	0x76,0x01		; note 6 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x61,0x01		; note 1 shr 6 dur 1
+	.db	0x79,0x01		; note 9 shr 7 dur 1
+	.db	0x76,0x01		; note 6 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x61,0x01		; note 1 shr 6 dur 1
+	.db	0x79,0x01		; note 9 shr 7 dur 1
+	.db	0x76,0x01		; note 6 shr 7 dur 1
+	.db	0x73,0x01		; note 3 shr 7 dur 1
+	.db	0x61,0x01		; note 1 shr 6 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x79,0x01		; note 9 shr 7 dur 1
+	.db	0x61,0x01		; note 1 shr 6 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x79,0x01		; note 9 shr 7 dur 1
+	.db	0x75,0x01		; note 5 shr 7 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0xff			; end
 d_0ce0:
-	.db	0x02,0x02,0x05		; 0ce0  stream header (3 bytes, copied to 0x9a88)
-	.db	0x60,0x01		; 0ce3  note 0 shr 6 dur 1
-	.db	0x60,0x01		; 0ce5  note 0 shr 6 dur 1
-	.db	0x60,0x01		; 0ce7  note 0 shr 6 dur 1
-	.db	0xff			; 0ce9  end
+	.db	0x02,0x02,0x05		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x60,0x01		; note 0 shr 6 dur 1
+	.db	0x60,0x01		; note 0 shr 6 dur 1
+	.db	0x60,0x01		; note 0 shr 6 dur 1
+	.db	0xff			; end
 d_0cea:
-	.db	0x02,0x04,0x05		; 0cea  stream header (3 bytes, copied to 0x9a88)
-	.db	0x61,0x02		; 0ced  note 1 shr 6 dur 2
-	.db	0x78,0x02		; 0cef  note 8 shr 7 dur 2
-	.db	0x78,0x02		; 0cf1  note 8 shr 7 dur 2
-	.db	0x61,0x02		; 0cf3  note 1 shr 6 dur 2
-	.db	0x78,0x02		; 0cf5  note 8 shr 7 dur 2
-	.db	0x78,0x02		; 0cf7  note 8 shr 7 dur 2
-	.db	0x61,0x02		; 0cf9  note 1 shr 6 dur 2
-	.db	0x78,0x02		; 0cfb  note 8 shr 7 dur 2
-	.db	0x78,0x02		; 0cfd  note 8 shr 7 dur 2
-	.db	0x61,0x02		; 0cff  note 1 shr 6 dur 2
-	.db	0x78,0x02		; 0d01  note 8 shr 7 dur 2
-	.db	0x78,0x02		; 0d03  note 8 shr 7 dur 2
-	.db	0x61,0x02		; 0d05  note 1 shr 6 dur 2
-	.db	0x78,0x02		; 0d07  note 8 shr 7 dur 2
-	.db	0x7a,0x02		; 0d09  note 10 shr 7 dur 2
-	.db	0x75,0x02		; 0d0b  note 5 shr 7 dur 2
-	.db	0x63,0x02		; 0d0d  note 3 shr 6 dur 2
-	.db	0x7a,0x02		; 0d0f  note 10 shr 7 dur 2
-	.db	0x7a,0x02		; 0d11  note 10 shr 7 dur 2
-	.db	0x63,0x02		; 0d13  note 3 shr 6 dur 2
-	.db	0x7a,0x02		; 0d15  note 10 shr 7 dur 2
-	.db	0x7a,0x02		; 0d17  note 10 shr 7 dur 2
-	.db	0x63,0x02		; 0d19  note 3 shr 6 dur 2
-	.db	0x7a,0x02		; 0d1b  note 10 shr 7 dur 2
-	.db	0x79,0x02		; 0d1d  note 9 shr 7 dur 2
-	.db	0x63,0x02		; 0d1f  note 3 shr 6 dur 2
-	.db	0x79,0x02		; 0d21  note 9 shr 7 dur 2
-	.db	0x79,0x02		; 0d23  note 9 shr 7 dur 2
-	.db	0x63,0x02		; 0d25  note 3 shr 6 dur 2
-	.db	0x79,0x02		; 0d27  note 9 shr 7 dur 2
-	.db	0x76,0x02		; 0d29  note 6 shr 7 dur 2
-	.db	0x73,0x02		; 0d2b  note 3 shr 7 dur 2
-	.db	0xff			; 0d2d  end
+	.db	0x02,0x04,0x05		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x61,0x02		; note 1 shr 6 dur 2
+	.db	0x78,0x02		; note 8 shr 7 dur 2
+	.db	0x78,0x02		; note 8 shr 7 dur 2
+	.db	0x61,0x02		; note 1 shr 6 dur 2
+	.db	0x78,0x02		; note 8 shr 7 dur 2
+	.db	0x78,0x02		; note 8 shr 7 dur 2
+	.db	0x61,0x02		; note 1 shr 6 dur 2
+	.db	0x78,0x02		; note 8 shr 7 dur 2
+	.db	0x78,0x02		; note 8 shr 7 dur 2
+	.db	0x61,0x02		; note 1 shr 6 dur 2
+	.db	0x78,0x02		; note 8 shr 7 dur 2
+	.db	0x78,0x02		; note 8 shr 7 dur 2
+	.db	0x61,0x02		; note 1 shr 6 dur 2
+	.db	0x78,0x02		; note 8 shr 7 dur 2
+	.db	0x7a,0x02		; note 10 shr 7 dur 2
+	.db	0x75,0x02		; note 5 shr 7 dur 2
+	.db	0x63,0x02		; note 3 shr 6 dur 2
+	.db	0x7a,0x02		; note 10 shr 7 dur 2
+	.db	0x7a,0x02		; note 10 shr 7 dur 2
+	.db	0x63,0x02		; note 3 shr 6 dur 2
+	.db	0x7a,0x02		; note 10 shr 7 dur 2
+	.db	0x7a,0x02		; note 10 shr 7 dur 2
+	.db	0x63,0x02		; note 3 shr 6 dur 2
+	.db	0x7a,0x02		; note 10 shr 7 dur 2
+	.db	0x79,0x02		; note 9 shr 7 dur 2
+	.db	0x63,0x02		; note 3 shr 6 dur 2
+	.db	0x79,0x02		; note 9 shr 7 dur 2
+	.db	0x79,0x02		; note 9 shr 7 dur 2
+	.db	0x63,0x02		; note 3 shr 6 dur 2
+	.db	0x79,0x02		; note 9 shr 7 dur 2
+	.db	0x76,0x02		; note 6 shr 7 dur 2
+	.db	0x73,0x02		; note 3 shr 7 dur 2
+	.db	0xff			; end
 d_0d2e:
-	.db	0x02,0x02,0x05		; 0d2e  stream header (3 bytes, copied to 0x9a88)
-	.db	0x78,0x01		; 0d31  note 8 shr 7 dur 1
-	.db	0x78,0x01		; 0d33  note 8 shr 7 dur 1
-	.db	0x78,0x01		; 0d35  note 8 shr 7 dur 1
-	.db	0xff			; 0d37  end
+	.db	0x02,0x02,0x05		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0x78,0x01		; note 8 shr 7 dur 1
+	.db	0xff			; end
 d_0d38:
-	.db	0x02,0x10,0x05		; 0d38  stream header (3 bytes, copied to 0x9a88)
-	.db	0x85,0x06		; 0d3b  note 5 shr 8 dur 6
-	.db	0x85,0x06		; 0d3d  note 5 shr 8 dur 6
-	.db	0x85,0x06		; 0d3f  note 5 shr 8 dur 6
-	.db	0x85,0x06		; 0d41  note 5 shr 8 dur 6
-	.db	0x85,0x04		; 0d43  note 5 shr 8 dur 4
-	.db	0x85,0x04		; 0d45  note 5 shr 8 dur 4
-	.db	0x86,0x06		; 0d47  note 6 shr 8 dur 6
-	.db	0x86,0x06		; 0d49  note 6 shr 8 dur 6
-	.db	0x86,0x06		; 0d4b  note 6 shr 8 dur 6
-	.db	0x86,0x06		; 0d4d  note 6 shr 8 dur 6
-	.db	0x86,0x04		; 0d4f  note 6 shr 8 dur 4
-	.db	0x86,0x04		; 0d51  note 6 shr 8 dur 4
-	.db	0xff			; 0d53  end
+	.db	0x02,0x10,0x05		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x85,0x06		; note 5 shr 8 dur 6
+	.db	0x85,0x06		; note 5 shr 8 dur 6
+	.db	0x85,0x06		; note 5 shr 8 dur 6
+	.db	0x85,0x06		; note 5 shr 8 dur 6
+	.db	0x85,0x04		; note 5 shr 8 dur 4
+	.db	0x85,0x04		; note 5 shr 8 dur 4
+	.db	0x86,0x06		; note 6 shr 8 dur 6
+	.db	0x86,0x06		; note 6 shr 8 dur 6
+	.db	0x86,0x06		; note 6 shr 8 dur 6
+	.db	0x86,0x06		; note 6 shr 8 dur 6
+	.db	0x86,0x04		; note 6 shr 8 dur 4
+	.db	0x86,0x04		; note 6 shr 8 dur 4
+	.db	0xff			; end
 d_0d54:
-	.db	0x02,0x04,0x05		; 0d54  stream header (3 bytes, copied to 0x9a88)
-	.db	0x81,0x01		; 0d57  note 1 shr 8 dur 1
-	.db	0x81,0x01		; 0d59  note 1 shr 8 dur 1
-	.db	0x81,0x01		; 0d5b  note 1 shr 8 dur 1
-	.db	0xff			; 0d5d  end
+	.db	0x02,0x04,0x05		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x81,0x01		; note 1 shr 8 dur 1
+	.db	0x81,0x01		; note 1 shr 8 dur 1
+	.db	0x81,0x01		; note 1 shr 8 dur 1
+	.db	0xff			; end
 d_0d5e:
-	.db	0x02,0x00,0x07		; 0d5e  stream header (3 bytes, copied to 0x9a88)
-	.db	0x65,0x01		; 0d61  note 5 shr 6 dur 1
-	.db	0x0c,0x01		; 0d63  rest dur 1
-	.db	0x61,0x01		; 0d65  note 1 shr 6 dur 1
-	.db	0x0c,0x01		; 0d67  rest dur 1
-	.db	0x63,0x01		; 0d69  note 3 shr 6 dur 1
-	.db	0xff			; 0d6b  end
+	.db	0x02,0x00,0x07		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x65,0x01		; note 5 shr 6 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x61,0x01		; note 1 shr 6 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x63,0x01		; note 3 shr 6 dur 1
+	.db	0xff			; end
 d_0d6c:
-	.db	0x02,0x00,0x05		; 0d6c  stream header (3 bytes, copied to 0x9a88)
-	.db	0x7a,0x05		; 0d6f  note 10 shr 7 dur 5
-	.db	0x0c,0x01		; 0d71  rest dur 1
-	.db	0x7a,0x01		; 0d73  note 10 shr 7 dur 1
-	.db	0x0c,0x01		; 0d75  rest dur 1
-	.db	0x7a,0x03		; 0d77  note 10 shr 7 dur 3
-	.db	0x0c,0x01		; 0d79  rest dur 1
-	.db	0x78,0x07		; 0d7b  note 8 shr 7 dur 7
-	.db	0x0c,0x01		; 0d7d  rest dur 1
-	.db	0x78,0x07		; 0d7f  note 8 shr 7 dur 7
-	.db	0x0c,0x01		; 0d81  rest dur 1
-	.db	0x78,0x03		; 0d83  note 8 shr 7 dur 3
-	.db	0x0c,0x01		; 0d85  rest dur 1
-	.db	0x7b,0x05		; 0d87  note 11 shr 7 dur 5
-	.db	0x0c,0x01		; 0d89  rest dur 1
-	.db	0x7b,0x01		; 0d8b  note 11 shr 7 dur 1
-	.db	0x0c,0x01		; 0d8d  rest dur 1
-	.db	0x7b,0x03		; 0d8f  note 11 shr 7 dur 3
-	.db	0x0c,0x01		; 0d91  rest dur 1
-	.db	0x7a,0x07		; 0d93  note 10 shr 7 dur 7
-	.db	0x0c,0x01		; 0d95  rest dur 1
-	.db	0x7a,0x07		; 0d97  note 10 shr 7 dur 7
-	.db	0x0c,0x01		; 0d99  rest dur 1
-	.db	0x7a,0x03		; 0d9b  note 10 shr 7 dur 3
-	.db	0x0c,0x01		; 0d9d  rest dur 1
-	.db	0x7b,0x01		; 0d9f  note 11 shr 7 dur 1
-	.db	0x0c,0x01		; 0da1  rest dur 1
-	.db	0x7b,0x01		; 0da3  note 11 shr 7 dur 1
-	.db	0x0c,0x03		; 0da5  rest dur 3
-	.db	0x7b,0x01		; 0da7  note 11 shr 7 dur 1
-	.db	0x0c,0x01		; 0da9  rest dur 1
-	.db	0x7b,0x03		; 0dab  note 11 shr 7 dur 3
-	.db	0x0c,0x01		; 0dad  rest dur 1
-	.db	0x61,0x01		; 0daf  note 1 shr 6 dur 1
-	.db	0x0c,0x01		; 0db1  rest dur 1
-	.db	0x61,0x01		; 0db3  note 1 shr 6 dur 1
-	.db	0x0c,0x03		; 0db5  rest dur 3
-	.db	0x61,0x01		; 0db7  note 1 shr 6 dur 1
-	.db	0x0c,0x01		; 0db9  rest dur 1
-	.db	0x61,0x03		; 0dbb  note 1 shr 6 dur 3
-	.db	0x0c,0x01		; 0dbd  rest dur 1
-	.db	0x61,0x03		; 0dbf  note 1 shr 6 dur 3
-	.db	0x0c,0x01		; 0dc1  rest dur 1
-	.db	0x61,0x03		; 0dc3  note 1 shr 6 dur 3
-	.db	0x0c,0x01		; 0dc5  rest dur 1
-	.db	0x63,0x01		; 0dc7  note 3 shr 6 dur 1
-	.db	0x0c,0x01		; 0dc9  rest dur 1
-	.db	0x63,0x01		; 0dcb  note 3 shr 6 dur 1
-	.db	0x0c,0x03		; 0dcd  rest dur 3
-	.db	0x63,0x01		; 0dcf  note 3 shr 6 dur 1
-	.db	0x0c,0x01		; 0dd1  rest dur 1
-	.db	0x63,0x03		; 0dd3  note 3 shr 6 dur 3
-	.db	0x0c,0x01		; 0dd5  rest dur 1
-	.db	0x63,0x03		; 0dd7  note 3 shr 6 dur 3
-	.db	0x0c,0x01		; 0dd9  rest dur 1
-	.db	0x63,0x03		; 0ddb  note 3 shr 6 dur 3
-	.db	0x0c,0x01		; 0ddd  rest dur 1
-	.db	0xff			; 0ddf  end
+	.db	0x02,0x00,0x05		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x7a,0x05		; note 10 shr 7 dur 5
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x7a,0x01		; note 10 shr 7 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x7a,0x03		; note 10 shr 7 dur 3
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x78,0x07		; note 8 shr 7 dur 7
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x78,0x07		; note 8 shr 7 dur 7
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x78,0x03		; note 8 shr 7 dur 3
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x7b,0x05		; note 11 shr 7 dur 5
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x7b,0x01		; note 11 shr 7 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x7b,0x03		; note 11 shr 7 dur 3
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x7a,0x07		; note 10 shr 7 dur 7
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x7a,0x07		; note 10 shr 7 dur 7
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x7a,0x03		; note 10 shr 7 dur 3
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x7b,0x01		; note 11 shr 7 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x7b,0x01		; note 11 shr 7 dur 1
+	.db	0x0c,0x03		; rest dur 3
+	.db	0x7b,0x01		; note 11 shr 7 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x7b,0x03		; note 11 shr 7 dur 3
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x61,0x01		; note 1 shr 6 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x61,0x01		; note 1 shr 6 dur 1
+	.db	0x0c,0x03		; rest dur 3
+	.db	0x61,0x01		; note 1 shr 6 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x61,0x03		; note 1 shr 6 dur 3
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x61,0x03		; note 1 shr 6 dur 3
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x61,0x03		; note 1 shr 6 dur 3
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x63,0x01		; note 3 shr 6 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x63,0x01		; note 3 shr 6 dur 1
+	.db	0x0c,0x03		; rest dur 3
+	.db	0x63,0x01		; note 3 shr 6 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x63,0x03		; note 3 shr 6 dur 3
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x63,0x03		; note 3 shr 6 dur 3
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x63,0x03		; note 3 shr 6 dur 3
+	.db	0x0c,0x01		; rest dur 1
+	.db	0xff			; end
 d_0de0:
-	.db	0x02,0x00,0x03		; 0de0  stream header (3 bytes, copied to 0x9a88)
-	.db	0x86,0x02		; 0de3  note 6 shr 8 dur 2
-	.db	0x8a,0x02		; 0de5  note 10 shr 8 dur 2
-	.db	0x71,0x02		; 0de7  note 1 shr 7 dur 2
-	.db	0x76,0x02		; 0de9  note 6 shr 7 dur 2
-	.db	0x86,0x02		; 0deb  note 6 shr 8 dur 2
-	.db	0x8a,0x02		; 0ded  note 10 shr 8 dur 2
-	.db	0x71,0x02		; 0def  note 1 shr 7 dur 2
-	.db	0x76,0x02		; 0df1  note 6 shr 7 dur 2
-	.db	0x86,0x02		; 0df3  note 6 shr 8 dur 2
-	.db	0x8a,0x02		; 0df5  note 10 shr 8 dur 2
-	.db	0x71,0x02		; 0df7  note 1 shr 7 dur 2
-	.db	0x76,0x02		; 0df9  note 6 shr 7 dur 2
-	.db	0x86,0x02		; 0dfb  note 6 shr 8 dur 2
-	.db	0x8a,0x02		; 0dfd  note 10 shr 8 dur 2
-	.db	0x71,0x02		; 0dff  note 1 shr 7 dur 2
-	.db	0x76,0x02		; 0e01  note 6 shr 7 dur 2
-	.db	0x86,0x02		; 0e03  note 6 shr 8 dur 2
-	.db	0x8a,0x02		; 0e05  note 10 shr 8 dur 2
-	.db	0x71,0x02		; 0e07  note 1 shr 7 dur 2
-	.db	0x76,0x02		; 0e09  note 6 shr 7 dur 2
-	.db	0x86,0x02		; 0e0b  note 6 shr 8 dur 2
-	.db	0x8a,0x02		; 0e0d  note 10 shr 8 dur 2
-	.db	0x71,0x02		; 0e0f  note 1 shr 7 dur 2
-	.db	0x76,0x02		; 0e11  note 6 shr 7 dur 2
-	.db	0x86,0x02		; 0e13  note 6 shr 8 dur 2
-	.db	0x8a,0x02		; 0e15  note 10 shr 8 dur 2
-	.db	0x71,0x02		; 0e17  note 1 shr 7 dur 2
-	.db	0x76,0x02		; 0e19  note 6 shr 7 dur 2
-	.db	0x86,0x02		; 0e1b  note 6 shr 8 dur 2
-	.db	0x8a,0x02		; 0e1d  note 10 shr 8 dur 2
-	.db	0x71,0x02		; 0e1f  note 1 shr 7 dur 2
-	.db	0x76,0x02		; 0e21  note 6 shr 7 dur 2
-	.db	0x77,0x01		; 0e23  note 7 shr 7 dur 1
-	.db	0x0c,0x01		; 0e25  rest dur 1
-	.db	0x77,0x01		; 0e27  note 7 shr 7 dur 1
-	.db	0x0c,0x03		; 0e29  rest dur 3
-	.db	0x77,0x01		; 0e2b  note 7 shr 7 dur 1
-	.db	0x0c,0x01		; 0e2d  rest dur 1
-	.db	0x77,0x03		; 0e2f  note 7 shr 7 dur 3
-	.db	0x0c,0x01		; 0e31  rest dur 1
-	.db	0x69,0x01		; 0e33  note 9 shr 6 dur 1
-	.db	0x0c,0x01		; 0e35  rest dur 1
-	.db	0x69,0x01		; 0e37  note 9 shr 6 dur 1
-	.db	0x0c,0x03		; 0e39  rest dur 3
-	.db	0x69,0x01		; 0e3b  note 9 shr 6 dur 1
-	.db	0x0c,0x01		; 0e3d  rest dur 1
-	.db	0x69,0x03		; 0e3f  note 9 shr 6 dur 3
-	.db	0x0c,0x01		; 0e41  rest dur 1
-	.db	0x69,0x03		; 0e43  note 9 shr 6 dur 3
-	.db	0x0c,0x01		; 0e45  rest dur 1
-	.db	0x69,0x03		; 0e47  note 9 shr 6 dur 3
-	.db	0x0c,0x01		; 0e49  rest dur 1
-	.db	0x8b,0x02		; 0e4b  note 11 shr 8 dur 2
-	.db	0x73,0x02		; 0e4d  note 3 shr 7 dur 2
-	.db	0x76,0x02		; 0e4f  note 6 shr 7 dur 2
-	.db	0x7b,0x02		; 0e51  note 11 shr 7 dur 2
-	.db	0x7b,0x02		; 0e53  note 11 shr 7 dur 2
-	.db	0x76,0x02		; 0e55  note 6 shr 7 dur 2
-	.db	0x73,0x02		; 0e57  note 3 shr 7 dur 2
-	.db	0x8b,0x02		; 0e59  note 11 shr 8 dur 2
-	.db	0xff			; 0e5b  end
+	.db	0x02,0x00,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x86,0x02		; note 6 shr 8 dur 2
+	.db	0x8a,0x02		; note 10 shr 8 dur 2
+	.db	0x71,0x02		; note 1 shr 7 dur 2
+	.db	0x76,0x02		; note 6 shr 7 dur 2
+	.db	0x86,0x02		; note 6 shr 8 dur 2
+	.db	0x8a,0x02		; note 10 shr 8 dur 2
+	.db	0x71,0x02		; note 1 shr 7 dur 2
+	.db	0x76,0x02		; note 6 shr 7 dur 2
+	.db	0x86,0x02		; note 6 shr 8 dur 2
+	.db	0x8a,0x02		; note 10 shr 8 dur 2
+	.db	0x71,0x02		; note 1 shr 7 dur 2
+	.db	0x76,0x02		; note 6 shr 7 dur 2
+	.db	0x86,0x02		; note 6 shr 8 dur 2
+	.db	0x8a,0x02		; note 10 shr 8 dur 2
+	.db	0x71,0x02		; note 1 shr 7 dur 2
+	.db	0x76,0x02		; note 6 shr 7 dur 2
+	.db	0x86,0x02		; note 6 shr 8 dur 2
+	.db	0x8a,0x02		; note 10 shr 8 dur 2
+	.db	0x71,0x02		; note 1 shr 7 dur 2
+	.db	0x76,0x02		; note 6 shr 7 dur 2
+	.db	0x86,0x02		; note 6 shr 8 dur 2
+	.db	0x8a,0x02		; note 10 shr 8 dur 2
+	.db	0x71,0x02		; note 1 shr 7 dur 2
+	.db	0x76,0x02		; note 6 shr 7 dur 2
+	.db	0x86,0x02		; note 6 shr 8 dur 2
+	.db	0x8a,0x02		; note 10 shr 8 dur 2
+	.db	0x71,0x02		; note 1 shr 7 dur 2
+	.db	0x76,0x02		; note 6 shr 7 dur 2
+	.db	0x86,0x02		; note 6 shr 8 dur 2
+	.db	0x8a,0x02		; note 10 shr 8 dur 2
+	.db	0x71,0x02		; note 1 shr 7 dur 2
+	.db	0x76,0x02		; note 6 shr 7 dur 2
+	.db	0x77,0x01		; note 7 shr 7 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x77,0x01		; note 7 shr 7 dur 1
+	.db	0x0c,0x03		; rest dur 3
+	.db	0x77,0x01		; note 7 shr 7 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x77,0x03		; note 7 shr 7 dur 3
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x69,0x01		; note 9 shr 6 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x69,0x01		; note 9 shr 6 dur 1
+	.db	0x0c,0x03		; rest dur 3
+	.db	0x69,0x01		; note 9 shr 6 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x69,0x03		; note 9 shr 6 dur 3
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x69,0x03		; note 9 shr 6 dur 3
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x69,0x03		; note 9 shr 6 dur 3
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x8b,0x02		; note 11 shr 8 dur 2
+	.db	0x73,0x02		; note 3 shr 7 dur 2
+	.db	0x76,0x02		; note 6 shr 7 dur 2
+	.db	0x7b,0x02		; note 11 shr 7 dur 2
+	.db	0x7b,0x02		; note 11 shr 7 dur 2
+	.db	0x76,0x02		; note 6 shr 7 dur 2
+	.db	0x73,0x02		; note 3 shr 7 dur 2
+	.db	0x8b,0x02		; note 11 shr 8 dur 2
+	.db	0xff			; end
 d_0e5c:
-	.db	0x00,0x00,0x02		; 0e5c  stream header (3 bytes, copied to 0x9a88)
-	.db	0x86,0x08		; 0e5f  note 6 shr 8 dur 8
-	.db	0x81,0x08		; 0e61  note 1 shr 8 dur 8
-	.db	0x86,0x08		; 0e63  note 6 shr 8 dur 8
-	.db	0x81,0x08		; 0e65  note 1 shr 8 dur 8
-	.db	0x86,0x08		; 0e67  note 6 shr 8 dur 8
-	.db	0x81,0x08		; 0e69  note 1 shr 8 dur 8
-	.db	0x86,0x08		; 0e6b  note 6 shr 8 dur 8
-	.db	0x81,0x08		; 0e6d  note 1 shr 8 dur 8
-	.db	0x82,0x01		; 0e6f  note 2 shr 8 dur 1
-	.db	0x0c,0x01		; 0e71  rest dur 1
-	.db	0x82,0x01		; 0e73  note 2 shr 8 dur 1
-	.db	0x0c,0x03		; 0e75  rest dur 3
-	.db	0x82,0x01		; 0e77  note 2 shr 8 dur 1
-	.db	0x0c,0x01		; 0e79  rest dur 1
-	.db	0x82,0x03		; 0e7b  note 2 shr 8 dur 3
-	.db	0x0c,0x01		; 0e7d  rest dur 1
-	.db	0x84,0x01		; 0e7f  note 4 shr 8 dur 1
-	.db	0x0c,0x01		; 0e81  rest dur 1
-	.db	0x84,0x01		; 0e83  note 4 shr 8 dur 1
-	.db	0x0c,0x03		; 0e85  rest dur 3
-	.db	0x84,0x01		; 0e87  note 4 shr 8 dur 1
-	.db	0x0c,0x01		; 0e89  rest dur 1
-	.db	0x84,0x03		; 0e8b  note 4 shr 8 dur 3
-	.db	0x0c,0x01		; 0e8d  rest dur 1
-	.db	0x84,0x03		; 0e8f  note 4 shr 8 dur 3
-	.db	0x0c,0x01		; 0e91  rest dur 1
-	.db	0x84,0x03		; 0e93  note 4 shr 8 dur 3
-	.db	0x0c,0x01		; 0e95  rest dur 1
-	.db	0x7b,0x08		; 0e97  note 11 shr 7 dur 8
-	.db	0x76,0x04		; 0e99  note 6 shr 7 dur 4
-	.db	0x8b,0x04		; 0e9b  note 11 shr 8 dur 4
-	.db	0xff			; 0e9d  end
+	.db	0x00,0x00,0x02		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x86,0x08		; note 6 shr 8 dur 8
+	.db	0x81,0x08		; note 1 shr 8 dur 8
+	.db	0x86,0x08		; note 6 shr 8 dur 8
+	.db	0x81,0x08		; note 1 shr 8 dur 8
+	.db	0x86,0x08		; note 6 shr 8 dur 8
+	.db	0x81,0x08		; note 1 shr 8 dur 8
+	.db	0x86,0x08		; note 6 shr 8 dur 8
+	.db	0x81,0x08		; note 1 shr 8 dur 8
+	.db	0x82,0x01		; note 2 shr 8 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x82,0x01		; note 2 shr 8 dur 1
+	.db	0x0c,0x03		; rest dur 3
+	.db	0x82,0x01		; note 2 shr 8 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x82,0x03		; note 2 shr 8 dur 3
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x84,0x01		; note 4 shr 8 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x84,0x01		; note 4 shr 8 dur 1
+	.db	0x0c,0x03		; rest dur 3
+	.db	0x84,0x01		; note 4 shr 8 dur 1
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x84,0x03		; note 4 shr 8 dur 3
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x84,0x03		; note 4 shr 8 dur 3
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x84,0x03		; note 4 shr 8 dur 3
+	.db	0x0c,0x01		; rest dur 1
+	.db	0x7b,0x08		; note 11 shr 7 dur 8
+	.db	0x76,0x04		; note 6 shr 7 dur 4
+	.db	0x8b,0x04		; note 11 shr 8 dur 4
+	.db	0xff			; end
 d_0e9e:
-	.db	0x00,0x0c,0x05		; 0e9e  stream header (3 bytes, copied to 0x9a88)
-	.db	0x75,0x0c		; 0ea1  note 5 shr 7 dur 12
-	.db	0x71,0x0c		; 0ea3  note 1 shr 7 dur 12
-	.db	0x8a,0x0c		; 0ea5  note 10 shr 8 dur 12
-	.db	0x86,0x0c		; 0ea7  note 6 shr 8 dur 12
-	.db	0x0c,0x09		; 0ea9  rest dur 9
-	.db	0x75,0x03		; 0eab  note 5 shr 7 dur 3
-	.db	0x71,0x09		; 0ead  note 1 shr 7 dur 9
-	.db	0x8a,0x03		; 0eaf  note 10 shr 8 dur 3
-	.db	0x86,0x04		; 0eb1  note 6 shr 8 dur 4
-	.db	0x8a,0x04		; 0eb3  note 10 shr 8 dur 4
-	.db	0x71,0x04		; 0eb5  note 1 shr 7 dur 4
-	.db	0x89,0x04		; 0eb7  note 9 shr 8 dur 4
-	.db	0x70,0x04		; 0eb9  note 0 shr 7 dur 4
-	.db	0x73,0x04		; 0ebb  note 3 shr 7 dur 4
-	.db	0x8b,0x0c		; 0ebd  note 11 shr 8 dur 12
-	.db	0x73,0x0c		; 0ebf  note 3 shr 7 dur 12
-	.db	0x76,0x0c		; 0ec1  note 6 shr 7 dur 12
-	.db	0x78,0x0c		; 0ec3  note 8 shr 7 dur 12
-	.db	0x0c,0x09		; 0ec5  rest dur 9
-	.db	0x79,0x03		; 0ec7  note 9 shr 7 dur 3
-	.db	0x76,0x09		; 0ec9  note 6 shr 7 dur 9
-	.db	0x72,0x03		; 0ecb  note 2 shr 7 dur 3
-	.db	0x8b,0x04		; 0ecd  note 11 shr 8 dur 4
-	.db	0x89,0x04		; 0ecf  note 9 shr 8 dur 4
-	.db	0x86,0x04		; 0ed1  note 6 shr 8 dur 4
-	.db	0x72,0x04		; 0ed3  note 2 shr 7 dur 4
-	.db	0x89,0x04		; 0ed5  note 9 shr 8 dur 4
-	.db	0x76,0x04		; 0ed7  note 6 shr 7 dur 4
-	.db	0xff			; 0ed9  end
+	.db	0x00,0x0c,0x05		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x75,0x0c		; note 5 shr 7 dur 12
+	.db	0x71,0x0c		; note 1 shr 7 dur 12
+	.db	0x8a,0x0c		; note 10 shr 8 dur 12
+	.db	0x86,0x0c		; note 6 shr 8 dur 12
+	.db	0x0c,0x09		; rest dur 9
+	.db	0x75,0x03		; note 5 shr 7 dur 3
+	.db	0x71,0x09		; note 1 shr 7 dur 9
+	.db	0x8a,0x03		; note 10 shr 8 dur 3
+	.db	0x86,0x04		; note 6 shr 8 dur 4
+	.db	0x8a,0x04		; note 10 shr 8 dur 4
+	.db	0x71,0x04		; note 1 shr 7 dur 4
+	.db	0x89,0x04		; note 9 shr 8 dur 4
+	.db	0x70,0x04		; note 0 shr 7 dur 4
+	.db	0x73,0x04		; note 3 shr 7 dur 4
+	.db	0x8b,0x0c		; note 11 shr 8 dur 12
+	.db	0x73,0x0c		; note 3 shr 7 dur 12
+	.db	0x76,0x0c		; note 6 shr 7 dur 12
+	.db	0x78,0x0c		; note 8 shr 7 dur 12
+	.db	0x0c,0x09		; rest dur 9
+	.db	0x79,0x03		; note 9 shr 7 dur 3
+	.db	0x76,0x09		; note 6 shr 7 dur 9
+	.db	0x72,0x03		; note 2 shr 7 dur 3
+	.db	0x8b,0x04		; note 11 shr 8 dur 4
+	.db	0x89,0x04		; note 9 shr 8 dur 4
+	.db	0x86,0x04		; note 6 shr 8 dur 4
+	.db	0x72,0x04		; note 2 shr 7 dur 4
+	.db	0x89,0x04		; note 9 shr 8 dur 4
+	.db	0x76,0x04		; note 6 shr 7 dur 4
+	.db	0xff			; end
 d_0eda:
-	.db	0x00,0x0c,0x05		; 0eda  stream header (3 bytes, copied to 0x9a88)
-	.db	0x71,0x0c		; 0edd  note 1 shr 7 dur 12
-	.db	0x8a,0x0c		; 0edf  note 10 shr 8 dur 12
-	.db	0x86,0x0c		; 0ee1  note 6 shr 8 dur 12
-	.db	0x85,0x0c		; 0ee3  note 5 shr 8 dur 12
-	.db	0x0c,0x09		; 0ee5  rest dur 9
-	.db	0x81,0x03		; 0ee7  note 1 shr 8 dur 3
-	.db	0x8a,0x09		; 0ee9  note 10 shr 8 dur 9
-	.db	0x86,0x03		; 0eeb  note 6 shr 8 dur 3
-	.db	0x85,0x04		; 0eed  note 5 shr 8 dur 4
-	.db	0x86,0x04		; 0eef  note 6 shr 8 dur 4
-	.db	0x8a,0x04		; 0ef1  note 10 shr 8 dur 4
-	.db	0x86,0x04		; 0ef3  note 6 shr 8 dur 4
-	.db	0x89,0x04		; 0ef5  note 9 shr 8 dur 4
-	.db	0x8b,0x04		; 0ef7  note 11 shr 8 dur 4
-	.db	0x88,0x0c		; 0ef9  note 8 shr 8 dur 12
-	.db	0x8b,0x0c		; 0efb  note 11 shr 8 dur 12
-	.db	0x73,0x0c		; 0efd  note 3 shr 7 dur 12
-	.db	0x76,0x0c		; 0eff  note 6 shr 7 dur 12
-	.db	0x0c,0x09		; 0f01  rest dur 9
-	.db	0x76,0x03		; 0f03  note 6 shr 7 dur 3
-	.db	0x72,0x09		; 0f05  note 2 shr 7 dur 9
-	.db	0x8b,0x03		; 0f07  note 11 shr 8 dur 3
-	.db	0x8a,0x04		; 0f09  note 10 shr 8 dur 4
-	.db	0x86,0x04		; 0f0b  note 6 shr 8 dur 4
-	.db	0x82,0x04		; 0f0d  note 2 shr 8 dur 4
-	.db	0x8b,0x04		; 0f0f  note 11 shr 8 dur 4
-	.db	0x89,0x04		; 0f11  note 9 shr 8 dur 4
-	.db	0x82,0x04		; 0f13  note 2 shr 8 dur 4
-	.db	0xff			; 0f15  end
+	.db	0x00,0x0c,0x05		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x71,0x0c		; note 1 shr 7 dur 12
+	.db	0x8a,0x0c		; note 10 shr 8 dur 12
+	.db	0x86,0x0c		; note 6 shr 8 dur 12
+	.db	0x85,0x0c		; note 5 shr 8 dur 12
+	.db	0x0c,0x09		; rest dur 9
+	.db	0x81,0x03		; note 1 shr 8 dur 3
+	.db	0x8a,0x09		; note 10 shr 8 dur 9
+	.db	0x86,0x03		; note 6 shr 8 dur 3
+	.db	0x85,0x04		; note 5 shr 8 dur 4
+	.db	0x86,0x04		; note 6 shr 8 dur 4
+	.db	0x8a,0x04		; note 10 shr 8 dur 4
+	.db	0x86,0x04		; note 6 shr 8 dur 4
+	.db	0x89,0x04		; note 9 shr 8 dur 4
+	.db	0x8b,0x04		; note 11 shr 8 dur 4
+	.db	0x88,0x0c		; note 8 shr 8 dur 12
+	.db	0x8b,0x0c		; note 11 shr 8 dur 12
+	.db	0x73,0x0c		; note 3 shr 7 dur 12
+	.db	0x76,0x0c		; note 6 shr 7 dur 12
+	.db	0x0c,0x09		; rest dur 9
+	.db	0x76,0x03		; note 6 shr 7 dur 3
+	.db	0x72,0x09		; note 2 shr 7 dur 9
+	.db	0x8b,0x03		; note 11 shr 8 dur 3
+	.db	0x8a,0x04		; note 10 shr 8 dur 4
+	.db	0x86,0x04		; note 6 shr 8 dur 4
+	.db	0x82,0x04		; note 2 shr 8 dur 4
+	.db	0x8b,0x04		; note 11 shr 8 dur 4
+	.db	0x89,0x04		; note 9 shr 8 dur 4
+	.db	0x82,0x04		; note 2 shr 8 dur 4
+	.db	0xff			; end
 d_0f16:
-	.db	0x00,0x00,0x03		; 0f16  stream header (3 bytes, copied to 0x9a88)
-	.db	0x75,0x18		; 0f19  note 5 shr 7 dur 24
-	.db	0x75,0x18		; 0f1b  note 5 shr 7 dur 24
-	.db	0x75,0x18		; 0f1d  note 5 shr 7 dur 24
-	.db	0x71,0x0c		; 0f1f  note 1 shr 7 dur 12
-	.db	0x75,0x0c		; 0f21  note 5 shr 7 dur 12
-	.db	0x73,0x18		; 0f23  note 3 shr 7 dur 24
-	.db	0x73,0x18		; 0f25  note 3 shr 7 dur 24
-	.db	0x72,0x18		; 0f27  note 2 shr 7 dur 24
-	.db	0x76,0x0c		; 0f29  note 6 shr 7 dur 12
-	.db	0x78,0x0c		; 0f2b  note 8 shr 7 dur 12
-	.db	0xff			; 0f2d  end
+	.db	0x00,0x00,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x75,0x18		; note 5 shr 7 dur 24
+	.db	0x75,0x18		; note 5 shr 7 dur 24
+	.db	0x75,0x18		; note 5 shr 7 dur 24
+	.db	0x71,0x0c		; note 1 shr 7 dur 12
+	.db	0x75,0x0c		; note 5 shr 7 dur 12
+	.db	0x73,0x18		; note 3 shr 7 dur 24
+	.db	0x73,0x18		; note 3 shr 7 dur 24
+	.db	0x72,0x18		; note 2 shr 7 dur 24
+	.db	0x76,0x0c		; note 6 shr 7 dur 12
+	.db	0x78,0x0c		; note 8 shr 7 dur 12
+	.db	0xff			; end
 	.if	REVB				; galaga
-	.db	0x84,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0f5f  ?
+	.db	0x84,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; ?
 	.else					; galagao
-	.db	0xfa,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0f2e  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0f36  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0f3e  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0f46  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0f4e  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0f56  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0f5e  ?
+	.db	0xfa,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; ?
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.endif
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0f66  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0f6e  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0f76  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0f7e  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0f86  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0f8e  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0f96  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0f9e  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0fa6  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0fae  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0fb6  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0fbe  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0fc6  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0fce  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0fd6  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0fde  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0fe6  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0fee  ?
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; 0ff6  ?
-	.db	0xff			; 0ffe  ?
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+	.db	0xff			; unused (0xFF)
 	.if	REVB				; galaga
 	.else					; galagao
-	.db	0xff			; 0fff  checksum
+	.db	0xff			; checksum
 	.endif
