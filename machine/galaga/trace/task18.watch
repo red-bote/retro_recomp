@@ -1,0 +1,8 @@
+# Task 18 (CPU0 0x1D74 area): inputs 0x99B9-0x99BD, output 0x99BE. Who writes the
+# inputs, who reads the output (all CPUs). after: skip boot RAM test.
+after 860
+cpu0 w 0x99b9 0x99bd
+cpu1 w 0x99b9 0x99bd
+cpu0 r 0x99be
+cpu1 r 0x99be
+cpu2 r 0x99be

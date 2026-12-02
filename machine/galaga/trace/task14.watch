@@ -1,0 +1,7 @@
+# Task 14 (CPU0 task_14): enable, counter 0x99B4, bytes 0x9814-0x9819 it adjusts.
+after 860
+cpu0 w TASKEN_14
+cpu0 w 0x99b4 =0x80
+cpu0 w 0x99b4 =0x00
+cpu0 w 0x9814 0x9819
+cpu0 w CUR_PLAYER

@@ -1,0 +1,9 @@
+# Scripted 2-player game for tracing (tooling/mame/SPEC-trace.md T7).
+# Ports from MAME src/mame/namco/galaga.cpp: IN1 0x10 coin 1, 0x08 start 2,
+# 0x01 button 1; IN0 0x08 left, 0x02 right. No fire: fighters are lost
+# quickly, so players alternate.
+press 1200 6 IN1 0x10           # coin
+press 1250 6 IN1 0x10           # coin
+press 1400 6 IN1 0x08           # 2 players start
+every 240 1600 20000 60 IN0 0x08 # sweep left
+every 240 1720 20000 60 IN0 0x02 # sweep right
