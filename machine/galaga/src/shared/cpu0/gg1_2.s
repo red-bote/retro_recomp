@@ -15,10 +15,6 @@
 	.globl	clear_sprite_bufs
 	.globl	clear_screen
 	.globl	l_01c5
-	.if	REVB				; galaga
-	.globl	d_0914
-	.else					; galagao
-	.endif
 	.globl	l_1000
 	.globl	l_104e
 	.globl	l_1061
@@ -47,15 +43,7 @@
 	.globl	check_fire
 	.globl	move_fighter
 	.globl	l_23e0
-	.if	REVB				; galaga
-	.globl	d_2f15
-	.else					; galagao
-	.endif
 	.globl	l_3214
-	.if	REVB				; galaga
-	.globl	d_3c08
-	.else					; galagao
-	.endif
 
 	.area	GG1_2	(REL,CON)
 
@@ -608,10 +596,6 @@ l_12fd:
 	ld	(hl),a
 	inc	l
 	ld	a,#0x00
-	.if	REVB				; galaga
-d_1303:
-	.else					; galagao
-	.endif
 	rla
 	ld	(hl),a
 	inc	l
@@ -738,11 +722,7 @@ print_message:
 	push	de
 	ex	de,hl
 	ld	a,c
-	.if	REVB				; galaga
-	ld	hl,#0x13ef
-	.else					; galagao
-	ld	hl,#0x13d4
-	.endif
+	ld	hl,#msg_table-2
 	rst	0x08
 	ld	a,(hl)
 	inc	hl
@@ -787,42 +767,7 @@ l_13c4:
 l_13d4:
 	pop	de
 	ret
-	.if	REVB				; galaga
-	.db	0x2f			; ?
-	.else					; galagao
-	.endif
 msg_table:
-	.if	REVB				; galaga
-	.dw	0x4414
-	.dw	0x5114
-	.dw	0x5c14
-	.dw	0x6614
-	.dw	0x7214
-	.dw	0x7c14
-	.dw	0x9114
-	.dw	0xa314
-	.dw	0xae14
-	.dw	0xc214
-	.dw	0xe114
-	.dw	0xee14
-	.dw	d_0914
-	.dw	d_1303
-	.dw	0x2215
-	.dw	d_2f15
-	.dw	d_3c08
-	.dw	0x4015
-	.dw	0x5515
-	.dw	0x6015
-	.dw	0x6d15
-	.dw	0x8415
-	.dw	0x9215
-	.dw	0xab15
-	.dw	0xc215
-	.dw	0xc815
-	.dw	0xdc15
-	.db	0x15
-	.db	0xf0,0x15,0x02,0x16	; ?
-	.else					; galagao
 	.dw	d_1414
 	.dw	d_1429
 	.dw	d_1436
@@ -853,7 +798,6 @@ msg_table:
 	.dw	d_15c1
 	.dw	d_15d5
 	.dw	d_15e7
-	.endif
 d_1412:
 	.dw	0x82eb
 d_1414:

@@ -1,0 +1,3 @@
+# Address anchors galagao -> galaga (tooling/z80/align.py; SPEC.md D33). Hand-written.
+# anchor <galagao start> <galagao end> <galaga start>
+anchor 0x13d6 0x1411 0x13f1   # msg_table: 30 pointers; galaga base from 'ld hl,#0x13ef' (table-2)

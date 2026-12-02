@@ -73,6 +73,7 @@ class Hints:
         self.sym, self.dbsheet, self.strs = {}, {}, []
         self.sym16, self.recspec = {}, {}
         self.addr = {}             # hint 'addr': 16-bit operand name override
+        self.refs = {}             # hint 'ref': operand as ROM label +/- offset (SPEC D33)
         self.scripts = []          # (entry, kind) for hint 'script'
         if not os.path.exists(path):
             return
@@ -137,6 +138,12 @@ class Hints:
                     if name not in EQU:
                         raise ValueError("equate %s not in EQUATE_FILES" % name)
                     self.addr[int(f[1], 0)] = name
+                elif d == "ref":
+                    mt = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)(?:([+-])(0x[0-9A-Fa-f]+|[0-9]+))?$", f[2].split()[0])
+                    if not mt:
+                        raise ValueError("expected 'ref <addr> <label>[+|-<offset>]'")
+                    off = int(mt.group(3), 0) * (-1 if mt.group(2) == "-" else 1) if mt.group(2) else 0
+                    self.refs[int(f[1], 0)] = (mt.group(1), off)
                 elif d == "script":
                     kind = f[2].split()[0]
                     if kind not in getattr(sets, "BYTECODE", {}):
@@ -389,6 +396,10 @@ class Cpu:
                     s = self.sym(o, a)
                     if s and self.rom[o.value] and self.module_of(o.value) != m:
                         refs[m].add(o.value)
+        for a in self.hints.refs:
+            la = self.ref_target(a)[0]
+            if self.module_of(la) != self.module_of(a):
+                refs[self.module_of(a)].add(la)
         for kind, a, b in self.hints.data:
             if kind in ("ptr", "jtab"):
                 m = self.module_of(a)
@@ -619,7 +630,23 @@ class Cpu:
     def ins_text(self, ins):
         return ins.text(lambda v, _ins=ins: self._symfor(_ins, v))
 
+    def ref_target(self, a):
+        """Hint 'ref' at instruction a -> (label address, expression text)."""
+        name, off = self.hints.refs[a]
+        la = [x for x, n in self.hints.labels.items() if n == name]
+        if len(la) != 1:
+            sys.exit("ref 0x%04x %s: no unique hint label %s" % (a, name, name))
+        expr = name + ("%+d" % off if off else "")
+        return la[0], la[0] + off, expr
+
     def _symfor(self, ins, v):
+        if ins.addr in self.hints.refs:
+            _, t, expr = self.ref_target(ins.addr)
+            if t == v:
+                return expr
+            if not any(isinstance(o, Ref) and o.value == t for o in ins.ops):
+                sys.exit("ref 0x%04x %s: value 0x%04x not an operand of this instruction"
+                         % (ins.addr, expr, t))
         if ins.addr in self.hints.addr:
             name = self.hints.addr[ins.addr]
             if EQU[name] == v:

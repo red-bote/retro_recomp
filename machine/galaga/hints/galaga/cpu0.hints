@@ -112,8 +112,8 @@ label 0x07fb score_digit_tab
 # Messages for rst 0x30 / l_139a (index C): table 0x13d6 (entries 1..30; entry 0 = code 0x13d4).
 # Record: [color] ASCII chars to '/' (0x2f); chars -> codes: c-0x30, letters -7, < 0x30 -> space.
 # With carry (rst 0x30) the tilemap address is the word before the record.
-ptr   0x13f2 0x1428
-label 0x13f2 msg_table
+ptr   0x13f1 0x142c
+label 0x13f1 msg_table
 word  0x142d 0x142e
 byte  0x142f 0x142f
 ascii 0x1430 0x1441      # msg 1
@@ -319,6 +319,7 @@ comment 0x129e set sprite code (family + upright frame 6), color, position; adva
 label 0x13b5 print_message
 comment 0x13b5 print_message: draw message C (msg_table, msg.inc) as ASCII until '/'.
 comment 0x13b5 In: C = message 1-30; AF' carry set (rst 0x30): address before the record, clear (print_message_at): DE.
+ref   0x13b8 msg_table-2         # ld hl,#: rst 0x08 adds 2*C, entry 1 = msg_table
 label 0x1700 demo_step
 comment 0x1700 demo_step: run the attract demo control stream at DEMO_PTR.
 label 0x1eaa move_enemy_shots

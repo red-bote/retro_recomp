@@ -774,8 +774,8 @@ l_0548:
 	ld	(hl),#0x00
 	ld	hl,#0x9ab3
 	ld	(hl),#0x01
-	ret
 	.if	REVB				; galaga
+	ret
 l_0563_b:
 	ld	(hl),#0x00
 	ld	hl,#SND_TRIG
@@ -797,9 +797,9 @@ l_0563_b:
 	inc	hl
 	ld	b,#0x0c
 	rst	0x18
-	ret
 	.else					; galagao
 	.endif
+	ret
 ;; stream_step: advance the current stream (stream_table[SND_ENTRY]) and set the voice frequency
 ;; from note_freq >> shift, scaled duration from sound_tempo.
 stream_step:
@@ -809,11 +809,7 @@ stream_step:
 	ld	l,a
 	inc	(hl)
 	ld	a,(SND_ENTRY)
-	.if	REVB				; galaga
-	ld	hl,#0x0779
-	.else					; galagao
 	ld	hl,#stream_table
-	.endif
 	rst	0x08
 	ld	e,(hl)
 	inc	hl
@@ -1095,21 +1091,13 @@ sound_table:
 	.db	0x25,0x03,0x00
 	.db	0x28,0x01,0x00
 	.db	0x29,0x03,0x00
-	.if	REVB				; galaga
-	.db	0xee,0x07,0x45,0x08,0x23,0x08,0xef,0x07	; ?
-	.db	0x8f,0x08,0xa9,0x08	; ?
-	.else					; galagao
-	.endif
 stream_table:
-	.if	REVB				; galaga
-	.else					; galagao
 	.dw	d_07bd
 	.dw	d_0814
 	.dw	d_07f2
 	.dw	d_07be
 	.dw	d_085e
 	.dw	d_0878
-	.endif
 	.dw	d_088c
 	.dw	d_09d2
 	.dw	d_09e2

@@ -16,8 +16,8 @@ label 0x0704 sweep_b
 # Sound table, 3 bytes per sound (index 0x9a74): first stream, stream count, flags
 rec   0x0734 0x0778 b,b,b
 label 0x0734 sound_table
-ptr   0x0785 0x07d6
-label 0x0785 stream_table
+ptr   0x0779 0x07d6
+label 0x0779 stream_table
 # Tempo per sound (duration multiplier, 0x063a)
 byte  0x07d7 0x07ed
 label 0x07d7 sound_tempo
