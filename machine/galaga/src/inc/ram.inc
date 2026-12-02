@@ -44,7 +44,8 @@ SND_INDEX       = 0x9A74        ; current sound (index into sound_table)
 SND_ENTRY       = 0x9A75        ; 3-byte sound_table entry copy
 SND_NOTE_PTR    = 0x9A7A        ; current note event
 SND_SWEEP_PTR   = 0x9A82        ; sweep_a / sweep_b base
-SND_STREAM_HDR  = 0x9A88        ; 3-byte stream header copy
+SND_STREAM_HDR  = 0x9A88        ; 3-byte stream header copy: +0 attack shape (0 none, 1 volume 2t, 2+ 15-t, for t < 6),
+                                ; +1 hold ticks before a 10-tick linear release (0: constant volume 10), +2 WSG waveform 0-7
 
 ;; Stack tops (ld sp; SPEC.md D31)
 STACK_CPU0      = 0x90A0        ; CPU0 main (0x02D3)
@@ -112,7 +113,7 @@ TASKEN_COPY_SPRITES_LO  = 0x9021        ; CPU1 task 1
 TASKEN_MOTION           = 0x9022        ; CPU1 task 2
 TASKEN_MOVE_PSHOTS      = 0x9024        ; CPU1 task 4
 TASKEN_C1_05            = 0x9025        ; CPU1 task 5
-TASKEN_C1_07            = 0x9027        ; CPU1 task 7
+TASKEN_TEST_INPUT       = 0x9027        ; CPU1 task 7 (test_input_scan)
 
 ;; Tractor beam
 BEAM_BOSS_SLOT  = 0x9828        ; slot of the boss using the beam (beam_start)
@@ -137,3 +138,12 @@ FIGHTER_LOST    = 0x9213        ; 1: fighter destroyed (CPU1 0x067d) or captured
 ;; Starfield (05xx; task 18 starfield_scroll, trace SPEC.md O13)
 STAR_SCROLL_ON  = 0x99B9        ; 0: starfield stationary; set at stage start, cleared at game start / by CPU1
 STAR_SCROLL     = 0x99BE        ; SCROLL_X speed index 0-7, written to STAR_CTRL bits 0-2 by the CPU0 IRQ (7 = stationary)
+STAR_REVERSE    = 0x99BA        ; nonzero during fighter capture (l_236d .. l_2305): stars 3 px/frame reverse
+STAR_RAMP_MAX   = 0x99BB        ; ramp limit (0x40 at stage start, l_2c5b)
+STAR_RAMP       = 0x99BC        ; ramp value, +1 per frame up to STAR_RAMP_MAX
+STAR_PHASE      = 0x99BD        ; 6-bit phase; speed = bits 6-7 of STAR_RAMP + STAR_PHASE
+
+;; Formation positions (formation_init; obj_formation_pos; trace SPEC.md O13)
+FORM_COL_POS    = 0x9800        ; 10 column positions, one byte each at stride 2 (0x9800-0x9812)
+FORM_ROW_POS    = 0x9814        ; 6 row positions: low byte, bit 8 (0x9814-0x981F)
+SLIDE_STEP      = 0x99B4        ; formation_slide: bit 7 = slide in, low bits count to 0x7E

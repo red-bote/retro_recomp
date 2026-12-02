@@ -380,8 +380,10 @@ class Cpu:
             if v in HW:
                 return HW[v]
             return None
-        # imm16: only named hint labels, data labels, or I/O equates
-        if self.rom[v] and v in self.labels and (v in self.hints.labels or self.label_kind.get(v) == "data"):
+        # imm16: only named hint labels, data labels, or I/O equates; a value
+        # below 0x100 is not a code label (counts/offsets equal to rst vectors)
+        if self.rom[v] and v in self.labels and (self.label_kind.get(v) == "data"
+                                                 or (v in self.hints.labels and v >= 0x100)):
             return self.labels[v]
         if (in_io(v) or in_ram(v)) and v in HW:
             return HW[v]

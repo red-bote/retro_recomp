@@ -9,9 +9,6 @@
 	.include	"../../inc/msg.inc"
 	.include	"../../inc/gfx.inc"
 
-	.globl	RESET
-	.globl	rst10_add_hl_a
-	.globl	rst20_de_sub_20
 	.globl	clear_sprite_bufs
 	.globl	clear_screen
 	.globl	l_01c5
@@ -23,7 +20,7 @@
 	.globl	init_tasks
 	.globl	init_shot_slots
 	.globl	spawn_object
-	.globl	l_12c3
+	.globl	formation_init
 	.globl	l_131f
 	.globl	l_132b
 	.globl	l_136c
@@ -114,7 +111,7 @@ l_104a:
 l_104e:
 	push	de
 	ex	de,hl
-	ld	hl,#RESET
+	ld	hl,#0x0000
 l_1053:
 	srl	a
 	jr	nc,l_1058
@@ -469,7 +466,7 @@ l_1228:
 init_tasks:
 	ld	hl,#task_enable_init
 	ld	de,#TASK_EN_CPU0
-	ld	bc,#rst20_de_sub_20
+	ld	bc,#0x0020
 	push	bc
 	push	hl
 	ldir
@@ -549,7 +546,9 @@ l_12a6:
 	inc	de
 	ld	(SPAWN_PTR),de
 	ret
-l_12c3:
+;; formation_init: A = row offset (IXL); fill 0x9900 (16 x {0, coord}), FORM_COL_POS (10 columns,
+;; stride 2) and FORM_ROW_POS (6 rows: low byte, bit 8) from formation_coords; mirrored when SCREEN_FLIPPED.
+formation_init:
 	.db	0xdd,0x6f		; ld ixl,a
 	ld	a,(SCREEN_FLIPPED)
 	ld	c,a
@@ -564,7 +563,7 @@ l_12d1:
 	ld	(hl),a
 	inc	l
 	djnz	l_12d1
-	ld	hl,#RAM3
+	ld	hl,#FORM_COL_POS
 	ld	de,#formation_coords
 	ld	b,#0x0a
 l_12e2:
@@ -2010,7 +2009,7 @@ d_1d2c:
 ;; formation_slide: CPU0 task 14, run at the 2-player switch (slide out, CUR_PLAYER change, slide in);
 ;; 0x7E frames of +-1 on 0x9814-0x9819 (sign from 0x99B4 bit 7 and SCREEN_FLIPPED), then clears its enable (trace O13).
 formation_slide:
-	ld	hl,#0x99b4
+	ld	hl,#SLIDE_STEP
 	ld	a,(hl)
 	and	#0x7f
 	sub	#0x7e
@@ -2026,7 +2025,7 @@ formation_slide:
 	neg
 l_1d4b:
 	ld	c,a
-	ld	hl,#0x9814
+	ld	hl,#FORM_ROW_POS
 	ld	b,#0x06
 l_1d51:
 	ld	a,(hl)
@@ -2184,7 +2183,7 @@ l_1e09:
 	rst	0x08
 	ld	a,e
 	ld	de,#0x9920
-	ld	bc,#rst10_add_hl_a
+	ld	bc,#0x0010
 	ldir
 l_1e23:
 	ld	hl,#SCREEN_FLIPPED

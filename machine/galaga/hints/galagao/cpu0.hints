@@ -231,10 +231,14 @@ byte  0x26a8 0x26eb
 label 0x26a8 wave_idx_normal_tab
 byte  0x26ec 0x26f3
 label 0x26ec wave_idx_chal_tab
-byte  0x26f4 0x27dd
+# Wave definition, 18 bytes: [fire interval -> 0x92E2 (frames, MOT_RECS +14 reload)] [fire mask -> 0x92E3
+# (MOT_RECS +15 for entries with bit 7)] 5 waves x 3 bytes (not decoded) 0xFF (SPEC.md O13)
+rec   0x26f4 0x27dd b,b,b,b,b,b,b,b,b,b,b,b,b,b,b,b,b,b
 label 0x26f4 wave_def_normal
-byte  0x27de 0x286d
+comment 0x26f4 13 definitions x 18 bytes: fire interval, fire mask, 5 waves x 3 bytes, 0xFF.
+rec   0x27de 0x286d b,b,b,b,b,b,b,b,b,b,b,b,b,b,b,b,b,b
 label 0x27de wave_def_chal
+comment 0x27de 8 definitions x 18 bytes (challenging stages: interval 0xFF, mask 0: no fire).
 byte  0x286e 0x2895
 label 0x286e wave_slot_tab
 # Per-stage selectors (0x289c-0x28c9): 4 words copied to 0x9284, 6 bytes via IY, 8 bytes index & 7
@@ -347,6 +351,9 @@ label 0x1a80 task_04
 comment 0x1a80 task_04 (CPU0 task 4).
 label 0x0857 difficulty_update
 comment 0x0857 difficulty_update: CPU0 task 5; load difficulty-dependent values from diff_tab_* by DIFF_PARAMS (0x0865-0x08a6).
+comment 0x0857 Runs from boot; DIFF_PARAMS are first written at stage start (l_2c23). Before that they hold RAM test
+comment 0x0857 residue and l_08ad / l_08be read past the tables into code (results overwritten later; trace SPEC.md O13).
+comment 0x08ad l_08ad: A = table[3*A + k], k = 0 if B >= 0x28, 1 if 0 < B < 0x28, 2 if B = 0 (B = (0x92AE)).
 label 0x2916 wave_entry
 comment 0x2916 wave_entry: CPU0 task 8; enemy entry stream at WAVE_PTR. 0x7F: end (0x2a29). 0x7E: wave break,
 comment 0x2916 advance when conditions allow, WAVE_NUM += 1. Else [script index (bit 7: no 8-frame pacing)][slot]:
@@ -563,3 +570,12 @@ sym   0x2547 OBJST_INACTIVE      # ld a,#: obj_score_timer
 
 # OBJST_SHOT (runtime trace SPEC.md O13, user-confirmed 2026-12-02)
 sym 0x1f76 OBJST_SHOT      # ld (hl),#: player shot slot state
+
+# Formation positions (runtime trace SPEC.md O13, user-confirmed 2026-12-02)
+label 0x12c3 formation_init
+comment 0x12c3 formation_init: A = row offset (IXL); fill 0x9900 (16 x {0, coord}), FORM_COL_POS (10 columns,
+comment 0x12c3 stride 2) and FORM_ROW_POS (6 rows: low byte, bit 8) from formation_coords; mirrored when SCREEN_FLIPPED.
+label 0x249b obj_formation_pos
+comment 0x249b obj_formation_pos: sprite position of a formation slot from formation_map offsets (L = map index):
+comment 0x249b column -> SPR_POSN_BUF+0, row -> SPR_POSN_BUF+1 and SPR_CTRL_BUF+1 (bit 8).
+

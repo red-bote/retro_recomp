@@ -188,7 +188,7 @@ BYTECODE = {
                      + [(0xC0, ("end", 1, None, False))]),
     },
     "music": {    # CPU2 sound streams (stream_table 0x0748), played at 0x0560
-        "header": ("stream header (3 bytes, copied to 0x9a88)", 3),
+        "header": ("stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform", 3),
         "default": ("note", 2, None, True),
         "describe": _note,
         "cmds": {0xFF: ("end", 1, None, False)},

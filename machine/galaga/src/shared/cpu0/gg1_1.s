@@ -9,10 +9,7 @@
 	.include	"../../inc/msg.inc"
 	.include	"../../inc/gfx.inc"
 
-	.globl	RESET
-	.globl	rst08_add_hl_2a
 	.globl	rst10_add_hl_a
-	.globl	rst20_de_sub_20
 	.globl	clear_sprite_bufs
 	.globl	clear_screen
 	.globl	l_01c5
@@ -24,7 +21,7 @@
 	.globl	init_tasks
 	.globl	init_shot_slots
 	.globl	spawn_object
-	.globl	l_12c3
+	.globl	formation_init
 	.globl	l_131f
 	.globl	l_132b
 	.globl	l_136c
@@ -280,7 +277,7 @@ l_01c5:
 	ld	a,#0x02
 	ld	(TIMERS),a
 	xor	a
-	call	l_12c3
+	call	formation_init
 	xor	a
 	ld	b,#0x30
 	ld	hl,#HIT_FLAGS
@@ -794,7 +791,7 @@ l_0594:
 	jr	nz,l_0594
 l_059a:
 	xor	a
-	ld	(0x99b4),a
+	ld	(SLIDE_STEP),a
 	inc	a
 	ld	hl,#TASKEN_FORMATION_SLIDE
 	ld	(hl),a
@@ -826,7 +823,7 @@ set_player_flip:
 	ld	(FLIP_SCREEN),a
 	ld	(SCREEN_FLIPPED),a
 	ld	a,#0x3f
-	call	l_12c3
+	call	formation_init
 	scf
 	ex	af,af'
 	call	l_117f
@@ -836,7 +833,7 @@ set_player_flip:
 	ld	c,#MSG_READY
 	rst	0x30
 	ld	a,#0x80
-	ld	(0x99b4),a
+	ld	(SLIDE_STEP),a
 	ld	hl,#TASKEN_FORMATION_SLIDE
 	ld	a,#0x01
 	ld	(hl),a
@@ -1205,6 +1202,8 @@ l_0850:
 	jr	z,l_0850
 	ret
 ;; difficulty_update: CPU0 task 5; load difficulty-dependent values from diff_tab_* by DIFF_PARAMS (0x0865-0x08a6).
+;; Runs from boot; DIFF_PARAMS are first written at stage start (l_2c23). Before that they hold RAM test
+;; residue and l_08ad / l_08be read past the tables into code (results overwritten later; trace SPEC.md O13).
 difficulty_update:
 	ld	a,(0x92ae)
 	ld	b,a
@@ -1243,6 +1242,7 @@ l_0888:
 	call	l_08ad
 	ld	(0x92c6),a
 	ret
+;; l_08ad: A = table[3*A + k], k = 0 if B >= 0x28, 1 if 0 < B < 0x28, 2 if B = 0 (B = (0x92AE)).
 l_08ad:
 	ld	e,a
 	sla	a
@@ -1497,7 +1497,7 @@ hit_ratio:
 	ld	a,d
 	or	e
 	jr	nz,l_0a82
-	ld	de,#RESET
+	ld	de,#0x0000
 	jr	l_0ad3
 l_0a82:
 	bit	7,d

@@ -9,10 +9,7 @@
 	.include	"../../inc/msg.inc"
 	.include	"../../inc/gfx.inc"
 
-	.globl	RESET
-	.globl	rst08_add_hl_2a
 	.globl	rst10_add_hl_a
-	.globl	rst20_de_sub_20
 	.globl	l_02d3
 	.globl	l_3000
 	.globl	l_3214
@@ -530,7 +527,7 @@ l_336c:
 l_337a:
 	exx
 	ld	de,#0x8000
-	ld	hl,#RESET
+	ld	hl,#0x0000
 	ld	bc,#0x0400
 l_3384:
 	ld	a,l
@@ -548,7 +545,7 @@ l_3384:
 	or	c
 	jr	nz,l_3384
 	ld	de,#0x8000
-	ld	hl,#RESET
+	ld	hl,#0x0000
 	ld	bc,#0x0400
 l_339f:
 	ld	a,l
@@ -652,13 +649,13 @@ l_3411:
 	call	l_347f
 	ld	hl,#0x99e0
 	ld	de,#TASK_EN_CPU0
-	ld	bc,#rst20_de_sub_20
+	ld	bc,#0x0020
 	ldir
 	ld	de,#RAM3
 	call	l_347f
 	ld	hl,#TASK_EN_CPU0
 	ld	de,#0x99e0
-	ld	bc,#rst20_de_sub_20
+	ld	bc,#0x0020
 	ldir
 	ld	sp,#0x8b00
 	ld	de,#TILE_RAM
@@ -674,7 +671,7 @@ l_3411:
 	jp	l_3550
 l_347f:
 	ld	b,#0x1e
-	ld	hl,#RESET
+	ld	hl,#0x0000
 l_3484:
 	push	bc
 	call	l_348c
@@ -825,7 +822,7 @@ l_3550:
 	ld	(0x9270),a
 	inc	a
 	ld	(LATCH_RESET),a
-	ld	de,#RESET
+	ld	de,#0x0000
 	ld	c,#0x00
 	call	l_3521
 	inc	(hl)
@@ -1076,7 +1073,7 @@ l_3724:
 l_372d:
 	ld	hl,#SPAWN_PTR
 	ld	de,#IO_06XX_DATA
-	ld	bc,#rst08_add_hl_2a
+	ld	bc,#0x0008
 	exx
 	ld	a,#0xe1
 	ld	(IO_06XX_CTRL),a
@@ -1187,7 +1184,7 @@ l_380f:
 	call	print_text
 	ld	hl,#svc_tab_d
 	ld	de,#SPAWN_PTR
-	ld	bc,#rst08_add_hl_2a
+	ld	bc,#0x0008
 	ldir
 	ld	hl,#DSW_BASE
 	ld	b,#0x03

@@ -59,7 +59,7 @@ task_table:
 	.dw	move_player_shots
 	.dw	task_05
 	.dw	task_null
-	.dw	task_07
+	.dw	test_input_scan
 d_004b:
 	.db	0x23,0xf0,0x26		; step speed/heading/duration
 	.db	0x23,0x14,0x13		; step speed/heading/duration
@@ -1805,7 +1805,7 @@ l_0ce3:
 	jr	z,l_0cfa
 	ld	b,h
 	ld	c,l
-	ld	hl,#RESET
+	ld	hl,#0x0000
 	and	a
 	sbc	hl,bc
 l_0cfa:
@@ -2075,7 +2075,7 @@ l_0e93:
 l_0e97:
 	push	de
 	ex	de,hl
-	ld	hl,#RESET
+	ld	hl,#0x0000
 l_0e9c:
 	srl	a
 	jr	nc,l_0ea1
@@ -2114,8 +2114,11 @@ l_0ebd:
 	.else					; galagao
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.endif
-;; task_07: if DIP 0x6802 bit 1 clear, read 0x10ff/0x10df (above ROM; see read10_offsets). CPU1 task 7.
-task_07:
+;; test_input_scan: CPU1 task 7 (enabled from boot). Returns unless DSW 0x6802 bit 1 = 0 (DIP SWB:3,
+;; listed unused). Reads CPU1 0x10FF/0x10DF (bit 4 differs: rst 0x00) and 5 rows via read10_offsets
+;; (one address line low each), history 0x89E4-0x89F7, decode to 0x89E0+. Role inferred, unverified:
+;; factory test / debug input on an expansion at CPU1 0x1000 (not mapped in MAME; SPEC.md O13).
+test_input_scan:
 	ld	a,(0x6802)
 	and	#0x02
 	ret	nz

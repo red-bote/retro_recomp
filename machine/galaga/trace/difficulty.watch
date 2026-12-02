@@ -1,0 +1,7 @@
+# Difficulty lookups (CPU0 difficulty_update, l_08ad, l_08be): parameter writes
+# and table reads outside diff_tab_c2..c1 (0x08CD-0x0934). Coverage O13 showed reads
+# of 0x0961-0x0A35 by l_08bc / l_08be+13.
+after 860
+cpu0 w DIFF_PARAMS 0x99c4
+cpu0 r 0x0935 0x0a40
+cpu0 w 0x92ae

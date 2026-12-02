@@ -970,7 +970,7 @@ l_062d:
 	inc	hl
 	ld	e,(hl)
 	ld	d,#0x00
-	ld	hl,#RESET
+	ld	hl,#0x0000
 	ld	b,#0x08
 l_064e:
 	srl	a
@@ -1155,7 +1155,7 @@ sound_tempo:
 d_07bd:
 	.db	0xff
 d_07be:
-	.db	0x00,0x00,0x06		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x00,0x00,0x06		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x71,0x01		; note 1 shr 7 dur 1
 	.db	0x72,0x01		; note 2 shr 7 dur 1
 	.db	0x73,0x01		; note 3 shr 7 dur 1
@@ -1182,7 +1182,7 @@ d_07be:
 	.db	0x83,0x01		; note 3 shr 8 dur 1
 	.db	0xff			; end
 d_07f2:
-	.db	0x00,0x00,0x04		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x00,0x00,0x04		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x88,0x01		; note 8 shr 8 dur 1
 	.db	0x8a,0x01		; note 10 shr 8 dur 1
 	.db	0x70,0x01		; note 0 shr 7 dur 1
@@ -1200,7 +1200,7 @@ d_07f2:
 	.db	0x8b,0x01		; note 11 shr 8 dur 1
 	.db	0xff			; end
 d_0814:
-	.db	0x00,0x00,0x07		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x00,0x00,0x07		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x89,0x01		; note 9 shr 8 dur 1
 	.db	0x8a,0x01		; note 10 shr 8 dur 1
 	.db	0x8b,0x01		; note 11 shr 8 dur 1
@@ -1238,7 +1238,7 @@ d_0814:
 	.db	0x79,0x01		; note 9 shr 7 dur 1
 	.db	0xff			; end
 d_085e:
-	.db	0x00,0x00,0x05		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x00,0x00,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x71,0x01		; note 1 shr 7 dur 1
 	.db	0x72,0x01		; note 2 shr 7 dur 1
 	.db	0x73,0x01		; note 3 shr 7 dur 1
@@ -1252,7 +1252,7 @@ d_085e:
 	.db	0x79,0x01		; note 9 shr 7 dur 1
 	.db	0xff			; end
 d_0878:
-	.db	0x00,0x00,0x04		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x00,0x00,0x04		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x61,0x01		; note 1 shr 6 dur 1
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
 	.db	0x60,0x01		; note 0 shr 6 dur 1
@@ -1263,7 +1263,7 @@ d_0878:
 	.db	0x75,0x01		; note 5 shr 7 dur 1
 	.db	0xff			; end
 d_088c:
-	.db	0x00,0x00,0x00		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x00,0x00,0x00		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x76,0x01		; note 6 shr 7 dur 1
 	.db	0x79,0x01		; note 9 shr 7 dur 1
 	.db	0x60,0x01		; note 0 shr 6 dur 1
@@ -1274,7 +1274,7 @@ d_088c:
 	.db	0x79,0x01		; note 9 shr 7 dur 1
 	.db	0xff			; end
 d_08a0:
-	.db	0x00,0x00,0x07		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x00,0x00,0x07		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x81,0x08		; note 1 shr 8 dur 8
 	.db	0x81,0x01		; note 1 shr 8 dur 1
 	.db	0x86,0x03		; note 6 shr 8 dur 3
@@ -1313,7 +1313,7 @@ d_08a0:
 	.db	0x0c,0x10		; rest dur 16
 	.db	0xff			; end
 d_08ec:
-	.db	0x00,0x00,0x06		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x00,0x00,0x06		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x8a,0x09		; note 10 shr 8 dur 9
 	.db	0x81,0x03		; note 1 shr 8 dur 3
 	.db	0x88,0x09		; note 8 shr 8 dur 9
@@ -1351,7 +1351,7 @@ d_08ec:
 	.db	0x0c,0x10		; rest dur 16
 	.db	0xff			; end
 d_0936:
-	.db	0x00,0x00,0x07		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x00,0x00,0x07		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x81,0x0c		; note 1 shr 8 dur 12
 	.db	0x83,0x09		; note 3 shr 8 dur 9
 	.db	0x86,0x03		; note 6 shr 8 dur 3
@@ -1376,7 +1376,7 @@ d_0936:
 	.db	0x0c,0x10		; rest dur 16
 	.db	0xff			; end
 d_0966:
-	.db	0x02,0x00,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x02,0x00,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x78,0x02		; note 8 shr 7 dur 2
 	.db	0x0c,0x01		; rest dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
@@ -1386,7 +1386,7 @@ d_0966:
 	.db	0x0c,0x03		; rest dur 3
 	.db	0xff			; end
 d_0978:
-	.db	0x02,0x00,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x02,0x00,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x73,0x02		; note 3 shr 7 dur 2
 	.db	0x0c,0x01		; rest dur 1
 	.db	0x73,0x01		; note 3 shr 7 dur 1
@@ -1396,7 +1396,7 @@ d_0978:
 	.db	0x0c,0x02		; rest dur 2
 	.db	0xff			; end
 d_098a:
-	.db	0x02,0x00,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x02,0x00,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x70,0x02		; note 0 shr 7 dur 2
 	.db	0x0c,0x01		; rest dur 1
 	.db	0x70,0x01		; note 0 shr 7 dur 1
@@ -1406,7 +1406,7 @@ d_098a:
 	.db	0x0c,0x02		; rest dur 2
 	.db	0xff			; end
 d_099c:
-	.db	0x01,0x00,0x04		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x01,0x00,0x04		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
 	.db	0x63,0x01		; note 3 shr 6 dur 1
@@ -1416,7 +1416,7 @@ d_099c:
 	.db	0x65,0x03		; note 5 shr 6 dur 3
 	.db	0xff			; end
 d_09ae:
-	.db	0x01,0x00,0x05		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x01,0x00,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x73,0x01		; note 3 shr 7 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
@@ -1426,7 +1426,7 @@ d_09ae:
 	.db	0x60,0x03		; note 0 shr 6 dur 3
 	.db	0xff			; end
 d_09c0:
-	.db	0x01,0x00,0x07		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x01,0x00,0x07		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x8a,0x01		; note 10 shr 8 dur 1
 	.db	0x73,0x01		; note 3 shr 7 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
@@ -1436,7 +1436,7 @@ d_09c0:
 	.db	0x7a,0x03		; note 10 shr 7 dur 3
 	.db	0xff			; end
 d_09d2:
-	.db	0x01,0x06,0x04		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x01,0x06,0x04		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
@@ -1445,7 +1445,7 @@ d_09d2:
 	.db	0x68,0x03		; note 8 shr 6 dur 3
 	.db	0xff			; end
 d_09e2:
-	.db	0x01,0x06,0x04		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x01,0x06,0x04		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0x75,0x01		; note 5 shr 7 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
@@ -1454,7 +1454,7 @@ d_09e2:
 	.db	0x65,0x03		; note 5 shr 6 dur 3
 	.db	0xff			; end
 d_09f2:
-	.db	0x01,0x06,0x04		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x01,0x06,0x04		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x75,0x01		; note 5 shr 7 dur 1
 	.db	0x71,0x01		; note 1 shr 7 dur 1
 	.db	0x75,0x01		; note 5 shr 7 dur 1
@@ -1463,7 +1463,7 @@ d_09f2:
 	.db	0x60,0x03		; note 0 shr 6 dur 3
 	.db	0xff			; end
 d_0a02:
-	.db	0x02,0x04,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x02,0x04,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
 	.db	0x76,0x01		; note 6 shr 7 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
@@ -1498,7 +1498,7 @@ d_0a02:
 	.db	0x72,0x01		; note 2 shr 7 dur 1
 	.db	0xff			; end
 d_0a46:
-	.db	0x02,0x04,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x02,0x04,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x76,0x01		; note 6 shr 7 dur 1
 	.db	0x73,0x01		; note 3 shr 7 dur 1
 	.db	0x75,0x01		; note 5 shr 7 dur 1
@@ -1533,7 +1533,7 @@ d_0a46:
 	.db	0x85,0x01		; note 5 shr 8 dur 1
 	.db	0xff			; end
 d_0a8a:
-	.db	0x02,0x10,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x02,0x10,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x93,0x02		; note 3 shr 9 dur 2
 	.db	0x9a,0x02		; note 10 shr 9 dur 2
 	.db	0x83,0x03		; note 3 shr 8 dur 3
@@ -1556,7 +1556,7 @@ d_0a8a:
 	.db	0x95,0x01		; note 5 shr 9 dur 1
 	.db	0xff			; end
 d_0ab6:
-	.db	0x02,0x04,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x02,0x04,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
 	.db	0x77,0x01		; note 7 shr 7 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
@@ -1591,7 +1591,7 @@ d_0ab6:
 	.db	0x72,0x01		; note 2 shr 7 dur 1
 	.db	0xff			; end
 d_0afa:
-	.db	0x02,0x04,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x02,0x04,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x77,0x01		; note 7 shr 7 dur 1
 	.db	0x73,0x01		; note 3 shr 7 dur 1
 	.db	0x75,0x01		; note 5 shr 7 dur 1
@@ -1626,7 +1626,7 @@ d_0afa:
 	.db	0x85,0x01		; note 5 shr 8 dur 1
 	.db	0xff			; end
 d_0b3e:
-	.db	0x02,0x10,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x02,0x10,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x93,0x02		; note 3 shr 9 dur 2
 	.db	0x9a,0x02		; note 10 shr 9 dur 2
 	.db	0x83,0x03		; note 3 shr 8 dur 3
@@ -1649,7 +1649,7 @@ d_0b3e:
 	.db	0x95,0x01		; note 5 shr 9 dur 1
 	.db	0xff			; end
 d_0b6a:
-	.db	0x02,0x04,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x02,0x04,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
 	.db	0x76,0x01		; note 6 shr 7 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
@@ -1677,7 +1677,7 @@ d_0b6a:
 	.db	0x73,0x04		; note 3 shr 7 dur 4
 	.db	0xff			; end
 d_0ba0:
-	.db	0x02,0x04,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x02,0x04,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x76,0x01		; note 6 shr 7 dur 1
 	.db	0x73,0x01		; note 3 shr 7 dur 1
 	.db	0x75,0x01		; note 5 shr 7 dur 1
@@ -1705,7 +1705,7 @@ d_0ba0:
 	.db	0x8a,0x04		; note 10 shr 8 dur 4
 	.db	0xff			; end
 d_0bd6:
-	.db	0x02,0x10,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x02,0x10,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x73,0x02		; note 3 shr 7 dur 2
 	.db	0x75,0x02		; note 5 shr 7 dur 2
 	.db	0x76,0x02		; note 6 shr 7 dur 2
@@ -1721,7 +1721,7 @@ d_0bd6:
 	.db	0x83,0x04		; note 3 shr 8 dur 4
 	.db	0xff			; end
 d_0bf4:
-	.db	0x00,0x00,0x04		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x00,0x00,0x04		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x71,0x04		; note 1 shr 7 dur 4
 	.db	0x73,0x04		; note 3 shr 7 dur 4
 	.db	0x71,0x04		; note 1 shr 7 dur 4
@@ -1732,7 +1732,7 @@ d_0bf4:
 	.db	0x78,0x04		; note 8 shr 7 dur 4
 	.db	0xff			; end
 d_0c08:
-	.db	0x00,0x00,0x06		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x00,0x00,0x06		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x56,0x01		; note 6 shr 5 dur 1
 	.db	0x55,0x01		; note 5 shr 5 dur 1
 	.db	0x54,0x01		; note 4 shr 5 dur 1
@@ -1775,7 +1775,7 @@ d_0c08:
 	.db	0x83,0x01		; note 3 shr 8 dur 1
 	.db	0xff			; end
 d_0c5c:
-	.db	0x02,0x04,0x05		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x02,0x04,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x60,0x01		; note 0 shr 6 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0x75,0x01		; note 5 shr 7 dur 1
@@ -1842,13 +1842,13 @@ d_0c5c:
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0xff			; end
 d_0ce0:
-	.db	0x02,0x02,0x05		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x02,0x02,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x60,0x01		; note 0 shr 6 dur 1
 	.db	0x60,0x01		; note 0 shr 6 dur 1
 	.db	0x60,0x01		; note 0 shr 6 dur 1
 	.db	0xff			; end
 d_0cea:
-	.db	0x02,0x04,0x05		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x02,0x04,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x61,0x02		; note 1 shr 6 dur 2
 	.db	0x78,0x02		; note 8 shr 7 dur 2
 	.db	0x78,0x02		; note 8 shr 7 dur 2
@@ -1883,13 +1883,13 @@ d_0cea:
 	.db	0x73,0x02		; note 3 shr 7 dur 2
 	.db	0xff			; end
 d_0d2e:
-	.db	0x02,0x02,0x05		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x02,0x02,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0xff			; end
 d_0d38:
-	.db	0x02,0x10,0x05		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x02,0x10,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x85,0x06		; note 5 shr 8 dur 6
 	.db	0x85,0x06		; note 5 shr 8 dur 6
 	.db	0x85,0x06		; note 5 shr 8 dur 6
@@ -1904,13 +1904,13 @@ d_0d38:
 	.db	0x86,0x04		; note 6 shr 8 dur 4
 	.db	0xff			; end
 d_0d54:
-	.db	0x02,0x04,0x05		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x02,0x04,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x81,0x01		; note 1 shr 8 dur 1
 	.db	0x81,0x01		; note 1 shr 8 dur 1
 	.db	0x81,0x01		; note 1 shr 8 dur 1
 	.db	0xff			; end
 d_0d5e:
-	.db	0x02,0x00,0x07		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x02,0x00,0x07		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x65,0x01		; note 5 shr 6 dur 1
 	.db	0x0c,0x01		; rest dur 1
 	.db	0x61,0x01		; note 1 shr 6 dur 1
@@ -1918,7 +1918,7 @@ d_0d5e:
 	.db	0x63,0x01		; note 3 shr 6 dur 1
 	.db	0xff			; end
 d_0d6c:
-	.db	0x02,0x00,0x05		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x02,0x00,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x7a,0x05		; note 10 shr 7 dur 5
 	.db	0x0c,0x01		; rest dur 1
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
@@ -1977,7 +1977,7 @@ d_0d6c:
 	.db	0x0c,0x01		; rest dur 1
 	.db	0xff			; end
 d_0de0:
-	.db	0x02,0x00,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x02,0x00,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x86,0x02		; note 6 shr 8 dur 2
 	.db	0x8a,0x02		; note 10 shr 8 dur 2
 	.db	0x71,0x02		; note 1 shr 7 dur 2
@@ -2040,7 +2040,7 @@ d_0de0:
 	.db	0x8b,0x02		; note 11 shr 8 dur 2
 	.db	0xff			; end
 d_0e5c:
-	.db	0x00,0x00,0x02		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x00,0x00,0x02		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x86,0x08		; note 6 shr 8 dur 8
 	.db	0x81,0x08		; note 1 shr 8 dur 8
 	.db	0x86,0x08		; note 6 shr 8 dur 8
@@ -2074,7 +2074,7 @@ d_0e5c:
 	.db	0x8b,0x04		; note 11 shr 8 dur 4
 	.db	0xff			; end
 d_0e9e:
-	.db	0x00,0x0c,0x05		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x00,0x0c,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x75,0x0c		; note 5 shr 7 dur 12
 	.db	0x71,0x0c		; note 1 shr 7 dur 12
 	.db	0x8a,0x0c		; note 10 shr 8 dur 12
@@ -2105,7 +2105,7 @@ d_0e9e:
 	.db	0x76,0x04		; note 6 shr 7 dur 4
 	.db	0xff			; end
 d_0eda:
-	.db	0x00,0x0c,0x05		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x00,0x0c,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x71,0x0c		; note 1 shr 7 dur 12
 	.db	0x8a,0x0c		; note 10 shr 8 dur 12
 	.db	0x86,0x0c		; note 6 shr 8 dur 12
@@ -2136,7 +2136,7 @@ d_0eda:
 	.db	0x82,0x04		; note 2 shr 8 dur 4
 	.db	0xff			; end
 d_0f16:
-	.db	0x00,0x00,0x03		; stream header (3 bytes, copied to 0x9a88)
+	.db	0x00,0x00,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x75,0x18		; note 5 shr 7 dur 24
 	.db	0x75,0x18		; note 5 shr 7 dur 24
 	.db	0x75,0x18		; note 5 shr 7 dur 24

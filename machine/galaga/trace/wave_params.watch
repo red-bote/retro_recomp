@@ -1,0 +1,6 @@
+# Wave definition parameter bytes (build_waves stores them at 0x92E2/0x92E3):
+# all writers and readers, all CPUs.
+after 860
+cpu0 rw 0x92e2 0x92e3
+cpu1 rw 0x92e2 0x92e3
+cpu0 w STAGE

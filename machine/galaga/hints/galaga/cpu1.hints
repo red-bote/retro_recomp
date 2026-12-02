@@ -119,8 +119,11 @@ comment 0x06f5 move_player_shots: CPU1 task 4; move shot slots 0x64 (0x92a4) and
 label 0x05ee task_05
 comment 0x05ee task_05: CPU1 task 5; runs while move_fighter is enabled; sets the fighter 2x2 flags (0x0c) and
 comment 0x05ee FIGHTER_LOST = 1 (0x0668-0x067d).
-label 0x0eca task_07
-comment 0x0eca task_07: if DIP 0x6802 bit 1 clear, read 0x10ff/0x10df (above ROM; see read10_offsets). CPU1 task 7.
+label 0x0eca test_input_scan
+comment 0x0eca test_input_scan: CPU1 task 7 (enabled from boot). Returns unless DSW 0x6802 bit 1 = 0 (DIP SWB:3,
+comment 0x0eca listed unused). Reads CPU1 0x10FF/0x10DF (bit 4 differs: rst 0x00) and 5 rows via read10_offsets
+comment 0x0eca (one address line low each), history 0x89E4-0x89F7, decode to 0x89E0+. Role inferred, unverified:
+comment 0x0eca factory test / debug input on an expansion at CPU1 0x1000 (not mapped in MAME; SPEC.md O13).
 sym   0x0aa6 OBJST_TO_FORMATION  # ld (hl),#: mcmd_fb_formation
 sym   0x0947 OBJST_FLYING        # ld a,#: mcmd_f5
 

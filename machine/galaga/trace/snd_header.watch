@@ -1,0 +1,3 @@
+# CPU2 stream header copy SND_STREAM_HDR (3 bytes): readers and writers.
+after 860
+cpu2 rw SND_STREAM_HDR 0x9a8a

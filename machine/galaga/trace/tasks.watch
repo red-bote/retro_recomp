@@ -2,8 +2,8 @@
 after 860                       # skip boot RAM test (l_3491)
 cpu0 w TASKEN_FORMATION_SLIDE
 cpu0 w TASKEN_STARFIELD
-cpu1 w TASKEN_C1_07
-cpu0 w TASKEN_C1_07
+cpu1 w TASKEN_TEST_INPUT
+cpu0 w TASKEN_TEST_INPUT
 # OBJST_6: writes of state 6 to OBJ_STATE (all slots)
 cpu0 w OBJ_STATE 0x887f =0x06
 cpu1 w OBJ_STATE 0x887f =0x06
