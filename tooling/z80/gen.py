@@ -12,7 +12,7 @@ Used during spec phases P1-P2 only (SPEC.md D6).
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
-import machine_loader
+import machine_loader, romset
 sets = machine_loader.load()
 from z80dis import decode, Ref
 
@@ -217,9 +217,12 @@ class Cpu:
 
     def run(self):
         h = self.hints
-        # checksum byte of each chip is data
-        for _, mod, _, base, size in self.chips:
-            self.mark_data("byte", base + size - 1, base + size - 1)
+        # checksum adjust byte of each chip is data (romset.csum_addr)
+        self.csum = set()
+        for chip in self.chips:
+            ca = romset.csum_addr(sets, self.setname, chip)
+            self.csum.add(ca)
+            self.mark_data("byte", ca, ca)
         # resolve "jtab <start> auto": entries continue up to the lowest
         # target that lies after the table start (table immediately precedes
         # its first handler), stopping at any non-ROM target.
@@ -483,8 +486,8 @@ class Cpu:
                 n += 1
             raw = self.mem[a:a + n]
             tag = "" if c == DATA else ("unused (0xFF)" if all(x == 0xFF for x in raw) else "?")
-            if a == end - 1 and n == 1:
-                tag = "checksum"
+            if a in self.csum and n == 1:
+                tag = "checksum" if a == end - 1 else "checksum adjust"
             names = {}
             if c == DATA and kind == "dbsym":
                 names = SHEETSYM[self.hints.dbsheet[self.dtype[a][1]]]

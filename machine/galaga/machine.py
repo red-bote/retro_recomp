@@ -24,6 +24,15 @@ CPUS = {
     "cpu2": {"tag": "sub2", "checksum": "sumFF"},
 }
 
+# Checksum adjust byte per chip (CPU address) where it is not the chip's last
+# byte (SPEC.md D34). CPU1/CPU2 chips end in 0xFF fill; the adjust byte is the
+# single non-0xFF byte in the trailing fill (inferred: the sum test cannot
+# identify the byte; confirmed as convention by the user 2026-12-02).
+CSUM_ADJUST = {
+    "galagao": {"gg1_5": 0x0FFD, "gg1_7": 0x0F2E},
+    "galaga": {"gg1_5": 0x0FFD, "gg1_7": 0x0F5F},
+}
+
 # chip tuple: (cpu, module name, rom file name in zip, base address, size)
 # Module names are shared by all sets (SPEC.md D26): src/shared/<cpu>/<module>.s
 SETS = {

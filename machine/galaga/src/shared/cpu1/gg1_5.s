@@ -2328,8 +2328,8 @@ d_0ff0:
 	.db	0x23,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
 	.if	REVB				; galaga
-	.db	0xe2,0xff		; ?
+	.db	0xe2			; checksum adjust
 	.else					; galagao
-	.db	0x32,0xff		; ?
+	.db	0x32			; checksum adjust
 	.endif
-	.db	0xff			; checksum
+	.db	0xff,0xff		; unused (0xFF)

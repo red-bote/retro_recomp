@@ -103,3 +103,10 @@ def stage(m, setname, builtdir, built, stagedir):
             f.write(src.read())
     print("staged %s -> %s (%d built files)" % (setname, out, len(built)))
     return 0
+
+
+def csum_addr(m, setname, chip):
+    """CPU address of a chip's checksum adjust byte: machine.py
+    CSUM_ADJUST[set][module] if given, else the chip's last byte."""
+    cpu, mod, _, base, size = chip
+    return getattr(m, "CSUM_ADJUST", {}).get(setname, {}).get(mod, base + size - 1)

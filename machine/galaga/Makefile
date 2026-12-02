@@ -2,6 +2,8 @@
 #
 #   make [SET=galagao|galaga]  assemble src/shared (REVB=0|1), link per CPU, split, build gfx/PROM
 #                        chips from gfx/, verify SHA1 of all
+#   make -B FIXSUM=1     after code edits: recompute checksum adjust bytes (SPEC.md D34);
+#                        SHA1 vs ref/ then differs, chip checksums must report csum-ok
 #   make gen [ADDR=1|BYTES=1]  regenerate src/shared (address / opcode comments only on request): port hints galagao -> galaga, generate both
 #                        sets into build/gen/, merge with .if REVB (SPEC.md D25-D27);
 #                        BYTES=1 adds opcode bytes to instruction comments
@@ -74,6 +76,7 @@ $(BLD)/$(1)/$(1).ihx: $$($(1)_OBJS)
 $(ROMOUT)/.$(1).stamp: $(BLD)/$(1)/$(1).ihx
 	@mkdir -p $(ROMOUT)
 	$(ROMTOOL) split $(SET) $(1) $$< $(ROMOUT)
+	$(if $(FIXSUM),$(ROMTOOL) fixsum $(SET) $(ROMOUT) $(1))
 	@touch $$@
 endef
 $(foreach c,$(CPUS),$(eval $(call CPU_RULES,$(c))))

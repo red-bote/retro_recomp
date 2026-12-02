@@ -4,7 +4,8 @@
   romtool.py extract <set>                  ~/roms/<zip> -> ref/<set>/
   romtool.py split <set> <cpu> <ihx> <dir>  Intel HEX -> per-chip images
   romtool.py verify <set> <dir>             SHA1 + checksum vs ref/<set>/
-  romtool.py fixsum <set> <dir>             patch last byte of each chip to a valid checksum
+  romtool.py fixsum <set> <dir> [cpu]       patch each chip's checksum adjust byte (machine.py
+                                            CSUM_ADJUST, default last byte) to a valid sum
   romtool.py linkargs <set> <cpu>           print aslink -b area placement options
   romtool.py modules <set> <cpu>            print module names for a CPU
   romtool.py stage <set> <romsdir> <stage> [<file>...]
@@ -85,9 +86,17 @@ def checksum_ok(cpu, data):
 
 
 def verify(setname, dirpath):
-    items = [(romfile, cpu, base, lambda d, c=cpu: "csum-ok" if checksum_ok(c, d) else "CSUM-BAD")
+    bad = []
+
+    def csum(d, c, f):
+        if checksum_ok(c, d):
+            return "csum-ok"
+        bad.append(f)
+        return "CSUM-BAD"
+    items = [(romfile, cpu, base, lambda d, c=cpu, f=romfile: csum(d, c, f))
              for cpu, mod, romfile, base, size in sets.chips(setname)]
-    return romset.verify(sets, setname, dirpath, items)
+    rc = romset.verify(sets, setname, dirpath, items)
+    return rc or (1 if bad else 0)
 
 
 def stage(setname, romsdir, stagedir, extra=()):
@@ -96,14 +105,18 @@ def stage(setname, romsdir, stagedir, extra=()):
     return romset.stage(sets, setname, romsdir, built, stagedir)
 
 
-def fixsum(setname, dirpath):
-    for cpu, mod, romfile, base, size in sets.chips(setname):
+def fixsum(setname, dirpath, cpu=None):
+    """Set each chip's checksum adjust byte so the chip sum is valid (SPEC.md D7, D34)."""
+    for chip in sets.chips(setname, cpu):
+        c, mod, romfile, base, size = chip
+        off = romset.csum_addr(sets, setname, chip) - base
         p = os.path.join(dirpath, romfile)
         d = bytearray(open(p, "rb").read())
-        target = 0x00 if sets.CPUS[cpu]["checksum"] == "sum00" else 0xFF
-        d[-1] = (target - sum(d[:-1])) & 0xFF
+        target = 0x00 if sets.CPUS[c]["checksum"] == "sum00" else 0xFF
+        old = d[off]
+        d[off] = (target - (sum(d) - old)) & 0xFF
         open(p, "wb").write(d)
-        print("fixsum %s last=0x%02x" % (romfile, d[-1]))
+        print("fixsum %-12s 0x%04x 0x%02x -> 0x%02x" % (romfile, base + off, old, d[off]))
     return 0
 
 
@@ -122,7 +135,7 @@ if __name__ == "__main__":
     elif a[0] == "modules":
         print(" ".join(c[1] for c in sets.chips(a[1], a[2])))
     elif a[0] == "fixsum":
-        sys.exit(fixsum(a[1], a[2]))
+        sys.exit(fixsum(a[1], a[2], a[3] if len(a) > 3 else None))
     elif a[0] == "stage":
         sys.exit(stage(a[1], a[2], a[3], a[4:]))
     else:

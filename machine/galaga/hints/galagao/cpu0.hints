@@ -39,6 +39,8 @@ str 0x3aeb plain       # SHIPS
 str 0x3af3 plain       #  COIN
 str 0x3afb plain       # CREDIT
 str 0x3b04 plain       # FREE PLAY
+text 0x3b19 0x3b19     # space after the record (length 18); not read (inferred, user-confirmed 2026-12-02)
+eol  0x3b19 unused padding
 ptr 0x3b1a 0x3b1d      # -> 1ST BONUS, 2ND BONUS records; indexed with rst 0x10
 str 0x3b1e plain       # 1ST BONUS
 str 0x3b2b plain       # 0000 PTS
@@ -47,6 +49,8 @@ str 0x3b42 plain       # 0000 PTS
 str 0x3b4d plain       # AND EVERY
 str 0x3b59 plain       # 0000 PTS
 str 0x3b64 plain       # BONUS NOTHING
+text 0x3b7d 0x3b7d     # space after the record (length 22); not read
+eol  0x3b7d unused padding
 str 0x3b7e plain       # RAM  OK
 str 0x3b88 plain       # ROM  OK
 

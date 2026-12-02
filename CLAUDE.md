@@ -34,6 +34,7 @@ make gen [ADDR=1|BYTES=1]    # (ADDR/BYTES: temporary address / opcode comments,
                              # regenerate src/shared: porthints galagao->galaga, gen both into build/gen/,
                              # merge with .if REVB (overwrites src/shared);
                              # BYTES=1 adds opcode bytes to instruction comments (default: address only)
+make -B FIXSUM=1             # after code edits: recompute checksum adjust bytes (machine.py CSUM_ADJUST, SPEC D34)
 make coverage                # code/data/unknown bytes per chip
 make analyze CPU=cpu0 [ARGS="--list 0x1700 0x1720"]
 make selftest                # decoder self-test (all documented Z80 forms through asez80)

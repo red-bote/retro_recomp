@@ -1560,7 +1560,8 @@ d_3b04:
 	.db	CHR_F,CHR_R,CHR_E,CHR_E,CHR_SPACE,CHR_P,CHR_L,CHR_A	; "FREE PLAY         "
 	.db	CHR_Y,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE
 	.db	CHR_SPACE,CHR_SPACE
-	.db	0x24			; ?
+d_3b19:
+	.db	CHR_SPACE		; unused padding
 d_3b1a:
 	.dw	d_3b1e
 	.dw	d_3b36
@@ -1597,7 +1598,8 @@ d_3b64:
 	.db	CHR_B,CHR_O,CHR_N,CHR_U,CHR_S,CHR_SPACE,CHR_N,CHR_O	; "BONUS NOTHING         "
 	.db	CHR_T,CHR_H,CHR_I,CHR_N,CHR_G,CHR_SPACE,CHR_SPACE,CHR_SPACE
 	.db	CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE
-	.db	0x24			; ?
+d_3b7d:
+	.db	CHR_SPACE		; unused padding
 d_3b7e:
 	.dw	0x82e2			; tilemap address
 	.db	7			; length
@@ -1746,7 +1748,9 @@ d_3b88:
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.if	REVB				; galaga
-	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xc9	; ?
+	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
+d_3ffe_b:
+	.db	0xc9			; unreferenced (ret opcode)
 	.db	0xd9			; checksum
 	.else					; galagao
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)

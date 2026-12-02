@@ -41,6 +41,8 @@ str 0x3af5 plain       # SHIPS
 str 0x3b00 plain       #  COIN
 str 0x3b08 plain       # CREDIT
 str 0x3b11 plain       # FREE PLAY
+text 0x3b26 0x3b26     # space after the record (length 18); not read (inferred, user-confirmed 2026-12-02)
+eol  0x3b26 unused padding
 ptr 0x3b27 0x3b2a      # -> 1ST BONUS, 2ND BONUS records; indexed with rst 0x10
 str 0x3b2b plain       # 1ST BONUS
 str 0x3b38 plain       # 0000 PTS
@@ -49,6 +51,8 @@ str 0x3b4f plain       # 0000 PTS
 str 0x3b5a plain       # AND EVERY
 str 0x3b66 plain       # 0000 PTS
 str 0x3b71 plain       # BONUS NOTHING
+text 0x3b8a 0x3b8a     # space after the record (length 22); not read
+eol  0x3b8a unused padding
 str 0x3b8b plain       # RAM  OK
 str 0x3b95 plain       # ROM  OK
 
@@ -563,3 +567,7 @@ sym   0x2547 OBJST_INACTIVE      # ld a,#: obj_score_timer
 # galagao 0x1184 'ld a,#CHR_SPACE; rst 0x18' became a loop that clears only
 # chars < 0x4a (cp #0x4a at 0x1185): ld (hl),#0x24 at 0x1189.
 sym 0x1189 CHR_SPACE   # ld (hl),#; HL=0x8002 loop, keeps chars >= 0x4a
+
+# 0x3FFE: lone 0xC9 before the checksum byte in fill; no reference found (SPEC.md D34).
+byte 0x3ffe 0x3ffe
+eol  0x3ffe unreferenced (ret opcode)
