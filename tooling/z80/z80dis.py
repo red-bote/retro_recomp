@@ -274,9 +274,32 @@ def _ix(addr, b, w, ixr):
             return I("ld", [R[y], m], 1)
         if y == 6 and z != 6:
             return I("ld", [m, R[z]], 1)
-        return bad
+        return _ix_half(addr, op, b, ixr) or bad
     if x == 2 and z == 6:
         if ALU[y].endswith(","):
             return I(ALU[y].split()[0], ["a", m], 1)
         return I(ALU[y].strip(), [m], 1)
-    return bad
+    und = _ix_half(addr, op, b, ixr)
+    return und if und else bad
+
+
+def _ix_half(addr, op, b, ixr):
+    """Undocumented DD/FD forms on the index register halves (H -> ixh,
+    L -> ixl): returned as .db (mnem None) with the mnemonic as note, since
+    asez80 does not assemble them (galaga SPEC D35)."""
+    x, y, z = op >> 6, (op >> 3) & 7, op & 7
+    half = lambda r: {4: ixr + "h", 5: ixr + "l"}.get(r, R[r])
+    U = lambda size, text: Insn(addr, size, None, note=text)
+    if x == 0 and y in (4, 5):
+        if z == 4:
+            return U(2, "inc %s" % half(y))
+        if z == 5:
+            return U(2, "dec %s" % half(y))
+        if z == 6:
+            return U(3, "ld %s,%s" % (half(y), h8(b(2))))
+    if x == 1 and 6 not in (y, z) and (y in (4, 5) or z in (4, 5)):
+        return U(2, "ld %s,%s" % (half(y), half(z)))
+    if x == 2 and z in (4, 5):
+        a = ALU[y]
+        return U(2, (a + half(z)) if a.endswith(",") else (a.strip() + " " + half(z)))
+    return None

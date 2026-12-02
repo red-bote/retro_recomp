@@ -558,3 +558,6 @@ sym   0x2590 OBJST_FLYING        # ld a,#: obj_entering
 sym   0x252d OBJST_SCORE         # ld (hl),#: obj_explode
 sym   0x2578 OBJST_INACTIVE      # ld a,#: obj_bounds
 sym   0x2547 OBJST_INACTIVE      # ld a,#: obj_score_timer
+
+# OBJST_SHOT (runtime trace SPEC.md O13, user-confirmed 2026-12-02)
+sym 0x1f76 OBJST_SHOT      # ld (hl),#: player shot slot state

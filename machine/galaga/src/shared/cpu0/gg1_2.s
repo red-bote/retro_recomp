@@ -189,8 +189,7 @@ l_10a0:
 	ex	af,af'
 	ld	d,a
 	ld	(hl),#0x09
-	.db	0xdd			; undecodable/undocumented
-	ld	a,l
+	.db	0xdd,0x7d		; ld a,ixl
 	inc	l
 	ld	(hl),a
 	ld	a,(SCREEN_FLIPPED)
@@ -551,8 +550,7 @@ l_12a6:
 	ld	(SPAWN_PTR),de
 	ret
 l_12c3:
-	.db	0xdd			; undecodable/undocumented
-	ld	l,a
+	.db	0xdd,0x6f		; ld ixl,a
 	ld	a,(SCREEN_FLIPPED)
 	ld	c,a
 	ld	hl,#0x9900
@@ -584,8 +582,7 @@ l_12eb:
 	ld	b,#0x06
 l_12f2:
 	ld	a,(de)
-	.db	0xdd			; undecodable/undocumented
-	add	a,l
+	.db	0xdd,0x85		; add a,ixl
 	inc	de
 	bit	0,c
 	jr	nz,l_12fd
@@ -1823,8 +1820,7 @@ l_1c01:
 	inc	(hl)
 	bit	0,(hl)
 	jr	nz,l_1c30
-	.db	0xdd			; undecodable/undocumented
-	ld	l,#0x02
+	.db	0xdd,0x2e,0x02		; ld ixl,#0x02
 	ld	iy,#0x0454
 	ld	de,#0x8830
 	ld	b,#0x04
@@ -1858,11 +1854,9 @@ l_1c38:
 l_1c44:
 	rl	c
 	djnz	l_1c38
-	.db	0xdd			; undecodable/undocumented
-	ld	l,#0x00
+	.db	0xdd,0x2e,0x00		; ld ixl,#0x00
 	ld	b,#0x04
-	.db	0xdd			; undecodable/undocumented
-	ld	h,c
+	.db	0xdd,0x61		; ld ixh,c
 l_1c4f:
 	ld	a,c
 	and	#0x07
@@ -1873,10 +1867,8 @@ l_1c4f:
 l_1c5b:
 	rr	c
 	djnz	l_1c4f
-	.db	0xdd			; undecodable/undocumented
-	inc	l
-	.db	0xdd			; undecodable/undocumented
-	ld	c,h
+	.db	0xdd,0x2c		; inc ixl
+	.db	0xdd,0x4c		; ld c,ixh
 	ld	b,#0x04
 l_1c65:
 	ld	a,c
@@ -1884,8 +1876,7 @@ l_1c65:
 	call	nz,l_1c8d
 	rr	c
 	djnz	l_1c65
-	.db	0xdd			; undecodable/undocumented
-	inc	l
+	.db	0xdd,0x2c		; inc ixl
 	ld	de,#0x8830
 	ld	b,#0x04
 l_1c76:
@@ -1940,8 +1931,7 @@ l_1cae:
 	and	#0x07
 	ld	hl,#0x9830
 	rst	0x10
-	.db	0xdd			; undecodable/undocumented
-	ld	a,l
+	.db	0xdd,0x7d		; ld a,ixl
 	ex	de,hl
 	ld	hl,#d_1cfd
 	rst	0x08
@@ -1951,8 +1941,7 @@ l_1cae:
 	inc	e
 	ld	a,(hl)
 	ld	(de),a
-	.db	0xdd			; undecodable/undocumented
-	ld	a,l
+	.db	0xdd,0x7d		; ld a,ixl
 	cp	#0x02
 	jr	z,l_1ce3
 	ld	de,#0x92cd
@@ -2004,12 +1993,10 @@ l_1d16:
 	ld	(hl),a
 	ex	af,af'
 	inc	l
-	.db	0xfd			; undecodable/undocumented
-	ld	a,l
+	.db	0xfd,0x7d		; ld a,iyl
 	ld	(hl),a
 	inc	l
-	.db	0xfd			; undecodable/undocumented
-	ld	a,h
+	.db	0xfd,0x7c		; ld a,iyh
 	ld	(hl),a
 	inc	l
 	ex	de,hl
@@ -2210,12 +2197,10 @@ l_1e23:
 l_1e36:
 	ld	bc,#0xff01
 l_1e39:
-	.db	0xdd			; undecodable/undocumented
-	ld	l,#0x05
+	.db	0xdd,0x2e,0x05		; ld ixl,#0x05
 	call	l_1e43
 	ld	b,c
-	.db	0xdd			; undecodable/undocumented
-	ld	l,#0x0b
+	.db	0xdd,0x2e,0x0b		; ld ixl,#0x0b
 l_1e43:
 	rrc	(hl)
 	jr	nc,l_1e5c
@@ -2241,8 +2226,7 @@ l_1e5c:
 	inc	e
 	inc	e
 	inc	l
-	.db	0xdd			; undecodable/undocumented
-	dec	l
+	.db	0xdd,0x2d		; dec ixl
 	jr	nz,l_1e43
 	ret
 d_1e64:
@@ -2266,12 +2250,10 @@ move_enemy_shots:
 	jr	z,l_1eb5
 	neg
 l_1eb5:
-	.db	0xdd			; undecodable/undocumented
-	ld	h,a
+	.db	0xdd,0x67		; ld ixh,a
 	ld	l,#0x68
 	ld	de,#0x92b0
-	.db	0xdd			; undecodable/undocumented
-	ld	l,#0x08
+	.db	0xdd,0x2e,0x08		; ld ixl,#0x08
 l_1ebf:
 	ld	h,#0x8b
 	ld	a,(hl)
@@ -2313,12 +2295,10 @@ l_1ee4:
 	ld	(hl),a
 	inc	l
 	ld	a,(hl)
-	.db	0xdd			; undecodable/undocumented
-	add	a,h
+	.db	0xdd,0x84		; add a,ixh
 	ld	(hl),a
 	rra
-	.db	0xdd			; undecodable/undocumented
-	xor	h
+	.db	0xdd,0xac		; xor ixh
 	rlca
 	jr	nc,l_1ef9
 	ld	h,#0x9b
@@ -2327,8 +2307,7 @@ l_1ee4:
 	rl	(hl)
 l_1ef9:
 	inc	l
-	.db	0xdd			; undecodable/undocumented
-	dec	l
+	.db	0xdd,0x2d		; dec ixl
 	jr	nz,l_1ebf
 	ret
 	.if	REVB				; galaga
@@ -2426,7 +2405,7 @@ l_1f71:
 	pop	de
 	ld	(de),a
 	ld	h,#0x88
-	ld	(hl),#0x06
+	ld	(hl),#OBJST_SHOT
 	ld	a,#0x01
 	ld	(0x9aaf),a
 	ld	hl,(SHOTS_FIRED)

@@ -802,16 +802,14 @@ l_0681:
 	cp	#0x08
 	ret	z
 	ld	a,(hl)
-	.db	0xdd			; undecodable/undocumented
-	ld	l,a
+	.db	0xdd,0x6f		; ld ixl,a
 	inc	l
 	ld	b,(hl)
 	ld	h,#0x9b
 	ld	a,(hl)
 	rrca
 	rr	b
-	.db	0xdd			; undecodable/undocumented
-	ld	h,b
+	.db	0xdd,0x60		; ld ixh,b
 	dec	l
 	ld	e,l
 	ld	a,(TASKEN_WAVE_ENTRY)
@@ -844,8 +842,7 @@ l_06b7:
 	ld	a,(hl)
 	and	a
 	jr	z,l_06f0
-	.db	0xdd			; undecodable/undocumented
-	sub	l
+	.db	0xdd,0x95		; sub ixl
 	sub	#0x07
 	add	a,#0x0d
 	jr	nc,l_06f0
@@ -856,8 +853,7 @@ l_06b7:
 	dec	l
 	rrc	c
 	rra
-	.db	0xdd			; undecodable/undocumented
-	sub	h
+	.db	0xdd,0x94		; sub ixh
 	sub	#0x04
 	add	a,#0x07
 	jr	nc,l_06f0
@@ -899,8 +895,7 @@ l_0719:
 	ld	(hl),a
 	cp	#0xf0
 	jr	nc,l_0763
-	.db	0xdd			; undecodable/undocumented
-	ld	l,a
+	.db	0xdd,0x6f		; ld ixl,a
 	inc	l
 	ex	af,af'
 	bit	5,b
@@ -924,8 +919,7 @@ l_0738:
 	ld	a,(hl)
 	rrc	c
 	rra
-	.db	0xdd			; undecodable/undocumented
-	ld	h,a
+	.db	0xdd,0x67		; ld ixh,a
 	cp	#0x14
 	jr	c,l_0760
 	cp	#0x9c
@@ -971,8 +965,7 @@ l_076a:
 	rrc	d
 	rra
 	dec	l
-	.db	0xdd			; undecodable/undocumented
-	sub	h
+	.db	0xdd,0x94		; sub ixh
 	sub	#0x03
 	add	a,#0x06
 	jr	nc,l_07b4
@@ -984,15 +977,13 @@ l_076a:
 	and	a
 	ld	a,(hl)
 	jr	nz,l_07a4
-	.db	0xdd			; undecodable/undocumented
-	sub	l
+	.db	0xdd,0x95		; sub ixl
 	sub	#0x06
 	add	a,#0x0b
 	jr	c,l_07b9
 	jr	l_07b4
 l_07a4:
-	.db	0xdd			; undecodable/undocumented
-	sub	l
+	.db	0xdd,0x95		; sub ixl
 	sub	#0x14
 	add	a,#0x0b
 	jr	c,l_07b9
@@ -1326,15 +1317,11 @@ l_09ae:
 	add	hl,de
 	inc	hl
 	ld	a,(ix+0)
-	.db	0xdd			; undecodable/undocumented
-	ld	e,l
-	.db	0xdd			; undecodable/undocumented
-	ld	d,h
+	.db	0xdd,0x5d		; ld e,ixl
+	.db	0xdd,0x54		; ld d,ixh
 	ex	de,hl
-	.db	0xfd			; undecodable/undocumented
-	ld	l,e
-	.db	0xfd			; undecodable/undocumented
-	ld	h,d
+	.db	0xfd,0x6b		; ld iyl,e
+	.db	0xfd,0x62		; ld iyh,d
 	ld	bc,#0x0006
 	ldir
 	ld	c,#0x06
@@ -1363,8 +1350,7 @@ l_09ae:
 	ld	a,#0x09
 	ld	(de),a
 	inc	e
-	.db	0xfd			; undecodable/undocumented
-	ld	a,l
+	.db	0xfd,0x7d		; ld a,iyl
 	ld	(de),a
 	inc	hl
 	jp	motion_fetch
@@ -1459,8 +1445,7 @@ l_0a73:
 	ld	(BEAM_STATE),a
 	inc	a
 	ld	(TASKEN_BEAM_START),a
-	.db	0xdd			; undecodable/undocumented
-	ld	a,l
+	.db	0xdd,0x7d		; ld a,ixl
 	ld	(0x9829),a
 	pop	hl
 	inc	hl
@@ -1908,7 +1893,7 @@ l_0d82:
 	djnz	l_0d82
 	jr	l_0df5
 l_0d8d:
-	ld	(hl),#0x06
+	ld	(hl),#OBJST_SHOT
 	.if	REVB				; galaga
 	ld	h,#0x9b
 	ld	(hl),#0x01

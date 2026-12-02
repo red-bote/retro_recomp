@@ -341,10 +341,8 @@ beam_start:
 	jr	nz,l_221a
 	inc	l
 	ld	a,(hl)
-	.db	0xdd			; undecodable/undocumented
-	ld	l,a
-	.db	0xdd			; undecodable/undocumented
-	ld	h,#0x91
+	.db	0xdd,0x6f		; ld ixl,a
+	.db	0xdd,0x26,0x91		; ld ixh,#0x91
 	ld	a,(ix+10)
 	and	a
 	ret	nz
@@ -622,8 +620,7 @@ l_23e0:
 	and	#0x02
 	ld	e,a
 	ld	a,(0x92a6)
-	.db	0xdd			; undecodable/undocumented
-	ld	l,a
+	.db	0xdd,0x6f		; ld ixl,a
 	ld	b,#0x20
 l_23ef:
 	ld	d,#0x88
@@ -651,16 +648,14 @@ obj_state_tab:
 l_2413:
 	dec	e
 l_2414:
-	.db	0xdd			; undecodable/undocumented
-	inc	l
+	.db	0xdd,0x2c		; inc ixl
 ;; obj_next: state 0 / loop tail: next slot (stride 4 bytes; other half on alternate frames).
 obj_next:
 	ld	a,#0x04
 	add	a,e
 	ld	e,a
 	djnz	l_23ef
-	.db	0xdd			; undecodable/undocumented
-	ld	a,l
+	.db	0xdd,0x7d		; ld a,ixl
 	ld	(0x92a6),a
 	ret
 ;; obj_to_formation: state 9 (set by mcmd_fb_formation): copy the formation position into
@@ -1224,31 +1219,24 @@ l_28cd:
 	ld	de,#0x3624
 l_28d0:
 	ld	hl,#0x8b08
-	.db	0xdd			; undecodable/undocumented
-	ld	l,#0x01
+	.db	0xdd,0x2e,0x01		; ld ixl,#0x01
 	ld	b,#0x14
-	.db	0xdd			; undecodable/undocumented
-	ld	h,d
+	.db	0xdd,0x62		; ld ixh,d
 	call	l_28e9
 	ld	b,#0x08
-	.db	0xdd			; undecodable/undocumented
-	ld	h,#0x10
+	.db	0xdd,0x26,0x10		; ld ixh,#0x10
 	call	l_28e9
 	ld	b,#0x10
-	.db	0xdd			; undecodable/undocumented
-	ld	h,e
+	.db	0xdd,0x63		; ld ixh,e
 l_28e9:
-	.db	0xdd			; undecodable/undocumented
-	dec	l
+	.db	0xdd,0x2d		; dec ixl
 	jr	nz,l_28f5
 	ld	c,(iy+0)
 	inc	iy
-	.db	0xdd			; undecodable/undocumented
-	ld	l,#0x08
+	.db	0xdd,0x2e,0x08		; ld ixl,#0x08
 l_28f5:
 	rlc	c
-	.db	0xdd			; undecodable/undocumented
-	ld	a,h
+	.db	0xdd,0x7c		; ld a,ixh
 	rra
 	ld	(hl),a
 	inc	l
@@ -1338,8 +1326,7 @@ l_2980:
 	ld	l,a
 	ld	(hl),#OBJST_ENTERING
 	inc	l
-	.db	0xdd			; undecodable/undocumented
-	ld	e,l
+	.db	0xdd,0x5d		; ld e,ixl
 	ld	(hl),e
 	ld	h,#0x93
 	and	#0x38

@@ -1008,8 +1008,7 @@ update_score:
 	jr	z,l_0732
 	ld	a,#0xe4
 l_0732:
-	.db	0xdd			; undecodable/undocumented
-	ld	l,a
+	.db	0xdd,0x6f		; ld ixl,a
 	ld	b,#0x10
 	ld	hl,#SCORE_PENDING
 l_0739:
@@ -1026,14 +1025,12 @@ l_0740:
 	dec	(hl)
 	ex	de,hl
 	ld	h,#0x83
-	.db	0xdd			; undecodable/undocumented
-	ld	a,l
+	.db	0xdd,0x7d		; ld a,ixl
 	ld	l,a
 	ld	a,c
 	and	#0x0f
 	call	add_score_digit
-	.db	0xdd			; undecodable/undocumented
-	ld	a,l
+	.db	0xdd,0x7d		; ld a,ixl
 	inc	a
 	ld	l,a
 	ld	a,c
@@ -1047,8 +1044,7 @@ l_0740:
 l_0762:
 	inc	l
 	djnz	l_0739
-	.db	0xdd			; undecodable/undocumented
-	ld	a,l
+	.db	0xdd,0x7d		; ld a,ixl
 	add	a,#0x04
 	ld	e,a
 	ld	hl,#0x83f2
@@ -1076,8 +1072,7 @@ l_0788:
 	dec	e
 	djnz	l_0788
 l_078e:
-	.db	0xdd			; undecodable/undocumented
-	ld	a,l
+	.db	0xdd,0x7d		; ld a,ixl
 	add	a,#0x04
 	ld	l,a
 	ld	a,(hl)

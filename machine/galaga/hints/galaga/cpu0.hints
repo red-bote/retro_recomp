@@ -562,6 +562,9 @@ sym   0x252d OBJST_SCORE         # ld (hl),#: obj_explode
 sym   0x2578 OBJST_INACTIVE      # ld a,#: obj_bounds
 sym   0x2547 OBJST_INACTIVE      # ld a,#: obj_score_timer
 
+# OBJST_SHOT (runtime trace SPEC.md O13, user-confirmed 2026-12-02)
+sym 0x1f80 OBJST_SHOT      # ld (hl),#: player shot slot state
+
 # ---- hints/galaga/cpu0.extra.hints ----
 # Hand-ported hints for galaga rev. B (SPEC.md O12).
 # galagao 0x1184 'ld a,#CHR_SPACE; rst 0x18' became a loop that clears only
