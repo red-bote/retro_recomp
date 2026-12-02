@@ -95,11 +95,11 @@ TASKEN_SWAY             = 0x900A        ; CPU0 task 10
 TASKEN_EXPLODE          = 0x900B        ; CPU0 task 11
 TASKEN_OBJ_STATES       = 0x900C        ; CPU0 task 12
 TASKEN_MOVE_ESHOTS      = 0x900D        ; CPU0 task 13
-TASKEN_14               = 0x900E        ; CPU0 task 14
+TASKEN_FORMATION_SLIDE  = 0x900E        ; CPU0 task 14
 TASKEN_BLINK_UP         = 0x900F        ; CPU0 task 15
 TASKEN_LAUNCH           = 0x9010        ; CPU0 task 16
 TASKEN_CAPTURED         = 0x9011        ; CPU0 task 17
-TASKEN_18               = 0x9012        ; CPU0 task 18
+TASKEN_STARFIELD        = 0x9012        ; CPU0 task 18
 TASKEN_MOVE_FIGHTER     = 0x9014        ; CPU0 task 20
 TASKEN_CHECK_FIRE       = 0x9015        ; CPU0 task 21
 TASKEN_DEC_TIMERS       = 0x9017        ; CPU0 task 23
@@ -133,3 +133,7 @@ OBJST_TO_FORMATION = 0x09       ; returning to formation
 OBJST_INACTIVE     = 0x80       ; bit 7: slot unused
 HIT_FLAGS       = 0x9200        ; per slot: bit 7 = hit, start_explosions starts the explosion
 FIGHTER_LOST    = 0x9213        ; 1: fighter destroyed (CPU1 0x067d) or captured (0x1a7c); round_check
+
+;; Starfield (05xx; task 18 starfield_scroll, trace SPEC.md O13)
+STAR_SCROLL_ON  = 0x99B9        ; 0: starfield stationary; set at stage start, cleared at game start / by CPU1
+STAR_SCROLL     = 0x99BE        ; SCROLL_X speed index 0-7, written to STAR_CTRL bits 0-2 by the CPU0 IRQ (7 = stationary)

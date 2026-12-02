@@ -34,8 +34,8 @@
 	.globl	fighter_captured
 	.globl	pick_attacker
 	.globl	launch_queued_attacks
-	.globl	task_14
-	.globl	task_18
+	.globl	formation_slide
+	.globl	starfield_scroll
 	.globl	start_explosions
 	.globl	dec_timers
 	.globl	formation_breathe
@@ -647,7 +647,7 @@ l_135a:
 	ld	(hl),a
 	ld	(FIGHTER_LOST),a
 	inc	a
-	ld	(0x99b9),a
+	ld	(STAR_SCROLL_ON),a
 	ret
 l_136c:
 	ld	a,(LIVES)
@@ -1555,7 +1555,7 @@ l_1a6a:
 	inc	a
 	ld	(de),a
 	ld	(BEAM_BOSS_SLOT),a
-	ld	(0x99b9),a
+	ld	(STAR_SCROLL_ON),a
 	inc	a
 	ld	(FIGHTER_LOST),a
 	ret
@@ -2007,8 +2007,9 @@ l_1d25:
 	ret
 d_1d2c:
 	.db	0x4a,0x52,0x5a,0x58,0x50,0x48
-;; task_14 (CPU0 task 14).
-task_14:
+;; formation_slide: CPU0 task 14, run at the 2-player switch (slide out, CUR_PLAYER change, slide in);
+;; 0x7E frames of +-1 on 0x9814-0x9819 (sign from 0x99B4 bit 7 and SCREEN_FLIPPED), then clears its enable (trace O13).
+formation_slide:
 	ld	hl,#0x99b4
 	ld	a,(hl)
 	and	#0x7f
@@ -2052,13 +2053,14 @@ l_1d5e:
 	call	l_23e0
 	ret
 l_1d72:
-	ld	(TASKEN_14),a
+	ld	(TASKEN_FORMATION_SLIDE),a
 	ret
-;; task_18 (CPU0 task 18).
-task_18:
+;; starfield_scroll: CPU0 task 18; STAR_SCROLL = 05xx SCROLL_X speed index (7 = stationary when STAR_SCROLL_ON = 0);
+;; 0x99BA set: fixed index; else ramp 0x99BC up to limit 0x99BB, phase accumulator 0x99BD; sign by SCREEN_FLIPPED (trace O13).
+starfield_scroll:
 	ld	a,(SCREEN_FLIPPED)
 	ld	b,a
-	ld	hl,#0x99b9
+	ld	hl,#STAR_SCROLL_ON
 	ld	a,(hl)
 	inc	l
 	and	a
@@ -2092,7 +2094,7 @@ l_1da1:
 	dec	a
 	and	#0x07
 l_1da4:
-	ld	(0x99be),a
+	ld	(STAR_SCROLL),a
 	ret
 l_1da8:
 	xor	a

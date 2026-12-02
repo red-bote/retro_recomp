@@ -11,7 +11,7 @@ trace.lua, then post-processes into build/<set>/trace/:
 
 Watch file lines (T2):  <cpu> r|w|rw <start> [<end>] [=<value>]   [# comment]
                         after <frame>   (log only from this frame on, e.g. after boot tests)
-<start>/<end> are hex or EQUATE_FILES names (e.g. TASKEN_14).
+<start>/<end> are hex or EQUATE_FILES names (e.g. TASKEN_STARFIELD).
 
 Inputs file lines (T7; frames counted by the screen):
   press <frame> <frames> <port> <mask>

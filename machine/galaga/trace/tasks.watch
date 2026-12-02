@@ -1,7 +1,7 @@
 # Open P4 items (SPEC.md 6a): who enables CPU0 tasks 14, 18 and CPU1 task 7, and when.
 after 860                       # skip boot RAM test (l_3491)
-cpu0 w TASKEN_14
-cpu0 w TASKEN_18
+cpu0 w TASKEN_FORMATION_SLIDE
+cpu0 w TASKEN_STARFIELD
 cpu1 w TASKEN_C1_07
 cpu0 w TASKEN_C1_07
 # OBJST_6: writes of state 6 to OBJ_STATE (all slots)

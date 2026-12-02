@@ -150,7 +150,7 @@ l_2097:
 	ld	(TASKEN_MOVE_FIGHTER),a
 	ld	(TASKEN_CHECK_FIRE),a
 	ld	(TASKEN_C1_05),a
-	ld	(0x99b9),a
+	ld	(STAR_SCROLL_ON),a
 l_20bf:
 	xor	a
 	ld	(TASKEN_29),a

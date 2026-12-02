@@ -362,8 +362,9 @@ comment 0x1db3 OBJST_EXPLODE with counter 0x40, code 0x0a.
 label 0x23dd object_states
 comment 0x23dd object_states: CPU0 task 12; 32 slots per frame (half by frame bit 1): OBJ_STATE bit 7 set = inactive,
 comment 0x23dd else dispatch state through obj_state_tab (1 = in formation, 7 = entering).
-label 0x1d32 task_14
-comment 0x1d32 task_14 (CPU0 task 14).
+label 0x1d32 formation_slide
+comment 0x1d32 formation_slide: CPU0 task 14, run at the 2-player switch (slide out, CUR_PLAYER change, slide in);
+comment 0x1d32 0x7E frames of +-1 on 0x9814-0x9819 (sign from 0x99B4 bit 7 and SCREEN_FLIPPED), then clears its enable (trace O13).
 label 0x0935 blink_player_up
 comment 0x0935 blink_player_up: CPU0 task 15; draw "1UP"/"2UP" or blanks by frame counter bit (0x0944-0x096d).
 label 0x1b65 launch_queued_attacks
@@ -371,8 +372,9 @@ comment 0x1b65 launch_queued_attacks: CPU0 task 16; start the motion of queued e
 comment 0x1b65 with start_motion_alt; gated while the capture sequence runs (TASKEN_29).
 label 0x19b2 fighter_captured
 comment 0x19b2 fighter_captured: CPU0 task 17; when (0x928e) != 0 print MSG_FIGHTER_CAPTURED; capture sequence timer 0x92ad.
-label 0x1d76 task_18
-comment 0x1d76 task_18 (CPU0 task 18).
+label 0x1d76 starfield_scroll
+comment 0x1d76 starfield_scroll: CPU0 task 18; STAR_SCROLL = 05xx SCROLL_X speed index (7 = stationary when STAR_SCROLL_ON = 0);
+comment 0x1d76 0x99BA set: fixed index; else ramp 0x99BC up to limit 0x99BB, phase accumulator 0x99BD; sign by SCREEN_FLIPPED (trace O13).
 comment 0x1f85 CPU0 task 20.
 label 0x1f04 check_fire
 comment 0x1f04 check_fire: CPU0 task 21; return if input bit 4 (0x99b6 + player) is set, else fire_shot.

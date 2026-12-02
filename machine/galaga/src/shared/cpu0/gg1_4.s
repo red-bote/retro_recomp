@@ -1352,7 +1352,7 @@ l_3958:
 	ld	bc,#0x03ff
 	ldir
 	ld	a,#0x07
-	ld	(0x99be),a
+	ld	(STAR_SCROLL),a
 	ret
 l_3972:
 	ld	hl,#SPRITE_POSN

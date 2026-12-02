@@ -756,7 +756,7 @@ l_0639:
 	ld	(TASKEN_MOVE_FIGHTER),a
 	ld	(TASKEN_CHECK_FIRE),a
 	ld	(TASKEN_C1_05),a
-	ld	(0x99b9),a
+	ld	(STAR_SCROLL_ON),a
 	ld	(0x9217),a
 l_0649:
 	ex	de,hl

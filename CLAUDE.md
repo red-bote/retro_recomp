@@ -14,6 +14,7 @@ Reverse engineering of arcade machine program ROMs: commented assembly that rebu
 - Write only inside `~/Documents/recomp-retro/retro_recomp` (git repo).
 - `~/Documents/recomp-retro/mame/` (shallow MAME clone) is a read-only reference: free to read and search, write nothing there.
 - ROM sets: `~/roms` (read-only input). Never commit ROMs or ROM-derived binaries (`ref/`, `build/` are git-ignored per machine).
+- Git: the user makes all commits and pushes. Do not run `git commit`/`git push`; give a suggested commit message (no Co-Authored-By line) at the end of each work item (user instruction 2026-12-02).
 - Each machine has a `SPEC.md`; create one before starting work on a new machine and keep it current (decisions table, status, change log).
 
 ## Layout

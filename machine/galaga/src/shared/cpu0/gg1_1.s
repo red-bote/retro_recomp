@@ -35,8 +35,8 @@
 	.globl	fighter_captured
 	.globl	pick_attacker
 	.globl	launch_queued_attacks
-	.globl	task_14
-	.globl	task_18
+	.globl	formation_slide
+	.globl	starfield_scroll
 	.globl	start_explosions
 	.globl	dec_timers
 	.globl	formation_breathe
@@ -169,11 +169,11 @@ task_table:
 	.dw	start_explosions
 	.dw	object_states
 	.dw	move_enemy_shots
-	.dw	task_14
+	.dw	formation_slide
 	.dw	blink_player_up
 	.dw	launch_queued_attacks
 	.dw	fighter_captured
-	.dw	task_18
+	.dw	starfield_scroll
 	.dw	task_null
 	.dw	move_fighter
 	.dw	check_fire
@@ -342,7 +342,7 @@ task_scheduler:
 	xor	c
 	and	#0x18
 	ld	c,a
-	ld	a,(0x99be)
+	ld	a,(STAR_SCROLL)
 	bit	1,d
 	jr	nz,l_0259
 	ld	a,#0x07
@@ -435,7 +435,7 @@ l_02d3:
 	rst	0x18
 	ld	(FLIP_SCREEN),a
 	ld	(SCREEN_FLIPPED),a
-	ld	(0x99b9),a
+	ld	(STAR_SCROLL_ON),a
 	dec	a
 	ld	hl,#0x92ca
 	ld	b,#0x10
@@ -494,12 +494,12 @@ l_035a:
 	xor	a
 	ld	(FLIP_SCREEN),a
 	ld	(SCREEN_FLIPPED),a
-	ld	(TASKEN_18),a
+	ld	(TASKEN_STARFIELD),a
 	ld	b,#0x80
 	ld	hl,#HIT_FLAGS
 	rst	0x18
 	ld	a,#0x06
-	ld	(0x99be),a
+	ld	(STAR_SCROLL),a
 	rst	0x28
 	call	clear_sprite_bufs
 	call	init_tasks
@@ -573,10 +573,10 @@ game_start:
 	ld	b,#0xa0
 	rst	0x18
 	ld	(0x9ab7),a
-	ld	(0x99b9),a
+	ld	(STAR_SCROLL_ON),a
 	inc	a
 	ld	(0x9aab),a
-	ld	(TASKEN_18),a
+	ld	(TASKEN_STARFIELD),a
 	ld	(0x98f2),a
 	call	init_scores
 	call	init_shot_slots
@@ -796,7 +796,7 @@ l_059a:
 	xor	a
 	ld	(0x99b4),a
 	inc	a
-	ld	hl,#TASKEN_14
+	ld	hl,#TASKEN_FORMATION_SLIDE
 	ld	(hl),a
 l_05a3:
 	ld	a,(hl)
@@ -837,7 +837,7 @@ set_player_flip:
 	rst	0x30
 	ld	a,#0x80
 	ld	(0x99b4),a
-	ld	hl,#TASKEN_14
+	ld	hl,#TASKEN_FORMATION_SLIDE
 	ld	a,#0x01
 	ld	(hl),a
 l_05fd:
