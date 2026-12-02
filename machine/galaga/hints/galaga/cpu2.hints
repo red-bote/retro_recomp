@@ -88,3 +88,14 @@ comment 0x0581 stream_step: advance the current stream (stream_table[SND_ENTRY])
 comment 0x0581 from note_freq >> shift, scaled duration from sound_tempo.
 label 0x06bc voice_off
 comment 0x06bc voice_off: zero the volume of voice (0x9A77), set 0x9A78 = 1.
+
+# ---- hints/galaga/cpu2.extra.hints ----
+# Hand-written galaga (rev. B) additions for CPU2 (appended by porthints.py).
+# Rev. B NMI entry: re-entry guard before the galagao NMI body (now at 0x0070).
+# eol only: comment lines are ignored by merge.py alignment and would pair with galagao headers.
+code  0x0066
+label 0x0066 NMI
+label 0x0070 nmi_run
+eol   0x0066 rev. B: re-entry guard
+eol   0x0067 set while a previous NMI is still in sound_update
+eol   0x006e return from nested NMI

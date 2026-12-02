@@ -1,0 +1,9 @@
+# Hand-written galaga (rev. B) additions for CPU2 (appended by porthints.py).
+# Rev. B NMI entry: re-entry guard before the galagao NMI body (now at 0x0070).
+# eol only: comment lines are ignored by merge.py alignment and would pair with galagao headers.
+code  0x0066
+label 0x0066 NMI
+label 0x0070 nmi_run
+eol   0x0066 rev. B: re-entry guard
+eol   0x0067 set while a previous NMI is still in sound_update
+eol   0x006e return from nested NMI

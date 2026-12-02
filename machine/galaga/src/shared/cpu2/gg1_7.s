@@ -43,18 +43,27 @@ l_0018:
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
-	.if	REVB				; galaga
-	.db	0xff,0xf5,0x3a,0x8c,0x9a,0xa7,0x28,0x03	; ?
-	.db	0xf1,0xed,0x45		; ?
-	.else					; galagao
 	.db	0xff			; unused (0xFF)
+	.if	REVB				; galaga
+NMI:
+	push	af			; rev. B: re-entry guard
+	ld	a,(SND_NMI_BUSY)	; set while a previous NMI is still in sound_update
+	and	a
+	jr	z,nmi_run
+	pop	af
+	retn				; return from nested NMI
+	.else					; galagao
 	.endif
 ;; NMI: pulse the NMI enable latch, run sound_update.
+	.if	REVB				; galaga
+nmi_run:
+	.else					; galagao
 NMI:
+	.endif
 	ld	a,#0x01
 	ld	(LATCH_NMION),a
 	.if	REVB				; galaga
-	ld	(0x9a8c),a
+	ld	(SND_NMI_BUSY),a
 	.else					; galagao
 	.endif
 	xor	a
@@ -62,7 +71,7 @@ NMI:
 	call	sound_update
 	.if	REVB				; galaga
 	xor	a
-	ld	(0x9a8c),a
+	ld	(SND_NMI_BUSY),a
 	pop	af
 	.else					; galagao
 	.endif

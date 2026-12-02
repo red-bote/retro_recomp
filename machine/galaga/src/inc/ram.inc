@@ -54,6 +54,7 @@ STACK_CPU2      = 0x9B00        ; below SPR_CTRL_BUF
 ;; CPU2 reset handshake (cpu2_init); shares the address with MOT_RECS+1 (boot only)
 CPU2_ROM_STATUS = 0x9101        ; CPU2 writes 0xFF (ROM sum ok) or 0x11; CPU0 clears
 SND_RESET       = 0x9AB8        ; nonzero: sound_reset
+SND_NMI_BUSY    = 0x9A8C        ; rev. B only: nonzero while the NMI runs sound_update (re-entry guard)
 
 ;; Game flow (CPU0)
 GAME_MODE       = 0x9201        ; MODE_ATTRACT / MODE_CREDIT / MODE_GAME
