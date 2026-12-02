@@ -12,6 +12,7 @@
 #   make selftest        decoder vs. asez80 encoding test
 #   make analyze CPU=cpu0 [ARGS=...]  P2 analysis report / listing
 #   make mame            run MAME on the built ROMs
+#   make trace WATCH=<topic> | tracecov   MAME runtime tracing (tooling/mame/SPEC-trace.md)
 #   make gfxextract [FORCE=1]  one-time: gfx ROMs/PROMs -> gfx/ sheets + tables
 #   make gfx             build + verify gfx/PROM chips only
 #   make gfxinc          regenerate src/inc/gfx.inc from gfx/*.txt names
@@ -26,6 +27,7 @@ MAME    ?= mame
 PYTHON  ?= python3 -I
 TOOLS   ?= ../../tooling/z80
 GFXTOOLS ?= ../../tooling/gfx
+MAMETOOLS ?= ../../tooling/mame
 
 # Tools load ./machine.py via MACHINE_DIR; ROMDIR read by machine.py.
 export MACHINE_DIR := $(CURDIR)
@@ -48,7 +50,7 @@ ROMTOOL := $(PYTHON) $(TOOLS)/romtool.py
 GFXTOOL := $(PYTHON) $(GFXTOOLS)/gfxtool.py
 GFXSRC  := $(wildcard gfx/*.png gfx/*.txt) machine.py $(wildcard $(GFXTOOLS)/*.py)
 
-.PHONY: all verify roms gen coverage refs selftest analyze stage mameverify mame clean gfxextract gfx gfxinc gfxlint gfxsheet
+.PHONY: all verify roms gen coverage refs selftest analyze stage mameverify mame clean gfxextract gfx gfxinc gfxlint gfxsheet trace tracecov
 # asez80 writes a .rel even when it reports errors; never keep it.
 .DELETE_ON_ERROR:
 .DEFAULT_GOAL := verify
@@ -149,6 +151,18 @@ mameverify: stage
 
 mame: stage
 	$(MAME) $(SET) -rompath $(STAGE) -window -skip_gameinfo
+
+# Runtime tracing (tooling/mame/SPEC-trace.md): headless MAME + trace.lua.
+#   make trace WATCH=<topic> [SECS=n] [INP=file] [INPUTS=name]   trace/<topic>.watch -> build/<set>/trace/<topic>.log
+#                                                  INPUTS: scripted inputs trace/<name>.inputs
+#   make tracecov [SECS=n] [INP=file]              executed/read ROM vs. gen.py classification
+SECS ?= 60
+TRACEOPT = --secs $(SECS) --mame $(MAME) $(if $(INP),--inp $(INP)) $(if $(INPUTS),--inputs trace/$(INPUTS).inputs)
+trace: stage
+	$(PYTHON) $(MAMETOOLS)/trace.py watch $(SET) trace/$(WATCH).watch $(TRACEOPT)
+
+tracecov: stage
+	$(PYTHON) $(MAMETOOLS)/trace.py cov $(SET) $(TRACEOPT)
 
 # One-time extraction (tooling/gfx/SPEC.md X12): refuses to overwrite gfx/
 # unless FORCE=1.

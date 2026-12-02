@@ -1,0 +1,4 @@
+# Game flow: mode changes and credits (input script check).
+after 860                       # skip boot RAM test (l_3491)
+cpu0 w GAME_MODE
+cpu0 w CREDITS

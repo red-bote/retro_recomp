@@ -22,6 +22,7 @@ Reverse engineering of arcade machine program ROMs: commented assembly that rebu
 - `tooling/z80/`: machine-agnostic Z80 tools (Python 3.10 stdlib only).
   - `z80dis.py` decoder emitting ASxxxx syntax; `gen.py` tracer + source emitter driven by hints files; `analyze.py` finds indirect jumps / table references / unknown ranges; `romtool.py` extract, split Intel HEX, verify SHA1 + chip checksums, MAME staging; `selftest_dis.py` decoder vs. assembler encoding test.
 - `tooling/mame/rank_candidates.py`: ranks `~/roms` sets by MAME driver metadata.
+- `tooling/mame/trace.lua` + `trace.py` (spec `tooling/mame/SPEC-trace.md`): headless MAME runtime tracing via Lua memory taps: watch logs (`machine/<name>/trace/*.watch`), scripted inputs (`*.inputs`), ROM fetch/read coverage vs. `gen.py` classification. Output in `build/<set>/trace/` (not committed). Trace results are observations from the runs reached; roles inferred from them still need user confirmation.
 - `tooling/gfx/` (spec `tooling/gfx/SPEC.md`; G1-G3 done): graphics ROM / color PROM re-authoring. Sheets are 8-bit indexed PNG with index = `colorset * 2^bpp + pen`; build uses only `index & (2^bpp-1)`, so editors must stay in indexed mode. PNG palettes are generated from the PROM text tables (`gfxtool.py sheet`), never read as source. Entries are stored in screen orientation (`ORIENTATION` in `machine.py`, MAME ROT flags), not ROM orientation. `src/inc/gfx.inc` is generated from names in `gfx/*.txt`: edit the `.txt`, not the `.inc`. Names noted `proposed;` are unconfirmed by the user.
 - `machine/<name>/`: `machine.py` (ROM sets, chips (module names shared by all sets), CPUs, equate files, I/O ranges, gfx layouts/PROMs/palette decode), `gfx/` (sheets + tables, committed), `hints/<set>/<cpu>.hints`, `src/shared/<cpu>/<chip>.s`, `src/inc/*.inc`, `Makefile`, `SPEC.md`.
 
@@ -36,6 +37,8 @@ make gen [ADDR=1|BYTES=1]    # (ADDR/BYTES: temporary address / opcode comments,
                              # BYTES=1 adds opcode bytes to instruction comments (default: address only)
 make -B FIXSUM=1             # after code edits: recompute checksum adjust bytes (machine.py CSUM_ADJUST, SPEC D34)
 make coverage                # code/data/unknown bytes per chip
+make trace WATCH=tasks [INPUTS=play] [SECS=n]   # MAME watch log trace/tasks.watch -> build/<set>/trace/tasks.log
+make tracecov [INPUTS=play] [SECS=n]            # MAME fetch/read coverage vs. classification -> build/<set>/trace/cov.txt
 make analyze CPU=cpu0 [ARGS="--list 0x1700 0x1720"]
 make selftest                # decoder self-test (all documented Z80 forms through asez80)
 make mameverify              # MAME -verifyroms against isolated staging dir (no ~/roms on rompath)

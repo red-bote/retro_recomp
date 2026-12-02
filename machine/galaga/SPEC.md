@@ -266,12 +266,19 @@ Findings recorded in hints:
 - O10: Color set names (X16): sprite sets 0x00-0x0E and char sets 0x00-0x1F are defined in the lookup PROMs; names assigned from code analysis. Accepted 2026-11-10: sprites 0x09 `CS_SPR_FIGHTER`, 0x0B `CS_SPR_ENEMY_SHOT`, 0x00 `CS_SPR_BOSS`, 0x02 `CS_SPR_BUTTERFLY`, 0x03 `CS_SPR_BEE` (evidence in `gfx/colorsets.txt`; boss/butterfly/bee from one table only; revisit if other tables contradict). Remaining sets unnamed.
 - O12: Resolved 2026-11-10: galagao 0x1184 `ld a,#CHR_SPACE; rst 0x18` is a loop in rev. B that clears only chars < 0x4A (`cp #0x4a` 0x1185); ported by hand in `hints/galaga/cpu0.extra.hints` (`sym 0x1189`).
 - O8: Partly resolved 2026-11-10: chars 0x4E-0x7F are tractor beam pieces (layout 0x23A1). Chars 0x40-0x4D unidentified. Entries 0x30-0x3F contain the Namco logo.
+- O13: Runtime trace observations (tooling/mame/SPEC-trace.md; galagao, 200 s, scripted 1-player game `trace/play.inputs`); roles not yet assigned, user confirmation pending:
+  - TASKEN_18 set to 1 by `game_start` (0x0400) at game start, cleared at game over (`l_035a`) and by `init_tasks`: task 18 runs for the whole game.
+  - TASKEN_14 never set nonzero in attract or in the traced game (only cleared); trigger not reached (later stages or 2-player not tested).
+  - TASKEN_C1_07 written 0x0A once at boot by CPU1 `l_0596` (0x05A9); not observed afterwards.
+  - Value 0x06 written to OBJ_STATE of the player shot slots 0x64/0x66 (CPU0 `l_1f71`, 0x1F76) and enemy shot slots 0x68-0x74 (CPU1 `l_0d8d`): OBJST_6 appears to be the shot state. Writes of 0x06 at odd offsets (`obj_score_timer`, `obj_big_explode`) are the second byte of the slot, not OBJ_STATE.
+  - Coverage: no fetched byte is typed data/unknown (all CPUs). Code bytes read as data only by CPU0 `l_08bc` (0x099A-0x099B) and `l_08be+13` (0x0961, 0x0969, 0x0A25, 0x0A2D, 0x0A35): difficulty table lookups indexing past their tables (to be analyzed). Executed: CPU0 7410/9905, CPU1 2056/2733, CPU2 1165/1625 static code bytes.
 
 ## 8. Change Log
 
 - 2026-11-07: Initial spec.
 - 2026-11-10: Added graphics re-authoring: D20-D22, section 3a, layout entries, O6-O7; D8 and D15 amended. Generic design in `tooling/gfx/SPEC.md`.
 - 2026-11-10: G1: `machine.py` graphics definitions; `gfx/` extracted from `galagao` (`make gfxextract`); display sets: chars 1, sprites 0. O6, O7 resolved; O8 added.
+- 2026-12-02: MAME runtime tracing (`tooling/mame/SPEC-trace.md`, `make trace` / `make tracecov`, `trace/*.watch`, `trace/play.inputs`); first observations in O13.
 - 2026-12-02: D34: checksum adjust bytes (`CSUM_ADJUST`), `fixsum` per adjust byte and optional CPU, `make FIXSUM=1`, verify fails on bad sums; padding bytes 0x3B19/0x3B7D as `CHR_SPACE`, galaga 0x3FFE typed as unreferenced. No non-0xFF byte remains unclassified in either set. Both sets 12/12 SHA1-identical; fixsum reproduces all 12 original adjust bytes.
 - 2026-12-02: galaga CPU2 rev. B NMI traced (`hints/galaga/cpu2.extra.hints`): 0x0066 re-entry guard (`push af`; if SND_NMI_BUSY 0x9A8C set: `pop af; retn`), body `nmi_run` 0x0070 sets/clears SND_NMI_BUSY around `sound_update`. Previously 10 unclassified bytes. Both sets 12/12 SHA1-identical, mameverify (galaga) OK.
 - 2026-12-02: D33: anchors for `msg_table` (CPU0, galaga 0x13F1) and `stream_table` (CPU2, galaga 0x0779), which difflib had ported one or more bytes off (galaga pointers emitted as raw `.dw` / unlabeled); hint `ref` (`ld hl,#msg_table-2`). Conditional blocks 51 -> 35. Remaining constant-only blocks are revision differences (RAM addresses, data, checksums). Both sets 12/12 SHA1-identical, mameverify OK.

@@ -1,0 +1,44 @@
+# SPEC: MAME runtime tracing (T-series)
+
+Status: T1-T8 implemented 2026-12-02. Machine-agnostic tool; first user: `machine/galaga` (SPEC.md P4 open items).
+
+## 1. Objective
+
+Observe the program at run time in MAME to (a) resolve roles of code and RAM that static analysis leaves open, and (b) check the static code/data classification (`gen.py`) against executed and read addresses.
+
+## 2. Constraints
+
+- MAME binary `/usr/games/mame` 0.242 (approved, execute only). Lua API of 0.242; the MAME clone (`~/Documents/recomp-retro/mame`, read-only) is newer and is a reference only (`docs/source/luascript/`).
+- Runs against the isolated staging dir (`make stage`): built ROMs, no `~/roms` on the rompath. `-noreadconfig`; cfg/nvram directories under the trace output dir.
+- Headless: `-video none -sound none -nothrottle -seconds_to_run N`; no user interaction required.
+- Outputs under `machine/<name>/build/<set>/trace/` (git-ignored): run data from ROM execution, not committed. Watch and input scripts (`machine/<name>/trace/`) are committed.
+- Python 3.10 stdlib for post-processing.
+
+## 3. Decisions
+
+| ID | Decision | Rationale |
+|---|---|---|
+| T1 | Memory taps (`install_read_tap` / `install_write_tap`) from an `-autoboot_script` Lua script (`trace.lua`); no debugger | Scriptable, headless |
+| T2 | Watch file `machine/<name>/trace/<topic>.watch`: `<cpu> r\|w\|rw <start> [<end>] [=<value>]`, addresses hex or `EQUATE_FILES` names; `trace.py` writes a Lua config (`TRACE_CONFIG`) | Per-question watch files, reviewable in git |
+| T3 | Raw log `W <frame> <cpu> <pc> <r\|w> <addr> <data>` (frame decimal, rest hex); PC = MAME state `CURPC` (instruction start). `trace.py` annotates PC with the nearest label from `build/<set>/<cpu>/*.rst` and addresses with equate names, and prints a summary per (cpu, pc, access, address, data) with count and first/last frame | PC -> source routine without manual lookup |
+| T4 | Coverage: ROM read taps on every CPU. Reads within 4 bytes of `CURPC` are fetch candidates; `trace.py` counts a fetch only inside the instruction covering `CURPC` (static decode; `CURPC` can point past a DD/FD/CB/ED prefix; undocumented DD/FD xx forms = prefix + next opcode). Other reads are data reads | Verified in 0.242: taps see opcode and operand fetches; a fixed 4-byte window misclassified `ldir` source bytes and prefixed opcodes |
+| T5 | Inputs: attract mode by default; `-playback <inp>` for recorded games (`--inp`) | Reproducible runs |
+| T6 | A PC whose data reads cover >= 90% of a CPU's ROM is a ROM sum loop and is excluded from the coverage findings (listed in the summary) | Boot ROM tests read all ROM |
+| T7 | Scripted inputs file `trace/<name>.inputs`: `press <frame> <frames> <port> <mask>`, `every <period> <from> <to> <frames> <port> <mask>`; fields set with `field:set_value(1)` / `clear_value()` per frame (frame notifier) | Gameplay coverage without a recorded `.inp` |
+| T8 | Watch directive `after <frame>`: log only from that frame on | Boot RAM tests write every RAM address |
+
+## 4. Deliverables (done)
+
+- `tooling/mame/trace.lua`, `tooling/mame/trace.py` (`watch`, `cov`).
+- Makefile targets: `make trace WATCH=<topic> [SECS=n] [INP=file] [INPUTS=name]`, `make tracecov [SECS=n] [INP=file] [INPUTS=name]`.
+- Coverage report `build/<set>/trace/cov.txt`: fetched non-code, code read as data (by PC), unclassified bytes read (by PC), static code never executed.
+
+## 5. Open items
+
+- TO1: resolved: taps see Z80 opcode/operand fetches (cache path); `CURPC` available in callbacks.
+- TO2: resolved by T6 (sum loops) and T8 (RAM tests).
+- TO3: MAME 0.242 dumped core at exit when taps were left installed; taps are removed in the stop notifier.
+
+## 6. Change log
+
+- 2026-12-02: Draft; T1-T8 implemented; first galaga results in `machine/galaga/SPEC.md` 6a.
