@@ -1,0 +1,14 @@
+# CPU1 unnamed call targets (proposal 2026-12-03): entries (opcode fetch taps), hit flag 0x99BF,
+# FIGHTER_LOST, fighter slot state (OBJ_STATE + 0x62).
+after 860
+cpu1 r 0x05f0                  # task_05 (fighter_collision)
+cpu1 r 0x0649                  # fighter_explode
+cpu1 r 0x0681                  # fighter_hit_check
+cpu1 r 0x06b7                  # fighter_hit_scan
+cpu1 r 0x0704                  # move_shot
+cpu1 r 0x076a                  # shot_hit_scan
+cpu1 r 0x07c2                  # hit handling (jump target)
+cpu1 r 0x0fc6                  # put_byte_digits
+cpu1 w 0x99bf
+cpu1 w FIGHTER_LOST
+cpu1 w 0x8862                  # OBJ_STATE fighter slot

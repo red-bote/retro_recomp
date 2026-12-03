@@ -1,0 +1,12 @@
+# Motion commands F1/F3/F5/F6/F8/F9/FC/FE (proposal 2026-12-03): handler entries (opcode fetch taps)
+# and motion record coordinates (+1 vertical, +3 horizontal / 2) of all 12 records.
+after 860
+cpu1 r 0x0968                  # F1
+cpu1 r 0x0a01                  # F3
+cpu1 r 0x0942                  # F5
+cpu1 r 0x0ba8                  # F6
+cpu1 r 0x0b87                  # F8
+cpu1 r 0x0b5f                  # F9
+cpu1 r 0x0b4e                  # FC
+cpu1 r 0x0b16                  # FE
+cpu1 w MOT_RECS 0x91ef

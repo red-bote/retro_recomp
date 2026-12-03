@@ -93,20 +93,20 @@ label 0x0dff motion_next_obj
 label 0x0e5f angle_to_target
 # Motion command handlers (byte: SPEC.md 6a)
 label 0x0e4d mcmd_ff_end
-label 0x0b16 mcmd_fe
+label 0x0b16 mcmd_fe_dur_by_player
 label 0x0b46 mcmd_fd_goto
-label 0x0b4e mcmd_fc
+label 0x0b4e mcmd_fc_until_y
 label 0x0aa0 mcmd_fb_formation
 label 0x0bd1 mcmd_fa_goto_if
-label 0x0b5f mcmd_f9
-label 0x0b87 mcmd_f8
+label 0x0b5f mcmd_f9_x_form
+label 0x0b87 mcmd_f8_y_top
 label 0x0b98 mcmd_f7_goto_if_slot
-label 0x0ba8 mcmd_f6
-label 0x0942 mcmd_f5
+label 0x0ba8 mcmd_f6_heading
+label 0x0942 mcmd_f5_flying
 label 0x0a53 mcmd_f4_aim
-label 0x0a01 mcmd_f3
+label 0x0a01 mcmd_f3_dur_by_dx
 label 0x097b mcmd_f2_spawn
-label 0x0968 mcmd_f1
+label 0x0968 mcmd_f1_y_form
 label 0x0955 mcmd_f0_goto_if
 label 0x094e mcmd_ef_goto_if
 # Tasks (task_table 0x003b, run when TASK_EN_CPU1+n != 0)
@@ -125,7 +125,7 @@ comment 0x0eca listed unused). Reads CPU1 0x10FF/0x10DF (bit 4 differs: rst 0x00
 comment 0x0eca (one address line low each), history 0x89E4-0x89F7, decode to 0x89E0+. Role inferred, unverified:
 comment 0x0eca factory test / debug input on an expansion at CPU1 0x1000 (not mapped in MAME; SPEC.md O13).
 sym   0x0aa6 OBJST_TO_FORMATION  # ld (hl),#: mcmd_fb_formation
-sym   0x0947 OBJST_FLYING        # ld a,#: mcmd_f5
+sym   0x0947 OBJST_FLYING        # ld a,#: mcmd_f5_flying
 
 # OBJST_SHOT (runtime trace SPEC.md O13, user-confirmed 2026-12-02)
 sym 0x0d8d OBJST_SHOT      # ld (hl),#: free enemy shot slot (0x80) -> shot state
@@ -150,3 +150,14 @@ label 0x076a shot_hit_scan
 comment 0x076a Box test of the shot against B enemy slots; hit: shared hit handler 0x07C2.
 label 0x0fc6 put_byte_digits
 eol 0x0fc6 low nibble, then high nibble, to consecutive tiles
+
+# ---- motion command meanings (user-accepted 2026-12-03; trace trace/mcmd, INPUTS=play) ----
+# Record coordinates: +1 vertical (decreases moving down), +3 horizontal / 2.
+comment 0x0968 F1: vertical = formation row coordinate (0x9900 via ROM 0x0100 + slot) + 0x20; ends the step (traced: 0xA2/0xAA, then descends).
+comment 0x0a01 F3: next step duration from the 8-byte inline table by (player x - object x) / 6.
+comment 0x0942 F5: OBJ_STATE = OBJST_FLYING (not reached in traces).
+comment 0x0ba8 F6 n: heading = n * 4 (mirrored by +19 bit 7), fire countdown 0x1E, fire mask from 0x92C8; ends the step (not reached in traces).
+comment 0x0b87 F8: vertical = 0x9C (top, re-entry after leaving the screen; traced); ends the step.
+comment 0x0b5f F9: horizontal = formation column of the slot (0x98xx, flip aware); sound 0x9AB3 if 0x92AA; ends the step (traced).
+comment 0x0b4e FC n: target vertical +6 = n, +19 bit 5: the current step runs until vertical reaches n (traced: 0x2E, 0x48).
+comment 0x0b16 FE: next step duration from the 8-byte inline table by (0x93E2) / 0x1E (not reached in traces).

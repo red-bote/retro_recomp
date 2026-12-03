@@ -63,7 +63,7 @@ task_table:
 d_004b:
 	.db	0x23,0xf0,0x26		; step speed/heading/duration
 	.db	0x23,0x14,0x13		; step speed/heading/duration
-	.db	0xfe,0x0d,0x0b,0x0a,0x08,0x06,0x04,0x03,0x01	; cmd_fe +8 duration table (angle to player)
+	.db	0xfe,0x0d,0x0b,0x0a,0x08,0x06,0x04,0x03,0x01	; dur by player (8-byte table)
 	.db	0x23,0xff,0xff		; step speed/heading/duration
 	.db	0xff			; end
 d_005e:
@@ -89,7 +89,7 @@ d_0067:
 	.db	0xff			; end
 d_0084:
 	.db	0x23,0x16,0x01		; step speed/heading/duration
-	.db	0xfe,0x0d,0x0c,0x0a,0x08,0x06,0x04,0x03,0x01	; cmd_fe +8 duration table (angle to player)
+	.db	0xfe,0x0d,0x0c,0x0a,0x08,0x06,0x04,0x03,0x01	; dur by player (8-byte table)
 	.db	0x23,0xfc,0x30		; step speed/heading/duration
 	.db	0x23,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
@@ -113,7 +113,7 @@ d_009f:
 d_00b6:
 	.db	0x23,0xf0,0x20		; step speed/heading/duration
 	.db	0x23,0x10,0x0d		; step speed/heading/duration
-	.db	0xfe,0x1a,0x18,0x15,0x10,0x0c,0x08,0x05,0x03	; cmd_fe +8 duration table (angle to player)
+	.db	0xfe,0x1a,0x18,0x15,0x10,0x0c,0x08,0x05,0x03	; dur by player (8-byte table)
 	.db	0x23,0xfe,0x30		; step speed/heading/duration
 	.db	0x23,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
@@ -156,7 +156,7 @@ formation_map:
 	.db	0x18,0x08,0x18,0x0a,0x1a,0x08,0x1a,0x0a
 d_0160:
 	.db	0x44,0x16,0x06		; step speed/heading/duration
-	.db	0xfe,0x0c,0x0b,0x0a,0x08,0x06,0x04,0x02,0x01	; cmd_fe +8 duration table (angle to player)
+	.db	0xfe,0x0c,0x0b,0x0a,0x08,0x06,0x04,0x02,0x01	; dur by player (8-byte table)
 	.db	0x23,0xfe,0x30		; step speed/heading/duration
 	.db	0x23,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
@@ -180,7 +180,7 @@ d_017b:
 d_0192:
 	.db	0x44,0xf0,0x26		; step speed/heading/duration
 	.db	0x23,0x10,0x0b		; step speed/heading/duration
-	.db	0xfe,0x22,0x20,0x1e,0x1b,0x18,0x15,0x12,0x10	; cmd_fe +8 duration table (angle to player)
+	.db	0xfe,0x22,0x20,0x1e,0x1b,0x18,0x15,0x12,0x10	; dur by player (8-byte table)
 	.db	0x23,0xfe,0x30		; step speed/heading/duration
 	.db	0x23,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
@@ -204,7 +204,7 @@ d_01b0:
 	.db	0xff			; end
 d_01ca:
 	.db	0x23,0x16,0x01		; step speed/heading/duration
-	.db	0xfe,0x0d,0x0c,0x0b,0x09,0x07,0x05,0x03,0x02	; cmd_fe +8 duration table (angle to player)
+	.db	0xfe,0x0d,0x0c,0x0b,0x09,0x07,0x05,0x03,0x02	; dur by player (8-byte table)
 	.db	0x23,0x02,0x20		; step speed/heading/duration
 	.db	0x23,0xfc,0x12		; step speed/heading/duration
 	.db	0x23,0x00,0xff		; step speed/heading/duration
@@ -364,7 +364,7 @@ d_0352:
 	.db	0x12,0xfb,0x26		; step speed/heading/duration
 d_0358:
 	.db	0x12,0x00,0x02		; step speed/heading/duration
-	.db	0xfc,0x2e		; cmd_fc
+	.db	0xfc,0x2e		; until y
 	.db	0x12,0xfa,0x3c		; step speed/heading/duration
 	.db	0xfa			; goto if (0x901d-1) & (0x92aa)
 	.dw	d_039e
@@ -373,22 +373,22 @@ d_0363:
 	.db	0x12,0xfa,0x5c		; step speed/heading/duration
 	.db	0x12,0x00,0x23		; step speed/heading/duration
 d_036c:
-	.db	0xf8			; cmd_f8
-	.db	0xf9			; cmd_f9
+	.db	0xf8			; y = top (0x9C)
+	.db	0xf9			; x = formation column
 	.db	0xef			; goto if (0x99c9)
 	.dw	d_037c
-	.db	0xf6,0xab		; cmd_f6
+	.db	0xf6,0xab		; heading, fire reload
 	.db	0x12,0x01,0x28		; step speed/heading/duration
 	.db	0x12,0x0a,0x18		; step speed/heading/duration
 	.db	0xfd			; goto
 	.dw	d_0352
 d_037c:
-	.db	0xf6,0xb0		; cmd_f6
+	.db	0xf6,0xb0		; heading, fire reload
 	.db	0x23,0x08,0x1e		; step speed/heading/duration
 	.db	0x23,0x00,0x19		; step speed/heading/duration
 	.db	0x23,0xf8,0x16		; step speed/heading/duration
 	.db	0x23,0x00,0x02		; step speed/heading/duration
-	.db	0xfc,0x30		; cmd_fc
+	.db	0xfc,0x30		; until y
 	.db	0x23,0xf7,0x26		; step speed/heading/duration
 	.db	0xfa			; goto if (0x901d-1) & (0x92aa)
 	.dw	d_039e
@@ -408,42 +408,42 @@ d_03a9:
 d_03ac:
 	.db	0x12,0x00,0x28		; step speed/heading/duration
 	.db	0x12,0xfa,0x02		; step speed/heading/duration
-	.db	0xf3,0x3f,0x3b,0x36,0x32,0x28,0x26,0x24,0x22	; cmd_f3 +8 table (player x)
+	.db	0xf3,0x3f,0x3b,0x36,0x32,0x28,0x26,0x24,0x22	; dur by dx (8-byte table)
 	.db	0x12,0x04,0x30		; step speed/heading/duration
 	.db	0x12,0xfc,0x30		; step speed/heading/duration
 	.db	0x12,0x00,0x18		; step speed/heading/duration
-	.db	0xf8			; cmd_f8
-	.db	0xf9			; cmd_f9
+	.db	0xf8			; y = top (0x9C)
+	.db	0xf9			; x = formation column
 	.db	0xfa			; goto if (0x901d-1) & (0x92aa)
 	.dw	d_040c
 	.db	0xef			; goto if (0x99c9)
 	.dw	d_03d7
 d_03cc:
-	.db	0xf6,0xb0		; cmd_f6
+	.db	0xf6,0xb0		; heading, fire reload
 	.db	0x12,0x01,0x28		; step speed/heading/duration
 	.db	0x12,0x0a,0x15		; step speed/heading/duration
 	.db	0xfd			; goto
 	.dw	d_03ac
 d_03d7:
-	.db	0xf6,0xc0		; cmd_f6
+	.db	0xf6,0xc0		; heading, fire reload
 	.db	0x23,0x08,0x10		; step speed/heading/duration
 	.db	0x23,0x00,0x23		; step speed/heading/duration
 	.db	0x23,0xf8,0x0f		; step speed/heading/duration
 	.db	0x23,0x00,0x48		; step speed/heading/duration
-	.db	0xf8			; cmd_f8
-	.db	0xf9			; cmd_f9
+	.db	0xf8			; y = top (0x9C)
+	.db	0xf9			; x = formation column
 	.db	0xfa			; goto if (0x901d-1) & (0x92aa)
 	.dw	d_040c
-	.db	0xf6,0xb0		; cmd_f6
+	.db	0xf6,0xb0		; heading, fire reload
 	.db	0x23,0x08,0x20		; step speed/heading/duration
 	.db	0x23,0x00,0x08		; step speed/heading/duration
 	.db	0x23,0xf8,0x02		; step speed/heading/duration
-	.db	0xf3,0x34,0x31,0x2d,0x29,0x22,0x26,0x1f,0x18	; cmd_f3 +8 table (player x)
+	.db	0xf3,0x34,0x31,0x2d,0x29,0x22,0x26,0x1f,0x18	; dur by dx (8-byte table)
 	.db	0x23,0x08,0x18		; step speed/heading/duration
 	.db	0x23,0xf8,0x18		; step speed/heading/duration
 	.db	0x23,0x00,0x10		; step speed/heading/duration
-	.db	0xf8			; cmd_f8
-	.db	0xf9			; cmd_f9
+	.db	0xf8			; y = top (0x9C)
+	.db	0xf9			; x = formation column
 	.db	0xfd			; goto
 	.dw	d_03cc
 d_040c:
@@ -458,19 +458,19 @@ d_0414:
 	.db	0x12,0x01,0x20		; step speed/heading/duration
 	.db	0x12,0xfe,0x71		; step speed/heading/duration
 d_0420:
-	.db	0xf9			; cmd_f9
-	.db	0xf1			; cmd_f1
+	.db	0xf9			; x = formation column
+	.db	0xf1			; y = formation row + 0x20
 	.db	0xfa			; goto if (0x901d-1) & (0x92aa)
 	.dw	d_040c
 d_0425:
 	.db	0xef			; goto if (0x99c9)
 	.dw	d_0430
-	.db	0xf6,0xab		; cmd_f6
+	.db	0xf6,0xab		; heading, fire reload
 	.db	0x12,0x02,0x20		; step speed/heading/duration
 	.db	0xfd			; goto
 	.dw	d_0414
 d_0430:
-	.db	0xf6,0xb0		; cmd_f6
+	.db	0xf6,0xb0		; heading, fire reload
 	.db	0x23,0x04,0x1a		; step speed/heading/duration
 	.db	0x23,0x03,0x1d		; step speed/heading/duration
 	.db	0x23,0x1a,0x25		; step speed/heading/duration
@@ -489,11 +489,11 @@ d_0454:
 	.db	0x12,0x18,0x14		; step speed/heading/duration
 	.db	0xf4			; cmd_f4 (aim at player x)
 	.db	0x12,0x00,0x04		; step speed/heading/duration
-	.db	0xfc,0x48		; cmd_fc
+	.db	0xfc,0x48		; until y
 	.db	0x00,0xfc,0xff		; step speed/heading/duration
 	.db	0x23,0x00,0x30		; step speed/heading/duration
-	.db	0xf8			; cmd_f8
-	.db	0xf9			; cmd_f9
+	.db	0xf8			; y = top (0x9C)
+	.db	0xf9			; x = formation column
 	.db	0xfa			; goto if (0x901d-1) & (0x92aa)
 	.dw	d_040c
 	.db	0xfd			; goto
@@ -515,7 +515,7 @@ d_0473:
 	.db	0x12,0x00,0x2c		; step speed/heading/duration
 	.db	0x12,0xfb,0x26		; step speed/heading/duration
 	.db	0x12,0x00,0x02		; step speed/heading/duration
-	.db	0xfc,0x2e		; cmd_fc
+	.db	0xfc,0x2e		; until y
 	.db	0x12,0xfa,0x3c		; step speed/heading/duration
 	.db	0xfa			; goto if (0x901d-1) & (0x92aa)
 	.dw	d_039e
@@ -525,7 +525,7 @@ d_0499:
 	.db	0x12,0x00,0x2c		; step speed/heading/duration
 	.db	0x12,0xfb,0x26		; step speed/heading/duration
 	.db	0x12,0x00,0x02		; step speed/heading/duration
-	.db	0xfc,0x2e		; cmd_fc
+	.db	0xfc,0x2e		; until y
 	.db	0x12,0xfa,0x18		; step speed/heading/duration
 	.db	0x12,0x00,0x10		; step speed/heading/duration
 	.db	0xff			; end
@@ -555,7 +555,7 @@ d_04d8:
 	.db	0x12,0x00,0x22		; step speed/heading/duration
 	.db	0x12,0xfb,0x26		; step speed/heading/duration
 	.db	0x12,0x00,0x02		; step speed/heading/duration
-	.db	0xfc,0x2e		; cmd_fc
+	.db	0xfc,0x2e		; until y
 	.db	0x12,0xfa,0x18		; step speed/heading/duration
 	.db	0x12,0x00,0x20		; step speed/heading/duration
 	.db	0xff			; end
@@ -573,8 +573,8 @@ d_04ea:
 	.dw	d_0358
 d_0502:
 	.db	0x12,0xe2,0x01		; step speed/heading/duration
-	.db	0xf3,0x08,0x07,0x06,0x05,0x04,0x03,0x02,0x01	; cmd_f3 +8 table (player x)
-	.db	0xf5			; cmd_f5
+	.db	0xf3,0x08,0x07,0x06,0x05,0x04,0x03,0x02,0x01	; dur by dx (8-byte table)
+	.db	0xf5			; state flying
 	.db	0x23,0x00,0x48		; step speed/heading/duration
 	.db	0xff			; end
 l_0513:
@@ -1230,23 +1230,24 @@ motion_fetch:
 	ret
 motion_cmd_table:
 	.dw	mcmd_ff_end
-	.dw	mcmd_fe
+	.dw	mcmd_fe_dur_by_player
 	.dw	mcmd_fd_goto
-	.dw	mcmd_fc
+	.dw	mcmd_fc_until_y
 	.dw	mcmd_fb_formation
 	.dw	mcmd_fa_goto_if
-	.dw	mcmd_f9
-	.dw	mcmd_f8
+	.dw	mcmd_f9_x_form
+	.dw	mcmd_f8_y_top
 	.dw	mcmd_f7_goto_if_slot
-	.dw	mcmd_f6
-	.dw	mcmd_f5
+	.dw	mcmd_f6_heading
+	.dw	mcmd_f5_flying
 	.dw	mcmd_f4_aim
-	.dw	mcmd_f3
+	.dw	mcmd_f3_dur_by_dx
 	.dw	mcmd_f2_spawn
-	.dw	mcmd_f1
+	.dw	mcmd_f1_y_form
 	.dw	mcmd_f0_goto_if
 	.dw	mcmd_ef_goto_if
-mcmd_f5:
+;; F5: OBJ_STATE = OBJST_FLYING (not reached in traces).
+mcmd_f5_flying:
 	ld	e,(ix+16)
 	ld	d,#0x88
 	ld	a,#OBJST_FLYING
@@ -1272,7 +1273,8 @@ l_0963:
 	inc	hl
 	inc	hl
 	jp	l_0b8b
-mcmd_f1:
+;; F1: vertical = formation row coordinate (0x9900 via ROM 0x0100 + slot) + 0x20; ends the step (traced: 0xA2/0xAA, then descends).
+mcmd_f1_y_form:
 	ld	e,(ix+16)
 	ld	d,#0x01
 	ld	a,(de)
@@ -1365,7 +1367,8 @@ l_09fa:
 	inc	hl
 	inc	hl
 	jp	motion_fetch
-mcmd_f3:
+;; F3: next step duration from the 8-byte inline table by (player x - object x) / 6.
+mcmd_f3_dur_by_dx:
 	push	hl
 	ex	de,hl
 	ld	a,(SCREEN_FLIPPED)
@@ -1519,7 +1522,8 @@ l_0acd:
 	pop	hl
 	inc	hl
 	jp	motion_fetch
-mcmd_fe:
+;; FE: next step duration from the 8-byte inline table by (0x93E2) / 0x1E (not reached in traces).
+mcmd_fe_dur_by_player:
 	push	hl
 	ex	de,hl
 	ld	a,(SCREEN_FLIPPED)
@@ -1557,7 +1561,8 @@ mcmd_fd_goto:
 	ld	d,(hl)
 	ex	de,hl
 	jp	motion_fetch
-mcmd_fc:
+;; FC n: target vertical +6 = n, +19 bit 5: the current step runs until vertical reaches n (traced: 0x2E, 0x48).
+mcmd_fc_until_y:
 	inc	hl
 	ld	e,(hl)
 	inc	hl
@@ -1565,7 +1570,8 @@ mcmd_fc:
 	ld	(ix+7),#0x00
 	set	5,(ix+19)
 	jp	motion_save_ptr
-mcmd_f9:
+;; F9: horizontal = formation column of the slot (0x98xx, flip aware); sound 0x9AB3 if 0x92AA; ends the step (traced).
+mcmd_f9_x_form:
 	ld	a,(SCREEN_FLIPPED)
 	ld	c,a
 	ld	e,(ix+16)
@@ -1587,7 +1593,8 @@ l_0b76:
 	jp	z,l_0b8b
 	ld	(0x9ab3),a
 	jr	l_0b8b
-mcmd_f8:
+;; F8: vertical = 0x9C (top, re-entry after leaving the screen; traced); ends the step.
+mcmd_f8_y_top:
 	ld	(ix+1),#0x9c
 l_0b8b:
 	inc	hl
@@ -1606,7 +1613,8 @@ l_0b9f:
 	inc	hl
 	inc	hl
 	jp	motion_fetch
-mcmd_f6:
+;; F6 n: heading = n * 4 (mirrored by +19 bit 7), fire countdown 0x1E, fire mask from 0x92C8; ends the step (not reached in traces).
+mcmd_f6_heading:
 	inc	hl
 	ld	a,(hl)
 	bit	7,(ix+19)
