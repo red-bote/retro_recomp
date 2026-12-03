@@ -1704,7 +1704,7 @@ l_1b54:
 	xor	a
 	ld	(TASKEN_TRANSFORM),a
 	ret
-;; xform_bonus_tab: by type 4/5/6: [100-point count][0x80 | score sprite] = 3000 / 1000 / 2000 (type 5 traced).
+;; xform_bonus_tab: by type 4/5/6: [100-point count][0x80 | score sprite] = 3000 / 1000 / 2000 (all three types traced).
 xform_bonus_tab:
 	.db	0x1e,0xbd,0x0a,0xb8,0x14,0xbc
 ;; xform_scripts: CPU1 motion script of the transformed enemy by type 4/5/6.
