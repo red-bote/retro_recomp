@@ -647,7 +647,7 @@ label 0x392d test_bonus_none
 label 0x3958 test_clear_screen
 label 0x3972 hide_sprites
 label 0x397d test_show_bookkeeping
-comment 0x397d Bookkeeping BK_PLAYS..BK_BONUS shown as 0x99 - value (BCD) per byte, with periods.
+comment 0x397d Bookkeeping as one 18-digit nines'-complement stream (plays 3, score/10 7, time s 5, bonus 3; high digit of each field's first byte dropped, 0x99E9 frames skipped), CHR_PERIOD after digit 2 and every 4 digits. Display only; counters are stored as true counts. Trace bookkeeping.
 label 0x3997 bcd_digits
 label 0x39a0 bcd_pair
 label 0x39aa bcd_lo
@@ -655,7 +655,7 @@ label 0x39ae bcd_put
 label 0x39bb test_hide_bookkeeping
 label 0x39c9 test_bookkeeping_on
 label 0x39d6 test_input_bit
-comment 0x39d6 Input bit index B (traced): 2 right -> sound + 1, 4 left -> sound - 1, 15 -> test_bookkeeping_on, others -> test_sound_play.
+comment 0x39d6 Input bit index B (traced): 2 right -> sound + 1, 4 left -> sound - 1, 15 (SERVICE1 button, IN1 0x40) -> test_bookkeeping_on (900 frames), others -> test_sound_play.
 label 0x39f2 test_sound_show
 label 0x3a21 test_sound_play
 label 0x3a3c clear_snd_trig

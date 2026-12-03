@@ -1,0 +1,12 @@
+# Bookkeeping display in service mode (O16; tooling/mame/SPEC-trace.md T7, T9).
+# BK_* poked with distinct BCD digits, then candidate inputs pressed one at a time
+# to find input bit 15 of test_input_bit (test_bookkeeping_on).
+press 0 6 IN1 0x80                                    # service switch on (toggle)
+poke 1000 cpu0 0x99e0 0x12 0x34 0x56 0x78 0x90 0x12 0x34 0x56 0x78 0x00 0x01 0x23
+press 1100 6 IN1 0x08                                 # start 2
+press 1300 6 IN1 0x40                                 # service 1
+press 1500 6 IN1 0x02                                 # button 1 cocktail
+press 1700 6 IN0 0x20                                 # right cocktail
+press 1900 6 IN0 0x80                                 # left cocktail
+press 2100 6 IN1 0x10                                 # coin 1
+press 2300 6 IN1 0x20                                 # coin 2

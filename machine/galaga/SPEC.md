@@ -305,7 +305,7 @@ Findings recorded in hints:
   - 0x99B5-0x99B7 `IO51_BUF` (3 bytes read from 06xx/51xx in the NMI): game mode +0 = credits; switch mode +0 = test switch (bit 7, 0 = on) and buttons, +1/+2 = player 1/2 inputs; value 0xBB on service switch change.
   - Not traced: 0x92A0 (frame counter, inferred), 0x92AE (countdown timer).
 
-- O16: Resolved 2026-12-03: 0x99E0-0x99EB bookkeeping since power-on (`ram.inc` `BK_PLAYS`, `BK_SCORE`, `BK_TIME`, `BK_BONUS`; user-accepted; trace `gg1_1_misc`: plays +1, score/10 BCD at game over, time +1 per frame). `BK_BONUS` from code only (0x07C4). Open: service mode shows each byte as 0x99 - value (`test_show_bookkeeping`); reason not found.
+- O16: Resolved 2026-12-03 (display format 2026-12-03): 0x99E0-0x99EB bookkeeping since power-on (`ram.inc` `BK_PLAYS`, `BK_SCORE`, `BK_TIME`, `BK_BONUS`; user-accepted; trace `gg1_1_misc`: plays +1, score/10 BCD at game over, time +1 per frame). `BK_BONUS` from code only (0x07C4). Display (`test_show_bookkeeping`, trace `bookkeeping` with BK_* pokes): SERVICE1 button (IN1 0x40, `test_input_bit` index 15) shows for 900 frames one 18-digit nines'-complement stream (plays 3, score/10 7, time s 5, bonus 3 digits; high digit of each field's first byte dropped, 0x99E9 frames skipped), `CHR_PERIOD` after digit 2 and every 4 digits, not aligned to fields. Counters are stored as true counts. Intent of the encoding not determinable from the code.
 
 - O17: Resolved 2026-12-03: sound trigger names in `ram.inc` (`SND_BOSS_KILL` .. `SND_TOP_SCORE_2`, user-accepted) from the writing game event: traces `snd_trig` with `play2`, `chal_stage` (STAGE poke), `hs_entry`, `extra_ship` (score poke). From code only: 0x07, 0x08, 0x10, 0x12, 0x14; `SND_ATTACK` (0x12, `pick_attacker`) provisional. Not confirmed by listening (service mode, `sound_trig_tab` order). 0x9AB9 is the 54xx explosion request (`EXPL54_REQ`, CPU0 NMI), not a CPU2 sound; 0x9211 `BREATHE_DIR` selects the CPU2 sweep.
 
@@ -313,6 +313,7 @@ Findings recorded in hints:
 
 - 2026-11-07: Initial spec.
 - 2026-11-10: Added graphics re-authoring: D20-D22, section 3a, layout entries, O6-O7; D8 and D15 amended. Generic design in `tooling/gfx/SPEC.md`.
+- 2026-12-03: O16 display format (trace `bookkeeping`: BK_* pokes, SERVICE1 button): nines'-complement digit stream, fields not aligned to the 4-digit groups; `test_show_bookkeeping` / `test_input_bit` comments. Both sets 13/13 SHA1-identical.
 - 2026-12-03: O8 resolved: stage badge and reserve-ship icon char names (`CHR_BADGE*`, `CHR_SHIP_ICON_*`) in `assets/chars.txt`, `gfx.inc` regenerated (179 symbols, gfxlint 0 warnings); 5 `sym` hints in `gg1_2` (trace `badges`). Both sets 13/13 SHA1-identical.
 - 2026-11-10: G1: `machine.py` graphics definitions; `gfx/` extracted from `galagao` (`make gfxextract`); display sets: chars 1, sprites 0. O6, O7 resolved; O8 added.
 - 2026-12-03: O17 resolved: 22 sound trigger equates, `EXPL54_REQ`, `BREATHE_DIR`; trace inputs `chal_stage`, `extra_ship`; `snd_trig.watch` logs the CPU2 write of 0x9AB6.

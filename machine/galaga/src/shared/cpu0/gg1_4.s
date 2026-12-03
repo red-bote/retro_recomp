@@ -1375,7 +1375,7 @@ l_3977:
 	inc	hl
 	djnz	l_3977
 	ret
-;; Bookkeeping BK_PLAYS..BK_BONUS shown as 0x99 - value (BCD) per byte, with periods.
+;; Bookkeeping as one 18-digit nines'-complement stream (plays 3, score/10 7, time s 5, bonus 3; high digit of each field's first byte dropped, 0x99E9 frames skipped), CHR_PERIOD after digit 2 and every 4 digits. Display only; counters are stored as true counts. Trace bookkeeping.
 test_show_bookkeeping:
 	ld	hl,#BK_PLAYS
 	ld	de,#0x835e
@@ -1434,7 +1434,7 @@ test_bookkeeping_on:
 	pop	hl
 	pop	bc
 	ret
-;; Input bit index B (traced): 2 right -> sound + 1, 4 left -> sound - 1, 15 -> test_bookkeeping_on, others -> test_sound_play.
+;; Input bit index B (traced): 2 right -> sound + 1, 4 left -> sound - 1, 15 (SERVICE1 button, IN1 0x40) -> test_bookkeeping_on (900 frames), others -> test_sound_play.
 test_input_bit:
 	push	bc
 	ld	a,b

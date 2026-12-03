@@ -1,0 +1,6 @@
+# Bookkeeping display (O16): input that reaches test_bookkeeping_on, digits written.
+cpu0 r 0x39c9                  # test_bookkeeping_on
+cpu0 r 0x39bb                  # test_hide_bookkeeping
+after 1000
+cpu0 w 0x9272 0x9273           # TEST_TIMER
+cpu0 w 0x8000 0x83ff
