@@ -259,6 +259,7 @@ XFORM_SLOT      = 0x982D        ; picked formation slot
 XFORM_COLOR     = 0x982E        ; slot color set (flash alternates with XFORM_TYPE)
 XFORM_TYPE      = 0x982F        ; (STAGE >> 2) mod 3 + 4
 XFORM_PHASE     = 0x9841        ; 0xC0 -> 0 flash; 0xE0 hold while fire is off; 0 idle
-XFORM_LEFT      = 0x99B0        ; kills left (3); bonus at 0 (also results screen scratch, 0x0AA5)
+XFORM_LEFT      = 0x99B0        ; kills left (3); bonus at 0; also decremented by kills of extra entering enemies
+                                ; in slots 0x38-0x3E (CPU1 l_0852); results screen scratch (0x0AA5)
 XFORM_BONUS     = 0x99B1        ; 2 bytes from xform_bonus_tab: [100-point count][0x80 | score sprite]
 XFORM_ENEMY_MAX = 0x99CA        ; pick only while ENEMIES_LEFT is below (load_diff_params)

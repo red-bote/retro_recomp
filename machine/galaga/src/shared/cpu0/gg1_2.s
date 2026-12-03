@@ -1569,7 +1569,8 @@ l_1a6a:
 ;; XFORM_PHASE == 0: pick an object in formation from slots 0x08-0x2e / 0x40-0x5e; XFORM_SLOT, XFORM_COLOR,
 ;; XFORM_TYPE = (STAGE >> 2) mod 3 + 4, SND_TRANSFORM = type, XFORM_PHASE = 0xC0. Phase steps to 0: color
 ;; flashes (XFORM_COLOR / type); 0xE0 holds while fire is off; then l_1b00: new code SPR_ENEMY_A_6 + (type - 4) * 8,
-;; XFORM_LEFT = 3, XFORM_BONUS from xform_bonus_tab, start_motion with xform_scripts (trace transform).
+;; XFORM_LEFT = 3, XFORM_BONUS from xform_bonus_tab, start_motion with xform_scripts; the script's F2 commands
+;; (mcmd_f2_spawn) add 2 copies in slots 0x38-0x3E (trace transform, transform_obj).
 transform_task:
 	ld	a,(XFORM_ENEMY_MAX)
 	ld	c,a

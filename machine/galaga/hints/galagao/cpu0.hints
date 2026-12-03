@@ -547,7 +547,8 @@ comment 0x1a80 transform_task: CPU0 task 4 (enabled when wave entry is done); wh
 comment 0x1a80 XFORM_PHASE == 0: pick an object in formation from slots 0x08-0x2e / 0x40-0x5e; XFORM_SLOT, XFORM_COLOR,
 comment 0x1a80 XFORM_TYPE = (STAGE >> 2) mod 3 + 4, SND_TRANSFORM = type, XFORM_PHASE = 0xC0. Phase steps to 0: color
 comment 0x1a80 flashes (XFORM_COLOR / type); 0xE0 holds while fire is off; then l_1b00: new code SPR_ENEMY_A_6 + (type - 4) * 8,
-comment 0x1a80 XFORM_LEFT = 3, XFORM_BONUS from xform_bonus_tab, start_motion with xform_scripts (trace transform).
+comment 0x1a80 XFORM_LEFT = 3, XFORM_BONUS from xform_bonus_tab, start_motion with xform_scripts; the script's F2 commands
+comment 0x1a80 (mcmd_f2_spawn) add 2 copies in slots 0x38-0x3E (trace transform, transform_obj).
 label 0x2a90 formation_sway
 comment 0x2a90 formation_sway: CPU0 task 10; every 4th frame shift the 10 column positions (0x9800/0x9900)
 comment 0x2a90 by +-1, reversing at the bounds; at 0x20 sets 0x920f = 1 (formation_breathe).

@@ -1103,6 +1103,8 @@ l_0849:
 	jr	nz,l_0852
 	ld	d,#0xb8
 	jr	l_08b0
+;; Kills of XFORM_SLOT or of slots 0x38-0x3F (transform copies; also wave_entry extra enemies) count toward
+;; XFORM_LEFT (l_08b6); at 0 XFORM_BONUS is paid (traced: 1000, SPR_SCORE_1000, with an XFORM_LEFT poke).
 l_0852:
 	ld	a,(XFORM_SLOT)
 	cp	l

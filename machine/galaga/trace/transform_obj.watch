@@ -1,0 +1,13 @@
+# Enemy transform objects: codes 0x50-0x7F written to SPR_CODE_BUF, OBJ_STATE writes, XFORM_LEFT / XFORM_BONUS,
+# CPU1 kill path l_08b6. Use with INPUTS=transform_hold.
+after 3240
+cpu0 w 0x8b00 0x8b7f
+cpu1 w 0x8b00 0x8b7f
+cpu0 w 0x8800 0x887f
+cpu1 w 0x8800 0x887f
+cpu0 w XFORM_LEFT 0x99b2
+cpu1 w XFORM_LEFT 0x99b2
+cpu1 r 0x08b6                  # l_08b6
+cpu0 r 0x1083                  # start_motion
+cpu1 w 0x929f                  # SCORE_PENDING+15 (bonus)
+cpu0 w 0x8b00 0x8b7f =0x38     # score sprites
