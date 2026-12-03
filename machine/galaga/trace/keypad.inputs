@@ -1,0 +1,19 @@
+# CPU1 keypad monitor (keypad_monitor, CPU1 task 7): read overrides (tooling/mame/SPEC-trace.md T11).
+# Not mapped in MAME: CPU1 0x1000-0x10FF reads the zero-filled ROM region.
+read 0 99999 cpu1 0x6802 0xfd 0x00            # DSW bit 1 = 0 (DIP SWB:3 on): task enabled
+read 0 99999 cpu1 0x10df 0xff 0x00 0x10       # presence: bit 4 differs between consecutive reads
+read 0 99999 cpu1 0x10fd 0xff 0x0f            # key rows released (active low, bits 0-3)
+read 0 99999 cpu1 0x10fb 0xff 0x0f
+read 0 99999 cpu1 0x10f7 0xff 0x0f
+read 0 99999 cpu1 0x10ef 0xff 0x0f
+read 0 99999 cpu1 0x10fe 0xff 0x0f            # command row
+# key presses after CPU1 start (task 7 runs from frame ~712), 6 frames each (debounce: 2 frames released, 2 pressed)
+read 1000 6 cpu1 0x10fe 0xfe 0x00              # command bit 0: cursor to 5
+read 1020 6 cpu1 0x10fb 0xfe 0x00              # digit 8
+read 1040 6 cpu1 0x10fb 0xfb 0x00              # digit A
+read 1060 6 cpu1 0x10ef 0xfb 0x00              # digit 2
+read 1080 6 cpu1 0x10ef 0xfe 0x00              # digit 0  -> address 0x8A20 (HS_SCORES)
+read 1100 6 cpu1 0x10ef 0xfe 0x00              # digit 0  (data high nibble)
+read 1120 6 cpu1 0x10f7 0xf7 0x00              # digit 7  (data low nibble) -> 0x07
+read 1140 6 cpu1 0x10fe 0xf7 0x00              # command bit 3: address +1
+read 1160 6 cpu1 0x10fe 0xfd 0x00              # command bit 1: address -1

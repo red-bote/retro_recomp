@@ -59,7 +59,7 @@ task_table:
 	.dw	move_player_shots
 	.dw	fighter_collision
 	.dw	task_null
-	.dw	test_input_scan
+	.dw	keypad_monitor
 d_004b:
 	.db	0x23,0xf0,0x26		; step speed/heading/duration
 	.db	0x23,0x14,0x13		; step speed/heading/duration
@@ -670,7 +670,7 @@ l_0596:
 	jr	nz,l_0596
 	im	1
 	xor	a
-	ld	(0x89e0),a
+	ld	(MON_CURSOR),a
 	ld	hl,#task_enable_init
 	ld	de,#TASKEN_COPY_SPRITES_LO
 	ld	bc,#0x0007
@@ -2127,11 +2127,16 @@ l_0ebd:
 	.else					; galagao
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.endif
-;; test_input_scan: CPU1 task 7 (enabled from boot). Returns unless DSW 0x6802 bit 1 = 0 (DIP SWB:3,
-;; listed unused). Reads CPU1 0x10FF/0x10DF (bit 4 differs: rst 0x00) and 5 rows via read10_offsets
-;; (one address line low each), history 0x89E4-0x89F7, decode to 0x89E0+. Role inferred, unverified:
-;; factory test / debug input on an expansion at CPU1 0x1000 (not mapped in MAME; SPEC.md O13).
-test_input_scan:
+;; keypad_monitor: CPU1 task 7 (enabled from boot): hex-keypad memory monitor on an expansion at CPU1 0x1000
+;; (not emulated in MAME). Returns unless DSW 0x6802 bit 1 = 0 (DIP SWB:3, listed unused). Presence check:
+;; bit 4 of two reads of 0x10DF must differ, else rst 0x00. Rows via keypad_rows (one address line low,
+;; bits 0-3 active low): 0xEF/0xF7/0xFB/0xFD = digits 0-3/4-7/8-B/C-F, 0xFE = commands. Debounce in
+;; MON_KEYS: low now and 1 frame ago, high 2 and 3 frames ago. Digit: nibble at MON_CURSOR (5-4 address high,
+;; 3-2 address low: reload MON_DATA; 1-0 data: write MON_DATA to (MON_ADDR)), cursor - 1 (0 -> 1).
+;; Command bit 0: cursor 5; data mode: bit 3 address + 1, other address - 1; address mode: bit 3 cursor - 1,
+;; other cursor + 1 (max 5). Display: data, address low, high at 0x83CA (low nibble first), cursor marks at
+;; 0x87CA. Trace keypad (T11 read overrides): 8A20 entered, 0x00 and 0x07 written to 0x8A20, +1/-1 address.
+keypad_monitor:
 	ld	a,(0x6802)
 	and	#0x02
 	ret	nz
@@ -2149,7 +2154,7 @@ l_0ede:
 	ld	hl,#0x89f6
 	ld	bc,#0x0013
 	lddr
-	ld	ix,#read10_offsets
+	ld	ix,#keypad_rows
 	ld	e,#0xe0
 	ld	bc,#0x0504
 l_0ef2:
@@ -2165,7 +2170,7 @@ l_0ef2:
 	ld	(de),a
 	djnz	l_0ef2
 	ld	b,#0x05
-	ld	hl,#0x89e4
+	ld	hl,#MON_KEYS
 l_0f07:
 	ld	a,(hl)
 	inc	l
@@ -2192,7 +2197,7 @@ l_0f20:
 	inc	b
 	jr	l_0f20
 l_0f26:
-	ld	a,(0x89e0)
+	ld	a,(MON_CURSOR)
 	srl	a
 	ld	e,a
 	rl	c
@@ -2217,29 +2222,29 @@ l_0f3c:
 	rlca
 l_0f47:
 	ld	(hl),a
-	ld	a,(0x89e0)
+	ld	a,(MON_CURSOR)
 	and	a
 	jr	nz,l_0f50
 	ld	a,#0x02
 l_0f50:
 	dec	a
-	ld	(0x89e0),a
+	ld	(MON_CURSOR),a
 	ld	a,e
 	and	a
 	jr	z,l_0f61
 l_0f58:
-	ld	hl,(0x89e2)
+	ld	hl,(MON_ADDR)
 	ld	a,(hl)
-	ld	(0x89e1),a
+	ld	(MON_DATA),a
 	jr	l_0fa3
 l_0f61:
-	ld	hl,(0x89e2)
-	ld	a,(0x89e1)
+	ld	hl,(MON_ADDR)
+	ld	a,(MON_DATA)
 	ld	(hl),a
 	jr	l_0fa3
 l_0f6a:
 	ld	c,a
-	ld	hl,#0x89e0
+	ld	hl,#MON_CURSOR
 	bit	0,c
 	jr	nz,l_0f9f
 	ld	a,(hl)
@@ -2259,7 +2264,7 @@ l_0f87:
 	dec	(hl)
 	jr	l_0f58
 l_0f8a:
-	ld	hl,(0x89e2)
+	ld	hl,(MON_ADDR)
 	bit	3,c
 	jr	nz,l_0f94
 	dec	hl
@@ -2267,16 +2272,16 @@ l_0f8a:
 l_0f94:
 	inc	hl
 l_0f95:
-	ld	(0x89e2),hl
+	ld	(MON_ADDR),hl
 	ld	a,#0x01
-	ld	(0x89e0),a
+	ld	(MON_CURSOR),a
 	jr	l_0f58
 l_0f9f:
 	ld	(hl),#0x05
 	jr	l_0f58
 l_0fa3:
 	ld	hl,#0x83ca
-	ld	de,#0x89e1
+	ld	de,#MON_DATA
 	ld	b,#0x03
 l_0fab:
 	ld	a,(de)
@@ -2284,7 +2289,7 @@ l_0fab:
 	call	put_byte_digits
 	djnz	l_0fab
 	ld	hl,#0x87ca
-	ld	a,(0x89e0)
+	ld	a,(MON_CURSOR)
 	ld	b,#0x06
 l_0fba:
 	and	a
@@ -2311,7 +2316,7 @@ put_byte_digits:
 	ld	(hl),a
 	inc	l
 	ret
-read10_offsets:
+keypad_rows:
 	.db	0xfd,0xfb,0xf7,0xef,0xfe
 d_0fda:
 	.db	0x23,0x00,0x1b		; step speed/heading/duration

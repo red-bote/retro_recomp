@@ -17,6 +17,9 @@ Inputs file lines (T7; frames counted by the screen):
   press <frame> <frames> <port> <mask>
   every <period> <from> <to> <frames> <port> <mask>
   poke <frame> <cpu> <addr> <byte> [<byte> ...]   (T9: memory write at that frame)
+  read <frame> <frames> <cpu> <addr> <and> <or> [<toggle>]
+      (T11: reads of <addr> return ((data & and) | or), XOR <toggle> on every second read,
+       for frames [frame, frame+frames); active lines apply in file order)
 e.g. "press 300 5 IN1 0x10" (coin). Port tags and masks from the MAME driver. Machine from
 MACHINE_DIR (machine.py: CPUS tags, chips).
 """
@@ -122,8 +125,14 @@ def parse_inputs(path):
                 if f[2] not in m.CPUS:
                     raise ValueError("unknown cpu " + f[2])
                 ev.append(("poke", f[2], addr_of(f[3]), [int(x, 0) for x in f[4:]], int(f[1], 0)))
+            elif f[0] == "read" and len(f) in (7, 8):
+                if f[3] not in m.CPUS:
+                    raise ValueError("unknown cpu " + f[3])
+                on, dur = int(f[1], 0), int(f[2], 0)
+                ev.append(("read", f[3], addr_of(f[4]), int(f[5], 0), int(f[6], 0),
+                           int(f[7], 0) if len(f) == 8 else 0, on, on + dur))
             else:
-                raise ValueError("expected press/every/poke")
+                raise ValueError("expected press/every/poke/read")
         except ValueError as x:
             sys.exit("%s:%d: %s: %s" % (path, n, x, line.rstrip()))
     return ev
@@ -136,12 +145,14 @@ def run_mame(setname, mode, outdir, logpath, opts, watch=()):
     ws = ",\n".join('  {cpu="%s", rw="%s", s=0x%04x, e=0x%04x, v=%s}'
                     % (c, rw, s, e, "nil" if v is None else "0x%02x" % v) for c, rw, s, e, v in watch)
     evs = parse_inputs(opts["inputs"]) if opts.get("inputs") else []
-    ins = ",\n".join('  {port=":%s", mask=0x%02x, on=%d, off=%d}' % e for e in evs if e[0] != "poke")
+    ins = ",\n".join('  {port=":%s", mask=0x%02x, on=%d, off=%d}' % e for e in evs if e[0] not in ("poke", "read"))
+    ovr = ",\n".join('  {cpu="%s", a=0x%04x, andm=0x%02x, orm=0x%02x, tog=0x%02x, on=%d, off=%d}' % e[1:]
+                      for e in evs if e[0] == "read")
     pokes = ",\n".join('  {cpu="%s", a=0x%04x, d={%s}, at=%d}' % (c, a, ",".join("0x%02x" % b for b in d), fr)
                         for _, c, a, d, fr in (e for e in evs if e[0] == "poke"))
     with open(cfgp, "w") as f:
-        f.write('return {\n after=%d, mode="%s", out="%s",\n cpus={\n%s\n },\n watch={\n%s\n },\n inputs={\n%s\n },\n pokes={\n%s\n }\n}\n'
-                % (getattr(watch, "after", 0), mode, logpath, cpus, ws, ins, pokes))
+        f.write('return {\n after=%d, mode="%s", out="%s",\n cpus={\n%s\n },\n watch={\n%s\n },\n inputs={\n%s\n },\n pokes={\n%s\n },\n reads={\n%s\n }\n}\n'
+                % (getattr(watch, "after", 0), mode, logpath, cpus, ws, ins, pokes, ovr))
     stage = os.path.join(m.ROOT, "build", setname, "mame")
     if not os.path.isdir(stage):
         sys.exit("no staging dir %s: run make stage" % stage)
@@ -177,6 +188,11 @@ def do_watch(setname, path, opts, outdir):
                 _, fr, addr, n = line.split()
                 log.write("%6s POKE %s, %s bytes (altered run)\n" % (fr, nm.data(int(addr, 16)), n))
                 print("note: poke at frame %s, %s (%s bytes); results describe the poked run" % (fr, nm.data(int(addr, 16)), n))
+                continue
+            if line.startswith("O "):       # T11 read override marker
+                _, cpu, addr, n = line.split()
+                log.write("     - READ OVERRIDE %s %s, %s rules (altered run)\n" % (cpu, nm.data(int(addr, 16)), n))
+                print("note: read override %s %s (%s rules); results describe the altered run" % (cpu, nm.data(int(addr, 16)), n))
                 continue
             _, fr, cpu, pc, kind, addr, data = line.split()
             fr, pc, addr = int(fr), int(pc, 16), int(addr, 16)
@@ -220,6 +236,9 @@ def do_cov(setname, opts, outdir):
         f = line.split()
         if f[0] == "P":
             print("note: poke at frame %s (T9); coverage describes the poked run" % f[1])
+            continue
+        if f[0] == "O":
+            print("note: read override %s %s (T11); coverage describes the altered run" % (f[1], f[2]))
             continue
         if f[0] == "X":
             cand[f[1]].add((int(f[2], 16), int(f[3], 16)))

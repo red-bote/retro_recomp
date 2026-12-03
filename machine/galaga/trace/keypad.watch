@@ -1,0 +1,9 @@
+# CPU1 keypad monitor (keypad_monitor): state, memory writes, display. Use with INPUTS=keypad (T11).
+cpu1 r 0x0000                  # CPU1 reset entry (rst 0x00 on failed presence check)
+cpu1 r 0x0f6a                  # command key path (l_0f6a)
+cpu1 r 0x0f26                  # digit key path (l_0f26)
+after 950
+cpu1 w 0x89e0 0x89e3           # cursor, data, address
+cpu1 w 0x8a20 0x8a21           # target bytes (HS_SCORES)
+cpu1 w 0x83ca 0x83cf           # display digits
+cpu1 w 0x87ca 0x87cf           # cursor marks (color RAM)

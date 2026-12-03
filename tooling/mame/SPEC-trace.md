@@ -1,6 +1,6 @@
 # SPEC: MAME runtime tracing (T-series)
 
-Status: T1-T8 implemented 2026-12-02; T9, T10 2026-12-03. Machine-agnostic tool; first user: `machine/galaga` (SPEC.md P4 open items).
+Status: T1-T8 implemented 2026-12-02; T9-T11 2026-12-03. Machine-agnostic tool; first user: `machine/galaga` (SPEC.md P4 open items).
 
 ## 1. Objective
 
@@ -28,6 +28,7 @@ Observe the program at run time in MAME to (a) resolve roles of code and RAM tha
 | T8 | Watch directive `after <frame>`: log only from that frame on | Boot RAM tests write every RAM address |
 | T10 | `cfg/` and `nvram/` under the trace dir are deleted before each run | MAME stores toggled inputs (e.g. the service switch) in `cfg/<set>.cfg`; a later run started in test mode |
 | T9 | Inputs directive `poke <frame> <cpu> <addr> <byte> [<byte> ...]`: writes bytes to the CPU's program space at that frame (frame notifier, `write_u8`). Address hex or equate name. Altered runs are marked in the log header | Reaches states that scripted play does not (e.g. high score entry needs a score above the table); changes program state, so results describe the poked run only |
+| T11 | Inputs directive `read <frame> <frames> <cpu> <addr> <and> <or> [<toggle>]`: read tap returning `((data & and) \| or)`, XOR `toggle` on every second read, for frames [frame, frame+frames). Active lines for one address apply in file order (base line, then key-press lines). Installed before the watch taps. Log marker `O <cpu> <addr> <rules>`; altered runs are marked | Drives hardware MAME does not emulate (galaga: CPU1 keypad at 0x1000, DIP SWB:3) and DIP bits per CPU; uses the 0.242 tap return value (`docs/source/luascript/ref-mem.rst`) |
 
 ## 4. Deliverables (done)
 
@@ -45,4 +46,5 @@ Observe the program at run time in MAME to (a) resolve roles of code and RAM tha
 
 - 2026-12-02: Draft; T1-T8 implemented; first galaga results in `machine/galaga/SPEC.md` 6a.
 - 2026-12-03: T9 `poke` directive (galaga high score entry trace).
+- 2026-12-03: T11 `read` override directive (galaga CPU1 keypad monitor trace).
 - 2026-12-03: T10: per-run cfg/nvram reset (a test-mode run left the service switch on for the next run).

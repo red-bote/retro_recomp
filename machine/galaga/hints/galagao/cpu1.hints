@@ -66,7 +66,7 @@ byte  0x05b7 0x05bd
 label 0x05b7 task_enable_init
 # Low address bytes for reads at 0x10xx (above the 4 KB ROM), loop at 0x0ef2
 byte  0x0fd5 0x0fd9
-label 0x0fd5 read10_offsets
+label 0x0fd5 keypad_rows
 # Scripts referenced by CPU0 motion_start_tab 0x2a3c entries 20, 21
 script 0x0fda motion
 script 0x0ff0 motion
@@ -117,11 +117,16 @@ comment 0x06f5 move_player_shots: CPU1 task 4; move shot slots 0x64 (0x92a4) and
 label 0x05ee fighter_collision
 comment 0x05ee fighter_collision: CPU1 task 5; while move_fighter is enabled, hit test of the fighter (slot 0x62) and
 comment 0x05ee the dual fighter (slot 0x60) against enemies and enemy shots; on a hit fighter_explode (trace cpu1_rest).
-label 0x0eca test_input_scan
-comment 0x0eca test_input_scan: CPU1 task 7 (enabled from boot). Returns unless DSW 0x6802 bit 1 = 0 (DIP SWB:3,
-comment 0x0eca listed unused). Reads CPU1 0x10FF/0x10DF (bit 4 differs: rst 0x00) and 5 rows via read10_offsets
-comment 0x0eca (one address line low each), history 0x89E4-0x89F7, decode to 0x89E0+. Role inferred, unverified:
-comment 0x0eca factory test / debug input on an expansion at CPU1 0x1000 (not mapped in MAME; SPEC.md O13).
+label 0x0eca keypad_monitor
+comment 0x0eca keypad_monitor: CPU1 task 7 (enabled from boot): hex-keypad memory monitor on an expansion at CPU1 0x1000
+comment 0x0eca (not emulated in MAME). Returns unless DSW 0x6802 bit 1 = 0 (DIP SWB:3, listed unused). Presence check:
+comment 0x0eca bit 4 of two reads of 0x10DF must differ, else rst 0x00. Rows via keypad_rows (one address line low,
+comment 0x0eca bits 0-3 active low): 0xEF/0xF7/0xFB/0xFD = digits 0-3/4-7/8-B/C-F, 0xFE = commands. Debounce in
+comment 0x0eca MON_KEYS: low now and 1 frame ago, high 2 and 3 frames ago. Digit: nibble at MON_CURSOR (5-4 address high,
+comment 0x0eca 3-2 address low: reload MON_DATA; 1-0 data: write MON_DATA to (MON_ADDR)), cursor - 1 (0 -> 1).
+comment 0x0eca Command bit 0: cursor 5; data mode: bit 3 address + 1, other address - 1; address mode: bit 3 cursor - 1,
+comment 0x0eca other cursor + 1 (max 5). Display: data, address low, high at 0x83CA (low nibble first), cursor marks at
+comment 0x0eca 0x87CA. Trace keypad (T11 read overrides): 8A20 entered, 0x00 and 0x07 written to 0x8A20, +1/-1 address.
 sym   0x0aa6 OBJST_TO_FORMATION  # ld (hl),#: mcmd_fb_formation
 sym   0x0947 OBJST_FLYING        # ld a,#: mcmd_f5_flying
 

@@ -5,9 +5,11 @@
 --            cpus = { {name="cpu0", tag=":maincpu", rom={0x0000,0x3fff}}, ... },
 --            watch = { {cpu="cpu0", rw="w", s=0x900e, e=0x900e, v=nil}, ... },
 --            inputs = { {port=":IN1", mask=0x10, on=300, off=305}, ... },  (T7)
---            pokes = { {cpu="cpu0", a=0x83f8, d={0,0}, at=2000}, ... } }   (T9)
+--            pokes = { {cpu="cpu0", a=0x83f8, d={0,0}, at=2000}, ... },     (T9)
+--            reads = { {cpu="cpu1", a=0x10df, andm=0xff, orm=0, tog=0x10, on=0, off=9999}, ... } }  (T11)
 -- Output lines (hex):
 --   watch: W <frame> <cpu> <pc> <r|w> <addr> <data>
+--   T11:   O <cpu> <addr> <rules>   (read override installed; altered run)
 --   cov:   X <cpu> <addr> <pc>         (read within 4 bytes of the instruction start:
 --                                        fetch candidate; trace.py decides by instruction length)
 --          R <cpu> <addr> <pc> <count> (data read)
@@ -27,6 +29,35 @@ for _, c in ipairs(cfg.cpus) do
   local dev = machine.devices[c.tag]
   assert(dev, "no device " .. c.tag)
   cpus[c.name] = { dev = dev, space = dev.spaces["program"], pcstate = dev.state["CURPC"], rom = c.rom }
+end
+
+-- T11: read overrides, installed before the watch taps
+do
+  local byaddr, order = {}, {}
+  for _, r in ipairs(cfg.reads or {}) do
+    local k = r.cpu .. ":" .. r.a
+    if not byaddr[k] then byaddr[k] = { cpu = r.cpu, a = r.a, rules = {}, n = 0 }; order[#order + 1] = k end
+    table.insert(byaddr[k].rules, r)
+  end
+  for _, k in ipairs(order) do
+    local o = byaddr[k]
+    local c = assert(cpus[o.cpu], "unknown cpu " .. o.cpu)
+    taps[#taps + 1] = c.space:install_read_tap(o.a, o.a, "trace_ovr", function(off, data, mask)
+      local fr, hit = frame(), false
+      for _, r in ipairs(o.rules) do
+        if fr >= r.on and fr < r.off then
+          data = (data & r.andm) | r.orm
+          if r.tog ~= 0 then
+            hit = true
+            if o.n % 2 == 1 then data = data ~ r.tog end
+          end
+        end
+      end
+      if hit then o.n = o.n + 1 end
+      return data
+    end)
+    out:write(string.format("O %s %04x %d\n", o.cpu, o.a, #o.rules))
+  end
 end
 
 if cfg.mode == "watch" then

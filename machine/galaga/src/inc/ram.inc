@@ -119,7 +119,7 @@ TASKEN_COPY_SPRITES_LO  = 0x9021        ; CPU1 task 1
 TASKEN_MOTION           = 0x9022        ; CPU1 task 2
 TASKEN_MOVE_PSHOTS      = 0x9024        ; CPU1 task 4
 TASKEN_FIGHTER_COLL     = 0x9025        ; CPU1 task 5 (fighter_collision)
-TASKEN_TEST_INPUT       = 0x9027        ; CPU1 task 7 (test_input_scan)
+TASKEN_KEYPAD_MON       = 0x9027        ; CPU1 task 7 (keypad_monitor)
 
 ;; Tractor beam
 BEAM_BOSS_SLOT  = 0x9828        ; slot of the boss using the beam (beam_start)
@@ -238,3 +238,9 @@ EXPL54_REQ      = 0x9AB9
 
 ;; Formation breathing direction (formation_breathe): 0x01 / 0xFF; CPU2 sweep_a / sweep_b (SND_SWEEP_SEL)
 BREATHE_DIR     = 0x9211
+
+;; CPU1 keypad monitor (keypad_monitor, CPU1 task 7; trace keypad, T11 read overrides)
+MON_CURSOR      = 0x89E0        ; nibble position 5..0 (5-4 address high, 3-2 address low, 1-0 data)
+MON_DATA        = 0x89E1        ; data byte at MON_ADDR (written to memory on each data nibble)
+MON_ADDR        = 0x89E2        ; word: address
+MON_KEYS        = 0x89E4        ; 5 rows x 4 frames of samples (0x89E4-0x89F7), row n at +4n, newest first
