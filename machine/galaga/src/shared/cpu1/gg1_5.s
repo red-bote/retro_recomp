@@ -1971,7 +1971,7 @@ l_0de2:
 	inc	hl
 	ld	(hl),#0x00
 l_0df5:
-	ld	a,(0x92e2)
+	ld	a,(WAVE_FIRE_INTERVAL)
 	ld	(ix+14),a
 motion_next_obj:
 	ld	hl,#0x9289

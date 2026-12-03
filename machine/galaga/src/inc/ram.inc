@@ -24,7 +24,8 @@ TASK_EN_CPU1    = 0x9020        ; 8 tasks, table task_table (CPU1 0x003B)
 
 ;; Motion objects (CPU1 interpreter 0x0902), 12 records of 20 bytes
 MOT_RECS        = 0x9100        ; +8/+9 script ptr, +10/+11 speed, +12 heading delta,
-                                ; +13 step duration, +16 slot, +19 flags (b0 active)
+                                ; +13 step duration, +14 fire countdown (reload WAVE_FIRE_INTERVAL),
+                                ; +15 fire mask (srl at 0; bit out 1 = fire attempt), +16 slot, +19 flags (b0 active)
 MOT_REC_SIZE    = 20
 
 ;; Stream pointers
@@ -44,6 +45,9 @@ SND_INDEX       = 0x9A74        ; current sound (index into sound_table)
 SND_ENTRY       = 0x9A75        ; 3-byte sound_table entry copy
 SND_NOTE_PTR    = 0x9A7A        ; current note event
 SND_SWEEP_PTR   = 0x9A82        ; sweep_a / sweep_b base
+SND_TICK        = 0x9A00        ; per sound entry: tick counter (stream_step +1; attack/hold/release time)
+SND_WSG_REGS    = 0x9A60        ; copy of WSG 0x6810-0x681F (frequency/volume), written out by the NMI
+SND_WAVEFORM    = 0x9A70        ; 3 voices: WSG waveform (stream header +2), written to 0x6805/0x680A/0x680F
 SND_STREAM_HDR  = 0x9A88        ; 3-byte stream header copy: +0 attack shape (0 none, 1 volume 2t, 2+ 15-t, for t < 6),
                                 ; +1 hold ticks before a 10-tick linear release (0: constant volume 10), +2 WSG waveform 0-7
 
@@ -83,6 +87,8 @@ WAVE_PTR        = 0x9822        ; entry stream pointer read by wave_entry (task 
 WAVE_BUF        = 0x8920        ; entry stream start (stage_setup)
 WAVE_NUM        = 0x9826        ; incremented at each 0x7E wave break
 WAVE_SLOT_PTR   = 0x92E0        ; next slot group in wave_slot_tab (build_waves)
+WAVE_FIRE_INTERVAL = 0x92E2     ; wave definition +0: frames between fire checks (MOT_RECS +14 reload)
+WAVE_FIRE_MASK  = 0x92E3        ; wave definition +1: fire mask for entering enemies (MOT_RECS +15)
 
 ;; Per-task enable bytes (TASK_EN_CPU0 + n, TASK_EN_CPU1 + n)
 TASKEN_COPY_SPRITES_HI  = 0x9001        ; CPU0 task 1

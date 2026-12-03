@@ -110,7 +110,7 @@ l_0092:
 	jr	nz,l_0092
 	xor	a
 	ld	(LATCH_NMION),a
-	ld	hl,#0x9a00
+	ld	hl,#SND_TICK
 	ld	(hl),#0x00
 	ld	de,#0x9a01
 	ld	bc,#0x00ff
@@ -123,7 +123,7 @@ sound_update:
 	ld	a,(SND_RESET)
 	and	a
 	jp	nz,sound_reset
-	ld	hl,#0x9a60
+	ld	hl,#SND_WSG_REGS
 	ld	(hl),#0x00
 	ld	de,#0x9a61
 	ld	bc,#0x000f
@@ -153,17 +153,17 @@ l_00d3:
 	ld	hl,#sweep_a
 	ld	(SND_SWEEP_PTR),hl
 	xor	a
-	ld	(0x9a00),a
+	ld	(SND_TICK),a
 	jr	l_00fd
 l_00f4:
 	ld	hl,#sweep_b
 	ld	(SND_SWEEP_PTR),hl
-	ld	(0x9a00),a
+	ld	(SND_TICK),a
 l_00fd:
 	ld	(0x9a81),a
 	jr	l_0114
 l_0102:
-	ld	hl,#0x9a00
+	ld	hl,#SND_TICK
 	inc	(hl)
 	ld	a,(hl)
 	cp	#0x22
@@ -200,7 +200,7 @@ l_0129:
 	ld	a,#0x0a
 	ld	(0x9a65),a
 	xor	a
-	ld	(0x9a70),a
+	ld	(SND_WAVEFORM),a
 l_0148:
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x13
@@ -346,7 +346,7 @@ l_0239:
 l_025b:
 	ld	a,(0x9a7d)
 	.if	REVB				; galaga
-	ld	(0x9a70),a
+	ld	(SND_WAVEFORM),a
 	.else					; galagao
 	ld	(0x9a72),a
 	.endif
@@ -486,11 +486,11 @@ l_033d:
 	ld	bc,#0x0016
 	ldir
 l_0357:
-	ld	hl,#0x9a60
+	ld	hl,#SND_WSG_REGS
 	ld	de,#0x6810
 	ld	bc,#0x0010
 	ldir
-	ld	a,(0x9a70)
+	ld	a,(SND_WAVEFORM)
 	ld	(0x6805),a
 	ld	a,(0x9a71)
 	ld	(0x680a),a
@@ -546,7 +546,7 @@ l_03a6:
 	xor	a
 	rst	0x18
 	ld	b,c
-	ld	hl,#0x9a00
+	ld	hl,#SND_TICK
 	ld	a,(SND_ENTRY)
 	add	a,l
 	ld	l,a
@@ -618,7 +618,7 @@ l_042e:
 	xor	a
 	rst	0x18
 	ld	b,c
-	ld	hl,#0x9a00
+	ld	hl,#SND_TICK
 	ld	a,(SND_ENTRY)
 	add	a,l
 	ld	l,a
@@ -722,7 +722,7 @@ l_04d3:
 	xor	a
 	rst	0x18
 	ld	b,c
-	ld	hl,#0x9a00
+	ld	hl,#SND_TICK
 	ld	a,(SND_ENTRY)
 	add	a,l
 	ld	l,a
@@ -812,7 +812,7 @@ l_0563_b:
 ;; stream_step: advance the current stream (stream_table[SND_ENTRY]) and set the voice frequency
 ;; from note_freq >> shift, scaled duration from sound_tempo.
 stream_step:
-	ld	hl,#0x9a00
+	ld	hl,#SND_TICK
 	ld	a,(SND_ENTRY)
 	add	a,l
 	ld	l,a
@@ -914,7 +914,7 @@ l_05dc:
 	jr	z,l_060d
 	dec	a
 	jr	z,l_05fd
-	ld	hl,#0x9a00
+	ld	hl,#SND_TICK
 	ld	a,(SND_ENTRY)
 	add	a,l
 	ld	l,a
@@ -924,7 +924,7 @@ l_05dc:
 	cpl
 	jr	l_062d
 l_05fd:
-	ld	hl,#0x9a00
+	ld	hl,#SND_TICK
 	ld	a,(SND_ENTRY)
 	add	a,l
 	ld	l,a
@@ -938,7 +938,7 @@ l_060d:
 	and	a
 	jr	z,l_062b
 	ld	b,a
-	ld	hl,#0x9a00
+	ld	hl,#SND_TICK
 	ld	a,(SND_ENTRY)
 	add	a,l
 	ld	l,a
@@ -956,7 +956,7 @@ l_062b:
 	ld	a,#0x0a
 l_062d:
 	ld	(de),a
-	ld	hl,#0x9a70
+	ld	hl,#SND_WAVEFORM
 	ld	a,(0x9a77)
 	add	a,l
 	ld	l,a
@@ -981,7 +981,7 @@ l_0653:
 	rl	d
 	djnz	l_064e
 	ld	b,l
-	ld	hl,#0x9a00
+	ld	hl,#SND_TICK
 	ld	a,(SND_ENTRY)
 	add	a,l
 	ld	l,a
@@ -994,7 +994,7 @@ l_0653:
 	ld	l,a
 	inc	(hl)
 	inc	(hl)
-	ld	hl,#0x9a00
+	ld	hl,#SND_TICK
 	ld	a,(SND_ENTRY)
 	add	a,l
 	ld	l,a
@@ -1002,7 +1002,7 @@ l_0653:
 	ret
 ;; sound_reset: clear sound RAM 0x9A00-0x9AFF, reset SP to STACK_CPU2.
 sound_reset:
-	ld	hl,#0x9a00
+	ld	hl,#SND_TICK
 	ld	(hl),#0x00
 	ld	de,#0x9a01
 	ld	bc,#0x00ff

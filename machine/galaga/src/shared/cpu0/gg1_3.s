@@ -983,10 +983,10 @@ l_25e0:
 	rst	0x10
 	ld	a,(hl)
 	inc	hl
-	ld	(0x92e2),a
+	ld	(WAVE_FIRE_INTERVAL),a
 	ld	a,(hl)
 	inc	hl
-	ld	(0x92e3),a
+	ld	(WAVE_FIRE_MASK),a
 	ld	de,#WAVE_BUF
 	ld	a,#0x7e
 	ld	(de),a
@@ -1321,7 +1321,7 @@ l_2980:
 	ld	(hl),a
 	ld	a,#0x00
 	jr	z,l_29ae
-	ld	a,(0x92e3)
+	ld	a,(WAVE_FIRE_MASK)
 l_29ae:
 	ld	(ix+15),a
 	jr	l_29d1
