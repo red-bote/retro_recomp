@@ -403,7 +403,8 @@ comment 0x1f8f CPU0 task 20.
 label 0x1f0e check_fire
 comment 0x1f0e check_fire: CPU0 task 21; return if input bit 4 (IO51_BUF+1 + player) is set, else fire_shot.
 label 0x1dd8 dec_timers
-comment 0x1dd8 dec_timers: CPU0 task 23; on even frames decrement the 4 nonzero timers at 0x92ac.
+comment 0x1dd8 dec_timers: CPU0 task 23; once every 32 frames (TICK32_PHASE bit 0 = 0) decrement the 4 nonzero timers
+comment 0x1dd8 at TIMERS (trace ram92_timers).
 label 0x2222 beam_colors
 comment 0x2222 beam_colors: CPU0 task 24; every 4th frame write color sets 0x18-0x1A (cycling) to a 6 x 10
 comment 0x2222 block of color RAM at BEAM_COL (tractor beam animation).
@@ -703,7 +704,7 @@ comment 0x1213 Unless AF' carry: wait 8 frames, SND_BADGE; then put_badge.
 label 0x1228 put_badge
 comment 0x1228 Char D at HL and D+1 one row below (HL | 0x20), colors 1/2; D += 2, L -= 1 (traced: stage 1 = 0x36/0x37).
 label 0x1331 delay_6
-eol 0x1331 TIMERS+3 = 3, wait for 0 (dec_timers: every 2nd frame)
+eol 0x1331 TIMER_DELAY = 3, wait for 0 (dec_timers: every 32 frames)
 label 0x133d fighter_ready
 label 0x134c fighter_place
 comment 0x134c Wait for 0x9287 = 0, draw_lives, fighter sprite and position (flip aware), stars on.
@@ -775,6 +776,8 @@ eol   0x299d code byte & 0x78 = sprite base -> +0; & 0x07 = color set -> +1; bit
 comment 0x1c07 Beam boss choice: if BEAM_BUSY == 0 and BEAM_TURN (incremented here) is even, queue a boss in formation
 comment 0x1c07 (slots 0x30-0x36) without escorts, script CPU1 mscr_boss_beam; BEAM_BUSY = 1, BEAM_BOSS_SLOT = boss.
 eol   0x1c18 CPU1 mscr_boss_beam
+comment 0x2681 Captured fighter carry-over (code only): if BEAM_BUSY and not DUAL_FIGHTER on a normal stage, append a wave
+comment 0x2681 entry for slot 0x04 (code 0x87) so the held fighter enters with the next stage.
 
 # ---- hints/galaga/cpu0.extra.hints ----
 # Hand-ported hints for galaga rev. B (SPEC.md O12).

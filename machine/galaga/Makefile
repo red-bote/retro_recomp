@@ -50,7 +50,7 @@ ROMTOOL := $(PYTHON) $(TOOLS)/romtool.py
 GFXTOOL := $(PYTHON) $(GFXTOOLS)/gfxtool.py
 GFXSRC  := $(wildcard assets/*.png assets/*.txt) machine.py $(wildcard $(GFXTOOLS)/*.py)
 
-.PHONY: all verify roms gen coverage refs selftest analyze stage mameverify mame clean gfxextract gfx gfxinc gfxlint gfxsheet trace tracecov
+.PHONY: all verify roms gen coverage refs selftest analyze ramrefs stage mameverify mame clean gfxextract gfx gfxinc gfxlint gfxsheet trace tracecov
 # asez80 writes a .rel even when it reports errors; never keep it.
 .DELETE_ON_ERROR:
 .DEFAULT_GOAL := verify
@@ -137,6 +137,10 @@ selftest:
 CPU ?= cpu0
 analyze: | ref/$(SET)
 	$(PYTHON) $(TOOLS)/analyze.py $(SET) $(CPU) $(ARGS)
+
+# make ramrefs RANGE="0x9200 0x92ff"   raw RAM references in src/shared (SPEC.md D41)
+ramrefs:
+	$(PYTHON) $(TOOLS)/ramrefs.py $(RANGE) --page
 
 # MAME staging dir: built program and gfx/PROM chips + remaining files copied
 # from the set and parent zips. ROMDIR is not on the rompath, so MAME cannot

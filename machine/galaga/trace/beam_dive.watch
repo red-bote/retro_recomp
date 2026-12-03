@@ -19,3 +19,10 @@ cpu1 r 0x0a53                  # mcmd_f4_aim
 cpu0 w TASKEN_29
 cpu0 w TASKEN_PULL
 cpu0 w TASKEN_CAPTURED
+# BEAM_BUSY lifetime after a capture; build_waves carry-over (l_2681): 0x8B04 = 0x87, 0x9827
+cpu0 w 0x982b =0x00
+cpu1 w 0x982b
+cpu0 w 0x8b04 =0x87
+cpu0 w 0x9827
+cpu1 w 0x9827
+cpu0 r 0x2681                  # l_2681: build_waves tail

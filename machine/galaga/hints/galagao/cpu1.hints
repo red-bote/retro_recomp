@@ -182,3 +182,8 @@ eol   0x083c count of 100 points -> SCORE_PENDING+15
 # ---- transform kill counting (user-accepted 2026-12-03; trace transform_obj) ----
 comment 0x0852 Kills of XFORM_SLOT or of slots 0x38-0x3F (transform copies; also wave_entry extra enemies) count toward
 comment 0x0852 XFORM_LEFT (l_08b6); at 0 XFORM_BONUS is paid (traced: 1000, SPR_SCORE_1000, with an XFORM_LEFT poke).
+
+# ---- RAM map pass 0x92xx batch 1 (user-accepted 2026-12-03; trace ram92_timers) ----
+label 0x0513 cpu1_task_scheduler
+comment 0x0513 cpu1_task_scheduler: CPU1 IRQ (RST38_IRQ); FRAME_COUNT + 1, TICK32_COUNT / TICK32_PHASE every 32 frames,
+comment 0x0513 then the enabled CPU1 tasks from task_table.

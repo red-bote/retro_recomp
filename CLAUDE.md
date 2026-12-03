@@ -41,6 +41,7 @@ make coverage                # code/data/unknown bytes per chip
 make trace WATCH=tasks [INPUTS=play] [SECS=n]   # MAME watch log trace/tasks.watch -> build/<set>/trace/tasks.log
 make tracecov [INPUTS=play] [SECS=n]            # MAME fetch/read coverage vs. classification -> build/<set>/trace/cov.txt
 make analyze CPU=cpu0 [ARGS="--list 0x1700 0x1720"]
+make ramrefs RANGE="0x9200 0x92ff"   # raw RAM operands per address/routine (P4 RAM map pass, SPEC D41)
 make selftest                # decoder self-test (all documented Z80 forms through asez80)
 make mameverify              # MAME -verifyroms against isolated staging dir (no ~/roms on rompath)
 make build/galagao/cpu0/gg1_2.rel   # assemble one module

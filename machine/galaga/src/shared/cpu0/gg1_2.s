@@ -48,7 +48,7 @@ rnd_r_frame:
 	push	hl			; R + (0x92A0) indexes ROM 0x0100-0x01FF, + R
 	ld	a,r
 	ld	h,a
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	add	a,h
 	ld	l,a
 	ld	h,#0x01
@@ -434,11 +434,11 @@ draw_badge_delayed:
 	ex	af,af'
 	jr	c,l_1215
 	ex	af,af'
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	add	a,#0x08
 	ld	e,a
 l_120b:
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	sub	e
 	jr	nz,l_120b
 	ex	af,af'
@@ -607,8 +607,8 @@ formation_coords:
 	.db	0x31,0x41,0x51,0x61,0x71,0x81,0x91,0xa1
 	.db	0xb1,0xc1,0x92,0x8a,0x82,0x7c,0x76,0x70
 delay_6:
-	push	hl			; TIMERS+3 = 3, wait for 0 (dec_timers: every 2nd frame)
-	ld	hl,#0x92af
+	push	hl			; TIMER_DELAY = 3, wait for 0 (dec_timers: every 32 frames)
+	ld	hl,#TIMER_DELAY
 	ld	(hl),#0x03
 l_1325:
 	ld	a,(hl)
@@ -1034,7 +1034,7 @@ d_1713:
 	.dw	l_1734
 	.dw	l_172d
 l_171f:
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	and	#0x0f
 	ret	nz
 	ld	hl,#0x9207
@@ -1046,7 +1046,7 @@ l_172d:
 	ld	de,(DEMO_PTR)
 l_1734:
 	ld	a,(de)
-	ld	hl,#0x9827
+	ld	hl,#DUAL_FIGHTER
 	ld	e,(hl)
 	bit	0,a
 	jr	nz,l_1741
@@ -1065,7 +1065,7 @@ l_1741:
 	ld	a,#0x02
 l_1755:
 	call	move_fighter_dir
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	and	#0x03
 	ret	nz
 	ld	hl,#0x9207
@@ -1160,7 +1160,7 @@ attract_tab:
 	.dw	attract_14
 ;; attract_14: step 14: timer 0x92af; calls 0x3214.
 attract_14:
-	ld	a,(0x92af)
+	ld	a,(TIMER_DELAY)
 	and	a
 	jr	z,l_17ec
 	dec	a
@@ -1169,11 +1169,11 @@ attract_14:
 l_17ec:
 	call	hs_show_table
 	ld	a,#0x0a
-	ld	(0x92af),a
+	ld	(TIMER_DELAY),a
 	ret
 ;; attract_07: step 7: at frame counter & 0x1f == 0x1f: TASK_EN_CPU0+5 = 1, rst 0x30 message 2 ("GAME OVER").
 attract_07:
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	and	#0x1f
 	cp	#0x1f
 	ret	nz
@@ -1269,7 +1269,7 @@ d_1887:
 	.db	0xc0			; end
 ;; attract_05: step 5: timer 0x92ae.
 attract_05:
-	ld	a,(0x92ae)
+	ld	a,(TIMER_SCREEN)
 	and	a
 	jr	z,l_18bb
 	dec	a
@@ -1281,7 +1281,7 @@ l_18bb:
 	ld	a,#0x34
 	ld	(0x9234),a
 	ld	a,#0x09
-	ld	(0x92ae),a
+	ld	(TIMER_SCREEN),a
 	ret
 l_18c6:
 	xor	a
@@ -1318,7 +1318,7 @@ l_18db:
 	ld	b,#0x10
 	ld	hl,#ATTACK_QUEUE
 	rst	0x18
-	ld	(0x9827),a
+	ld	(DUAL_FIGHTER),a
 	ld	(GAMEPLAY_ON),a
 	inc	a
 	ld	(BEAM_BUSY),a
@@ -1361,7 +1361,7 @@ attract_spawn_init:
 	ld	(0x9205),a
 	ld	(CHAL_GROUP_LEFT),a
 	ld	a,#0x02
-	ld	(0x92ae),a
+	ld	(TIMER_SCREEN),a
 	jr	attract_next
 d_195c:
 	.db	0x08,SPR_BEE_0|0x03,0x44,0x3a
@@ -1376,11 +1376,11 @@ d_195c:
 	.db	0x52,SPR_BUTTERFLY_0|0x02,0xd4,0x64
 ;; attract_spawn: step 2: every 2nd tick count 0x9205 to 5; spawn_object from count 3.
 attract_spawn:
-	ld	a,(0x92ae)
+	ld	a,(TIMER_SCREEN)
 	and	a
 	ret	nz
 	ld	a,#0x02
-	ld	(0x92ae),a
+	ld	(TIMER_SCREEN),a
 	ld	a,(0x9205)
 	cp	#0x05
 	jr	z,attract_next
@@ -1408,7 +1408,7 @@ fighter_captured:
 	ld	a,(0x928e)
 	and	a
 	jr	nz,l_19d2
-	ld	hl,#0x92ad
+	ld	hl,#TIMER_CAPTURE
 	or	(hl)
 	.if	REVB				; galaga
 	jr	z,l_19e6_b
@@ -1431,7 +1431,7 @@ l_19d2:
 	ld	c,#MSG_FIGHTER_CAPTURED
 	rst	0x30
 	ld	a,#0x06
-	ld	(0x92ad),a
+	ld	(TIMER_CAPTURE),a
 	.if	REVB				; galaga
 	inc	a
 	ld	(0x8b63),a
@@ -1735,7 +1735,7 @@ l_1b7a:
 	inc	l
 	inc	l
 	djnz	l_1b7a
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	and	#0x0f
 	jr	z,l_1ba8
 	ret
@@ -2064,7 +2064,7 @@ l_1d51:
 l_1d5e:
 	inc	l
 	djnz	l_1d51
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	and	#0xfc
 	inc	a
 	push	af
@@ -2150,9 +2150,10 @@ l_1dc1:
 	ld	(hl),#0x0a
 	ld	h,#0x92
 	jr	l_1dbd
-;; dec_timers: CPU0 task 23; on even frames decrement the 4 nonzero timers at 0x92ac.
+;; dec_timers: CPU0 task 23; once every 32 frames (TICK32_PHASE bit 0 = 0) decrement the 4 nonzero timers
+;; at TIMERS (trace ram92_timers).
 dec_timers:
-	ld	a,(0x92a2)
+	ld	a,(TICK32_PHASE)
 	and	#0x01
 	ret	nz
 	ld	hl,#TIMERS
@@ -2169,7 +2170,7 @@ l_1de2:
 ;; formation_breathe: CPU0 task 9; every 4th frame step 0x920f between 0x01 and 0x1f (bit 7 = direction);
 ;; copies a 16-byte block from 0x1e64 to 0x9920 and adjusts the position arrays 0x9800/0x9900.
 formation_breathe:
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	and	#0x03
 	ret	nz
 	ld	hl,#0x920f
@@ -2264,7 +2265,7 @@ d_1e64:
 	.db	0xf7,0xff,0x00,0x10,0x91,0xd5,0xf7,0xff
 ;; move_enemy_shots: move the 8 enemy shot slots 0x68-0x76 (code SPR_SHOT_V). CPU0 task 13.
 move_enemy_shots:
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	and	#0x01
 	add	a,#0x02
 	ld	b,a
@@ -2385,7 +2386,7 @@ l_1f2b:
 	ld	d,h
 	ld	b,(hl)
 	ex	de,hl
-	ld	a,(0x9827)
+	ld	a,(DUAL_FIGHTER)
 	and	#0x01
 	rlca
 	rlca
@@ -2439,7 +2440,7 @@ l_1f71:
 ;; move_fighter: move FIGHTER_POSN by the controls within bounds.
 ;; CPU0 task 20.
 move_fighter:
-	ld	a,(0x9827)
+	ld	a,(DUAL_FIGHTER)
 	ld	e,a
 	ld	a,(SCREEN_FLIPPED)
 	add	a,#0xb6

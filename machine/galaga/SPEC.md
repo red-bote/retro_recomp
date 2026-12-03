@@ -57,6 +57,7 @@ Target form of the final source: reads as newly authored assembly. Symbolic name
 | D38 | Content changes (re-authored characters/sprites, palette/lookup edits, program changes) are made on customization branches created from a tagged `master` commit. On `master`, `assets/` and `src/shared` stay byte-identical to the original sets (SHA1 verify) | User decision 2026-12-03; `master` remains the verified reference |
 | D39 | Sound waveform PROM `prom-1.1d` re-authored as `assets/waveforms.txt` (tooling/gfx X17: 8 rows of 32 4-bit samples, hex digit per sample); built and SHA1-verified with the gfx/PROM chips, no longer copied from the zip. Upper nibbles are 0 in the original; MAME `namco` (non-packed) uses only the low nibble (`src/devices/sound/namco.cpp:241`), so the table holds 4 bits. `prom-2.5c` (timing, unused by MAME) stays copied | User request 2026-12-03; waveform editing on customization branches (D38) |
 | D40 | Source directory for gfx sheets, PROM tables and the waveform table renamed `gfx/` -> `assets/` (holds non-graphics content since D39). Tool names (`tooling/gfx`, `gfxtool.py`, `make gfx*`, `src/inc/gfx.inc`) unchanged. Change log entries before 2026-12-03 keep the old path | User proposal 2026-12-03 |
+| D41 | P4 RAM map pass by region (user decision 2026-12-03; first region 0x9200-0x92FF): `tooling/z80/ramrefs.py` (`make ramrefs RANGE="<lo> <hi>"`) lists raw RAM operands in `src/shared` per address (CPU, routine, access r/w/a, REVB branch) and page-base loads (`ld h,#0x92`); addresses are handled in batches (code reading, trace where needed, proposal, apply). Addresses reached only as base + offset of a named equate stay numeric (D31) and are skipped | Systematic coverage of unnamed state for the C port instead of ad-hoc items; static list is the work queue, traces confirm roles |
 | D22 | Tile, sprite and color set names from sheet metadata emitted to `src/inc/gfx.inc` and used as operands in program source (P4) | User decision 2026-11-10 |
 
 ## 3. Hardware Summary (source: MAME `src/mame/namco/galaga.cpp`)
@@ -168,7 +169,7 @@ Routine groups per module. Unnamed `l_xxxx` call targets are open P4 items; addr
 | `make gfxsheet` | rewrite sheet palettes/color sets after edits to `assets/*.txt` |
 | `make clean` | remove `build/` |
 
-Single-module assembly: `make build/galagao/cpu0/gg1_2.rel`. Analysis: `make analyze CPU=cpu0 [ARGS="--list <start> <end>"]`.
+Single-module assembly: `make build/galagao/cpu0/gg1_2.rel`. Analysis: `make analyze CPU=cpu0 [ARGS="--list <start> <end>"]`. RAM references: `make ramrefs RANGE="0x9200 0x92ff"` (D41).
 
 Link: `aslink -i -m -w -b <AREA>=<addr> ...` per CPU produces Intel HEX; `romtool.py` splits to 4 KB chip images.
 
@@ -303,7 +304,7 @@ Findings recorded in hints:
   - 0x8A20 `HS_SCORES` (5 x 6 digit chars, entry n ends at 0x8A25 + 6(n-1)); 0x8A3E `HS_INITIALS` (5 x 3 chars). Traced: rank 1 score inserted, initials 0x10/0x12/0x11 stored at 0x8A3E-0x8A40.
   - 0x9270 `TEST_SOUND` (service mode sound number 0-17); 0x9271 `TEST_SEQ_POS` (`input_seq` position); 0x9272 `TEST_TIMER` (word countdown for the 0x99E0 display; not initialised at boot).
   - 0x99B5-0x99B7 `IO51_BUF` (3 bytes read from 06xx/51xx in the NMI): game mode +0 = credits; switch mode +0 = test switch (bit 7, 0 = on) and buttons, +1/+2 = player 1/2 inputs; value 0xBB on service switch change.
-  - Not traced: 0x92A0 (frame counter, inferred), 0x92AE (countdown timer).
+  - 0x92A0 / 0x92AE: named in the RAM map pass (D41 batch 1: `FRAME_COUNT`, `TIMER_SCREEN`).
 
 - O16: Resolved 2026-12-03 (display format 2026-12-03): 0x99E0-0x99EB bookkeeping since power-on (`ram.inc` `BK_PLAYS`, `BK_SCORE`, `BK_TIME`, `BK_BONUS`; user-accepted; trace `gg1_1_misc`: plays +1, score/10 BCD at game over, time +1 per frame). `BK_BONUS` from code only (0x07C4). Display (`test_show_bookkeeping`, trace `bookkeeping` with BK_* pokes): SERVICE1 button (IN1 0x40, `test_input_bit` index 15) shows for 900 frames one 18-digit nines'-complement stream (plays 3, score/10 7, time s 5, bonus 3 digits; high digit of each field's first byte dropped, 0x99E9 frames skipped), `CHR_PERIOD` after digit 2 and every 4 digits, not aligned to fields. Counters are stored as true counts. Intent of the encoding not determinable from the code.
 
@@ -319,12 +320,15 @@ Findings recorded in hints:
 
 - O22: Resolved 2026-12-03: enemy transform (trace `transform`: STAGE poke 3, `XFORM_ENEMY_MAX` poked to 0x28, LIVES kept at 3; altered run; user-accepted names). `pick_attacker` -> `transform_task`, `TASKEN_PICK_ATTACK` -> `TASKEN_TRANSFORM`, `SND_ATTACK` -> `SND_TRANSFORM`; RAM `XFORM_*`; tables `xform_bonus_tab`, `xform_scripts`. Traced (stage 4, type 5): pick of slot 0x08 at wave entry end, color flash 64 frames, sound 0x12 about 33 frames, code 0x5E (`SPR_SCORPION_6`), `XFORM_LEFT` 3, bonus 1000; the object was shot 8 frames later (`XFORM_LEFT` 2). Second pass (trace `transform_obj`, inputs `transform_hold`: fire held 3100-3320; `transform_bonus`: `XFORM_LEFT` poked to 1 at 3320): `mcmd_f2_spawn` in the transform script copies the object into slots 0x38 and 0x3A (3295, 3305; code 0x59, color 5, state 9); the next kill paid 0x0A (1000) and `SPR_SCORE_1000`. Slot 0x08 reverts to the bee code when it rejoins the formation (`l_0e08`). CPU1 `l_0852` counts kills of `XFORM_SLOT` or slots 0x38-0x3F; `wave_entry` (`l_29b3`) also places extra entering enemies (codes 0x10/0x18) in 0x38-0x3E, which explains the pre-pick decrements (0 -> 0xFF, 0xFE); from code, such kills during a transform also count toward the bonus (not traced). Types 4 and 6 traced (STAGE pokes 11 and 7 with `transform_hold`): type 4 (stage 12) code 0x56 `SPR_ENEMY_A_6`, bonus 0x1E/0xBD (3000), copies 0x51 color 4 in 0x38/0x3A; type 6 (stage 8) code 0x66 `SPR_ENEMY_B_6`, bonus 0x14/0xBC (2000), copies not observed (transform at 2975 during scripted fire).
 
-- O23: Resolved 2026-12-03: CPU1 0x0454 `mscr_boss_beam` (trace `beam_dive` with `boss_dive`; user-accepted). `l_1c01` queues a boss without escorts when `BEAM_BUSY` 0x982B = 0 and `BEAM_TURN` 0x982C is even; `mcmd_f4_aim` enables `beam_start`; `BEAM_STATE` 1-0x0B extend, 0x40-0x4B retract (no capture: `BEAM_BUSY` = 0), or capture (`l_236d`, `TASKEN_PULL`, `BEAM_STATE` 0x68-0x6B, `TASKEN_CAPTURED`). 3 beam dives traced: 1 without, 2 with capture. Other `BEAM_BUSY` writers (attract, CPU1 3 sites) not traced.
+- O23: Resolved 2026-12-03: CPU1 0x0454 `mscr_boss_beam` (trace `beam_dive` with `boss_dive`; user-accepted). `l_1c01` queues a boss without escorts when `BEAM_BUSY` 0x982B = 0 and `BEAM_TURN` 0x982C is even; `mcmd_f4_aim` enables `beam_start`; `BEAM_STATE` 1-0x0B extend, 0x40-0x4B retract (no capture: `BEAM_BUSY` = 0), or capture (`l_236d`, `TASKEN_PULL`, `BEAM_STATE` 0x68-0x6B, `TASKEN_CAPTURED`). 3 beam dives traced: 1 without, 2 with capture. `BEAM_BUSY` lifetime (trace `beam_dive`, second run): stays 1 after a capture (4983-6336, 9613-11093) and while `DUAL_FIGHTER` 0x9827 = 1 (10902-11093); cleared by `l_2075` C != 0 path (6336) and by CPU1 `fighter_collision` on dual fighter loss (11093); no beam dive queued while set. Open: meaning of `l_2075` C (0x8B62 code - `SPR_FIGHTER_6`); `build_waves` `l_2681` carry-over of a held fighter (code only, not reached).
 
 ## 8. Change Log
 
 - 2026-11-07: Initial spec.
 - 2026-11-10: Added graphics re-authoring: D20-D22, section 3a, layout entries, O6-O7; D8 and D15 amended. Generic design in `tooling/gfx/SPEC.md`.
+- 2026-12-03: D41 batch 1 (trace `ram92_timers`): `FRAME_COUNT`, `TICK32_COUNT`, `TICK32_PHASE`, `TIMER_CAPTURE`, `TIMER_SCREEN`, `TIMER_DELAY`; CPU1 `cpu1_task_scheduler`; `dec_timers` ticks every 32 frames (comment corrected). Both sets 13/13 SHA1-identical.
+- 2026-12-03: D41 RAM map pass; `tooling/z80/ramrefs.py`, `make ramrefs`. Region 0x9200-0x92FF: 36 raw addresses, 163 sites.
+- 2026-12-03: O23: `BEAM_BUSY` lifetime traced, `DUAL_FIGHTER` 0x9827, `l_2681` comment (trace `beam_dive`). Both sets 13/13 SHA1-identical.
 - 2026-12-03: O23 resolved: `mscr_boss_beam`, `BEAM_BUSY`, `BEAM_TURN`, `l_1c01` comment (trace `beam_dive`). Both sets 13/13 SHA1-identical.
 - 2026-12-03: O18 confirmed in the game (trace `attack_rec`, inputs `boss_dive`); O23 opened (script 0x0454).
 - 2026-12-03: O22 transform types 4 and 6 traced (STAGE pokes 11, 7). Both sets 13/13 SHA1-identical.

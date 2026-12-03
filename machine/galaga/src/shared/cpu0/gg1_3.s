@@ -124,7 +124,7 @@ l_2075:
 	jr	l_2097
 l_208f:
 	ld	a,#0x01
-	ld	(0x9827),a
+	ld	(DUAL_FIGHTER),a
 	ld	de,#0x9361
 l_2097:
 	ld	a,(hl)
@@ -159,11 +159,11 @@ l_20c7:
 	inc	a
 	ld	(BEAM_STATE),a
 	ld	a,#0x02
-	ld	(0x92ad),a
+	ld	(TIMER_CAPTURE),a
 	ret
 l_20d1:
 	ld	h,#0x9b
-	ld	a,(0x92ad)
+	ld	a,(TIMER_CAPTURE)
 	ld	e,a
 	ld	a,(0x9287)
 	or	e
@@ -379,7 +379,7 @@ l_221a:
 ;; beam_colors: CPU0 task 24; every 4th frame write color sets 0x18-0x1A (cycling) to a 6 x 10
 ;; block of color RAM at BEAM_COL (tractor beam animation).
 beam_colors:
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	ld	c,a
 	and	#0x03
 	jr	nz,l_2257
@@ -613,7 +613,7 @@ beam_layout:
 ;; object_states: CPU0 task 12; 32 slots per frame (half by frame bit 1): OBJ_STATE bit 7 set = inactive,
 ;; else dispatch state through obj_state_tab (1 = in formation, 7 = entering).
 object_states:
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 ;; Entry with A = slot group selector (formation_slide: 2 of 4 groups).
 object_states_part:
 	bit	0,a
@@ -741,7 +741,7 @@ l_2483:
 obj_formation:
 	ld	h,#0x8b
 	ld	l,e
-	ld	a,(0x92a2)
+	ld	a,(TICK32_PHASE)
 	rrc	(hl)
 	rrca
 	rrca
@@ -1091,11 +1091,13 @@ l_2679:
 	inc	e
 	pop	hl
 	jp	l_25f5
+;; Captured fighter carry-over (code only): if BEAM_BUSY and not DUAL_FIGHTER on a normal stage, append a wave
+;; entry for slot 0x04 (code 0x87) so the held fighter enters with the next stage.
 l_2681:
 	dec	e
 	ld	a,(BEAM_BUSY)
 	ld	b,a
-	ld	a,(0x9827)
+	ld	a,(DUAL_FIGHTER)
 	dec	a
 	and	b
 	jr	z,l_26a4
@@ -1281,7 +1283,7 @@ l_2953:
 	ld	c,a
 	bit	7,a
 	jr	nz,l_295e
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	and	#0x07
 	ret	nz
 l_295e:
@@ -1449,7 +1451,7 @@ start_pos_tab:
 ;; formation_sway: CPU0 task 10; every 4th frame shift the 10 column positions (0x9800/0x9900)
 ;; by +-1, reversing at the bounds; at 0x20 sets 0x920f = 1 (formation_breathe).
 formation_sway:
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	dec	a
 	and	#0x03
 	ret	nz

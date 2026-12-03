@@ -96,21 +96,21 @@ l_3073:
 	call	hs_print_table
 	call	hs_row_color
 	ld	a,#0x04
-	ld	(0x92ae),a
+	ld	(TIMER_SCREEN),a
 l_30aa:
-	ld	a,(0x92ae)
+	ld	a,(TIMER_SCREEN)
 	and	a
 	jr	nz,l_30aa
 	ld	a,#0x28
-	ld	(0x92ae),a
+	ld	(TIMER_SCREEN),a
 l_30b5:
 	call	hs_print_table
 	call	hs_row_color
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	ld	c,a
 hs_entry_loop:
 	call	hs_entry_abort_check
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	cp	c
 	jr	z,hs_entry_loop
 	ld	c,a
@@ -145,7 +145,7 @@ l_30ed:
 	cp	#0x02
 	jr	nz,hs_entry_loop
 	ld	a,#0x28
-	ld	(0x92ae),a
+	ld	(TIMER_SCREEN),a
 	ld	a,(HS_CURSOR)
 	ld	l,a
 	ld	h,#0x81
@@ -170,7 +170,7 @@ hs_initial_next:
 	ld	l,a
 	ld	h,#0x81
 	ld	a,#0x28
-	ld	(0x92ae),a
+	ld	(TIMER_SCREEN),a
 	ld	a,(hl)
 	inc	a
 	cp	#0x2b
@@ -206,7 +206,7 @@ hs_initial_accept:
 	ld	h,#0x81
 	ld	c,(hl)
 	ld	a,#0x28
-	ld	(0x92ae),a
+	ld	(TIMER_SCREEN),a
 	ld	hl,(HS_INITIAL_PTR)
 	inc	hl
 	ld	(hl),c
@@ -219,9 +219,9 @@ hs_initial_accept:
 	call	hs_print_table
 	call	hs_row_color
 	ld	a,#0x4c
-	ld	(0x92a0),a
+	ld	(FRAME_COUNT),a
 l_3179:
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	and	a
 	jr	nz,l_3179
 	ret
@@ -443,7 +443,7 @@ hs_entry_abort_check:
 	cp	b
 	jr	c,l_3300
 l_32fb:
-	ld	a,(0x92ae)
+	ld	a,(TIMER_SCREEN)
 	and	a
 	ret	nz
 l_3300:
@@ -896,9 +896,9 @@ l_35c3:
 	call	io06xx_wait
 	xor	a
 	ld	(WATCHDOG),a
-	ld	(0x92a0),a
+	ld	(FRAME_COUNT),a
 l_35e9:
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	cp	#0x02
 	jr	nz,l_35e9
 	ld	hl,#io06xx_cmd_b
@@ -917,17 +917,17 @@ l_35e9:
 	ei
 	call	test_sound_show
 	xor	a
-	ld	(0x92a0),a
+	ld	(FRAME_COUNT),a
 l_3619:
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	and	#0x08
 	jr	z,l_3619
 ;; Per frame while the service switch is on; first frame with IO51_BUF bit 7 set -> boot_crosshatch.
 test_mode_loop:
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	ld	c,a
 l_3624:
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	cp	c
 	jr	z,l_3624
 	ld	hl,#0x9116
@@ -1021,9 +1021,9 @@ l_36b4:
 	jr	nc,l_36b4
 boot_crosshatch:
 	xor	a
-	ld	(0x92a0),a
+	ld	(FRAME_COUNT),a
 l_36be:
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	cp	#0x08
 	jr	c,l_36be
 	ld	a,(IO51_BUF)
@@ -1067,9 +1067,9 @@ l_36f2:
 	ld	bc,#0x0040
 	ldir
 	xor	a
-	ld	(0x92a0),a
+	ld	(FRAME_COUNT),a
 l_370f:
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	add	a,a
 	jr	nc,l_370f
 l_3715:
@@ -1079,9 +1079,9 @@ l_3715:
 	di
 	call	io06xx_wait
 	ld	a,#0xfe
-	ld	(0x92a0),a
+	ld	(FRAME_COUNT),a
 l_3724:
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	and	a
 	jr	nz,l_3724
 	ld	(WATCHDOG),a

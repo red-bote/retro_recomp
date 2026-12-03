@@ -50,7 +50,7 @@ jp_hl:
 	jp	(hl)
 	.db	0xff,0xff,0xff		; unused (0xFF)
 RST38_IRQ:
-	jp	l_0513
+	jp	cpu1_task_scheduler
 task_table:
 	.dw	task_null
 	.dw	copy_sprites_lo
@@ -581,16 +581,18 @@ d_0502:
 	.db	0xf5			; state flying
 	.db	0x23,0x00,0x48		; step speed/heading/duration
 	.db	0xff			; end
-l_0513:
+;; cpu1_task_scheduler: CPU1 IRQ (RST38_IRQ); FRAME_COUNT + 1, TICK32_COUNT / TICK32_PHASE every 32 frames,
+;; then the enabled CPU1 tasks from task_table.
+cpu1_task_scheduler:
 	xor	a
 	ld	(LATCH_IRQ2),a
 	ld	a,(0x6804)
 	and	#0x02
 	jp	z,l_0575
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	inc	a
-	ld	(0x92a0),a
-	ld	hl,(0x92a1)
+	ld	(FRAME_COUNT),a
+	ld	hl,(TICK32_COUNT)
 	and	#0x1f
 	dec	a
 	jr	z,l_0536
@@ -603,7 +605,7 @@ l_0513:
 l_0536:
 	inc	h
 l_0537:
-	ld	(0x92a1),hl
+	ld	(TICK32_COUNT),hl
 	ld	a,(0x99c7)
 	ld	e,a
 	ld	a,(ENEMIES_LEFT)
@@ -722,7 +724,7 @@ fighter_collision:
 	and	a
 	ret	z
 	ld	(0x9217),a
-	ld	a,(0x9827)
+	ld	a,(DUAL_FIGHTER)
 	and	a
 	jr	z,l_0613
 	ld	hl,#0x9360
@@ -745,7 +747,7 @@ l_0613:
 	ld	a,(FIGHTER_HIT)
 	and	a
 	ret	z
-	ld	a,(0x9827)
+	ld	a,(DUAL_FIGHTER)
 	and	a
 	jr	z,l_0639
 	xor	a
@@ -788,7 +790,7 @@ l_064f:
 	ld	h,#0x9b
 	ld	(hl),#0x0c
 	xor	a
-	ld	(0x9827),a
+	ld	(DUAL_FIGHTER),a
 	ld	a,(GAME_MODE)
 	dec	a
 	ld	(EXPL54_REQ),a
@@ -982,7 +984,7 @@ shot_hit_scan:
 	dec	a
 	and	#0xfe
 	ex	af,af'
-	ld	a,(0x9827)
+	ld	a,(DUAL_FIGHTER)
 	and	a
 	ld	a,(hl)
 	jr	nz,l_07a4
@@ -1153,7 +1155,7 @@ l_0899:
 	pop	de
 	push	hl
 	ld	a,#0x06
-	ld	(0x92ad),a
+	ld	(TIMER_CAPTURE),a
 	ld	a,l
 	and	#0x07
 	ld	hl,#BOSS_KILL_SCORE	; BOSS_KILL_SCORE of the boss (slot & 7): byte 0 -> SCORE_PENDING+15 (100 points), byte 1 -> hit flag
@@ -1758,7 +1760,7 @@ l_0c81:
 	rla
 	and	#0x03
 	ld	(hl),a
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	and	#0x01
 	jr	z,l_0ca4
 	ld	a,(ix+10)
@@ -1897,7 +1899,7 @@ l_0d50:
 	ld	a,(TASKEN_CHECK_FIRE)
 	and	a
 	jp	z,l_0df5
-	ld	a,(0x92ad)
+	ld	a,(TIMER_CAPTURE)
 	and	a
 	jp	nz,l_0df5
 	ex	de,hl

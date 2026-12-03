@@ -78,7 +78,13 @@ HITS            = 0x9844        ; 16-bit, results "NUMBER OF HITS" (0x0529)
 OTHER_LIVES     = 0x9860        ; other player's ships; 0xFF = other player out
 SHIPS_DIP       = 0x9982        ; ships per game from DIP switches
 SCORE_PENDING   = 0x9290        ; 16 counters of pending score adds (update_score, score_digit_tab)
-TIMERS          = 0x92AC        ; 4 countdown timers, decremented by dec_timers
+TIMERS          = 0x92AC        ; 4 countdown timers, decremented every 32 frames by dec_timers; +0 wave_entry
+TIMER_CAPTURE   = 0x92AD        ; TIMERS+1: capture sequence (fighter_captured, task_29; code only)
+TIMER_SCREEN    = 0x92AE        ; TIMERS+2: stage start, results, attract, high score entry
+TIMER_DELAY     = 0x92AF        ; TIMERS+3: game_start, round_end, delay_6, attract_14
+FRAME_COUNT     = 0x92A0        ; +1 per frame (cpu1_task_scheduler); CPU0 boot/test write it for waits
+TICK32_COUNT    = 0x92A1        ; +1 every 32 frames (FRAME_COUNT & 0x1F == 0)
+TICK32_PHASE    = 0x92A2        ; even on the tick frame, odd otherwise; bit 0 = 0 -> dec_timers; bit 1 wing flap
 STAGE           = 0x9821        ; stage number (next_stage increments)
 STAGE_PHASE     = 0x9825        ; (STAGE + 1) & 3; 0 = challenging stage
 SCREEN_FLIPPED  = 0x9215        ; CUR_PLAYER & CABINET_DIP (cocktail flip), copy of FLIP_SCREEN
@@ -122,7 +128,11 @@ TASKEN_FIGHTER_COLL     = 0x9025        ; CPU1 task 5 (fighter_collision)
 TASKEN_KEYPAD_MON       = 0x9027        ; CPU1 task 7 (keypad_monitor)
 
 ;; Tractor beam
-BEAM_BUSY       = 0x982B        ; non-zero: no new beam dive (set at queue, cleared at beam end without capture; also attract, CPU1)
+BEAM_BUSY       = 0x982B        ; non-zero: no new beam dive. Set at beam dive queue (l_1c24); stays set while a
+                                ; captured fighter is held and while DUAL_FIGHTER; cleared at beam end without capture
+                                ; (l_22e3), l_2075 (C != 0), kill of the beam boss / code 7 object (CPU1 l_07df),
+                                ; dual fighter loss (CPU1 fighter_collision); attract sets 1 / 0 (trace beam_dive)
+DUAL_FIGHTER    = 0x9827        ; 1 after rescue (l_2075 / l_208f); 0 when a fighter of the pair is lost (CPU1 l_064f)
 BEAM_TURN       = 0x982C        ; group launch counter at l_1c01; beam dive on every second launch
 BEAM_BOSS_SLOT  = 0x9828        ; slot of the boss using the beam (beam_start)
 BEAM_STATE      = 0x928B        ; beam sequence state (beam_start clears; task_29)

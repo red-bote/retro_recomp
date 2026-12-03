@@ -260,20 +260,20 @@ l_01a2:
 l_01ac:
 	ld	(CHAL_GROUP_LEFT),a
 	ld	a,#0x03
-	ld	(0x92ae),a
+	ld	(TIMER_SCREEN),a
 	ld	(GAMEPLAY_ON),a
 	ld	a,(STAGE_PHASE)
 	and	a
 	ex	af,af'
 	call	draw_stage_badges
 l_01bf:
-	ld	a,(0x92ae)
+	ld	a,(TIMER_SCREEN)
 	and	a
 	jr	nz,l_01bf
 ;; Stage start: timer 0x92AE = 0x78, stage_setup, build_waves, formation_init, clear hit flags and attack tasks.
 stage_init:
 	ld	a,#0x78
-	ld	(0x92ae),a
+	ld	(TIMER_SCREEN),a
 	call	stage_setup
 	call	build_waves
 	ld	a,#0x02
@@ -334,7 +334,7 @@ task_scheduler:
 	push	iy
 	ld	a,(0x6804)
 	ld	d,a
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	and	#0x1c
 	ld	c,a
 	rrca
@@ -581,7 +581,7 @@ game_start:
 	call	init_shot_slots
 	ld	c,#MSG_PLAYER_1
 	rst	0x30
-	ld	hl,#0x92af
+	ld	hl,#TIMER_DELAY
 	ld	(hl),#0x08
 l_0414:
 	ld	a,(hl)
@@ -655,7 +655,7 @@ d_0495:
 ;; round_end: ENEMIES_LEFT or FIGHTER_LOST nonzero -> lose_life, else next_stage (stage cleared).
 round_end:
 	pop	hl
-	ld	hl,#0x92af
+	ld	hl,#TIMER_DELAY
 	ld	(hl),#0x04
 l_04a4:
 	ld	a,(TASKEN_29)
@@ -738,7 +738,7 @@ show_results:
 	ex	de,hl
 	ld	c,#MSG_PERCENT
 	call	print_message_at
-	ld	hl,#0x92ae
+	ld	hl,#TIMER_SCREEN
 	ld	(hl),#0x0e
 l_0540:
 	ld	a,(hl)
@@ -803,12 +803,12 @@ l_05a3:
 	jr	nz,l_05a3
 	ld	a,(SND_TRIG)
 	ld	(0x9848),a
-	ld	a,(0x92ae)
+	ld	a,(TIMER_SCREEN)
 	ld	(0x983f),a
 	call	swap_player_state
 	call	load_diff_params
 	ld	a,(0x983f)
-	ld	(0x92ae),a
+	ld	(TIMER_SCREEN),a
 	ld	a,(0x9848)
 	ld	(SND_TRIG),a
 	call	draw_lives
@@ -861,13 +861,13 @@ show_player_msg:
 	call	print_message_at
 l_061e:
 	call	fighter_ready
-	ld	a,(0x92ae)
+	ld	a,(TIMER_SCREEN)
 	add	a,#0x1e
 	cp	#0x78
 	jr	c,l_062c
 	ld	a,#0x78
 l_062c:
-	ld	(0x92ae),a
+	ld	(TIMER_SCREEN),a
 	call	delay_6
 ;; resume_play: enable play tasks, clear two message lines, enter game_loop.
 resume_play:
@@ -924,7 +924,7 @@ l_0693:
 l_0699:
 	ld	b,#0x07
 l_069b:
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	and	#0x0f
 	jr	nz,l_069b
 	ld	c,#0x0b
@@ -936,7 +936,7 @@ l_06a9:
 	rst	0x30
 	pop	bc
 l_06ac:
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	and	#0x0f
 	jr	z,l_06ac
 	djnz	l_069b
@@ -1207,7 +1207,7 @@ l_0850:
 ;; Runs from boot; DIFF_PARAMS are first written at stage start (l_2c23). Before that they hold RAM test
 ;; residue and diff_lookup_timer / diff_lookup_enemies read past the tables into code (results overwritten later; trace SPEC.md O13).
 difficulty_update:
-	ld	a,(0x92ae)
+	ld	a,(TIMER_SCREEN)
 	ld	b,a
 	cp	#0x3c
 	jr	nc,l_0865
@@ -1294,7 +1294,7 @@ diff_tab_c1:
 	.db	0x04,0x06,0x0a,0x0a
 ;; blink_player_up: CPU0 task 15; draw "1UP"/"2UP" or blanks by frame counter bit (0x0944-0x096d).
 blink_player_up:
-	ld	a,(0x92a0)
+	ld	a,(FRAME_COUNT)
 	rlca
 	rlca
 	rlca
