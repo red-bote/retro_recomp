@@ -387,7 +387,7 @@ l_11bc:
 	ld	a,b
 	cp	#0x05
 	jr	c,l_11d0
-	ld	d,#0x38
+	ld	d,#CHR_BADGE5_0
 	call	draw_badge_delayed
 	ld	a,b
 	sub	#0x05
@@ -402,7 +402,7 @@ l_11d2:
 	ret
 	.endif
 l_11d5:
-	ld	d,#0x36
+	ld	d,#CHR_BADGE1_0
 	call	draw_badge_delayed
 	jr	l_11d2
 l_11dc:
@@ -417,14 +417,14 @@ draw_badges_n:
 draw_badge_code:
 	rlca
 	rlca
-	add	a,#0x36
+	add	a,#CHR_BADGE1_0
 	ld	d,a
 	jr	l_11fa
 l_11f0:
-	ld	d,#0x42
+	ld	d,#CHR_BADGE30_0
 	call	draw_badge_delayed
 	call	put_badge
-	ld	d,#0x3a
+	ld	d,#CHR_BADGE10_0
 l_11fa:
 	call	draw_badge_delayed
 	call	put_badge

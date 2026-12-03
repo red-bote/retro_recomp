@@ -1,0 +1,4 @@
+# O8: stage badge chars. Tilemap badge rows 0x8000-0x8013 / 0x8020-0x8033 written by put_badge.
+after 1600
+cpu0 w 0x8000 0x8013
+cpu0 w 0x8020 0x8033

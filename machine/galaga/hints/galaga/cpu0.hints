@@ -731,6 +731,13 @@ comment 0x28e9 One bit per slot from (IY): code IXH or IXH+1 to SPR_CODE_BUF 0x8
 label 0x2c00 load_diff_params
 comment 0x2c00 diff_rows_tab row by STAGE (above 26: cycles by 4) and rank DIP 0x9984; 5 nibbles to DIFF_PARAMS.
 
+# ---- stage badge chars (SPEC.md O8; user-accepted 2026-12-03; trace trace/badges with STAGE pokes) ----
+sym 0x11d8 CHR_BADGE5_0     # ld d,#: draw_stage_badges, badge 5
+sym 0x11e7 CHR_BADGE1_0     # ld d,#: badge 1
+sym 0x11fd CHR_BADGE1_0     # add a,#: draw_badge_code, A * 4 + base (10, 20, 30)
+sym 0x1202 CHR_BADGE30_0    # ld d,#: 4 tens = 30 + 10
+sym 0x120a CHR_BADGE10_0    # ld d,#
+
 # ---- hints/galaga/cpu0.extra.hints ----
 # Hand-ported hints for galaga rev. B (SPEC.md O12).
 # galagao 0x1184 'ld a,#CHR_SPACE; rst 0x18' became a loop that clears only
