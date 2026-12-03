@@ -1,0 +1,9 @@
+# set_slot_codes (stage_setup): readers of SPR_CODE_BUF codes for slots 0x08-0x5E (bit 7 set from
+# entry_fire_bits bits; bit 7 is not used by the sprite hardware, MAME galaga.cpp draw_sprites & 0x7f).
+after 1400
+cpu0 w 0x8b08 0x8b5f
+cpu0 r 0x8b08 0x8b5f
+cpu1 r 0x8b08 0x8b5f
+cpu1 w 0x8b08 0x8b5f
+cpu0 w 0x9100 0x91ef           # MOT_RECS (filter pc 0x29ae: +15 fire mask at spawn)
+cpu0 w WAVE_FIRE_MASK

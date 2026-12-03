@@ -1165,7 +1165,7 @@ wave_slot_tab:
 stage_setup:
 	ld	hl,#WAVE_BUF
 	ld	(WAVE_PTR),hl
-	ld	iy,#stage_sel_iy
+	ld	iy,#entry_fire_bits
 	ld	a,(STAGE_PHASE)
 	and	a
 	jr	nz,l_28cd
@@ -1187,7 +1187,7 @@ l_28b5:
 	ld	a,c
 	ldi
 	ldi
-	ld	hl,#stage_sel_b
+	ld	hl,#chal_enemy_codes
 	and	#0x07
 	rst	0x10
 	ld	d,(hl)
@@ -1200,14 +1200,15 @@ l_28d0:
 	.db	0xdd,0x2e,0x01		; ld ixl,#0x01
 	ld	b,#0x14
 	.db	0xdd,0x62		; ld ixh,d
-	call	set_slot_codes_bits
+	call	set_slot_codes
 	ld	b,#0x08
 	.db	0xdd,0x26,0x10		; ld ixh,#0x10
-	call	set_slot_codes_bits
+	call	set_slot_codes
 	ld	b,#0x10
 	.db	0xdd,0x63		; ld ixh,e
-;; One bit per slot from (IY): code IXH or IXH+1 to SPR_CODE_BUF 0x8B08 + 2k (meaning of the choice open).
-set_slot_codes_bits:
+;; set_slot_codes: B slots from HL (SPR_CODE_BUF, step 2): byte = (IXH >> 1) | next bit of (IY) << 7, i.e.
+;; [bit 7 fires during entry][bits 6-3 sprite base][bits 2-0 color set] (trace slot_codes, stage9).
+set_slot_codes:
 	.db	0xdd,0x2d		; dec ixl
 	jr	nz,l_28f5
 	ld	c,(iy+0)
@@ -1220,16 +1221,19 @@ l_28f5:
 	ld	(hl),a
 	inc	l
 	inc	l
-	djnz	set_slot_codes_bits
+	djnz	set_slot_codes
 	ret
 stage_sel_w:
 	.dw	0xb80a
 	.dw	0xb90f
 	.dw	0xbc14
 	.dw	0xbd1e
-stage_sel_iy:
+;; entry_fire_bits: one bit per formation slot 0x08-0x5E (set_slot_codes code bit 7: fires during entry); all stages.
+entry_fire_bits:
 	.db	0xa5,0x5a,0xa9,0x0f,0x0a,0x50
-stage_sel_b:
+;; chal_enemy_codes: challenging stage slot code (sprite base, color set) x 2, index (STAGE >> 2) & 7;
+;; normal stages use 0x36 (bee, color 3) / 0x24 (butterfly, color 2).
+chal_enemy_codes:
 	.db	0x36,0x24,0xd4,0xba,0xe4,0xcc,0xa8,0xf4
 ;; wave_entry: CPU0 task 8; enemy entry stream at WAVE_PTR. 0x7F: end (0x2a29). 0x7E: wave break,
 ;; advance when conditions allow, WAVE_NUM += 1. Else [script index (bit 7: no 8-frame pacing)][slot]:
@@ -1315,7 +1319,7 @@ l_2980:
 	ld	h,#0x8b
 	ld	a,(hl)
 	ld	d,a
-	and	#0x78
+	and	#0x78			; code byte & 0x78 = sprite base -> +0; & 0x07 = color set -> +1; bit 7 -> +15 = WAVE_FIRE_MASK, else 0
 	ld	(hl),a
 	inc	l
 	ld	a,d

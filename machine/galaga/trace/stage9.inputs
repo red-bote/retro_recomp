@@ -1,0 +1,8 @@
+# Stage 9 (T7, T9): STAGE poked to 8 after game_start, so the first stage is stage 9 (enemy fire during entry).
+# (game_start ~1404, first next_stage ~1629).
+press 1200 6 IN1 0x10                   # coin
+press 1400 6 IN1 0x04                   # 1 player start
+poke 1500 cpu0 STAGE 0x08
+every 12 1700 12000 3 IN1 0x01          # fire
+every 240 1700 12000 60 IN0 0x08        # sweep left
+every 240 1820 12000 60 IN0 0x02        # sweep right

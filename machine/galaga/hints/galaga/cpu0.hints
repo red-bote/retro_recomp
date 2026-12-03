@@ -249,13 +249,16 @@ label 0x27de wave_def_chal
 comment 0x27de 8 definitions x 18 bytes (challenging stages: interval 0xFF, mask 0: no fire).
 byte  0x286e 0x2895
 label 0x286e wave_slot_tab
-# Per-stage selectors (0x289c-0x28c9): 4 words copied to 0x9284, 6 bytes via IY, 8 bytes index & 7
+# Per-stage selectors (0x289c-0x28c9): 4 words copied to 0x9284, entry fire bits via IY, challenging codes index & 7
 word  0x2900 0x2907
 label 0x2900 stage_sel_w
 byte  0x2908 0x290d
-label 0x2908 stage_sel_iy
+label 0x2908 entry_fire_bits
+comment 0x2908 entry_fire_bits: one bit per formation slot 0x08-0x5E (set_slot_codes code bit 7: fires during entry); all stages.
 byte  0x290e 0x2915
-label 0x290e stage_sel_b
+label 0x290e chal_enemy_codes
+comment 0x290e chal_enemy_codes: challenging stage slot code (sprite base, color set) x 2, index (STAGE >> 2) & 7;
+comment 0x290e normal stages use 0x36 (bee, color 3) / 0x24 (butterfly, color 2).
 # CPU1 motion script start table (24 packed entries: low byte, high & 0x1f; upper bits flags), read at 0x29e1
 word  0x2a3c 0x2a6b
 label 0x2a3c motion_start_tab
@@ -734,8 +737,9 @@ label 0x238a beam_tile_addr
 eol 0x238a DE = tilemap address of BEAM_COL, row C
 label 0x23e0 object_states_part
 comment 0x23e0 Entry with A = slot group selector (formation_slide: 2 of 4 groups).
-label 0x28e9 set_slot_codes_bits
-comment 0x28e9 One bit per slot from (IY): code IXH or IXH+1 to SPR_CODE_BUF 0x8B08 + 2k (meaning of the choice open).
+label 0x28e9 set_slot_codes
+comment 0x28e9 set_slot_codes: B slots from HL (SPR_CODE_BUF, step 2): byte = (IXH >> 1) | next bit of (IY) << 7, i.e.
+comment 0x28e9 [bit 7 fires during entry][bits 6-3 sprite base][bits 2-0 color set] (trace slot_codes, stage9).
 label 0x2c00 load_diff_params
 comment 0x2c00 diff_rows_tab row by STAGE (above 26: cycles by 4) and rank DIP 0x9984; 5 nibbles to DIFF_PARAMS.
 
@@ -752,6 +756,9 @@ eol   0x0218 BOSS_KILL_SCORE: 4 bosses x 0x01, 0x80|SPR_SCORE_400 (no escorts)
 # ---- GAMEPLAY_ON 0x920B (user-accepted 2026-12-03; trace flag_920b) ----
 eol   0x1ca6 CPU1 mscr_boss_dive
 eol   0x1cb0 CPU1 mscr_boss_dive_demo
+
+# ---- slot codes (user-accepted 2026-12-03; trace slot_codes with stage9) ----
+eol   0x299d code byte & 0x78 = sprite base -> +0; & 0x07 = color set -> +1; bit 7 -> +15 = WAVE_FIRE_MASK, else 0
 
 # ---- hints/galaga/cpu0.extra.hints ----
 # Hand-ported hints for galaga rev. B (SPEC.md O12).

@@ -8,6 +8,6 @@ cpu0 r 0x1f92                  # move_fighter_dir
 cpu0 r 0x2188                  # rotate_step
 cpu0 r 0x238a                  # beam_tile_addr
 cpu0 r 0x23e0                  # object_states_part
-cpu0 r 0x28e9                  # set_slot_codes_bits
+cpu0 r 0x28e9                  # set_slot_codes (was set_slot_codes_bits)
 cpu0 r 0x2c00                  # load_diff_params
 cpu0 w 0x92ca 0x92d5
