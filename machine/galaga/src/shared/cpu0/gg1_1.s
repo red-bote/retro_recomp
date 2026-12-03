@@ -30,7 +30,7 @@
 	.globl	demo_step
 	.globl	task_02
 	.globl	fighter_captured
-	.globl	pick_attacker
+	.globl	transform_task
 	.globl	launch_queued_attacks
 	.globl	formation_slide
 	.globl	starfield_scroll
@@ -156,7 +156,7 @@ task_table:
 	.dw	copy_sprites_hi
 	.dw	task_02
 	.dw	demo_step
-	.dw	pick_attacker
+	.dw	transform_task
 	.dw	difficulty_update
 	.dw	task_null
 	.dw	task_null
@@ -258,7 +258,7 @@ l_01a2:
 	ld	(SND_CHAL_START),a
 	ld	a,#0x08
 l_01ac:
-	ld	(0x92a8),a
+	ld	(CHAL_GROUP_LEFT),a
 	ld	a,#0x03
 	ld	(0x92ae),a
 	ld	(GAMEPLAY_ON),a
@@ -290,16 +290,16 @@ l_01df:
 	djnz	l_01df
 	ld	(TASKEN_BREATHE),a
 	ld	(TASKEN_LAUNCH),a
-	ld	(TASKEN_PICK_ATTACK),a
+	ld	(TASKEN_TRANSFORM),a
 	ld	(0x9288),a
 	ld	(0x982c),a
-	ld	(0x9841),a
+	ld	(XFORM_PHASE),a
 	ld	(0x9842),a
 	ld	(WAVE_NUM),a
-	ld	(0x99b0),a
+	ld	(XFORM_LEFT),a
 	ld	(0x9824),a
 	inc	a
-	ld	(0x982d),a
+	ld	(XFORM_SLOT),a
 	ld	(0x986d),a
 	ld	(BEAM_BOSS_SLOT),a
 	ld	(TASKEN_EXPLODE),a
@@ -1522,7 +1522,7 @@ l_0a90:
 	ld	a,d
 	call	div_hl_a
 	ex	(sp),hl
-	ld	de,#0x99b0
+	ld	de,#XFORM_LEFT
 	ld	b,#0x04
 	ld	a,h
 	ld	h,#0x00
@@ -1547,7 +1547,7 @@ l_0aad:
 	pop	de
 	cp	#0x05
 	jr	c,l_0ad7
-	ld	de,(0x99b0)
+	ld	de,(XFORM_LEFT)
 	ld	a,d
 	add	a,#0x01
 	daa
@@ -1558,11 +1558,11 @@ l_0aad:
 	daa
 	ld	e,a
 l_0ad3:
-	ld	(0x99b0),de
+	ld	(XFORM_LEFT),de
 l_0ad7:
 	ld	b,#0x04
 	ld	c,#0x00
-	ld	hl,#0x99b0
+	ld	hl,#XFORM_LEFT
 	ld	de,#0x8138
 l_0ae1:
 	dec	b

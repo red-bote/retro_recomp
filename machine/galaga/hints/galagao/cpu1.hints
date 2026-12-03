@@ -171,3 +171,7 @@ comment 0x0b16 FE: next step duration from the 8-byte inline table by (0x93E2) /
 
 # ---- boss kill score (user-accepted 2026-12-03; trace attack_rec) ----
 eol   0x08a3 BOSS_KILL_SCORE of the boss (slot & 7): byte 0 -> SCORE_PENDING+15 (100 points), byte 1 -> hit flag
+
+# ---- challenging stage group bonus (user-accepted 2026-12-03; trace chal_bonus) ----
+eol   0x0838 group complete (CHAL_GROUP_LEFT 0): hit flag = CHAL_BONUS+1 (0x80 | score sprite)
+eol   0x083c count of 100 points -> SCORE_PENDING+15

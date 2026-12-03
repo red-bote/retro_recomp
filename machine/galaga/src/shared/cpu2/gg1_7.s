@@ -292,7 +292,7 @@ l_01ed:
 	jr	z,l_01f6
 	call	sound_play_c
 l_01f6:
-	ld	a,(SND_ATTACK)
+	ld	a,(SND_TRANSFORM)
 	and	a
 	jr	z,l_0204
 	ld	hl,#SND_INDEX

@@ -29,7 +29,7 @@
 	.globl	demo_step
 	.globl	task_02
 	.globl	fighter_captured
-	.globl	pick_attacker
+	.globl	transform_task
 	.globl	launch_queued_attacks
 	.globl	formation_slide
 	.globl	starfield_scroll
@@ -1359,7 +1359,7 @@ attract_spawn_init:
 	ld	(SPAWN_PTR),hl
 	xor	a
 	ld	(0x9205),a
-	ld	(0x92a8),a
+	ld	(CHAL_GROUP_LEFT),a
 	ld	a,#0x02
 	ld	(0x92ae),a
 	jr	attract_next
@@ -1565,15 +1565,18 @@ l_1a6a:
 	ld	(FIGHTER_LOST),a
 	ret
 ;; task_04 (CPU0 task 4).
-;; pick_attacker: CPU0 task 4; while (0x92a7) < (0x99ca) and (0x9841) == 0: find an object in
-;; state 1 (formation) in slots 0x08-0x2e / 0x40-0x5e; record slot and code at 0x982d, 0x9841 = 0xc0.
-pick_attacker:
-	ld	a,(0x99ca)
+;; transform_task: CPU0 task 4 (enabled when wave entry is done); while ENEMIES_LEFT < XFORM_ENEMY_MAX and
+;; XFORM_PHASE == 0: pick an object in formation from slots 0x08-0x2e / 0x40-0x5e; XFORM_SLOT, XFORM_COLOR,
+;; XFORM_TYPE = (STAGE >> 2) mod 3 + 4, SND_TRANSFORM = type, XFORM_PHASE = 0xC0. Phase steps to 0: color
+;; flashes (XFORM_COLOR / type); 0xE0 holds while fire is off; then l_1b00: new code SPR_ENEMY_A_6 + (type - 4) * 8,
+;; XFORM_LEFT = 3, XFORM_BONUS from xform_bonus_tab, start_motion with xform_scripts (trace transform).
+transform_task:
+	ld	a,(XFORM_ENEMY_MAX)
 	ld	c,a
 	ld	a,(ENEMIES_LEFT)
 	cp	c
 	ret	nc
-	ld	a,(0x9841)
+	ld	a,(XFORM_PHASE)
 	and	a
 	jr	nz,l_1ad5
 	ld	hl,#0x8807
@@ -1594,7 +1597,7 @@ l_1aa3:
 	ret
 l_1aab:
 	ld	a,#0xc0
-	ld	(0x9841),a
+	ld	(XFORM_PHASE),a
 	dec	l
 	ld	e,l
 	ld	d,#0x8b
@@ -1610,20 +1613,20 @@ l_1aab:
 	ld	a,#0x03
 	call	div_hl_a
 	add	a,#0x04
-	ld	hl,#0x982d
+	ld	hl,#XFORM_SLOT
 	ld	(hl),e
 	inc	l
 	ld	(hl),c
 	inc	l
 	ld	(hl),a
-	ld	(SND_ATTACK),a
+	ld	(SND_TRANSFORM),a
 	ret
 l_1ad5:
 	inc	a
 	jr	z,l_1af4
-	ld	(0x9841),a
+	ld	(XFORM_PHASE),a
 	ex	af,af'
-	ld	hl,#0x982d
+	ld	hl,#XFORM_SLOT
 	ld	e,(hl)
 	ld	d,#0x88
 	ld	a,(de)
@@ -1645,10 +1648,10 @@ l_1af4:
 	and	a
 	jr	nz,l_1b00
 	ld	a,#0xe0
-	ld	(0x9841),a
+	ld	(XFORM_PHASE),a
 	ret
 l_1b00:
-	ld	a,(0x982d)
+	ld	a,(XFORM_SLOT)
 	ld	l,a
 	ld	h,#0x88
 	ld	a,(hl)
@@ -1658,27 +1661,27 @@ l_1b00:
 	ld	a,(hl)
 	bit	7,a
 	jr	nz,l_1b54
-	ld	a,(0x982f)
+	ld	a,(XFORM_TYPE)
 	sub	#0x04
-	ld	hl,#d_1b59
+	ld	hl,#xform_bonus_tab
 	rst	0x08
-	ld	de,#0x99b0
+	ld	de,#XFORM_LEFT
 	ld	a,#0x03
 	ld	(de),a
 	inc	e
 	ldi
 	ldi
-	ld	a,(0x982f)
+	ld	a,(XFORM_TYPE)
 	sub	#0x04
 	and	#0x0f
 	ld	c,a
-	ld	hl,#d_1b5f
+	ld	hl,#xform_scripts
 	rst	0x08
 	ld	e,(hl)
 	inc	hl
 	ld	d,(hl)
 	ld	h,#0x8b
-	ld	a,(0x982d)
+	ld	a,(XFORM_SLOT)
 	ld	l,a
 	ld	a,c
 	rlca
@@ -1690,19 +1693,21 @@ l_1b00:
 	ld	a,c
 	and	#0xf8
 	ld	c,a
-	ld	a,(0x982e)
+	ld	a,(XFORM_COLOR)
 	and	#0x07
 	or	c
-	ld	(0x982e),a
+	ld	(XFORM_COLOR),a
 	ld	h,#0x88
 	call	start_motion
 l_1b54:
 	xor	a
-	ld	(TASKEN_PICK_ATTACK),a
+	ld	(TASKEN_TRANSFORM),a
 	ret
-d_1b59:
+;; xform_bonus_tab: by type 4/5/6: [100-point count][0x80 | score sprite] = 3000 / 1000 / 2000 (type 5 traced).
+xform_bonus_tab:
 	.db	0x1e,0xbd,0x0a,0xb8,0x14,0xbc
-d_1b5f:
+;; xform_scripts: CPU1 motion script of the transformed enemy by type 4/5/6.
+xform_scripts:
 	.dw	0x04ea
 	.dw	0x0473
 	.dw	0x04ab
@@ -1794,7 +1799,7 @@ l_1bd7:
 	ld	hl,#0x8808
 	ld	de,#0x034f
 l_1bdf:
-	ld	a,(0x982d)
+	ld	a,(XFORM_SLOT)
 	ld	c,a
 l_1be3:
 	ld	a,(hl)
@@ -1850,7 +1855,7 @@ l_1c30:
 l_1c38:
 	ld	e,(hl)
 	inc	hl
-	ld	a,(0x982d)
+	ld	a,(XFORM_SLOT)
 	cp	e
 	jr	z,l_1c44
 	ld	a,(de)

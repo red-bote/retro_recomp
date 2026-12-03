@@ -1,0 +1,17 @@
+# Enemy transform: transform_task record 0x982D-0x982F, SND_TRANSFORM, 0x9841 phase, 0x99B0-0x99B2 (kill count,
+# bonus), code writes by transform_task, CPU1 kill path l_08b6, CPU2 sound 0x12.
+after 1600
+cpu0 w 0x982d 0x982f
+cpu0 w SND_TRANSFORM
+cpu2 w SND_TRANSFORM
+cpu0 w 0x9841 =0xc0
+cpu0 w 0x9841 =0xe0
+cpu0 w 0x9841 =0x00
+cpu0 w 0x99b0 0x99b2
+cpu1 w 0x99b0 0x99b2
+cpu0 r 0x1b00                  # l_1b00: transform start
+cpu0 r 0x1083                  # start_motion
+cpu1 r 0x08b6                  # l_08b6: kill of the picked slot
+cpu2 r 0x01f6                  # l_01f6: SND_TRANSFORM test
+cpu0 w TASKEN_TRANSFORM
+cpu0 w GAME_MODE

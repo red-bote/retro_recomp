@@ -1161,7 +1161,8 @@ wave_slot_tab:
 	.db	0x42,0x46,0x40,0x44,0x4a,0x4e,0x48,0x4c
 	.db	0x1a,0x1e,0x20,0x24,0x22,0x26,0x18,0x1c
 	.db	0x08,0x0c,0x12,0x16,0x10,0x14,0x0a,0x0e
-;; stage_setup: WAVE_PTR = WAVE_BUF; select stage parameters by STAGE / STAGE_PHASE (stage_sel_*).
+;; stage_setup: WAVE_PTR = WAVE_BUF; challenging stage (STAGE_PHASE 0): CHAL_BONUS from chal_bonus_tab and
+;; slot codes from chal_enemy_codes; normal stage: bee / butterfly codes; entry fire bits from entry_fire_bits.
 stage_setup:
 	ld	hl,#WAVE_BUF
 	ld	(WAVE_PTR),hl
@@ -1181,9 +1182,9 @@ stage_setup:
 	ld	a,#0x03
 l_28b5:
 	and	#0x03
-	ld	hl,#stage_sel_w
+	ld	hl,#chal_bonus_tab
 	rst	0x08
-	ld	de,#0x9284
+	ld	de,#CHAL_BONUS
 	ld	a,c
 	ldi
 	ldi
@@ -1223,7 +1224,9 @@ l_28f5:
 	inc	l
 	djnz	set_slot_codes
 	ret
-stage_sel_w:
+;; chal_bonus_tab: challenging stage group bonus [100-point count][0x80 | score sprite]: 1000, 1500, 2000, 3000;
+;; index (STAGE >> 3) & 3, 3 from stage 32; copied to CHAL_BONUS (trace chal_bonus).
+chal_bonus_tab:
 	.dw	0xb80a
 	.dw	0xb90f
 	.dw	0xbc14
@@ -1259,7 +1262,7 @@ wave_entry:
 	cp	#0x01
 	jr	nz,l_2942
 	ld	a,#0x08
-	ld	(0x92a8),a
+	ld	(CHAL_GROUP_LEFT),a
 	ret
 l_2942:
 	and	a
@@ -1407,7 +1410,7 @@ l_2a29:
 	ret	nz
 	ld	(TASKEN_WAVE_ENTRY),a
 	inc	a
-	ld	(TASKEN_PICK_ATTACK),a
+	ld	(TASKEN_TRANSFORM),a
 	ld	(TASKEN_LAUNCH),a
 	ld	(0x9824),a
 	ret

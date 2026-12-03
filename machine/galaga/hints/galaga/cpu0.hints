@@ -218,6 +218,10 @@ label 0x1321 formation_coords
 # CPU1 motion script addresses (CPU1 space) for l_1083 at 0x1b2d; 0x1b59-0x1b5e read at 0x1b16
 byte  0x1b5f 0x1b64
 word  0x1b65 0x1b6a
+label 0x1b5f xform_bonus_tab
+comment 0x1b5f xform_bonus_tab: by type 4/5/6: [100-point count][0x80 | score sprite] = 3000 / 1000 / 2000 (type 5 traced).
+label 0x1b65 xform_scripts
+comment 0x1b65 xform_scripts: CPU1 motion script of the transformed enemy by type 4/5/6.
 # Slot/offset lists (0x1cc7, 0x1c30, 0x1d0f)
 byte  0x1d03 0x1d08
 label 0x1d03 boss_score_tab
@@ -249,9 +253,11 @@ label 0x27de wave_def_chal
 comment 0x27de 8 definitions x 18 bytes (challenging stages: interval 0xFF, mask 0: no fire).
 byte  0x286e 0x2895
 label 0x286e wave_slot_tab
-# Per-stage selectors (0x289c-0x28c9): 4 words copied to 0x9284, entry fire bits via IY, challenging codes index & 7
+# Per-stage selectors (0x289c-0x28c9): group bonus words copied to CHAL_BONUS, entry fire bits via IY, challenging codes index & 7
 word  0x2900 0x2907
-label 0x2900 stage_sel_w
+label 0x2900 chal_bonus_tab
+comment 0x2900 chal_bonus_tab: challenging stage group bonus [100-point count][0x80 | score sprite]: 1000, 1500, 2000, 3000;
+comment 0x2900 index (STAGE >> 3) & 3, 3 from stage 32; copied to CHAL_BONUS (trace chal_bonus).
 byte  0x2908 0x290d
 label 0x2908 entry_fire_bits
 comment 0x2908 entry_fire_bits: one bit per formation slot 0x08-0x5E (set_slot_codes code bit 7: fires during entry); all stages.
@@ -530,7 +536,8 @@ sym   0x04f7 MSG_PLAYER_1        # add a,#: + CUR_PLAYER (game over, 2 players)
 sym   0x063d MSG_BLANK_LINE
 sym   0x0645 MSG_BLANK_LINE
 label 0x2896 stage_setup
-comment 0x2896 stage_setup: WAVE_PTR = WAVE_BUF; select stage parameters by STAGE / STAGE_PHASE (stage_sel_*).
+comment 0x2896 stage_setup: WAVE_PTR = WAVE_BUF; challenging stage (STAGE_PHASE 0): CHAL_BONUS from chal_bonus_tab and
+comment 0x2896 slot codes from chal_enemy_codes; normal stage: bee / butterfly codes; entry fire bits from entry_fire_bits.
 label 0x25a2 build_waves
 comment 0x25a2 build_waves: fill WAVE_BUF for STAGE (stages >= 0x17 repeat in a cycle of 4).
 comment 0x25a2 Normal stage: offset wave_idx_normal_tab[rank 0x9984 via l_104e + stage] into wave_def_normal;
@@ -538,9 +545,12 @@ comment 0x25a2 challenging stage: offset wave_idx_chal_tab[(STAGE >> 2) & 7] int
 comment 0x25a2 Definition: 2 parameter bytes (0x92e2, 0x92e3), waves until 0xFF; slots from wave_slot_tab (0x92e0).
 comment 0x25a2 Output: 0x7E, [script index][slot] pairs per wave, 0x7E between waves, 0x7F at the end.
 # Remaining tasks (P4 slice 8)
-label 0x1a86 pick_attacker
-comment 0x1a86 pick_attacker: CPU0 task 4; while (0x92a7) < (0x99ca) and (0x9841) == 0: find an object in
-comment 0x1a86 state 1 (formation) in slots 0x08-0x2e / 0x40-0x5e; record slot and code at 0x982d, 0x9841 = 0xc0.
+label 0x1a86 transform_task
+comment 0x1a86 transform_task: CPU0 task 4 (enabled when wave entry is done); while ENEMIES_LEFT < XFORM_ENEMY_MAX and
+comment 0x1a86 XFORM_PHASE == 0: pick an object in formation from slots 0x08-0x2e / 0x40-0x5e; XFORM_SLOT, XFORM_COLOR,
+comment 0x1a86 XFORM_TYPE = (STAGE >> 2) mod 3 + 4, SND_TRANSFORM = type, XFORM_PHASE = 0xC0. Phase steps to 0: color
+comment 0x1a86 flashes (XFORM_COLOR / type); 0xE0 holds while fire is off; then l_1b00: new code SPR_ENEMY_A_6 + (type - 4) * 8,
+comment 0x1a86 XFORM_LEFT = 3, XFORM_BONUS from xform_bonus_tab, start_motion with xform_scripts (trace transform).
 label 0x2a90 formation_sway
 comment 0x2a90 formation_sway: CPU0 task 10; every 4th frame shift the 10 column positions (0x9800/0x9900)
 comment 0x2a90 by +-1, reversing at the bounds; at 0x20 sets 0x920f = 1 (formation_breathe).

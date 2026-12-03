@@ -1,0 +1,9 @@
+# Challenging stage group bonus: stage_sel_w values, group countdown 0x92A8, bonus add and hit flag, score sprite.
+after 1400
+cpu0 w 0x9284 0x9285
+cpu1 w 0x929f                  # SCORE_PENDING+15 (100 points)
+cpu1 r 0x083b                  # l_0815-? : hit flag = (0x9285) (group complete)
+cpu0 w 0x8b00 0x8b7f =0x38     # score sprite codes at obj_explode end (l_24fd)
+cpu0 w 0x8b00 0x8b7f =0x39
+cpu0 w 0x8b00 0x8b7f =0x3c
+cpu0 w 0x8b00 0x8b7f =0x3d

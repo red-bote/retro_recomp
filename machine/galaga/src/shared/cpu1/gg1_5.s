@@ -1084,14 +1084,14 @@ l_081e:
 	ld	(hl),#0x00
 	ld	hl,#0x9288
 	inc	(hl)
-	ld	hl,#0x92a8
+	ld	hl,#CHAL_GROUP_LEFT
 	dec	(hl)
 	pop	hl
 	jr	nz,l_0849
 	ld	h,#0x92
-	ld	a,(0x9285)
+	ld	a,(0x9285)		; group complete (CHAL_GROUP_LEFT 0): hit flag = CHAL_BONUS+1 (0x80 | score sprite)
 	ld	(hl),a
-	ld	a,(0x9284)
+	ld	a,(CHAL_BONUS)		; count of 100 points -> SCORE_PENDING+15
 	ld	h,a
 	ld	a,(0x929f)
 	add	a,h
@@ -1104,7 +1104,7 @@ l_0849:
 	ld	d,#0xb8
 	jr	l_08b0
 l_0852:
-	ld	a,(0x982d)
+	ld	a,(XFORM_SLOT)
 	cp	l
 	jp	z,l_08b6
 	ld	a,l
@@ -1168,13 +1168,13 @@ l_08b0:
 	jp	l_07df
 l_08b6:
 	push	hl
-	ld	hl,#0x99b0
+	ld	hl,#XFORM_LEFT
 	dec	(hl)
 	pop	hl
 	jp	nz,l_07db
 	ld	a,(0x99b2)
 	ld	d,a
-	ld	a,(0x99b1)
+	ld	a,(XFORM_BONUS)
 	push	hl
 	jp	l_08aa
 l_08ca:
@@ -2011,7 +2011,7 @@ l_0e08:
 	and	#0x07
 	cp	#0x05
 	jr	c,l_0e3a
-	ld	a,(0x982e)
+	ld	a,(XFORM_COLOR)
 	ld	c,a
 	and	#0xf8
 	add	a,#0x06
@@ -2022,7 +2022,7 @@ l_0e08:
 	ld	(hl),a
 	dec	l
 	ld	a,#0x01
-	ld	(0x982d),a
+	ld	(XFORM_SLOT),a
 l_0e3a:
 	ld	a,(ix+6)
 	ld	(ix+1),a

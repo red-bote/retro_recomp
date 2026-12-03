@@ -62,10 +62,10 @@
 0x39   0  SPR_SCORE_1500         score value
 0x3a   0  SPR_SCORE_1600         score value
 0x3b   0  -                      unidentified emblem
-0x3c   0  -                      score digit fragment?
-0x3d   0  -                      score digit fragment?
-0x3e   0  -                      score digit fragment?
-0x3f   0  -                      score digit fragment?
+0x3c   0  SPR_SCORE_2000         score value, double height with 0x3e (obj_explode; trace chal_bonus)
+0x3d   0  SPR_SCORE_3000         score value, double height with 0x3f (obj_explode; trace chal_bonus)
+0x3e   0  SPR_SCORE_2000_B       second half of SPR_SCORE_2000 (code + 2)
+0x3f   0  SPR_SCORE_3000_B       second half of SPR_SCORE_3000 (code + 2)
 0x40   0  -                      unidentified small digits
 0x41   0  SPR_EXPL_0             explosion frame 0
 0x42   0  SPR_EXPL_1             explosion frame 1

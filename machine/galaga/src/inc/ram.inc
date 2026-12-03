@@ -94,7 +94,7 @@ WAVE_FIRE_MASK  = 0x92E3        ; wave definition +1: fire mask for entering ene
 TASKEN_COPY_SPRITES_HI  = 0x9001        ; CPU0 task 1
 TASKEN_ATTRACT          = 0x9002        ; CPU0 task 2
 TASKEN_DEMO             = 0x9003        ; CPU0 task 3
-TASKEN_PICK_ATTACK      = 0x9004        ; CPU0 task 4
+TASKEN_TRANSFORM        = 0x9004        ; CPU0 task 4 (transform_task)
 TASKEN_DIFFIC           = 0x9005        ; CPU0 task 5
 TASKEN_WAVE_ENTRY       = 0x9008        ; CPU0 task 8
 TASKEN_BREATHE          = 0x9009        ; CPU0 task 9
@@ -227,7 +227,7 @@ SND_CHAL_RESULT = 0x9AAE        ; 0x0E challenging stage result (not perfect)
 SND_SHOT        = 0x9AAF        ; 0x0F player shot
 SND_HISCORE     = 0x9AB0        ; 0x10 high score entry, ranks 2-5 (code)
 SND_RESCUE      = 0x9AB1        ; 0x11 captured fighter freed; cleared by task_29
-SND_ATTACK      = 0x9AB2        ; 0x12 set by pick_attacker (value 4-6); role unclear (code, provisional)
+SND_TRANSFORM   = 0x9AB2        ; 0x12 set by transform_task (type 4-6); CPU2 plays sound 0x12, clears it (trace transform)
 SND_DIVE        = 0x9AB3        ; 0x13 enemy dive
 SND_CHAL_PERFECT = 0x9AB4       ; 0x14 challenging stage, all 40 hit (code)
 SND_BADGE       = 0x9AB5        ; 0x15 stage badge tick
@@ -249,5 +249,16 @@ MON_KEYS        = 0x89E4        ; 5 rows x 4 frames of samples (0x89E4-0x89F7), 
 ATTACK_QUEUE    = 0x92CA        ; 4 x [slot | bit 7 side flag][CPU1 motion script word]; slot 0xFF = free
 GAMEPLAY_ON     = 0x920B        ; 0 scripted demo / credit; 1 demo 2, 3 game (stage start): formation positions,
                                 ; enemy fire mask, gated launches, dive script mscr_boss_dive (only tested for 0)
+CHAL_BONUS      = 0x9284        ; 2 bytes from chal_bonus_tab: [100-point count][0x80 | score sprite] (stage_setup)
+CHAL_GROUP_LEFT = 0x92A8        ; in-flight kills left in the current challenging group (8 at each wave break; bonus at 0)
 FIRE_MASK_DIFF  = 0x92C8        ; enemy fire mask from diff_tab_c0 by ENEMIES_LEFT; motion record +15 while GAMEPLAY_ON
 BOSS_KILL_SCORE = 0x9830        ; 4 bosses x [count of 100 points][0x80 | score sprite] (boss_score_tab)
+
+;; Enemy transform (transform_task, CPU0 task 4; CPU1 l_08b6; trace transform)
+XFORM_SLOT      = 0x982D        ; picked formation slot
+XFORM_COLOR     = 0x982E        ; slot color set (flash alternates with XFORM_TYPE)
+XFORM_TYPE      = 0x982F        ; (STAGE >> 2) mod 3 + 4
+XFORM_PHASE     = 0x9841        ; 0xC0 -> 0 flash; 0xE0 hold while fire is off; 0 idle
+XFORM_LEFT      = 0x99B0        ; kills left (3); bonus at 0 (also results screen scratch, 0x0AA5)
+XFORM_BONUS     = 0x99B1        ; 2 bytes from xform_bonus_tab: [100-point count][0x80 | score sprite]
+XFORM_ENEMY_MAX = 0x99CA        ; pick only while ENEMIES_LEFT is below (load_diff_params)
