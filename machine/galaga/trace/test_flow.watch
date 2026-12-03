@@ -1,0 +1,10 @@
+# gg1_4 boot/test flow: routine entries (opcode fetch taps, T4), no frame filter.
+cpu0 r 0x336c                  # self_test
+cpu0 r 0x3550                  # rom_test
+cpu0 r 0x35b5                  # test_mode
+cpu0 r 0x36ba                  # test_crosshatch
+cpu0 r 0x372d                  # test_exit
+cpu0 r 0x02d3                  # l_02d3 (game init after test_exit)
+cpu0 r 0x34c0                  # ram_fail
+cpu0 r 0x3535                  # rom_fail
+cpu0 w 0x99b5 =0xbb            # 51xx value that restarts self_test (coin_credit_task)

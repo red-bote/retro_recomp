@@ -137,6 +137,17 @@ retro_recomp/                     git repo (~/Documents/recomp-retro/retro_recom
   ref/                     reference ROMs extracted from ~/roms (generated, not committed)
 ```
 
+## 4a. Source Map (`src/shared`)
+
+Routine groups per module. Unnamed `l_xxxx` call targets are open P4 items; addresses per line in `build/<set>/<cpu>/<module>.rst` (D32).
+
+- `cpu0/gg1_1.s` (0x0000-0x0FFF): `rst` helpers, `RST38_IRQ` / `task_scheduler`, `NMI` (06xx I/O), game flow (`wait_credit`, `credit_screen`, `game_start`, `game_loop`, `round_check`, `round_end`, `lose_life`, `game_over`, `show_results`, `set_player_flip`, `first_stage`, `show_player_msg`), scoring (`update_score`, `score_digit_tab`, `hit_ratio`), `difficulty_update` (`diff_tab_c0..c3`), `coin_credit_task`. Unnamed: `l_0b06`, `l_0a27`, `l_0a6e`, `l_095f`, `l_0486`, `l_01c5`, `l_00d6`, `l_08ad`, `l_08be`.
+- `cpu0/gg1_2.s` (0x1000-0x1FFF): `angle_to_target`, `start_motion*`, `init_tasks`, `spawn_object`, `formation_init`, `print_message*` / `msg_table`, attract sequencer (`task_02`, `attract_*`), tasks `fighter_captured`, `pick_attacker`, `launch_queued_attacks`, `formation_slide`, `starfield_scroll`, `start_explosions`, `dec_timers`, `formation_breathe`, `move_enemy_shots`, `check_fire`, `fire_shot`, `move_fighter`. 16 of 36 `.if REVB` blocks. Unnamed, most called first: `l_131f` (9 calls, waits for timer 0x92AF), `l_1061` (8), `l_1201`, `l_1386`, `l_136c`, `l_133a`, `l_104e`.
+- `cpu0/gg1_3.s` (0x2000-0x2FFF): `task_29` (beam sequence), `pull_fighter`, `beam_start`, `beam_colors`, `object_states` / `obj_state_tab` / `obj_*`, `build_waves` and wave tables (`wave_def_normal`, `wave_def_chal`), `stage_setup`, `wave_entry`, `formation_sway`, `diff_rows_tab`. Unnamed: `l_2c00`, `l_28e9`, `l_23e0`, `l_238a`, `l_2188`.
+- `cpu0/gg1_4.s` (0x3000-0x3FFF): high score entry and table (`hs_*`), text output (`print_text`, `print_text_color`, `print_text_ptr`, `print_digits6`, `put_2digit`, `bcd_*`), boot tests (`self_test`, `ram_test_*`, `ram_fail`, `rom_test`, `rom_sum_4k`, `rom_fail`), boot continuation (`boot_io_init`, `test_mode_loop`, `boot_crosshatch`, `boot_exit`), service mode (`test_*`), tables (`rank_chars`, `coinage_tab`, `bonus_tab`, `io51xx_coin_init`, `sound_trig_tab`, `input_seq`, `seq_bitmap`), string records 0x3AD0-0x3B91. No unnamed call targets (2026-12-03; traces O13/O15).
+- `cpu1/gg1_5.s`: scheduler, `copy_sprites_lo`, `task_05` (unnamed role), `move_player_shots`, motion interpreter (`motion_*`, `mcmd_*`; meanings of `mcmd_f1/f3/f5/f6/f8/f9/fc/fe` partly open, `BYTECODE["motion"]`), `angle_to_target`, `test_input_scan` (task 7, unverified). Unnamed: `l_0eaa` (4 calls), `l_06b7`, `l_0681`, `l_0fc6`, `l_0e97`, `l_076a`, `l_0704`, `l_0649`.
+- `cpu2/gg1_7.s`: `NMI` (rev. B guard, `nmi_run`), `cpu2_init`, `sound_update`, `sound_play_a..d`, `stream_step`, `sound_reset`, `voice_off`, `note_freq`, `sweep_a/b`, `sound_table`, `stream_table`, `sound_tempo`, music streams. 13 `.if REVB` blocks; numeric RAM in the sound work area 0x9A00-0x9AFF.
+
 ## 5. Build
 
 | Target | Action |
@@ -287,11 +298,20 @@ Findings recorded in hints:
   - Coverage: no fetched byte is typed data/unknown (all CPUs). Code bytes read as data only by CPU0 `l_08bc` (0x099A-0x099B) and `l_08be+13` (0x0961, 0x0969, 0x0A25, 0x0A2D, 0x0A35): difficulty table lookups indexing past their tables. Resolved (`trace/difficulty.watch`): all such reads occur between boot end (frame 863) and the first write of DIFF_PARAMS 0x99C0-0x99C3 by `l_2c23` at stage start (frame 1725); `difficulty_update` (task 5) runs from boot on RAM test residue. After initialization all reads stay inside the tables; table bounds unchanged. Source comment added. Executed: CPU0 7410/9905, CPU1 2056/2733, CPU2 1165/1625 static code bytes.
 - O14: Customization branches (D38) need a build mode that does not require SHA1 identity: chip checksums fixed (`FIXSUM=1`) and verified, SHA1 differences reported per chip without failing the build. Not implemented.
 
+- O15: gg1_4 RAM names, proposed from traces 2026-12-03 (`trace/hs_entry`, `trace/test_mode`), not yet in `ram.inc` (user confirmation pending):
+  - 0x8A00 `HS_SCORE_PTR` (word: player's score digits in tile RAM, 0x83FD P1 / 0x83E8 P2); 0x8A02 `HS_JOY_LAST` (last direction value); 0x8A03 `HS_REPEAT` (auto-repeat counter, 0xFD on direction change); 0x8A04 `HS_INITIAL_PTR` (word: next initial slot); 0x8A10 `HS_CURSOR` (tilemap low byte of the current initial; rows 0x81xx/0x85xx); 0x8A11 `HS_RANK` (1-5).
+  - 0x8A20 `HS_SCORES` (5 x 6 digit chars, entry n ends at 0x8A25 + 6(n-1)); 0x8A3E `HS_INITIALS` (5 x 3 chars). Traced: rank 1 score inserted, initials 0x10/0x12/0x11 stored at 0x8A3E-0x8A40.
+  - 0x9270 `TEST_SOUND` (service mode sound number 0-17); 0x9271 `TEST_SEQ_POS` (`input_seq` position); 0x9272 `TEST_TIMER` (word countdown for the 0x99E0 display; not initialised at boot).
+  - 0x99B5-0x99B7 `IO51_BUF` (3 bytes read from 06xx/51xx in the NMI): game mode +0 = credits; switch mode +0 = test switch (bit 7, 0 = on) and buttons, +1/+2 = player 1/2 inputs; value 0xBB on service switch change.
+  - Not traced: 0x92A0 (frame counter, inferred), 0x92AE (countdown timer).
+
 ## 8. Change Log
 
 - 2026-11-07: Initial spec.
 - 2026-11-10: Added graphics re-authoring: D20-D22, section 3a, layout entries, O6-O7; D8 and D15 amended. Generic design in `tooling/gfx/SPEC.md`.
 - 2026-11-10: G1: `machine.py` graphics definitions; `gfx/` extracted from `galagao` (`make gfxextract`); display sets: chars 1, sprites 0. O6, O7 resolved; O8 added.
+- 2026-12-03: `REVIEW.md` removed (user decision); per-module contents moved to section 4a, open questions are the O-items.
+- 2026-12-03: gg1_4 names (35 call targets, tables) through hints; traces `hs_entry` (poke T9), `test_mode`, `test_flow`; O15 RAM names proposed. Both sets 13/13 SHA1-identical.
 - 2026-12-03: D40: `gfx/` renamed to `assets/`.
 - 2026-12-03: D39: sound waveform PROM as `gfx/waveforms.txt` (`gfxtool.py extract galagao --table waveforms`); 13/13 chips SHA1-identical both sets; `mameverify` good both sets.
 - 2026-12-03: D38: content changes on customization branches; `master` byte-identical. O14: build mode for customization branches.

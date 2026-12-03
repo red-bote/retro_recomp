@@ -1,0 +1,13 @@
+# gg1_4 high score entry: routine entries (opcode fetch taps) and work area 0x8A00-0x8A4C.
+cpu0 r 0x3000                  # hs_entry
+cpu0 r 0x311d                  # initial up
+cpu0 r 0x3138 0x3140           # wrap helpers
+cpu0 r 0x3141                  # hs_cursor_blink
+cpu0 r 0x314c                  # hs_initial_accept
+cpu0 r 0x31b0 0x31d9           # insert handlers / hs_store_score
+cpu0 r 0x3300                  # abort/finish path of 0x32ED
+cpu0 r 0x3214                  # hs_show_table
+after 1900
+cpu0 w 0x8a00 0x8a4c
+cpu0 w LIVES                   # game progress (lives)
+cpu0 w 0x83f8 0x83fd           # score digits

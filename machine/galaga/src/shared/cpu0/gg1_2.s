@@ -40,7 +40,7 @@
 	.globl	check_fire
 	.globl	move_fighter
 	.globl	l_23e0
-	.globl	l_3214
+	.globl	hs_show_table
 
 	.area	GG1_2	(REL,CON)
 
@@ -1161,7 +1161,7 @@ attract_14:
 	jp	z,attract_next
 	ret
 l_17ec:
-	call	l_3214
+	call	hs_show_table
 	ld	a,#0x0a
 	ld	(0x92af),a
 	ret

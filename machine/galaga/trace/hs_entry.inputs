@@ -1,0 +1,8 @@
+# High score entry (tooling/mame/SPEC-trace.md T7, T9). 1-player game without firing;
+# score digits poked into tile RAM so that game over reaches initials entry.
+# Score digits: tile RAM 0x83F8 (units) .. 0x83FD (most significant), CHR_SPACE = 0x24 blank.
+press 1200 6 IN1 0x10                   # coin
+press 1400 6 IN1 0x04                   # 1 player start
+poke 2000 cpu0 0x83f8 0x00 0x00 0x00 0x00 0x05 0x24   # score 50000
+every 40 3000 9000 6 IN0 0x02           # right (initial up)
+every 300 3100 9000 6 IN1 0x01          # button 1 (accept initial)

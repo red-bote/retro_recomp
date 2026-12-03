@@ -11,13 +11,14 @@
 
 	.globl	rst10_add_hl_a
 	.globl	l_02d3
-	.globl	l_3000
-	.globl	l_3214
-	.globl	l_336c
+	.globl	hs_entry
+	.globl	hs_show_table
+	.globl	self_test
 
 	.area	GG1_4	(REL,CON)
 
-l_3000:
+;; hs_entry: game over. Rank the score at (0x8A00) against the 5 entries, insert it, initials input.
+hs_entry:
 	ld	hl,#0x83fd
 	ld	a,(CUR_PLAYER)
 	and	a
@@ -26,22 +27,22 @@ l_3000:
 l_300c:
 	ld	(0x8a00),hl
 	ld	de,#0x8a3d
-	call	l_31f7
+	call	hs_score_cmp
 	ret	nc
 	ld	de,#0x8a37
-	call	l_31f7
+	call	hs_score_cmp
 	ld	a,#0x05
 	jr	nc,l_3047
 	ld	de,#0x8a31
-	call	l_31f7
+	call	hs_score_cmp
 	ld	a,#0x04
 	jr	nc,l_3047
 	ld	de,#0x8a2b
-	call	l_31f7
+	call	hs_score_cmp
 	ld	a,#0x03
 	jr	nc,l_3047
 	ld	de,#0x8a25
-	call	l_31f7
+	call	hs_score_cmp
 	ld	a,#0x02
 	jr	nc,l_3047
 	ld	a,#0xff
@@ -52,7 +53,7 @@ l_3047:
 	ld	(0x9ab0),a
 l_304a:
 	ld	(0x8a11),a
-	ld	hl,#d_31a6
+	ld	hl,#hs_insert_tab
 	dec	a
 	rst	0x08
 	call	jp_via_hl
@@ -84,7 +85,7 @@ l_3073:
 	call	print_text_color
 	ld	de,#0x8309
 	ld	hl,(0x8a00)
-	call	l_3275
+	call	print_digits6
 	ld	hl,#0x8149
 	ld	de,#0xffe0
 	ld	(hl),#0x0a
@@ -92,8 +93,8 @@ l_3073:
 	ld	(hl),#0x0a
 	add	hl,de
 	ld	(hl),#0x0a
-	call	l_321d
-	call	l_3180
+	call	hs_print_table
+	call	hs_row_color
 	ld	a,#0x04
 	ld	(0x92ae),a
 l_30aa:
@@ -103,18 +104,18 @@ l_30aa:
 	ld	a,#0x28
 	ld	(0x92ae),a
 l_30b5:
-	call	l_321d
-	call	l_3180
+	call	hs_print_table
+	call	hs_row_color
 	ld	a,(0x92a0)
 	ld	c,a
-l_30bf:
-	call	l_32ed
+hs_entry_loop:
+	call	hs_entry_abort_check
 	ld	a,(0x92a0)
 	cp	c
-	jr	z,l_30bf
+	jr	z,hs_entry_loop
 	ld	c,a
 	and	#0x0f
-	call	z,l_3141
+	call	z,hs_cursor_blink
 	ld	hl,#0x99b6
 	ld	a,(SCREEN_FLIPPED)
 	and	a
@@ -122,7 +123,7 @@ l_30bf:
 	inc	hl
 l_30d8:
 	bit	4,(hl)
-	jp	z,l_314c
+	jp	z,hs_initial_accept
 	ld	a,(hl)
 	and	#0x0a
 	ld	hl,#0x8a02
@@ -137,12 +138,12 @@ l_30ed:
 	inc	a
 	ld	(de),a
 	and	#0x0f
-	jr	nz,l_30bf
+	jr	nz,hs_entry_loop
 	ld	a,(hl)
 	cp	#0x08
-	jr	z,l_311d
+	jr	z,hs_initial_next
 	cp	#0x02
-	jr	nz,l_30bf
+	jr	nz,hs_entry_loop
 	ld	a,#0x28
 	ld	(0x92ae),a
 	ld	a,(0x8a10)
@@ -151,11 +152,11 @@ l_30ed:
 	ld	a,(hl)
 	dec	a
 	cp	#0x09
-	call	z,l_3138
+	call	z,hs_wrap_period
 	cp	#0x29
-	call	z,l_313b
+	call	z,hs_wrap_space
 	ld	(hl),a
-	jp	l_30bf
+	jp	hs_entry_loop
 ;; jp_via_hl: jump to the address stored at HL.
 jp_via_hl:
 	ld	a,(hl)
@@ -163,7 +164,8 @@ jp_via_hl:
 	ld	h,(hl)
 	ld	l,a
 	jp	(hl)
-l_311d:
+;; Joystick right: next initial (A..Z, space, period, wraps to A).
+hs_initial_next:
 	ld	a,(0x8a10)
 	ld	l,a
 	ld	h,#0x81
@@ -172,21 +174,22 @@ l_311d:
 	ld	a,(hl)
 	inc	a
 	cp	#0x2b
-	call	z,l_313e
+	call	z,hs_wrap_a
 	cp	#0x25
-	call	z,l_3138
+	call	z,hs_wrap_period
 	ld	(hl),a
-	jp	l_30bf
-l_3138:
+	jp	hs_entry_loop
+hs_wrap_period:
 	ld	a,#0x2a
 	ret
-l_313b:
+hs_wrap_space:
 	ld	a,#0x24
 	ret
-l_313e:
+hs_wrap_a:
 	ld	a,#0x0a
 	ret
-l_3141:
+;; Toggles color bit pattern 0x05 of the current initial (every 16 frames).
+hs_cursor_blink:
 	ld	a,(0x8a10)
 	ld	l,a
 	ld	h,#0x85
@@ -194,7 +197,8 @@ l_3141:
 	xor	#0x05
 	ld	(hl),a
 	ret
-l_314c:
+;; Button: store the initial at (0x8A04), next position; after 3, redraw the table and wait.
+hs_initial_accept:
 	ld	a,(0x8a10)
 	ld	l,a
 	ld	h,#0x85
@@ -212,8 +216,8 @@ l_314c:
 	sub	#0x20
 	ld	(hl),a
 	jp	nc,l_30b5
-	call	l_321d
-	call	l_3180
+	call	hs_print_table
+	call	hs_row_color
 	ld	a,#0x4c
 	ld	(0x92a0),a
 l_3179:
@@ -221,9 +225,10 @@ l_3179:
 	and	a
 	jr	nz,l_3179
 	ret
-l_3180:
+;; Color 0x05 on the 22 tiles of the new entry's row (rank 0x8A11).
+hs_row_color:
 	ld	a,(0x8a11)
-	ld	hl,#d_3197_vram_ptrs
+	ld	hl,#hs_row_vram
 	dec	a
 	rst	0x08
 	ld	a,(hl)
@@ -237,7 +242,7 @@ l_3191:
 	add	hl,de
 	djnz	l_3191
 	ret
-d_3197_vram_ptrs:
+hs_row_vram:
 	.dw	0x8774
 	.dw	0x8776
 	.dw	0x8778
@@ -245,19 +250,20 @@ d_3197_vram_ptrs:
 	.dw	0x877c
 hs_rank_tab:
 	.db	0x0c,0x09,0x06,0x03,0x00
-d_31a6:
-	.dw	l_31b0
-	.dw	l_31b4
-	.dw	l_31b8
-	.dw	l_31ce
-	.dw	l_31d9
-l_31b0:
+hs_insert_tab:
+	.dw	hs_shift_4
+	.dw	hs_shift_3
+	.dw	hs_shift_2
+	.dw	hs_shift_1
+	.dw	hs_store_score
+;; Rank-dependent insert: lddr moves the lower entries down (rank 1: 4 entries .. rank 4: 1).
+hs_shift_4:
 	ld	a,#0x12
 	jr	l_31ba
-l_31b4:
+hs_shift_3:
 	ld	a,#0x0c
 	jr	l_31ba
-l_31b8:
+hs_shift_2:
 	ld	a,#0x06
 l_31ba:
 	ld	hl,#0x8a37
@@ -267,13 +273,14 @@ l_31ba:
 	ld	de,#0x8a37
 	ld	c,a
 	lddr
-	jp	l_31d9
-l_31ce:
+	jp	hs_store_score
+hs_shift_1:
 	ld	de,#0x8a3d
 	ld	hl,#0x8a37
 	ld	bc,#0x0006
 	lddr
-l_31d9:
+;; 6 score digits from (0x8A00) into the entry hs_entry_ptrs[rank-1].
+hs_store_score:
 	ld	a,(0x8a11)
 	dec	a
 	ld	hl,#hs_entry_ptrs
@@ -291,7 +298,8 @@ hs_entry_ptrs:
 	.dw	0x8a31
 	.dw	0x8a37
 	.dw	0x8a3d
-l_31f7:
+;; Compare 6 digits at (0x8A00) with the entry ending at DE; NC: not higher.
+hs_score_cmp:
 	ld	hl,(0x8a00)
 	ld	b,#0x06
 l_31fc:
@@ -316,19 +324,20 @@ l_320e:
 	jr	z,l_3208
 	xor	a
 	jr	l_3206
-l_3214:
+;; Attract: THE GALACTIC HEROES, -- BEST 5 --, then hs_print_table.
+hs_show_table:
 	ld	hl,#d_3345
 	call	print_text_color
 	call	print_text_color
-l_321d:
+hs_print_table:
 	ld	hl,#d_32b4
 	call	print_text
 	ld	b,#0x01
-	call	l_3231
-	call	l_3231
-	call	l_3231
-	call	l_3231
-l_3231:
+	call	hs_print_row
+	call	hs_print_row
+	call	hs_print_row
+	call	hs_print_row
+hs_print_row:
 	ld	a,b
 	dec	a
 	add	a,a
@@ -342,11 +351,11 @@ l_3231:
 	inc	hl
 	ld	a,b
 	ld	(de),a
-	call	l_3273
-	call	l_3270
-	call	l_3270
-	call	l_3273
-	call	l_3273
+	call	next_col
+	call	put_char_next
+	call	put_char_next
+	call	next_col
+	call	next_col
 	ld	a,(hl)
 	inc	hl
 	ld	c,(hl)
@@ -354,7 +363,7 @@ l_3231:
 	push	hl
 	ld	h,c
 	ld	l,a
-	call	l_3275
+	call	print_digits6
 	ld	a,e
 	sub	#0xc0
 	ld	e,a
@@ -366,19 +375,19 @@ l_3260:
 	inc	hl
 	ld	h,(hl)
 	ld	l,a
-	call	l_3270
-	call	l_3270
-	call	l_3270
+	call	put_char_next
+	call	put_char_next
+	call	put_char_next
 	inc	b
 	ret
-l_3270:
+put_char_next:
 	ld	a,(hl)
 	ld	(de),a
 	inc	hl
-l_3273:
-	rst	0x20
+next_col:
+	rst	0x20			; DE -= 0x20: next tilemap column
 	ret
-l_3275:
+print_digits6:
 	ld	c,#0x06
 l_3277:
 	ld	a,(hl)
@@ -424,7 +433,8 @@ hs_display_tab:
 	.dw	0x835c
 	.db	0x1d,0x11
 	.dw	0x8a3d,0x8a4a
-l_32ed:
+;; Returns while timer 0x92AE runs; on timeout or credit change (0x99B5) drops the caller and finishes the entry.
+hs_entry_abort_check:
 	ld	a,(0x99b5)
 	cp	#0xa0
 	jr	z,l_32fb
@@ -509,7 +519,8 @@ d_335c:
 	.db	12,0x04			; length, color set
 	.db	CHR_DASH,CHR_DASH,CHR_SPACE,CHR_B,CHR_E,CHR_S,CHR_T,CHR_SPACE	; "-- BEST 5 --"
 	.db	CHR_5,CHR_SPACE,CHR_DASH,CHR_DASH
-l_336c:
+;; self_test: reset entry (l_02c4) and coin_credit_task on 51xx value 0xBB (service switch change, traced).
+self_test:
 	xor	a
 	ld	(LATCH_RESET),a
 	inc	a
@@ -556,7 +567,7 @@ l_339f:
 	adc	hl,hl
 	ld	a,(de)
 	xor	l
-	jp	nz,l_34c0
+	jp	nz,ram_fail
 	inc	de
 	ld	(WATCHDOG),a
 	dec	bc
@@ -593,7 +604,7 @@ l_33d8:
 	adc	hl,hl
 	ld	a,(de)
 	xor	l
-	jp	nz,l_34c0
+	jp	nz,ram_fail
 	inc	de
 	ld	(WATCHDOG),a
 	dec	bc
@@ -630,7 +641,7 @@ l_3411:
 	adc	hl,hl
 	ld	a,(de)
 	xor	l
-	jp	nz,l_34c0
+	jp	nz,ram_fail
 	inc	de
 	ld	(WATCHDOG),a
 	dec	bc
@@ -642,43 +653,43 @@ l_3411:
 	jp	nz,l_337a
 	ld	sp,#0x8400
 	ld	de,#0x8400
-	call	l_347f
+	call	ram_test_block
 	ld	de,#RAM1
-	call	l_347f
+	call	ram_test_block
 	ld	de,#RAM2
-	call	l_347f
+	call	ram_test_block
 	ld	hl,#0x99e0
 	ld	de,#TASK_EN_CPU0
 	ld	bc,#0x0020
 	ldir
 	ld	de,#RAM3
-	call	l_347f
+	call	ram_test_block
 	ld	hl,#TASK_EN_CPU0
 	ld	de,#0x99e0
 	ld	bc,#0x0020
 	ldir
 	ld	sp,#0x8b00
 	ld	de,#TILE_RAM
-	call	l_347f
-	call	l_3958
+	call	ram_test_block
+	call	test_clear_screen
 	ld	hl,#d_3b7e
 	call	print_text
 	ld	(WATCHDOG),a
-	call	l_3a3c
+	call	clear_snd_trig
 	ld	a,#0x07
 	ld	(TASK_EN_CPU1),a
-	call	l_3972
-	jp	l_3550
-l_347f:
+	call	hide_sprites
+	jp	rom_test
+ram_test_block:
 	ld	b,#0x1e
 	ld	hl,#0x0000
 l_3484:
 	push	bc
-	call	l_348c
+	call	ram_test_1k
 	pop	bc
 	djnz	l_3484
 	ret
-l_348c:
+ram_test_1k:
 	push	de
 	push	hl
 	ld	bc,#0x0400
@@ -710,7 +721,7 @@ l_34a9:
 	adc	hl,hl
 	ld	a,(de)
 	xor	l
-	jp	nz,l_34c0
+	jp	nz,ram_fail
 	inc	de
 	ld	(WATCHDOG),a
 	dec	bc
@@ -719,7 +730,7 @@ l_34a9:
 	jr	nz,l_34a9
 	pop	de
 	ret
-l_34c0:
+ram_fail:
 	ld	b,a
 	ld	a,d
 	rra
@@ -776,10 +787,11 @@ l_3516:
 	ld	(hl),#0xf1
 	inc	hl
 	djnz	l_3516
-l_351b:
+ram_fail_halt:
 	ld	(WATCHDOG),a
-	jp	l_351b
-l_3521:
+	jp	ram_fail_halt
+;; 8-bit sum of 4K at DE; Z if equal to C, else falls into rom_fail.
+rom_sum_4k:
 	push	hl
 	ex	de,hl
 	ld	d,#0x10
@@ -796,7 +808,7 @@ l_3527:
 	pop	hl
 	cp	c
 	ret	z
-l_3535:
+rom_fail:
 	ld	hl,#d_3b88
 	call	print_text
 	ld	de,#0x8244
@@ -808,10 +820,11 @@ l_3535:
 	xor	a
 	rld
 	ld	(de),a
-l_354a:
+rom_fail_halt:
 	ld	(WATCHDOG),a
-	jp	l_354a
-l_3550:
+	jp	rom_fail_halt
+;; CPU0 ROM sums; releases CPU1/CPU2 reset, waits for their results (MOT_RECS+0, CPU2_ROM_STATUS).
+rom_test:
 	ld	hl,#MOT_RECS
 	ld	(hl),#0x00
 	inc	hl
@@ -824,16 +837,16 @@ l_3550:
 	ld	(LATCH_RESET),a
 	ld	de,#0x0000
 	ld	c,#0x00
-	call	l_3521
+	call	rom_sum_4k
 	inc	(hl)
 	ld	c,#0x00
-	call	l_3521
+	call	rom_sum_4k
 	inc	(hl)
 	ld	c,#0x00
-	call	l_3521
+	call	rom_sum_4k
 	inc	(hl)
 	ld	c,#0x00
-	call	l_3521
+	call	rom_sum_4k
 	ld	(hl),#0xff
 l_357f:
 	ld	a,(MOT_RECS)
@@ -844,26 +857,27 @@ l_357f:
 	jr	z,l_3592
 	dec	a
 	ld	(0x9102),a
-	jp	l_3535
+	jp	rom_fail
 l_3592:
 	ld	a,(CPU2_ROM_STATUS)
 	ld	(WATCHDOG),a
 	and	a
 	jr	z,l_3592
 	inc	a
-	jr	z,l_35b5
+	jr	z,boot_io_init
 	dec	a
 	ld	(0x9102),a
-	jp	l_3535
+	jp	rom_fail
 io06xx_cmd_a:
 	.db	0x05,0x05,0x05,0x05
 io06xx_cmd_b:
 	.db	0x30,0x40,0x00,0x02,0xdf,0x40,0x30,0x30
 	.db	0x03,0xdf,0x10,0x20
-l_35b5:
+;; Every boot: ROM OK, DIP display, 06xx/51xx setup, IRQ on; then test_mode_loop.
+boot_io_init:
 	ld	hl,#d_3b88
 	call	print_text
-	call	l_37f4
+	call	test_show_dips
 	ld	hl,#MOT_RECS
 	ld	b,#0x03
 l_35c3:
@@ -879,7 +893,7 @@ l_35c3:
 	ld	a,#0xa1
 	ld	(IO_06XX_CTRL),a
 	ld	(WATCHDOG),a
-	call	l_37ec
+	call	io06xx_wait
 	xor	a
 	ld	(WATCHDOG),a
 	ld	(0x92a0),a
@@ -894,21 +908,22 @@ l_35e9:
 	ld	a,#0xa8
 	ld	(IO_06XX_CTRL),a
 	ld	(WATCHDOG),a
-	call	l_37ec
+	call	io06xx_wait
 	ld	(WATCHDOG),a
 	im	1
 	ld	hl,#LATCH_IRQ1
 	ld	(hl),#0x00
 	ld	(hl),#0x01
 	ei
-	call	l_39f2
+	call	test_sound_show
 	xor	a
 	ld	(0x92a0),a
 l_3619:
 	ld	a,(0x92a0)
 	and	#0x08
 	jr	z,l_3619
-l_3620:
+;; Per frame while the service switch is on; first frame with 0x99B5 bit 7 set -> boot_crosshatch.
+test_mode_loop:
 	ld	a,(0x92a0)
 	ld	c,a
 l_3624:
@@ -923,7 +938,7 @@ l_3624:
 	ld	de,#0x99b5
 	ld	a,(de)
 	bit	7,a
-	jp	nz,l_36ba
+	jp	nz,boot_crosshatch
 	ld	(hl),a
 	inc	hl
 	or	(hl)
@@ -951,9 +966,9 @@ l_3624:
 	ld	b,#0x10
 l_3659:
 	add	hl,hl
-	call	c,l_39d6
+	call	c,test_input_bit
 	djnz	l_3659
-	call	l_37f4
+	call	test_show_dips
 	ld	hl,(0x9272)
 	ld	a,h
 	or	l
@@ -962,18 +977,18 @@ l_3659:
 	ld	(0x9272),hl
 	ld	a,h
 	or	l
-	call	z,l_39bb
+	call	z,test_hide_99e0
 l_3672:
 	ld	a,(0x9110)
 	rra
 	jr	nc,l_367f
 	xor	a
 	ld	(0x9271),a
-	jp	l_3620
+	jp	test_mode_loop
 l_367f:
 	ld	a,(0x9117)
 	and	#0x0f
-	jp	z,l_3620
+	jp	z,test_mode_loop
 	ld	c,a
 	ld	hl,#input_seq
 	ld	de,#0x9271
@@ -981,30 +996,30 @@ l_367f:
 	rst	0x10
 	ld	a,(hl)
 	cp	c
-	jr	z,l_3699
+	jr	z,test_seq_step
 	xor	a
 	ld	(de),a
-	jp	l_3620
-l_3699:
+	jp	test_mode_loop
+test_seq_step:
 	ex	de,hl
 	inc	(hl)
 	inc	de
 	ld	a,(de)
 	inc	a
-	jp	nz,l_3620
-	call	l_3958
-	call	l_3972
+	jp	nz,test_mode_loop
+	call	test_clear_screen
+	call	hide_sprites
 	ld	de,#seq_bitmap
 	ld	hl,#0x8042
 	ld	b,#0x1c
 l_36af:
-	call	l_3766
+	call	bitmap_col
 	djnz	l_36af
 l_36b4:
 	ld	a,(0x99b5)
 	add	a,a
 	jr	nc,l_36b4
-l_36ba:
+boot_crosshatch:
 	xor	a
 	ld	(0x92a0),a
 l_36be:
@@ -1013,8 +1028,8 @@ l_36be:
 	jr	c,l_36be
 	ld	a,(0x99b5)
 	add	a,a
-	jp	nc,l_3620
-	call	l_3972
+	jp	nc,test_mode_loop
+	call	hide_sprites
 	ld	hl,#0x8000
 	ld	b,#0x10
 l_36d4:
@@ -1062,7 +1077,7 @@ l_3715:
 	add	a,a
 	jr	nc,l_3715
 	di
-	call	l_37ec
+	call	io06xx_wait
 	ld	a,#0xfe
 	ld	(0x92a0),a
 l_3724:
@@ -1070,38 +1085,39 @@ l_3724:
 	and	a
 	jr	nz,l_3724
 	ld	(WATCHDOG),a
-l_372d:
+;; 51xx coinage setup (8 bytes from 0x9280, cmd 0xE1), read back 3 bytes, then game (l_02d3).
+boot_exit:
 	ld	hl,#SPAWN_PTR
 	ld	de,#IO_06XX_DATA
 	ld	bc,#0x0008
 	exx
 	ld	a,#0xe1
 	ld	(IO_06XX_CTRL),a
-	call	l_37ec
+	call	io06xx_wait
 	ld	hl,#IO_06XX_DATA
 	ld	de,#0x9288
 	ld	bc,#0x0003
 	exx
 	ld	a,#0xb1
 	ld	(IO_06XX_CTRL),a
-	call	l_37ec
+	call	io06xx_wait
 	ld	a,(0x9288)
 	cp	#0xa1
-	jr	nc,l_372d
+	jr	nc,boot_exit
 	and	#0x0f
 	cp	#0x0a
-	jr	nc,l_372d
+	jr	nc,boot_exit
 	ei
 	xor	a
 	ld	(0x8210),a
 	jp	l_02d3
-l_3766:
-	call	l_3774
-	call	l_3774
-	call	l_3774
+bitmap_col:
+	call	bitmap_byte
+	call	bitmap_byte
+	call	bitmap_byte
 	ld	a,#0x05
 	jp	rst10_add_hl_a
-l_3774:
+bitmap_byte:
 	ld	a,(de)
 	ld	c,#0x08
 l_3777:
@@ -1131,20 +1147,20 @@ seq_bitmap:
 	.db	0x3f,0x01,0x81,0x00,0x01,0xa5,0x7f,0x01
 	.db	0xa5,0x04,0x7f,0x99,0x08,0x00,0x42,0x10
 	.db	0x00,0x3c,0x7f,0x00
-l_37ec:
-	ld	a,(IO_06XX_CTRL)
+io06xx_wait:
+	ld	a,(IO_06XX_CTRL)	; wait for IO_06XX_CTRL == 0x10 (command done)
 	cp	#0x10
 	ret	z
-	jr	l_37ec
-l_37f4:
+	jr	io06xx_wait
+test_show_dips:
 	ld	a,(0x6807)
 	rra
 	inc	a
 	and	#0x01
 	ld	(CABINET_DIP),a
-	ld	hl,#d_3acc
+	ld	hl,#cabinet_text_ptrs
 	rst	0x08
-	call	l_3a61
+	call	print_text_ptr
 	ld	a,(0x99b5)
 	ld	c,#0x00
 	and	#0x0c
@@ -1163,7 +1179,7 @@ l_380f:
 	and	#0x02
 	or	c
 	ld	(0x9984),a
-	ld	hl,#svc_tab_a
+	ld	hl,#rank_chars
 	rst	0x10
 	ld	de,#0x822c
 	ldi
@@ -1182,7 +1198,7 @@ l_380f:
 	ld	(0x82ea),a
 	ld	hl,#d_3aeb
 	call	print_text
-	ld	hl,#svc_tab_d
+	ld	hl,#io51xx_coin_init
 	ld	de,#SPAWN_PTR
 	ld	bc,#0x0008
 	ldir
@@ -1201,7 +1217,7 @@ l_385c:
 	add	a,a
 	add	a,a
 	add	a,a
-	ld	hl,#svc_tab_b
+	ld	hl,#coinage_tab
 	rst	0x10
 	ld	de,#0x9281
 	ld	bc,#0x0004
@@ -1240,31 +1256,31 @@ l_38b1:
 	inc	hl
 	djnz	l_38b1
 	and	#0x07
-	jp	z,l_392d
+	jp	z,test_bonus_none
 	ld	c,a
 	ld	a,(SHIPS_DIP)
 	and	#0x04
 	add	a,a
 	add	a,c
 	add	a,a
-	ld	hl,#svc_tab_c
+	ld	hl,#bonus_tab
 	rst	0x10
 	ld	de,#0x9980
 	ldi
 	ldi
 	dec	hl
 	ld	c,#0x01
-	call	l_38da
+	call	test_show_bonus
 	dec	hl
 	ld	c,#0x00
-l_38da:
+test_show_bonus:
 	ld	a,(hl)
 	inc	a
 	jp	z,l_393b
 	ld	a,c
 	add	a,a
 	push	hl
-	ld	hl,#d_3b1a
+	ld	hl,#bonus_text_ptrs
 	rst	0x10
 	ld	a,(hl)
 	inc	hl
@@ -1284,7 +1300,7 @@ l_38da:
 	inc	hl
 	inc	hl
 l_38ff:
-	call	l_391e
+	call	put_2digit
 	ex	de,hl
 	dec	c
 	ret	nz
@@ -1293,14 +1309,14 @@ l_38ff:
 	bit	7,a
 	jp	nz,l_3949
 	ld	hl,#0x81f4
-	call	l_391e
+	call	put_2digit
 	push	de
 	ld	hl,#d_3b4d
 	call	print_text
 	call	print_text
 	pop	hl
 	ret
-l_391e:
+put_2digit:
 	cp	#0x0a
 	ld	b,#0x24
 	jr	c,l_3928
@@ -1311,7 +1327,7 @@ l_3928:
 	res	5,l
 	ld	(hl),a
 	ret
-l_392d:
+test_bonus_none:
 	ld	hl,#d_3b64
 	call	print_text
 	ld	hl,#0x9980
@@ -1339,7 +1355,7 @@ l_394e:
 	djnz	l_394e
 	ex	de,hl
 	ret
-l_3958:
+test_clear_screen:
 	ld	hl,#0x8000
 	ld	de,#0x8001
 	ld	bc,#0x0400
@@ -1351,7 +1367,7 @@ l_3958:
 	ld	a,#0x07
 	ld	(STAR_SCROLL),a
 	ret
-l_3972:
+hide_sprites:
 	ld	hl,#SPRITE_POSN
 	ld	b,#0x80
 l_3977:
@@ -1359,37 +1375,38 @@ l_3977:
 	inc	hl
 	djnz	l_3977
 	ret
-l_397d:
+;; 0x99E0 bytes shown as 0x99 - value (BCD) with periods; role of 0x99E0 open.
+test_show_99e0:
 	ld	hl,#0x99e0
 	ld	de,#0x835e
 	ld	c,#0x02
 	ld	b,#0x01
-	call	l_3997
+	call	bcd_digits
 	ld	b,#0x03
-	call	l_3997
+	call	bcd_digits
 	ld	b,#0x02
-	call	l_3997
+	call	bcd_digits
 	inc	hl
 	ld	b,#0x01
-l_3997:
-	call	l_39aa
+bcd_digits:
+	call	bcd_lo
 l_399a:
-	call	l_39a0
+	call	bcd_pair
 	djnz	l_399a
 	ret
-l_39a0:
+bcd_pair:
 	ld	a,#0x99
 	sub	(hl)
 	rra
 	rra
 	rra
 	rra
-	call	l_39ae
-l_39aa:
+	call	bcd_put
+bcd_lo:
 	ld	a,#0x99
 	sub	(hl)
 	inc	hl
-l_39ae:
+bcd_put:
 	and	#0x0f
 	ld	(de),a
 	rst	0x20
@@ -1400,7 +1417,7 @@ l_39ae:
 	ld	(de),a
 	rst	0x20
 	ret
-l_39bb:
+test_hide_99e0:
 	ld	hl,#0x835e
 	ld	b,#0x17
 	ld	de,#0xffe0
@@ -1409,23 +1426,24 @@ l_39c3:
 	add	hl,de
 	djnz	l_39c3
 	ret
-l_39c9:
+test_99e0_on:
 	push	hl
-	call	l_397d
+	call	test_show_99e0
 	ld	hl,#0x0384
 	ld	(0x9272),hl
 	pop	hl
 	pop	bc
 	ret
-l_39d6:
+;; Input bit index B (traced): 2 right -> sound + 1, 4 left -> sound - 1, 15 -> test_99e0_on, others -> test_sound_play.
+test_input_bit:
 	push	bc
 	ld	a,b
 	cp	#0x0f
-	jr	z,l_39c9
+	jr	z,test_99e0_on
 	cp	#0x02
 	jr	z,l_39f5
 	cp	#0x04
-	jr	nz,l_3a21
+	jr	nz,test_sound_play
 	ld	a,(0x9270)
 	sub	#0x01
 	jr	nc,l_39ed
@@ -1433,7 +1451,7 @@ l_39d6:
 l_39ed:
 	ld	(0x9270),a
 	jr	l_39fc
-l_39f2:
+test_sound_show:
 	push	bc
 	jr	l_39fc
 l_39f5:
@@ -1463,7 +1481,7 @@ l_3a11:
 	pop	hl
 	pop	bc
 	ret
-l_3a21:
+test_sound_play:
 	ld	a,(0x9270)
 	cp	#0x12
 	jr	c,l_3a29
@@ -1471,7 +1489,7 @@ l_3a21:
 l_3a29:
 	ld	(0x9270),a
 	ex	de,hl
-	call	l_3a3c
+	call	clear_snd_trig
 	ld	hl,#sound_trig_tab
 	rst	0x10
 	ld	l,(hl)
@@ -1480,7 +1498,7 @@ l_3a29:
 	ex	de,hl
 	pop	bc
 	ret
-l_3a3c:
+clear_snd_trig:
 	ld	hl,#SND_TRIG
 	ld	b,#0x40
 l_3a41:
@@ -1496,15 +1514,15 @@ sound_trig_tab:
 	.db	0xa1,0xa2,0xa3,0xa4,0xa7,0xaa,0xab,0xac
 	.db	0xad,0xae,0xaf,0xb0,0xb2,0xb3,0xb4,0xb5
 	.db	0xb6,0xb9
-l_3a61:
+print_text_ptr:
 	ld	a,(hl)
 	inc	hl
 	ld	h,(hl)
 	ld	l,a
 	jp	print_text
-svc_tab_a:
+rank_chars:
 	.db	0x0b,0x0c,0x0d,0x0a
-svc_tab_b:
+coinage_tab:
 	.db	0x04,0x01,0x04,0x01,0x04,0x1c,0x01,0x24
 	.db	0x03,0x01,0x03,0x01,0x03,0x1c,0x01,0x24
 	.db	0x02,0x01,0x02,0x01,0x02,0x1c,0x01,0x24
@@ -1512,14 +1530,14 @@ svc_tab_b:
 	.db	0x01,0x03,0x01,0x03,0x01,0x24,0x03,0x1c
 	.db	0x01,0x02,0x01,0x02,0x01,0x24,0x02,0x1c
 	.db	0x01,0x01,0x01,0x01,0x01,0x24,0x01,0x24
-svc_tab_c:
+bonus_tab:
 	.db	0xff,0xff,0x02,0x06,0x02,0x07,0x02,0x08
 	.db	0x03,0x0a,0x03,0x0c,0x02,0x86,0x03,0x88
 	.db	0xff,0xff,0x03,0x0a,0x03,0x0c,0x03,0x0f
 	.db	0x03,0x8a,0x03,0x8c,0x03,0x8f,0x03,0xff
-svc_tab_d:
+io51xx_coin_init:
 	.db	0x01,0x01,0x01,0x01,0x01,0x02,0x03,0x00
-d_3acc:
+cabinet_text_ptrs:
 	.dw	d_3ad0
 	.dw	d_3ada
 d_3ad0:
@@ -1559,7 +1577,7 @@ d_3b04:
 	.db	CHR_SPACE,CHR_SPACE
 d_3b19:
 	.db	CHR_SPACE		; unused padding
-d_3b1a:
+bonus_text_ptrs:
 	.dw	d_3b1e
 	.dw	d_3b36
 d_3b1e:

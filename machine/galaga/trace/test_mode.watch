@@ -1,0 +1,18 @@
+# gg1_4 test mode routines and work RAM (SPEC.md 4a, O15).
+# ROM read taps on routine entries: logged on opcode fetch (T4).
+cpu0 r 0x336c                  # self_test
+cpu0 r 0x3550                  # rom_test
+cpu0 r 0x35b5                  # test_mode
+cpu0 r 0x3699                  # test_secret
+cpu0 r 0x36ba                  # test_crosshatch
+cpu0 r 0x372d                  # test_exit
+cpu0 r 0x39c9                  # test_99e0_on
+cpu0 r 0x39f5                  # sound number + 1
+cpu0 r 0x39e4                  # sound number - 1
+cpu0 r 0x3a21                  # test_sound_play
+cpu0 r 0x39bb                  # test_hide_99e0
+after 860
+cpu0 w 0x9270 0x9273           # sound number, sequence position, display timer (16-bit)
+cpu0 w 0x99b5 0x99b7           # 06xx read data (51xx)
+cpu0 w SND_TRIG 0x9adf
+cpu0 r 0x99e0 0x99ef

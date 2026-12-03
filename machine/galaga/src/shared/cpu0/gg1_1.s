@@ -50,8 +50,8 @@
 	.globl	wave_entry
 	.globl	formation_sway
 	.globl	l_2c00
-	.globl	l_3000
-	.globl	l_336c
+	.globl	hs_entry
+	.globl	self_test
 
 	.area	GG1_1	(REL,CON)
 
@@ -420,7 +420,7 @@ l_02cc:
 	ld	(hl),a
 	inc	hl
 	djnz	l_02cc
-	jp	l_336c
+	jp	self_test
 l_02d3:
 	ld	sp,#STACK_CPU0
 	xor	a
@@ -743,7 +743,7 @@ l_0540:
 	and	a
 	jr	nz,l_0540
 	call	clear_screen
-	call	l_3000
+	call	hs_entry
 	xor	a
 	ld	(0x9ab0),a
 	ld	hl,#0x9aac
@@ -1333,7 +1333,7 @@ d_096e:
 coin_credit_task:
 	ld	a,(0x99b5)
 	cp	#0xbb
-	jp	z,l_336c
+	jp	z,self_test
 	ld	a,(GAME_MODE)
 	cp	#0x03
 	jr	nz,l_099f

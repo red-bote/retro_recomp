@@ -1,0 +1,8 @@
+# Service (test) mode (tooling/mame/SPEC-trace.md T7). IN1 0x80 = service switch
+# (MAME galaga.cpp PORT_SERVICE), IN0 0x02 right, 0x08 left, IN1 0x01 button 1, 0x04 start 1.
+press 0 6 IN1 0x80                    # service switch on (toggle field: one press)
+press 3000 6 IN1 0x80                 # service switch off
+every 90 900 1800 6 IN0 0x02          # right
+every 90 1845 2400 6 IN0 0x08         # left
+every 120 960 2400 6 IN1 0x01         # button 1
+press 2500 6 IN1 0x04                 # start 1
