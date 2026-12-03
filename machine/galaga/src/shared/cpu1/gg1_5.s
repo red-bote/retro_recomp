@@ -136,7 +136,8 @@ d_00d4:
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x23,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-d_00f1:
+;; mscr_boss_dive_demo: boss attack group script while GAMEPLAY_ON = 0 (CPU0 try_launch_boss; attract demo 1).
+mscr_boss_dive_demo:
 	.db	0x12,0x18,0x17		; step speed/heading/duration
 	.db	0x12,0x00,0x80		; step speed/heading/duration
 	.db	0xff			; end
@@ -450,7 +451,8 @@ d_040c:
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x12,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-d_0411:
+;; mscr_boss_dive: boss attack group script while GAMEPLAY_ON (CPU0 try_launch_boss; trace flag_920b, demo 2).
+mscr_boss_dive:
 	.db	0x12,0x18,0x14		; step speed/heading/duration
 d_0414:
 	.db	0x12,0x03,0x2a		; step speed/heading/duration
@@ -1630,7 +1632,7 @@ l_0bb4:
 	ld	(ix+4),a
 	ld	(ix+5),c
 	ld	(ix+14),#0x1e
-	ld	a,(0x92c8)
+	ld	a,(FIRE_MASK_DIFF)
 	ld	(ix+15),a
 	jp	l_0b8b
 mcmd_fa_goto_if:

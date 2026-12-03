@@ -247,4 +247,7 @@ MON_KEYS        = 0x89E4        ; 5 rows x 4 frames of samples (0x89E4-0x89F7), 
 
 ;; Boss attack group (try_launch_boss, add_escort, launch_queued_attacks; trace attack_rec)
 ATTACK_QUEUE    = 0x92CA        ; 4 x [slot | bit 7 side flag][CPU1 motion script word]; slot 0xFF = free
+GAMEPLAY_ON     = 0x920B        ; 0 scripted demo / credit; 1 demo 2, 3 game (stage start): formation positions,
+                                ; enemy fire mask, gated launches, dive script mscr_boss_dive (only tested for 0)
+FIRE_MASK_DIFF  = 0x92C8        ; enemy fire mask from diff_tab_c0 by ENEMIES_LEFT; motion record +15 while GAMEPLAY_ON
 BOSS_KILL_SCORE = 0x9830        ; 4 bosses x [count of 100 points][0x80 | score sprite] (boss_score_tab)

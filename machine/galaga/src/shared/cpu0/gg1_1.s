@@ -261,7 +261,7 @@ l_01ac:
 	ld	(0x92a8),a
 	ld	a,#0x03
 	ld	(0x92ae),a
-	ld	(0x920b),a
+	ld	(GAMEPLAY_ON),a
 	ld	a,(STAGE_PHASE)
 	and	a
 	ex	af,af'
@@ -526,7 +526,7 @@ wait_credit:
 ;; credit_screen: copyright, PUSH START BUTTON, bonus lines (show_bonus_line) with fighter icons.
 credit_screen:
 	xor	a
-	ld	(0x920b),a
+	ld	(GAMEPLAY_ON),a
 	ld	c,#MSG_COPYRIGHT
 	rst	0x30
 	ld	c,#MSG_PUSH_START
@@ -1219,7 +1219,7 @@ l_0865:
 	ld	a,(DIFF_PARAMS)
 	ld	hl,#diff_tab_c0
 	call	diff_lookup_enemies
-	ld	(0x92c8),a
+	ld	(FIRE_MASK_DIFF),a
 	ld	a,(0x92aa)
 	and	a
 	jr	z,l_0888

@@ -1,0 +1,6 @@
+# 0x920B (set 3 at stage start, 0 in attract/credit, 1 in attract_demo2): writers and readers by value.
+# Use with INPUTS=play.
+after 860
+cpu0 w 0x920b
+cpu0 r 0x920b
+cpu0 w GAME_MODE

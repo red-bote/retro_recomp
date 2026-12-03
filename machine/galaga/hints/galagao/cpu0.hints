@@ -717,7 +717,7 @@ label 0x08ad diff_lookup_timer
 label 0x1c8d try_launch_boss
 comment 0x1c8d Boss slot 0x30 + 2k: if in formation (OBJ_STATE 1), drop the caller and build the attack group in ATTACK_QUEUE:
 comment 0x1c8d boss, escorts (add_escort, escort_slots), then the captured fighter at slot boss & 7 if in formation (l_1cf2).
-comment 0x1c8d Side flag (bit 7) = boss slot bit 1 for the whole group; script 0x0411 if (0x920B) != 0, else 0x00F1.
+comment 0x1c8d Side flag (bit 7) = boss slot bit 1 for the whole group; script 0x0411 if GAMEPLAY_ON, else 0x00F1.
 comment 0x1c8d BOSS_KILL_SCORE of the boss from boss_score_tab by escort count (trace attack_rec).
 label 0x1d03 add_escort
 comment 0x1d03 Next escort bit from C; append [slot | side flag][IY script word] to ATTACK_QUEUE at DE.
@@ -745,3 +745,7 @@ sym 0x11f8 CHR_BADGE10_0    # ld d,#
 
 # ---- attack queue / boss kill score (user-accepted 2026-12-03; trace attack_rec) ----
 eol   0x0218 BOSS_KILL_SCORE: 4 bosses x 0x01, 0x80|SPR_SCORE_400 (no escorts)
+
+# ---- GAMEPLAY_ON 0x920B (user-accepted 2026-12-03; trace flag_920b) ----
+eol   0x1ca0 CPU1 mscr_boss_dive
+eol   0x1caa CPU1 mscr_boss_dive_demo

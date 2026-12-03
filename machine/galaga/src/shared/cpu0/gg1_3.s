@@ -746,7 +746,7 @@ obj_formation:
 	rrca
 	rrca
 	rl	(hl)
-	ld	a,(0x920b)
+	ld	a,(GAMEPLAY_ON)
 	and	a
 	jp	z,l_2414
 ;; obj_formation_pos: sprite position of a formation slot from formation_map offsets (L = map index):

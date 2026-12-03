@@ -57,6 +57,10 @@ script 0x046b motion
 script 0x0454 motion
 script 0x0411 motion
 script 0x00f1 motion
+label 0x0411 mscr_boss_dive
+comment 0x0411 mscr_boss_dive: boss attack group script while GAMEPLAY_ON (CPU0 try_launch_boss; trace flag_920b, demo 2).
+label 0x00f1 mscr_boss_dive_demo
+comment 0x00f1 mscr_boss_dive_demo: boss attack group script while GAMEPLAY_ON = 0 (CPU0 try_launch_boss; attract demo 1).
 
 # rst 0x18 fill routine (same as CPU0: fill B bytes at HL with A); no caller found
 code  0x0018

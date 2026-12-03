@@ -227,10 +227,10 @@ l_10ed:
 	ld	(ix+2),a
 	ld	(ix+19),d
 	ld	(ix+14),#0x1e
-	ld	a,(0x920b)
+	ld	a,(GAMEPLAY_ON)
 	and	a
 	jr	z,l_1108
-	ld	a,(0x92c8)
+	ld	a,(FIRE_MASK_DIFF)
 l_1108:
 	ld	(ix+15),a
 	ret
@@ -1219,7 +1219,7 @@ attract_reset:
 	call	init_tasks
 	xor	a
 	ld	(TASKEN_LAUNCH),a
-	ld	(0x920b),a
+	ld	(GAMEPLAY_ON),a
 	inc	a
 	ld	(TASKEN_ATTRACT),a
 	jp	attract_next
@@ -1238,7 +1238,7 @@ attract_demo2:
 	call	stage_init
 	call	fighter_place
 	ld	a,#0x01
-	ld	(0x920b),a
+	ld	(GAMEPLAY_ON),a
 	ld	(0x9842),a
 	ld	(0x982c),a
 	inc	a
@@ -1319,7 +1319,7 @@ l_18db:
 	ld	hl,#ATTACK_QUEUE
 	rst	0x18
 	ld	(0x9827),a
-	ld	(0x920b),a
+	ld	(GAMEPLAY_ON),a
 	inc	a
 	ld	(0x982b),a
 	ld	(TASKEN_LAUNCH),a
@@ -1709,7 +1709,7 @@ d_1b5f:
 ;; launch_queued_attacks: CPU0 task 16; start one ATTACK_QUEUE entry per frame with start_motion_alt (entry set
 ;; to 0xFF; started only if the object is still in formation); gated while the capture sequence runs (TASKEN_29).
 launch_queued_attacks:
-	ld	a,(0x920b)
+	ld	a,(GAMEPLAY_ON)
 	and	a
 	jr	z,l_1b75
 	ld	a,(TASKEN_CHECK_FIRE)
@@ -1903,7 +1903,7 @@ l_1c83:
 	ret
 ;; Boss slot 0x30 + 2k: if in formation (OBJ_STATE 1), drop the caller and build the attack group in ATTACK_QUEUE:
 ;; boss, escorts (add_escort, escort_slots), then the captured fighter at slot boss & 7 if in formation (l_1cf2).
-;; Side flag (bit 7) = boss slot bit 1 for the whole group; script 0x0411 if (0x920B) != 0, else 0x00F1.
+;; Side flag (bit 7) = boss slot bit 1 for the whole group; script 0x0411 if GAMEPLAY_ON, else 0x00F1.
 ;; BOSS_KILL_SCORE of the boss from boss_score_tab by escort count (trace attack_rec).
 try_launch_boss:
 	ld	a,b
@@ -1920,11 +1920,11 @@ l_1c94:
 	ret	nz
 	pop	hl
 l_1ca0:
-	ld	iy,#0x0411
-	ld	a,(0x920b)
+	ld	iy,#0x0411		; CPU1 mscr_boss_dive
+	ld	a,(GAMEPLAY_ON)
 	and	a
 	jr	nz,l_1cae
-	ld	iy,#0x00f1
+	ld	iy,#0x00f1		; CPU1 mscr_boss_dive_demo
 l_1cae:
 	ld	a,e
 	rrca
