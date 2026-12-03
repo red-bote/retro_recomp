@@ -11,7 +11,7 @@
 
 	.globl	clear_sprite_bufs
 	.globl	clear_screen
-	.globl	l_01c5
+	.globl	stage_init
 	.globl	rnd_r_frame
 	.globl	mul_de_a
 	.globl	div_hl_a
@@ -1235,7 +1235,7 @@ attract_demo2:
 	ld	(STAGE_PHASE),a
 	ld	hl,#d_1887
 	ld	(DEMO_PTR),hl
-	call	l_01c5
+	call	stage_init
 	call	fighter_place
 	ld	a,#0x01
 	ld	(0x920b),a

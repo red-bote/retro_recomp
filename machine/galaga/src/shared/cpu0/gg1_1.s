@@ -12,7 +12,7 @@
 	.globl	rst10_add_hl_a
 	.globl	clear_sprite_bufs
 	.globl	clear_screen
-	.globl	l_01c5
+	.globl	stage_init
 	.globl	l_02d3
 	.globl	mul_de_a
 	.globl	div_hl_a
@@ -184,7 +184,8 @@ task_table:
 	.dw	task_29
 	.dw	task_null
 	.dw	coin_credit_task
-l_00d6:
+;; High score digits (hiscore_init) to 0x83ED; reversed text HIGH SCORE / 1UP (d_00eb) to 0x83CB.
+draw_score_header:
 	ld	de,#0x83ed
 	ld	hl,#hiscore_init
 	ld	bc,#0x0005
@@ -269,7 +270,8 @@ l_01bf:
 	ld	a,(0x92ae)
 	and	a
 	jr	nz,l_01bf
-l_01c5:
+;; Stage start: timer 0x92AE = 0x78, stage_setup, build_waves, formation_init, clear hit flags and attack tasks.
+stage_init:
 	ld	a,#0x78
 	ld	(0x92ae),a
 	call	stage_setup
@@ -414,7 +416,7 @@ d_02bf:
 l_02c4:
 	im	1
 	xor	a
-	ld	hl,#0x99e0
+	ld	hl,#BK_PLAYS
 	ld	b,#0x10
 l_02cc:
 	ld	(hl),a
@@ -477,7 +479,7 @@ l_032a:
 	ld	(hl),#0x00
 	ld	(hl),a
 	call	clear_sprite_bufs
-	call	l_00d6
+	call	draw_score_header
 	call	init_tasks
 	rst	0x28
 	ld	a,#0x20
@@ -631,15 +633,15 @@ init_scores:
 	ld	(OTHER_LIVES),a
 	ld	de,#0x83f8
 	ld	hl,#d_0495
-	call	l_0486
+	call	init_score_field
 	ld	de,#0x83e3
 	ld	hl,#d_0495
 	ld	a,(TWO_PLAYERS)
 	and	a
-	jr	nz,l_0486
+	jr	nz,init_score_field
 	inc	hl
 	inc	hl
-l_0486:
+init_score_field:
 	ld	c,#0x07
 	ldir
 	ld	hl,#0x0497
@@ -972,16 +974,16 @@ l_06e0:
 	ld	(IO_06XX_CTRL),a
 	halt
 	xor	a
-	call	l_093c
+	call	show_player_up
 	ei
 	xor	a
 	ld	b,#0x20
 	ld	hl,#SND_TRIG
 	rst	0x18
 	ld	de,#0x83f9
-	call	l_0a27
+	call	add_score_total
 	ld	de,#0x83e4
-	call	l_0a27
+	call	add_score_total
 	ld	a,(TWO_PLAYERS)
 	inc	a
 	ld	hl,#0x99e1
@@ -1203,7 +1205,7 @@ l_0850:
 	ret
 ;; difficulty_update: CPU0 task 5; load difficulty-dependent values from diff_tab_* by DIFF_PARAMS (0x0865-0x08a6).
 ;; Runs from boot; DIFF_PARAMS are first written at stage start (l_2c23). Before that they hold RAM test
-;; residue and l_08ad / l_08be read past the tables into code (results overwritten later; trace SPEC.md O13).
+;; residue and diff_lookup_timer / diff_lookup_enemies read past the tables into code (results overwritten later; trace SPEC.md O13).
 difficulty_update:
 	ld	a,(0x92ae)
 	ld	b,a
@@ -1216,7 +1218,7 @@ l_0865:
 	ld	c,a
 	ld	a,(DIFF_PARAMS)
 	ld	hl,#diff_tab_c0
-	call	l_08be
+	call	diff_lookup_enemies
 	ld	(0x92c8),a
 	ld	a,(0x92aa)
 	and	a
@@ -1231,19 +1233,19 @@ l_0865:
 l_0888:
 	ld	a,(0x99c1)
 	ld	hl,#diff_tab_c1
-	call	l_08be
+	call	diff_lookup_enemies
 	ld	(0x92c4),a
 	ld	a,(0x99c2)
 	ld	hl,#diff_tab_c2
-	call	l_08ad
+	call	diff_lookup_timer
 	ld	(0x92c5),a
 	ld	a,(0x99c3)
 	ld	hl,#diff_tab_c3
-	call	l_08ad
+	call	diff_lookup_timer
 	ld	(0x92c6),a
 	ret
-;; l_08ad: A = table[3*A + k], k = 0 if B >= 0x28, 1 if 0 < B < 0x28, 2 if B = 0 (B = (0x92AE)).
-l_08ad:
+;; diff_lookup_timer: A = table[3*A + k], k = 0 if B >= 0x28, 1 if 0 < B < 0x28, 2 if B = 0 (B = (0x92AE)).
+diff_lookup_timer:
 	ld	e,a
 	sla	a
 	add	a,e
@@ -1259,7 +1261,8 @@ l_08b8:
 l_08bc:
 	ld	a,(hl)
 	ret
-l_08be:
+;; A = table[4*A + ENEMIES_LEFT / 10].
+diff_lookup_enemies:
 	sla	a
 	rst	0x08
 	ex	de,hl
@@ -1296,7 +1299,7 @@ blink_player_up:
 	rlca
 	rlca
 	rlca
-l_093c:
+show_player_up:
 	ld	c,a
 	ld	a,(GAME_MODE)
 	cp	#0x03
@@ -1307,7 +1310,7 @@ l_093c:
 	and	c
 	ld	hl,#d_096e
 	ld	de,#0x83d9
-	call	l_095f
+	call	draw_player_up
 	ld	a,(TWO_PLAYERS)
 	and	a
 	ret	z
@@ -1315,8 +1318,8 @@ l_093c:
 	and	c
 	ld	hl,#0x0971
 	ld	de,#0x83c4
-l_095f:
-	push	bc
+draw_player_up:
+	push	bc			; 1UP/2UP at DE, blanks if A bit 0
 	and	#0x01
 	jr	z,l_0967
 	ld	hl,#0x0974
@@ -1328,7 +1331,7 @@ l_0967:
 d_096e:
 	.db	CHR_P,CHR_U,CHR_1,CHR_P,CHR_U,CHR_2,CHR_SPACE,CHR_SPACE
 	.db	CHR_SPACE
-;; coin_credit_task: CPU0 task 31; MODE_GAME: BCD play-time counter at 0x99e6-0x99e9; otherwise
+;; coin_credit_task: CPU0 task 31; MODE_GAME: play time BK_TIME (0x99E6-0x99E9); otherwise
 ;; credit / FREE PLAY display; attract -> credit mode switch (0x09e1). IO51_BUF == 0xBB: self_test.
 coin_credit_task:
 	ld	a,(IO51_BUF)
@@ -1432,7 +1435,8 @@ l_0a1a:
 	daa
 	ld	(0x9a79),a
 	ret
-l_0a27:
+;; Add the score at DE (5 digits, units dropped) in BCD to BK_SCORE (via 0x9100-0x9103).
+add_score_total:
 	ld	hl,#0x9103
 	ld	b,#0x05
 l_0a2c:
@@ -1484,11 +1488,11 @@ l_0a5e:
 l_0a67:
 	pop	af
 l_0a68:
-	call	l_0a6e
+	call	put_digit
 	djnz	l_0a67
 	ret
-l_0a6e:
-	ld	(de),a
+put_digit:
+	ld	(de),a			; (DE) = A, next column
 	jp	rst20_de_sub_20
 ;; hit_ratio: HITS / SHOTS_FIRED for the results screen (printed before MSG_PERCENT).
 hit_ratio:
@@ -1530,10 +1534,10 @@ l_0aa5:
 	inc	l
 l_0aad:
 	ex	de,hl
-	call	l_0b06
+	call	frac_digit
 	ex	af,af'
 	ex	(sp),hl
-	call	l_0b06
+	call	frac_digit
 	ex	(sp),hl
 	rst	0x10
 	ex	af,af'
@@ -1590,8 +1594,8 @@ l_0afc:
 l_0b03:
 	djnz	l_0ae1
 	ret
-l_0b06:
-	ld	a,#0x0a
+frac_digit:
+	ld	a,#0x0a			; HL = DE * 10, A = high byte (next decimal digit), H = 0
 	call	mul_de_a
 	ld	a,h
 	ld	h,#0x00

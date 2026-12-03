@@ -658,14 +658,14 @@ l_3411:
 	call	ram_test_block
 	ld	de,#RAM2
 	call	ram_test_block
-	ld	hl,#0x99e0
+	ld	hl,#BK_PLAYS
 	ld	de,#TASK_EN_CPU0
 	ld	bc,#0x0020
 	ldir
 	ld	de,#RAM3
 	call	ram_test_block
 	ld	hl,#TASK_EN_CPU0
-	ld	de,#0x99e0
+	ld	de,#BK_PLAYS
 	ld	bc,#0x0020
 	ldir
 	ld	sp,#0x8b00
@@ -977,7 +977,7 @@ l_3659:
 	ld	(TEST_TIMER),hl
 	ld	a,h
 	or	l
-	call	z,test_hide_99e0
+	call	z,test_hide_bookkeeping
 l_3672:
 	ld	a,(0x9110)
 	rra
@@ -1375,9 +1375,9 @@ l_3977:
 	inc	hl
 	djnz	l_3977
 	ret
-;; 0x99E0 bytes shown as 0x99 - value (BCD) with periods; role of 0x99E0 open.
-test_show_99e0:
-	ld	hl,#0x99e0
+;; Bookkeeping BK_PLAYS..BK_BONUS shown as 0x99 - value (BCD) per byte, with periods.
+test_show_bookkeeping:
+	ld	hl,#BK_PLAYS
 	ld	de,#0x835e
 	ld	c,#0x02
 	ld	b,#0x01
@@ -1417,7 +1417,7 @@ bcd_put:
 	ld	(de),a
 	rst	0x20
 	ret
-test_hide_99e0:
+test_hide_bookkeeping:
 	ld	hl,#0x835e
 	ld	b,#0x17
 	ld	de,#0xffe0
@@ -1426,20 +1426,20 @@ l_39c3:
 	add	hl,de
 	djnz	l_39c3
 	ret
-test_99e0_on:
+test_bookkeeping_on:
 	push	hl
-	call	test_show_99e0
+	call	test_show_bookkeeping
 	ld	hl,#0x0384
 	ld	(TEST_TIMER),hl
 	pop	hl
 	pop	bc
 	ret
-;; Input bit index B (traced): 2 right -> sound + 1, 4 left -> sound - 1, 15 -> test_99e0_on, others -> test_sound_play.
+;; Input bit index B (traced): 2 right -> sound + 1, 4 left -> sound - 1, 15 -> test_bookkeeping_on, others -> test_sound_play.
 test_input_bit:
 	push	bc
 	ld	a,b
 	cp	#0x0f
-	jr	z,test_99e0_on
+	jr	z,test_bookkeeping_on
 	cp	#0x02
 	jr	z,l_39f5
 	cp	#0x04

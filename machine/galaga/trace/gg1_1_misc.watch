@@ -1,0 +1,13 @@
+# gg1_1 unnamed call targets (proposal 2026-12-03) and bookkeeping area 0x99E0-0x99EF.
+after 860
+cpu0 r 0x00d6                  # draw_score_header
+cpu0 r 0x01c5                  # stage_init
+cpu0 r 0x0486                  # init_score_field
+cpu0 r 0x08ad                  # diff_lookup_timer
+cpu0 r 0x08be                  # diff_lookup_enemies
+cpu0 r 0x093c                  # show_player_up
+cpu0 r 0x095f                  # draw_player_up
+cpu0 r 0x0a27                  # add_score_total
+cpu0 r 0x0a6e                  # put_digit
+cpu0 r 0x0b06                  # frac_digit
+cpu0 w 0x99e0 0x99ef           # bookkeeping counters

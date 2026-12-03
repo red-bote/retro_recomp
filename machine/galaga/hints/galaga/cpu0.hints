@@ -96,7 +96,7 @@ text  0x0495 0x049d
 # 06xx command bytes, ldir to 0x7000 (0x06e7)
 byte  0x0725 0x0727
 label 0x0725 io06xx_init
-# Difficulty tables: indexed by 0x99c0-0x99c3 via l_08ad / l_08be (0x0865-0x08a6)
+# Difficulty tables: indexed by 0x99c0-0x99c3 via diff_lookup_timer / diff_lookup_enemies (0x0865-0x08a6)
 byte  0x08cd 0x0934
 label 0x08cd diff_tab_c2
 label 0x08eb diff_tab_c3
@@ -355,8 +355,8 @@ comment 0x1a86 task_04 (CPU0 task 4).
 label 0x0857 difficulty_update
 comment 0x0857 difficulty_update: CPU0 task 5; load difficulty-dependent values from diff_tab_* by DIFF_PARAMS (0x0865-0x08a6).
 comment 0x0857 Runs from boot; DIFF_PARAMS are first written at stage start (l_2c23). Before that they hold RAM test
-comment 0x0857 residue and l_08ad / l_08be read past the tables into code (results overwritten later; trace SPEC.md O13).
-comment 0x08ad l_08ad: A = table[3*A + k], k = 0 if B >= 0x28, 1 if 0 < B < 0x28, 2 if B = 0 (B = (0x92AE)).
+comment 0x0857 residue and diff_lookup_timer / diff_lookup_enemies read past the tables into code (results overwritten later; trace SPEC.md O13).
+comment 0x08ad diff_lookup_timer: A = table[3*A + k], k = 0 if B >= 0x28, 1 if 0 < B < 0x28, 2 if B = 0 (B = (0x92AE)).
 label 0x2916 wave_entry
 comment 0x2916 wave_entry: CPU0 task 8; enemy entry stream at WAVE_PTR. 0x7F: end (0x2a29). 0x7E: wave break,
 comment 0x2916 advance when conditions allow, WAVE_NUM += 1. Else [script index (bit 7: no 8-frame pacing)][slot]:
@@ -404,7 +404,7 @@ comment 0x2000 task_29: CPU0 task 29; tractor beam sequence by BEAM_STATE: moves
 comment 0x2000 toward position 0x80 and toggles its flip bit; disables move_fighter and check_fire
 comment 0x2000 (player control off). Consistent with fighter capture; not fully verified.
 label 0x0977 coin_credit_task
-comment 0x0977 coin_credit_task: CPU0 task 31; MODE_GAME: BCD play-time counter at 0x99e6-0x99e9; otherwise
+comment 0x0977 coin_credit_task: CPU0 task 31; MODE_GAME: play time BK_TIME (0x99E6-0x99E9); otherwise
 comment 0x0977 credit / FREE PLAY display; attract -> credit mode switch (0x09e1). IO51_BUF == 0xBB: self_test.
 # Game flow (SPEC.md 6a game modes)
 sym   0x0333 MODE_ATTRACT
@@ -649,16 +649,16 @@ label 0x3928 put_2digit
 label 0x3937 test_bonus_none
 label 0x3962 test_clear_screen
 label 0x397c hide_sprites
-label 0x3987 test_show_99e0
-comment 0x3987 0x99E0 bytes shown as 0x99 - value (BCD) with periods; role of 0x99E0 open.
+label 0x3987 test_show_bookkeeping
+comment 0x3987 Bookkeeping BK_PLAYS..BK_BONUS shown as 0x99 - value (BCD) per byte, with periods.
 label 0x39a1 bcd_digits
 label 0x39aa bcd_pair
 label 0x39b4 bcd_lo
 label 0x39b8 bcd_put
-label 0x39c5 test_hide_99e0
-label 0x39d3 test_99e0_on
+label 0x39c5 test_hide_bookkeeping
+label 0x39d3 test_bookkeeping_on
 label 0x39e0 test_input_bit
-comment 0x39e0 Input bit index B (traced): 2 right -> sound + 1, 4 left -> sound - 1, 15 -> test_99e0_on, others -> test_sound_play.
+comment 0x39e0 Input bit index B (traced): 2 right -> sound + 1, 4 left -> sound - 1, 15 -> test_bookkeeping_on, others -> test_sound_play.
 label 0x39fc test_sound_show
 label 0x3a2b test_sound_play
 label 0x3a46 clear_snd_trig
@@ -691,6 +691,25 @@ comment 0x134c Wait for 0x9287 = 0, draw_lives, fighter sprite and position (fli
 label 0x137e draw_lives
 comment 0x137e Reserve ships at 0x801D (2 x 2 chars 0x4A-0x4D per ship, traced).
 label 0x1398 draw_lives_col
+
+# ---- gg1_1 names (user-accepted 2026-12-03; trace trace/gg1_1_misc, INPUTS=hs_entry) ----
+label 0x00d6 draw_score_header
+comment 0x00d6 High score digits (hiscore_init) to 0x83ED; reversed text HIGH SCORE / 1UP (d_00eb) to 0x83CB.
+label 0x01c5 stage_init
+comment 0x01c5 Stage start: timer 0x92AE = 0x78, stage_setup, build_waves, formation_init, clear hit flags and attack tasks.
+label 0x0486 init_score_field
+label 0x08be diff_lookup_enemies
+comment 0x08be A = table[4*A + ENEMIES_LEFT / 10].
+label 0x093c show_player_up
+label 0x095f draw_player_up
+eol 0x095f 1UP/2UP at DE, blanks if A bit 0
+label 0x0a27 add_score_total
+comment 0x0a27 Add the score at DE (5 digits, units dropped) in BCD to BK_SCORE (via 0x9100-0x9103).
+label 0x0a6e put_digit
+eol 0x0a6e (DE) = A, next column
+label 0x0b06 frac_digit
+eol 0x0b06 HL = DE * 10, A = high byte (next decimal digit), H = 0
+label 0x08ad diff_lookup_timer
 
 # ---- hints/galaga/cpu0.extra.hints ----
 # Hand-ported hints for galaga rev. B (SPEC.md O12).

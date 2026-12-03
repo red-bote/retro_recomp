@@ -171,4 +171,11 @@ HS_INITIALS     = 0x8A3E        ; 5 x 3 chars
 ;; Service mode (test_mode_loop; SPEC.md O15, trace test_mode)
 TEST_SOUND      = 0x9270        ; selected sound number 0-17
 TEST_SEQ_POS    = 0x9271        ; position in input_seq
-TEST_TIMER      = 0x9272        ; word: countdown for the 0x99E0 display (not initialised at boot)
+TEST_TIMER      = 0x9272        ; word: countdown for the bookkeeping display (not initialised at boot)
+
+;; Bookkeeping since power-on (cleared at reset l_02c4, kept across the RAM test; shown in
+;; service mode by test_show_bookkeeping; SPEC.md O16, trace gg1_1_misc). All BCD, high byte first.
+BK_PLAYS        = 0x99E0        ; word: games played (+1 per 1-player game, +2 per 2-player game)
+BK_SCORE        = 0x99E2        ; 4 bytes: total score / 10 (add_score_total at game over)
+BK_TIME         = 0x99E6        ; 3 bytes seconds + 0x99E9 frames 0-59: play time (coin_credit_task)
+BK_BONUS        = 0x99EA        ; word: extra ships awarded
