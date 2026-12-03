@@ -561,7 +561,7 @@ wait_start:
 ;; game_start: clear screen and sprites, reset starfield (0xA005), clear 0x9820-0x98BF,
 ;; init_shot_slots, MSG_PLAYER_1.
 game_start:
-	ld	(0x9ab7),a
+	ld	(SND_MUTE),a
 	call	clear_screen
 	call	clear_sprite_bufs
 	ld	hl,#0xa005
@@ -571,7 +571,7 @@ game_start:
 	xor	a
 	ld	b,#0xa0
 	rst	0x18
-	ld	(0x9ab7),a
+	ld	(SND_MUTE),a
 	ld	(STAR_SCROLL_ON),a
 	inc	a
 	ld	(0x9aab),a
@@ -1433,7 +1433,7 @@ l_0a1a:
 	ret	z
 	sub	b
 	daa
-	ld	(0x9a79),a
+	ld	(SND_COIN_ADD),a
 	ret
 ;; Add the score at DE (5 digits, units dropped) in BCD to BK_SCORE (via 0x9100-0x9103).
 add_score_total:

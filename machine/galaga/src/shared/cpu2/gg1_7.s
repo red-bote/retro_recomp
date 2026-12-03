@@ -125,29 +125,29 @@ sound_update:
 	jp	nz,sound_reset
 	ld	hl,#SND_WSG_REGS
 	ld	(hl),#0x00
-	ld	de,#0x9a61
+	ld	de,#SND_V0_FREQ
 	ld	bc,#0x000f
 	ldir
-	ld	a,(0x9ab7)
+	ld	a,(SND_MUTE)
 	and	a
 	jp	nz,l_033d
-	ld	a,(0x9a79)
+	ld	a,(SND_COIN_ADD)
 	and	a
 	jr	z,l_00d3
 	ld	hl,#0x9aa8
 	add	a,(hl)
 	ld	(hl),a
 	xor	a
-	ld	(0x9a79),a
+	ld	(SND_COIN_ADD),a
 l_00d3:
 	ld	a,(SND_TRIG)
 	and	a
 	jr	z,l_0148
 	ld	a,(0x9211)
-	ld	hl,#0x9a80
+	ld	hl,#SND_SWEEP_SEL
 	cp	(hl)
 	jr	z,l_0102
-	ld	(0x9a80),a
+	ld	(SND_SWEEP_SEL),a
 	inc	a
 	jr	z,l_00f4
 	ld	hl,#sweep_a
@@ -160,7 +160,7 @@ l_00f4:
 	ld	(SND_SWEEP_PTR),hl
 	ld	(SND_TICK),a
 l_00fd:
-	ld	(0x9a81),a
+	ld	(SND_SWEEP_STEP),a
 	jr	l_0114
 l_0102:
 	ld	hl,#SND_TICK
@@ -169,36 +169,36 @@ l_0102:
 	cp	#0x22
 	jr	nz,l_0129
 	ld	(hl),#0x00
-	ld	a,(0x9a81)
+	ld	a,(SND_SWEEP_STEP)
 	inc	a
-	ld	(0x9a81),a
+	ld	(SND_SWEEP_STEP),a
 l_0114:
 	ld	hl,(SND_SWEEP_PTR)
 	rst	0x08
 	ld	e,(hl)
 	inc	hl
 	ld	d,(hl)
-	ld	(0x9a84),de
+	ld	(SND_SWEEP_DELTA),de
 	ld	a,#0x1f
 	rst	0x10
 	ld	e,(hl)
 	inc	hl
 	ld	d,(hl)
-	ld	(0x9a86),de
+	ld	(SND_SWEEP_FREQ),de
 l_0129:
-	ld	hl,(0x9a86)
-	ld	de,(0x9a84)
+	ld	hl,(SND_SWEEP_FREQ)
+	ld	de,(SND_SWEEP_DELTA)
 	add	hl,de
-	ld	(0x9a86),hl
+	ld	(SND_SWEEP_FREQ),hl
 	ld	a,h
-	ld	(0x9a61),a
+	ld	(SND_V0_FREQ),a
 	rrca
 	rrca
 	rrca
 	rrca
 	ld	(0x9a62),a
 	ld	a,#0x0a
-	ld	(0x9a65),a
+	ld	(SND_V0_VOL),a
 	xor	a
 	ld	(SND_WAVEFORM),a
 l_0148:
@@ -305,13 +305,13 @@ l_0204:
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x05
 	call	sound_play_a
-	ld	hl,#0x9a7e
+	ld	hl,#SND_BEAM_DIV
 	inc	(hl)
-	ld	a,(0x9a7e)
+	ld	a,(SND_BEAM_DIV)
 	cp	#0x06
 	jr	c,l_022e
 	ld	(hl),#0x00
-	ld	a,(0x9a7c)
+	ld	a,(SND_BEAM_VOL)
 	cp	#0x04
 	jr	c,l_0229
 	dec	a
@@ -319,10 +319,10 @@ l_0204:
 l_0229:
 	ld	a,#0x0c
 l_022b:
-	ld	(0x9a7c),a
+	ld	(SND_BEAM_VOL),a
 l_022e:
-	ld	a,(0x9a7c)
-	ld	(0x9a6f),a
+	ld	a,(SND_BEAM_VOL)
+	ld	(SND_V2_VOL),a
 	jr	l_0239
 l_0236:
 	ld	(0x9ac5),a
@@ -333,18 +333,18 @@ l_0239:
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x06
 	call	sound_play_a
-	ld	hl,#0x9a7f
+	ld	hl,#SND_PULL_DIV
 	inc	(hl)
 	ld	a,(hl)
 	cp	#0x1c
 	jr	nz,l_025b
 	xor	a
-	ld	(0x9a7f),a
-	ld	a,(0x9a7d)
+	ld	(SND_PULL_DIV),a
+	ld	a,(SND_PULL_WAVE)
 	inc	a
-	ld	(0x9a7d),a
+	ld	(SND_PULL_WAVE),a
 l_025b:
-	ld	a,(0x9a7d)
+	ld	a,(SND_PULL_WAVE)
 	.if	REVB				; galaga
 	ld	(SND_WAVEFORM),a
 	.else					; galagao
@@ -410,9 +410,9 @@ l_02b6:
 	jr	z,l_02c6
 	.endif
 	ld	a,#0x09
-	ld	(0x9a6a),a
+	ld	(SND_V1_VOL),a
 	ld	a,#0x06
-	ld	(0x9a6f),a
+	ld	(SND_V2_VOL),a
 l_02c6:
 	ld	a,(0x9ab4)
 	and	a
@@ -480,7 +480,7 @@ l_033d:
 	ld	de,#0x9aa1
 	ld	bc,#0x0015
 	ldir
-	ld	hl,#0x9ac0
+	ld	hl,#SND_ACTIVE
 	ld	(hl),#0x00
 	ld	de,#0x9ac1
 	ld	bc,#0x0016
@@ -497,8 +497,9 @@ l_0357:
 	ld	a,(0x9a72)
 	ld	(0x680f),a
 	ret
-;; sound_play_a..d: copy sound_table[SND_INDEX] to SND_ENTRY (sound 0x0E: voice from 0x9A4C/0x9A4D),
-;; then run the sound's streams. sound_play_b also counts plays at 0x9AC0+index.
+;; sound_play_a..d: copy sound_table[SND_INDEX] to SND_ENTRY ([first stream][SND_NSTREAMS][SND_VOICE];
+;; sound 0x0E: 1 or 2 streams by SND_POS of streams 0x1C/0x1D), then stream_step per stream. SND_ACTIVE+index
+;; set at start (a, d: only if clear; b: always), cleared at SND_STREAM_END; c continues without the check.
 sound_play_a:
 	ld	hl,#SND_INDEX
 	ld	a,(hl)
@@ -526,9 +527,9 @@ l_039d:
 l_03a1:
 	ld	a,#0x01
 l_03a3:
-	ld	(0x9a76),a
+	ld	(SND_NSTREAMS),a
 l_03a6:
-	ld	hl,#0x9ac0
+	ld	hl,#SND_ACTIVE
 	ld	a,(SND_INDEX)
 	add	a,l
 	ld	l,a
@@ -536,10 +537,10 @@ l_03a6:
 	and	a
 	jr	nz,l_03cd
 	inc	(hl)
-	ld	hl,#0x9a76
+	ld	hl,#SND_NSTREAMS
 	ld	b,(hl)
 	ld	c,b
-	ld	hl,#0x9a30
+	ld	hl,#SND_POS
 	ld	a,(SND_ENTRY)
 	add	a,l
 	ld	l,a
@@ -554,28 +555,28 @@ l_03a6:
 	rst	0x18
 l_03cd:
 	call	stream_step
-	ld	hl,#0x9a76
+	ld	hl,#SND_NSTREAMS
 	dec	(hl)
 	jr	z,l_03e0
 	ld	hl,#SND_ENTRY
 	inc	(hl)
-	ld	hl,#0x9a77
+	ld	hl,#SND_VOICE
 	inc	(hl)
 	jr	l_03cd
 l_03e0:
-	ld	a,(0x9a78)
+	ld	a,(SND_STREAM_END)
 	and	a
 	ret	z
 	xor	a
-	ld	(0x9a78),a
-	ld	hl,#0x9ac0
+	ld	(SND_STREAM_END),a
+	ld	hl,#SND_ACTIVE
 	ld	a,(SND_INDEX)
 	add	a,l
 	ld	l,a
 	ld	(hl),#0x00
 	ret
 sound_play_b:
-	ld	hl,#0x9ac0
+	ld	hl,#SND_ACTIVE
 	ld	a,(SND_INDEX)
 	add	a,l
 	ld	l,a
@@ -606,12 +607,12 @@ l_0425:
 l_0429:
 	ld	a,#0x01
 l_042b:
-	ld	(0x9a76),a
+	ld	(SND_NSTREAMS),a
 l_042e:
-	ld	hl,#0x9a76
+	ld	hl,#SND_NSTREAMS
 	ld	b,(hl)
 	ld	c,b
-	ld	hl,#0x9a30
+	ld	hl,#SND_POS
 	ld	a,(SND_ENTRY)
 	add	a,l
 	ld	l,a
@@ -652,24 +653,24 @@ l_0472:
 l_0476:
 	ld	a,#0x01
 l_0478:
-	ld	(0x9a76),a
+	ld	(SND_NSTREAMS),a
 l_047b:
 	call	stream_step
-	ld	hl,#0x9a76
+	ld	hl,#SND_NSTREAMS
 	dec	(hl)
 	jr	z,l_048e
 	ld	hl,#SND_ENTRY
 	inc	(hl)
-	ld	hl,#0x9a77
+	ld	hl,#SND_VOICE
 	inc	(hl)
 	jr	l_047b
 l_048e:
-	ld	a,(0x9a78)
+	ld	a,(SND_STREAM_END)
 	and	a
 	ret	z
 	xor	a
-	ld	(0x9a78),a
-	ld	hl,#0x9ac0
+	ld	(SND_STREAM_END),a
+	ld	hl,#SND_ACTIVE
 	ld	a,(SND_INDEX)
 	add	a,l
 	ld	l,a
@@ -702,9 +703,9 @@ l_04ca:
 l_04ce:
 	ld	a,#0x01
 l_04d0:
-	ld	(0x9a76),a
+	ld	(SND_NSTREAMS),a
 l_04d3:
-	ld	hl,#0x9ac0
+	ld	hl,#SND_ACTIVE
 	ld	a,(SND_INDEX)
 	add	a,l
 	ld	l,a
@@ -712,10 +713,10 @@ l_04d3:
 	and	a
 	jr	nz,l_04fa
 	inc	(hl)
-	ld	hl,#0x9a76
+	ld	hl,#SND_NSTREAMS
 	ld	b,(hl)
 	ld	c,b
-	ld	hl,#0x9a30
+	ld	hl,#SND_POS
 	ld	a,(SND_ENTRY)
 	add	a,l
 	ld	l,a
@@ -730,21 +731,21 @@ l_04d3:
 	rst	0x18
 l_04fa:
 	call	stream_step
-	ld	hl,#0x9a76
+	ld	hl,#SND_NSTREAMS
 	dec	(hl)
 	jr	z,l_050d
 	ld	hl,#SND_ENTRY
 	inc	(hl)
-	ld	hl,#0x9a77
+	ld	hl,#SND_VOICE
 	inc	(hl)
 	jr	l_04fa
 l_050d:
-	ld	a,(0x9a78)
+	ld	a,(SND_STREAM_END)
 	and	a
 	ret	z
 	xor	a
-	ld	(0x9a78),a
-	ld	hl,#0x9ac0
+	ld	(SND_STREAM_END),a
+	ld	hl,#SND_ACTIVE
 	ld	a,(SND_INDEX)
 	add	a,l
 	ld	l,a
@@ -797,7 +798,7 @@ l_0563_b:
 	inc	hl
 	ld	b,#0x0c
 	rst	0x18
-	ld	hl,#0x9ac0
+	ld	hl,#SND_ACTIVE
 	ld	b,#0x08
 	rst	0x18
 	inc	hl
@@ -828,7 +829,7 @@ stream_step:
 	ld	bc,#0x0003
 	ldir
 	ex	de,hl
-	ld	hl,#0x9a30
+	ld	hl,#SND_POS
 	ld	a,(SND_ENTRY)
 	add	a,l
 	ld	l,a
@@ -862,18 +863,18 @@ l_0598:
 	dec	a
 	jr	nz,l_0598
 l_059f:
-	ld	a,(0x9a77)
+	ld	a,(SND_VOICE)
 	and	a
 	jr	z,l_05b2
 	dec	a
 	jr	z,l_05ad
-	ld	hl,#0x9a6b
+	ld	hl,#SND_V2_FREQ
 	jr	l_05b5
 l_05ad:
-	ld	hl,#0x9a66
+	ld	hl,#SND_V1_FREQ
 	jr	l_05b5
 l_05b2:
-	ld	hl,#0x9a61
+	ld	hl,#SND_V0_FREQ
 l_05b5:
 	ld	(hl),c
 	ld	a,(hl)
@@ -892,18 +893,18 @@ l_05b5:
 	rrca
 	inc	hl
 	ld	(hl),a
-	ld	a,(0x9a77)
+	ld	a,(SND_VOICE)
 	and	a
 	jr	z,l_05d9
 	dec	a
 	jr	z,l_05d4
-	ld	de,#0x9a6f
+	ld	de,#SND_V2_VOL
 	jr	l_05dc
 l_05d4:
-	ld	de,#0x9a6a
+	ld	de,#SND_V1_VOL
 	jr	l_05dc
 l_05d9:
-	ld	de,#0x9a65
+	ld	de,#SND_V0_VOL
 l_05dc:
 	ld	hl,(SND_NOTE_PTR)
 	ld	a,(hl)
@@ -957,7 +958,7 @@ l_062b:
 l_062d:
 	ld	(de),a
 	ld	hl,#SND_WAVEFORM
-	ld	a,(0x9a77)
+	ld	a,(SND_VOICE)
 	add	a,l
 	ld	l,a
 	ld	a,(0x9a8a)
@@ -988,7 +989,7 @@ l_0653:
 	ld	a,b
 	cp	(hl)
 	ret	nz
-	ld	hl,#0x9a30
+	ld	hl,#SND_POS
 	ld	a,(SND_ENTRY)
 	add	a,l
 	ld	l,a
@@ -1009,24 +1010,24 @@ sound_reset:
 	ldir
 	ld	sp,#STACK_CPU2
 	ret
-;; voice_off: zero the volume of voice (0x9A77), set 0x9A78 = 1.
+;; voice_off: zero the volume of voice SND_VOICE, set SND_STREAM_END.
 voice_off:
-	ld	a,(0x9a77)
+	ld	a,(SND_VOICE)
 	and	a
 	jr	z,l_069e
 	dec	a
 	jr	z,l_0699
-	ld	hl,#0x9a6f
+	ld	hl,#SND_V2_VOL
 	jr	l_06a1
 l_0699:
-	ld	hl,#0x9a6a
+	ld	hl,#SND_V1_VOL
 	jr	l_06a1
 l_069e:
-	ld	hl,#0x9a65
+	ld	hl,#SND_V0_VOL
 l_06a1:
 	ld	(hl),#0x00
 	ld	a,#0x01
-	ld	(0x9a78),a
+	ld	(SND_STREAM_END),a
 	ret
 note_freq:
 	.dw	0x8150

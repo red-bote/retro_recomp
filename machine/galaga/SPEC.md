@@ -146,7 +146,7 @@ Routine groups per module. Unnamed `l_xxxx` call targets are open P4 items; addr
 - `cpu0/gg1_3.s` (0x2000-0x2FFF): `task_29` (beam sequence), `pull_fighter`, `beam_start`, `beam_colors`, `object_states` / `obj_state_tab` / `obj_*`, `build_waves` and wave tables (`wave_def_normal`, `wave_def_chal`), `stage_setup`, `wave_entry`, `formation_sway`, `diff_rows_tab`. Also `rotate_step`, `beam_tile_addr`, `object_states_part`, `set_slot_codes_bits`, `load_diff_params`. No unnamed call targets.
 - `cpu0/gg1_4.s` (0x3000-0x3FFF): high score entry and table (`hs_*`), text output (`print_text`, `print_text_color`, `print_text_ptr`, `print_digits6`, `put_2digit`, `bcd_*`), boot tests (`self_test`, `ram_test_*`, `ram_fail`, `rom_test`, `rom_sum_4k`, `rom_fail`), boot continuation (`boot_io_init`, `test_mode_loop`, `boot_crosshatch`, `boot_exit`), service mode (`test_*`, `test_show_bookkeeping`), tables (`rank_chars`, `coinage_tab`, `bonus_tab`, `io51xx_coin_init`, `sound_trig_tab`, `input_seq`, `seq_bitmap`), string records 0x3AD0-0x3B91. No unnamed call targets (2026-12-03; traces O13/O15).
 - `cpu1/gg1_5.s`: scheduler, `copy_sprites_lo`, `fighter_collision` (task 5: `fighter_hit_check`, `fighter_hit_scan`, `fighter_explode`), `move_player_shots` (`move_shot`, `shot_hit_scan`), motion interpreter (`motion_*`, `mcmd_*`, all commands named; F5/F6/FE from code only, `BYTECODE["motion"]`), `angle_to_target`, `test_input_scan` (task 7, unverified), `mul_de_a` / `div_hl_a` (copies of the CPU0 routines). `put_byte_digits`. No unnamed call targets.
-- `cpu2/gg1_7.s`: `NMI` (rev. B guard, `nmi_run`), `cpu2_init`, `sound_update`, `sound_play_a..d`, `stream_step`, `sound_reset`, `voice_off`, `note_freq`, `sweep_a/b`, `sound_table`, `stream_table`, `sound_tempo`, music streams. 13 `.if REVB` blocks; numeric RAM in the sound work area 0x9A00-0x9AFF.
+- `cpu2/gg1_7.s`: `NMI` (rev. B guard, `nmi_run`), `cpu2_init`, `sound_update`, `sound_play_a..d`, `stream_step`, `sound_reset`, `voice_off`, `note_freq`, `sweep_a/b`, `sound_table`, `stream_table`, `sound_tempo`, music streams. 13 `.if REVB` blocks. Sound engine RAM named (`SND_*`, 2026-12-03); per-sound trigger names open (O17).
 
 ## 5. Build
 
@@ -307,11 +307,14 @@ Findings recorded in hints:
 
 - O16: Resolved 2026-12-03: 0x99E0-0x99EB bookkeeping since power-on (`ram.inc` `BK_PLAYS`, `BK_SCORE`, `BK_TIME`, `BK_BONUS`; user-accepted; trace `gg1_1_misc`: plays +1, score/10 BCD at game over, time +1 per frame). `BK_BONUS` from code only (0x07C4). Open: service mode shows each byte as 0x99 - value (`test_show_bookkeeping`); reason not found.
 
+- O17: Sound trigger names (`SND_TRIG` + n, 0x9AA0-0x9AB9). Writers traced for n = 0x00-0x09, 0x0B, 0x0F, 0x13, 0x15, 0x17, 0x19 (trace `snd_trig`, 2026-12-03); not reached: 0x0A, 0x0C, 0x0D, 0x0E, 0x10, 0x11, 0x12, 0x14, 0x16. Plan: scripted traces for the missing events, then confirmation by listening in service mode (`sound_trig_tab` order). CPU0 0x9211 (sweep selector read by CPU2) unnamed.
+
 ## 8. Change Log
 
 - 2026-11-07: Initial spec.
 - 2026-11-10: Added graphics re-authoring: D20-D22, section 3a, layout entries, O6-O7; D8 and D15 amended. Generic design in `tooling/gfx/SPEC.md`.
 - 2026-11-10: G1: `machine.py` graphics definitions; `gfx/` extracted from `galagao` (`make gfxextract`); display sets: chars 1, sprites 0. O6, O7 resolved; O8 added.
+- 2026-12-03: CPU2 sound engine RAM named from code (`SND_NSTREAMS`, `SND_VOICE`, `SND_STREAM_END`, `SND_POS`, `SND_ACTIVE`, `SND_V0..2_FREQ/VOL`, `SND_COIN_ADD`, `SND_BEAM_*`, `SND_PULL_*`, `SND_SWEEP_SEL/STEP/DELTA/FREQ`, `SND_MUTE`); `sound_play_*` / `voice_off` comments corrected (0x9AC0 is an active flag, not a play count). O17 added.
 - 2026-12-03: motion commands named (trace `mcmd`): `mcmd_f1_y_form`, `mcmd_f3_dur_by_dx`, `mcmd_f5_flying`, `mcmd_f6_heading`, `mcmd_f8_y_top`, `mcmd_f9_x_form`, `mcmd_fc_until_y`, `mcmd_fe_dur_by_player`; `BYTECODE["motion"]` texts to match. Record +1 = vertical (decreases moving down), +3 = horizontal / 2. Traced: F1, F3, F8, F9, FC; F5, F6, FE not reached.
 - 2026-12-03: CPU1 call targets named (trace `cpu1_rest`: 3 fighter hits -> FIGHTER_HIT, OBJ_STATE 8, FIGHTER_LOST); `task_05` -> `fighter_collision`, `TASKEN_C1_05` -> `TASKEN_FIGHTER_COLL`, RAM `FIGHTER_HIT` 0x99BF. No unnamed call targets remain in any module. `put_byte_digits` from code only (test_input_scan not reached).
 - 2026-12-03: remaining CPU0 call targets named (trace `cpu0_rest`): CPU0 has none left; 6 remain in CPU1. Open: boss/escort reading of the 0x92CA record (record contents traced, not the dive); meaning of the `set_slot_codes_bits` code choice.

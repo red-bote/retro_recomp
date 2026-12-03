@@ -76,8 +76,9 @@ comment 0x00a9 then trigger checks dispatching to sound_play_a..d.
 label 0x067a sound_reset
 comment 0x067a sound_reset: clear sound RAM 0x9A00-0x9AFF, reset SP to STACK_CPU2.
 label 0x0375 sound_play_a
-comment 0x0375 sound_play_a..d: copy sound_table[SND_INDEX] to SND_ENTRY (sound 0x0E: voice from 0x9A4C/0x9A4D),
-comment 0x0375 then run the sound's streams. sound_play_b also counts plays at 0x9AC0+index.
+comment 0x0375 sound_play_a..d: copy sound_table[SND_INDEX] to SND_ENTRY ([first stream][SND_NSTREAMS][SND_VOICE];
+comment 0x0375 sound 0x0E: 1 or 2 streams by SND_POS of streams 0x1C/0x1D), then stream_step per stream. SND_ACTIVE+index
+comment 0x0375 set at start (a, d: only if clear; b: always), cleared at SND_STREAM_END; c continues without the check.
 label 0x03f4 sound_play_b
 label 0x044a sound_play_c
 label 0x04a2 sound_play_d
@@ -85,4 +86,4 @@ label 0x0550 stream_step
 comment 0x0550 stream_step: advance the current stream (stream_table[SND_ENTRY]) and set the voice frequency
 comment 0x0550 from note_freq >> shift, scaled duration from sound_tempo.
 label 0x068b voice_off
-comment 0x068b voice_off: zero the volume of voice (0x9A77), set 0x9A78 = 1.
+comment 0x068b voice_off: zero the volume of voice SND_VOICE, set SND_STREAM_END.

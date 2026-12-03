@@ -182,3 +182,27 @@ BK_BONUS        = 0x99EA        ; word: extra ships awarded
 
 ;; Fighter hit test (CPU1 fighter_collision; trace cpu1_rest)
 FIGHTER_HIT     = 0x99BF        ; 1 = fighter hit this frame (fighter_hit_scan), cleared by fighter_hit_check
+
+;; Sound engine (CPU2 sound_update / sound_play_* / stream_step; from code, user-accepted 2026-12-03).
+;; Arrays: SND_TICK, SND_POS indexed by stream; SND_TRIG, SND_ACTIVE indexed by sound (SND_INDEX).
+SND_NSTREAMS    = 0x9A76        ; SND_ENTRY+1: streams left in the current sound
+SND_VOICE       = 0x9A77        ; SND_ENTRY+2: WSG voice 0-2 of the current stream
+SND_STREAM_END  = 0x9A78        ; set by voice_off at stream end (0xFF); clears SND_ACTIVE of the sound
+SND_POS         = 0x9A30        ; per stream: byte offset of the current note (+2 per note)
+SND_ACTIVE      = 0x9AC0        ; per sound: 1 while playing
+SND_V0_FREQ     = 0x9A61        ; WSG copy voice 0: frequency nibbles (0x6811-0x6814)
+SND_V0_VOL      = 0x9A65        ; voice 0 volume (0x6815)
+SND_V1_FREQ     = 0x9A66        ; voice 1 frequency (0x6816-0x6819)
+SND_V1_VOL      = 0x9A6A        ; voice 1 volume (0x681A)
+SND_V2_FREQ     = 0x9A6B        ; voice 2 frequency (0x681B-0x681E)
+SND_V2_VOL      = 0x9A6F        ; voice 2 volume (0x681F)
+SND_COIN_ADD    = 0x9A79        ; credits added (BCD, CPU0 0x0A1A); added to trigger 0x9AA8 (coin sound repeats)
+SND_BEAM_VOL    = 0x9A7C        ; sound 5: voice 2 volume, steps down from 0x0C every 6 calls
+SND_PULL_WAVE   = 0x9A7D        ; sound 6: waveform number, +1 every 0x1C calls
+SND_BEAM_DIV    = 0x9A7E        ; sound 5: call counter 0-5
+SND_PULL_DIV    = 0x9A7F        ; sound 6: call counter 0-0x1B
+SND_SWEEP_SEL   = 0x9A80        ; last CPU0 0x9211; change restarts the sweep (sweep_a, or sweep_b for 0xFF)
+SND_SWEEP_STEP  = 0x9A81        ; sweep table step, +1 every 0x22 ticks
+SND_SWEEP_DELTA = 0x9A84        ; word: frequency increment per tick
+SND_SWEEP_FREQ  = 0x9A86        ; word: current sweep frequency (voice 0)
+SND_MUTE        = 0x9AB7        ; nonzero: sound_update clears all triggers and SND_ACTIVE (game_start writes 3)

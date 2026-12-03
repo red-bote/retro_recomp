@@ -1228,7 +1228,7 @@ attract_demo2:
 	xor	a
 	ld	(0x982b),a
 	inc	a
-	ld	(0x9ab7),a
+	ld	(SND_MUTE),a
 	ld	(STAGE),a
 	ld	(TASKEN_DEMO),a
 	ld	(TASKEN_CHECK_FIRE),a
@@ -1328,7 +1328,7 @@ l_18db:
 	ld	a,(0x6803)
 	rrca
 	and	#0x01
-	ld	(0x9ab7),a
+	ld	(SND_MUTE),a
 	call	init_shot_slots
 	jp	attract_next
 d_1928:
