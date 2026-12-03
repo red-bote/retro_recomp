@@ -2,3 +2,4 @@
 after 860
 cpu0 w 0x9aa0 0x9abf
 cpu1 w 0x9aa0 0x9abf
+cpu2 w 0x9ab6               # second part of the top score music (sound_play_d)

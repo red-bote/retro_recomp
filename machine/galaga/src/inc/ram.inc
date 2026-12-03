@@ -206,3 +206,35 @@ SND_SWEEP_STEP  = 0x9A81        ; sweep table step, +1 every 0x22 ticks
 SND_SWEEP_DELTA = 0x9A84        ; word: frequency increment per tick
 SND_SWEEP_FREQ  = 0x9A86        ; word: current sweep frequency (voice 0)
 SND_MUTE        = 0x9AB7        ; nonzero: sound_update clears all triggers and SND_ACTIVE (game_start writes 3)
+
+;; Sound triggers SND_TRIG + n (CPU0/CPU1 set, CPU2 sound_update plays sound n; SPEC.md O17).
+;; Names from the writing game event (traces snd_trig with play2, chal_stage, hs_entry, extra_ship);
+;; "code" = writer from code only. Not confirmed by listening.
+SND_BOSS_KILL   = 0x9AA1        ; 0x01 boss destroyed (second hit)
+SND_BUTTERFLY_KILL = 0x9AA2     ; 0x02 butterfly destroyed
+SND_BEE_KILL    = 0x9AA3        ; 0x03 bee destroyed
+SND_BOSS_HIT    = 0x9AA4        ; 0x04 boss first hit
+SND_BEAM        = 0x9AA5        ; 0x05 tractor beam
+SND_BEAM_PULL   = 0x9AA6        ; 0x06 fighter pulled into the beam
+SND_CAPTIVE_KILL = 0x9AA7       ; 0x07 hit on color set 7 (captured fighter) (code)
+SND_COIN        = 0x9AA8        ; 0x08 coin, repeated per credit added (SND_COIN_ADD) (code)
+SND_CAPTURED    = 0x9AA9        ; 0x09 fighter captured
+SND_EXTRA_SHIP  = 0x9AAA        ; 0x0A extra ship awarded
+SND_GAME_START  = 0x9AAB        ; 0x0B game start music
+SND_TOP_SCORE   = 0x9AAC        ; 0x0C rank-1 high score music
+SND_CHAL_START  = 0x9AAD        ; 0x0D challenging stage start
+SND_CHAL_RESULT = 0x9AAE        ; 0x0E challenging stage result (not perfect)
+SND_SHOT        = 0x9AAF        ; 0x0F player shot
+SND_HISCORE     = 0x9AB0        ; 0x10 high score entry, ranks 2-5 (code)
+SND_RESCUE      = 0x9AB1        ; 0x11 captured fighter freed; cleared by task_29
+SND_ATTACK      = 0x9AB2        ; 0x12 set by pick_attacker (value 4-6); role unclear (code, provisional)
+SND_DIVE        = 0x9AB3        ; 0x13 enemy dive
+SND_CHAL_PERFECT = 0x9AB4       ; 0x14 challenging stage, all 40 hit (code)
+SND_BADGE       = 0x9AB5        ; 0x15 stage badge tick
+SND_TOP_SCORE_2 = 0x9AB6        ; 0x16 second part of the top score music (set by CPU2)
+
+;; 54xx explosion request (CPU1 fighter_explode sets; CPU0 NMI sends io06xx_nmi_data to the 54xx)
+EXPL54_REQ      = 0x9AB9
+
+;; Formation breathing direction (formation_breathe): 0x01 / 0xFF; CPU2 sweep_a / sweep_b (SND_SWEEP_SEL)
+BREATHE_DIR     = 0x9211

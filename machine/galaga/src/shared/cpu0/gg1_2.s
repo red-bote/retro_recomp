@@ -429,7 +429,7 @@ l_11fa:
 	call	draw_badge_delayed
 	call	put_badge
 	ret
-;; Unless AF' carry: wait 8 frames, sound trigger 0x9AB5; then put_badge.
+;; Unless AF' carry: wait 8 frames, SND_BADGE; then put_badge.
 draw_badge_delayed:
 	ex	af,af'
 	jr	c,l_1215
@@ -442,7 +442,7 @@ l_120b:
 	sub	e
 	jr	nz,l_120b
 	ex	af,af'
-	ld	(0x9ab5),a
+	ld	(SND_BADGE),a
 l_1215:
 	ex	af,af'
 ;; Char D at HL and D+1 one row below (HL | 0x20), colors 1/2; D += 2, L -= 1 (traced: stage 1 = 0x36/0x37).
@@ -1419,7 +1419,7 @@ fighter_captured:
 	jr	nz,l_19c7
 	dec	a
 	ld	(hl),a
-	ld	(0x9aa9),a
+	ld	(SND_CAPTURED),a
 l_19c7:
 	ld	a,(0x9829)
 	add	a,#0x0d
@@ -1555,7 +1555,7 @@ l_1a58:
 l_1a6a:
 	xor	a
 	ld	(TASKEN_CAPTURED),a
-	ld	(0x9aa9),a
+	ld	(SND_CAPTURED),a
 	ld	d,#0x88
 	inc	a
 	ld	(de),a
@@ -1616,7 +1616,7 @@ l_1aab:
 	ld	(hl),c
 	inc	l
 	ld	(hl),a
-	ld	(0x9ab2),a
+	ld	(SND_ATTACK),a
 	ret
 l_1ad5:
 	inc	a
@@ -1752,7 +1752,7 @@ l_1b8b:
 	ld	h,#0x88
 	call	start_motion_alt
 	ld	a,#0x01
-	ld	(0x9ab3),a
+	ld	(SND_DIVE),a
 	ret
 l_1ba8:
 	ld	hl,#0x92c0
@@ -1809,7 +1809,7 @@ l_1beb:
 	djnz	l_1be3
 	ret
 l_1bf0:
-	ld	(0x9ab3),a
+	ld	(SND_DIVE),a
 	call	start_motion
 	ret
 l_1bf7:
@@ -2182,7 +2182,7 @@ l_1e09:
 	ld	c,(hl)
 	and	#0x07
 	ld	a,d
-	ld	(0x9211),a
+	ld	(BREATHE_DIR),a
 	ld	a,e
 	jr	nz,l_1e23
 	ld	hl,#d_1e64
@@ -2417,7 +2417,7 @@ l_1f71:
 	ld	h,#0x88
 	ld	(hl),#OBJST_SHOT
 	ld	a,#0x01
-	ld	(0x9aaf),a
+	ld	(SND_SHOT),a
 	ld	hl,(SHOTS_FIRED)
 	inc	hl
 	ld	(SHOTS_FIRED),hl

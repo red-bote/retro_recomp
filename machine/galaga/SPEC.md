@@ -307,13 +307,14 @@ Findings recorded in hints:
 
 - O16: Resolved 2026-12-03: 0x99E0-0x99EB bookkeeping since power-on (`ram.inc` `BK_PLAYS`, `BK_SCORE`, `BK_TIME`, `BK_BONUS`; user-accepted; trace `gg1_1_misc`: plays +1, score/10 BCD at game over, time +1 per frame). `BK_BONUS` from code only (0x07C4). Open: service mode shows each byte as 0x99 - value (`test_show_bookkeeping`); reason not found.
 
-- O17: Sound trigger names (`SND_TRIG` + n, 0x9AA0-0x9AB9). Writers traced for n = 0x00-0x09, 0x0B, 0x0F, 0x13, 0x15, 0x17, 0x19 (trace `snd_trig`, 2026-12-03); not reached: 0x0A, 0x0C, 0x0D, 0x0E, 0x10, 0x11, 0x12, 0x14, 0x16. Plan: scripted traces for the missing events, then confirmation by listening in service mode (`sound_trig_tab` order). CPU0 0x9211 (sweep selector read by CPU2) unnamed.
+- O17: Resolved 2026-12-03: sound trigger names in `ram.inc` (`SND_BOSS_KILL` .. `SND_TOP_SCORE_2`, user-accepted) from the writing game event: traces `snd_trig` with `play2`, `chal_stage` (STAGE poke), `hs_entry`, `extra_ship` (score poke). From code only: 0x07, 0x08, 0x10, 0x12, 0x14; `SND_ATTACK` (0x12, `pick_attacker`) provisional. Not confirmed by listening (service mode, `sound_trig_tab` order). 0x9AB9 is the 54xx explosion request (`EXPL54_REQ`, CPU0 NMI), not a CPU2 sound; 0x9211 `BREATHE_DIR` selects the CPU2 sweep.
 
 ## 8. Change Log
 
 - 2026-11-07: Initial spec.
 - 2026-11-10: Added graphics re-authoring: D20-D22, section 3a, layout entries, O6-O7; D8 and D15 amended. Generic design in `tooling/gfx/SPEC.md`.
 - 2026-11-10: G1: `machine.py` graphics definitions; `gfx/` extracted from `galagao` (`make gfxextract`); display sets: chars 1, sprites 0. O6, O7 resolved; O8 added.
+- 2026-12-03: O17 resolved: 22 sound trigger equates, `EXPL54_REQ`, `BREATHE_DIR`; trace inputs `chal_stage`, `extra_ship`; `snd_trig.watch` logs the CPU2 write of 0x9AB6.
 - 2026-12-03: CPU2 sound engine RAM named from code (`SND_NSTREAMS`, `SND_VOICE`, `SND_STREAM_END`, `SND_POS`, `SND_ACTIVE`, `SND_V0..2_FREQ/VOL`, `SND_COIN_ADD`, `SND_BEAM_*`, `SND_PULL_*`, `SND_SWEEP_SEL/STEP/DELTA/FREQ`, `SND_MUTE`); `sound_play_*` / `voice_off` comments corrected (0x9AC0 is an active flag, not a play count). O17 added.
 - 2026-12-03: motion commands named (trace `mcmd`): `mcmd_f1_y_form`, `mcmd_f3_dur_by_dx`, `mcmd_f5_flying`, `mcmd_f6_heading`, `mcmd_f8_y_top`, `mcmd_f9_x_form`, `mcmd_fc_until_y`, `mcmd_fe_dur_by_player`; `BYTECODE["motion"]` texts to match. Record +1 = vertical (decreases moving down), +3 = horizontal / 2. Traced: F1, F3, F8, F9, FC; F5, F6, FE not reached.
 - 2026-12-03: CPU1 call targets named (trace `cpu1_rest`: 3 fighter hits -> FIGHTER_HIT, OBJ_STATE 8, FIGHTER_LOST); `task_05` -> `fighter_collision`, `TASKEN_C1_05` -> `TASKEN_FIGHTER_COLL`, RAM `FIGHTER_HIT` 0x99BF. No unnamed call targets remain in any module. `put_byte_digits` from code only (test_input_scan not reached).

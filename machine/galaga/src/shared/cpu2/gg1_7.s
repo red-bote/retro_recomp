@@ -134,7 +134,7 @@ sound_update:
 	ld	a,(SND_COIN_ADD)
 	and	a
 	jr	z,l_00d3
-	ld	hl,#0x9aa8
+	ld	hl,#SND_COIN
 	add	a,(hl)
 	ld	(hl),a
 	xor	a
@@ -143,7 +143,7 @@ l_00d3:
 	ld	a,(SND_TRIG)
 	and	a
 	jr	z,l_0148
-	ld	a,(0x9211)
+	ld	a,(BREATHE_DIR)
 	ld	hl,#SND_SWEEP_SEL
 	cp	(hl)
 	jr	z,l_0102
@@ -204,11 +204,11 @@ l_0129:
 l_0148:
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x13
-	ld	a,(0x9ab3)
+	ld	a,(SND_DIVE)
 	and	a
 	jr	z,l_015c
 	xor	a
-	ld	(0x9ab3),a
+	ld	(SND_DIVE),a
 	call	sound_play_b
 	jr	l_0165
 l_015c:
@@ -219,11 +219,11 @@ l_015c:
 l_0165:
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x0f
-	ld	a,(0x9aaf)
+	ld	a,(SND_SHOT)
 	and	a
 	jr	z,l_0179
 	xor	a
-	ld	(0x9aaf),a
+	ld	(SND_SHOT),a
 	call	sound_play_b
 	jr	l_0182
 l_0179:
@@ -234,11 +234,11 @@ l_0179:
 l_0182:
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x03
-	ld	a,(0x9aa3)
+	ld	a,(SND_BEE_KILL)
 	and	a
 	jr	z,l_0196
 	xor	a
-	ld	(0x9aa3),a
+	ld	(SND_BEE_KILL),a
 	call	sound_play_b
 	jr	l_019f
 l_0196:
@@ -249,11 +249,11 @@ l_0196:
 l_019f:
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x02
-	ld	a,(0x9aa2)
+	ld	a,(SND_BUTTERFLY_KILL)
 	and	a
 	jr	z,l_01b3
 	xor	a
-	ld	(0x9aa2),a
+	ld	(SND_BUTTERFLY_KILL),a
 	call	sound_play_b
 	jr	l_01bc
 l_01b3:
@@ -264,11 +264,11 @@ l_01b3:
 l_01bc:
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x04
-	ld	a,(0x9aa4)
+	ld	a,(SND_BOSS_HIT)
 	and	a
 	jr	z,l_01d0
 	xor	a
-	ld	(0x9aa4),a
+	ld	(SND_BOSS_HIT),a
 	call	sound_play_b
 	jr	l_01d9
 l_01d0:
@@ -279,11 +279,11 @@ l_01d0:
 l_01d9:
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x01
-	ld	a,(0x9aa1)
+	ld	a,(SND_BOSS_KILL)
 	and	a
 	jr	z,l_01ed
 	xor	a
-	ld	(0x9aa1),a
+	ld	(SND_BOSS_KILL),a
 	call	sound_play_b
 	jr	l_01f6
 l_01ed:
@@ -292,14 +292,14 @@ l_01ed:
 	jr	z,l_01f6
 	call	sound_play_c
 l_01f6:
-	ld	a,(0x9ab2)
+	ld	a,(SND_ATTACK)
 	and	a
 	jr	z,l_0204
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x12
 	call	sound_play_d
 l_0204:
-	ld	a,(0x9aa5)
+	ld	a,(SND_BEAM)
 	and	a
 	jr	z,l_0236
 	ld	hl,#SND_INDEX
@@ -327,7 +327,7 @@ l_022e:
 l_0236:
 	ld	(0x9ac5),a
 l_0239:
-	ld	a,(0x9aa6)
+	ld	a,(SND_BEAM_PULL)
 	and	a
 	jr	z,l_0263
 	ld	hl,#SND_INDEX
@@ -354,7 +354,7 @@ l_025b:
 l_0263:
 	ld	(0x9ac6),a
 l_0266:
-	ld	a,(0x9aa9)
+	ld	a,(SND_CAPTURED)
 	and	a
 	jr	z,l_0276
 	ld	hl,#SND_INDEX
@@ -364,7 +364,7 @@ l_0266:
 l_0276:
 	ld	(0x9ac9),a
 l_0279:
-	ld	a,(0x9aa7)
+	ld	a,(SND_CAPTIVE_KILL)
 	and	a
 	jr	z,l_0287
 	ld	hl,#SND_INDEX
@@ -375,7 +375,7 @@ l_0279:
 	.else					; galagao
 	.endif
 l_0287:
-	ld	a,(0x9ab1)
+	ld	a,(SND_RESCUE)
 	and	a
 	jr	z,l_0297
 	ld	hl,#SND_INDEX
@@ -385,14 +385,14 @@ l_0287:
 l_0297:
 	ld	(0x9ad1),a
 l_029a:
-	ld	a,(0x9aad)
+	ld	a,(SND_CHAL_START)
 	and	a
 	jr	z,l_02a8
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x0d
 	call	sound_play_d
 l_02a8:
-	ld	a,(0x9aae)
+	ld	a,(SND_CHAL_RESULT)
 	and	a
 	.if	REVB				; galaga
 	jr	z,l_02c6
@@ -405,7 +405,7 @@ l_02a8:
 	.if	REVB				; galaga
 	.else					; galagao
 l_02b6:
-	ld	a,(0x9aae)
+	ld	a,(SND_CHAL_RESULT)
 	and	a
 	jr	z,l_02c6
 	.endif
@@ -414,35 +414,35 @@ l_02b6:
 	ld	a,#0x06
 	ld	(SND_V2_VOL),a
 l_02c6:
-	ld	a,(0x9ab4)
+	ld	a,(SND_CHAL_PERFECT)
 	and	a
 	jr	z,l_02d4
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x14
 	call	sound_play_d
 l_02d4:
-	ld	a,(0x9ab5)
+	ld	a,(SND_BADGE)
 	and	a
 	jr	z,l_02e2
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x15
 	call	sound_play_d
 l_02e2:
-	ld	a,(0x9aaa)
+	ld	a,(SND_EXTRA_SHIP)
 	and	a
 	jr	z,l_02f0
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x0a
 	call	sound_play_d
 l_02f0:
-	ld	a,(0x9aab)
+	ld	a,(SND_GAME_START)
 	and	a
 	jr	z,l_02fe
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x0b
 	call	sound_play_d
 l_02fe:
-	ld	a,(0x9ab0)
+	ld	a,(SND_HISCORE)
 	and	a
 	jr	z,l_030e
 	ld	hl,#SND_INDEX
@@ -452,21 +452,21 @@ l_02fe:
 l_030e:
 	ld	(0x9ad0),a
 l_0311:
-	ld	a,(0x9aac)
+	ld	a,(SND_TOP_SCORE)
 	and	a
 	jr	z,l_031f
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x0c
 	call	sound_play_d
 l_031f:
-	ld	a,(0x9ab6)
+	ld	a,(SND_TOP_SCORE_2)
 	and	a
 	jr	z,l_032d
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x16
 	call	sound_play_d
 l_032d:
-	ld	a,(0x9aa8)
+	ld	a,(SND_COIN)
 	and	a
 	jr	z,l_033b
 	ld	hl,#SND_INDEX
@@ -477,7 +477,7 @@ l_033b:
 l_033d:
 	ld	hl,#SND_TRIG
 	ld	(hl),#0x00
-	ld	de,#0x9aa1
+	ld	de,#SND_BOSS_KILL
 	ld	bc,#0x0015
 	ldir
 	ld	hl,#SND_ACTIVE
@@ -778,11 +778,11 @@ l_053c:
 	ret	z
 l_0542:
 	ld	a,#0x01
-	ld	(0x9ab6),a
+	ld	(SND_TOP_SCORE_2),a
 	ret
 l_0548:
 	ld	(hl),#0x00
-	ld	hl,#0x9ab3
+	ld	hl,#SND_DIVE
 	ld	(hl),#0x01
 	.if	REVB				; galaga
 	ret

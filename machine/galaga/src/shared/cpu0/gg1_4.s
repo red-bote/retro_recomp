@@ -46,11 +46,11 @@ l_300c:
 	ld	a,#0x02
 	jr	nc,l_3047
 	ld	a,#0xff
-	ld	(0x9aac),a
+	ld	(SND_TOP_SCORE),a
 	ld	a,#0x01
 	jr	l_304a
 l_3047:
-	ld	(0x9ab0),a
+	ld	(SND_HISCORE),a
 l_304a:
 	ld	(HS_RANK),a
 	ld	hl,#hs_insert_tab

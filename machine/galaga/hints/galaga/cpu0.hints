@@ -680,7 +680,7 @@ comment 0x117f Clear badge rows 0x8002/0x8022, draw badges for STAGE (50s, 10s, 
 label 0x11f5 draw_badges_n
 label 0x11fb draw_badge_code
 label 0x1213 draw_badge_delayed
-comment 0x1213 Unless AF' carry: wait 8 frames, sound trigger 0x9AB5; then put_badge.
+comment 0x1213 Unless AF' carry: wait 8 frames, SND_BADGE; then put_badge.
 label 0x1228 put_badge
 comment 0x1228 Char D at HL and D+1 one row below (HL | 0x20), colors 1/2; D += 2, L -= 1 (traced: stage 1 = 0x36/0x37).
 label 0x1331 delay_6

@@ -137,7 +137,7 @@ eol 0x0eaa HL = HL / A, A = remainder
 
 # ---- remaining CPU1 call targets (user-accepted 2026-12-03; trace trace/cpu1_rest, INPUTS=play) ----
 label 0x0649 fighter_explode
-comment 0x0649 Fighter slot to explosion: code 0x20, color 0x0B, 2x2 flags 0x0C, OBJ_STATE 8; sound 0x9AB9; FIGHTER_LOST = 1.
+comment 0x0649 Fighter slot to explosion: code 0x20, color 0x0B, 2x2 flags 0x0C, OBJ_STATE 8; 54xx explosion EXPL54_REQ; FIGHTER_LOST = 1.
 label 0x0681 fighter_hit_check
 comment 0x0681 Clear FIGHTER_HIT; scan enemies (0x00-0x5E, during wave entry 4 slots from 0x38) and enemy shots 0x68-0x76.
 label 0x06b7 fighter_hit_scan
@@ -156,6 +156,6 @@ comment 0x0a01 F3: next step duration from the 8-byte inline table by (player x 
 comment 0x0942 F5: OBJ_STATE = OBJST_FLYING (not reached in traces).
 comment 0x0ba8 F6 n: heading = n * 4 (mirrored by +19 bit 7), fire countdown 0x1E, fire mask from 0x92C8; ends the step (not reached in traces).
 comment 0x0b87 F8: vertical = 0x9C (top, re-entry after leaving the screen; traced); ends the step.
-comment 0x0b5f F9: horizontal = formation column of the slot (0x98xx, flip aware); sound 0x9AB3 if 0x92AA; ends the step (traced).
+comment 0x0b5f F9: horizontal = formation column of the slot (0x98xx, flip aware); SND_DIVE if 0x92AA; ends the step (traced).
 comment 0x0b4e FC n: target vertical +6 = n, +19 bit 5: the current step runs until vertical reaches n (traced: 0x2E, 0x48).
 comment 0x0b16 FE: next step duration from the 8-byte inline table by (0x93E2) / 0x1E (not reached in traces).

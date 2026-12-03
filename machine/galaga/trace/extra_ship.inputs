@@ -1,0 +1,8 @@
+# Extra ship (T7, T9): score poked to 19990 during stage 1; the next hit crosses the 20000 bonus
+# (default DIP). Score digits 0x83F8 (units) .. 0x83FD, CHR_SPACE = 0x24.
+press 1200 6 IN1 0x10                   # coin
+press 1400 6 IN1 0x04                   # 1 player start
+poke 1700 cpu0 0x83f8 0x00 0x09 0x09 0x09 0x01 0x24   # score 19990
+every 12 1700 12000 3 IN1 0x01          # fire
+every 240 1700 12000 60 IN0 0x08        # sweep left
+every 240 1820 12000 60 IN0 0x02        # sweep right

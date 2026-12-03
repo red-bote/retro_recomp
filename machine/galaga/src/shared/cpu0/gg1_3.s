@@ -153,7 +153,7 @@ l_2097:
 l_20bf:
 	xor	a
 	ld	(TASKEN_29),a
-	ld	(0x9ab1),a
+	ld	(SND_RESCUE),a
 	ret
 l_20c7:
 	inc	a
@@ -432,7 +432,7 @@ l_226a:
 	ld	hl,#BEAM_STATE
 	bit	7,(hl)
 	jr	nz,l_22ab
-	ld	(0x9aa5),a
+	ld	(SND_BEAM),a
 	ld	a,(0x9829)
 	add	a,#0x0d
 	ld	e,a
@@ -470,8 +470,8 @@ l_22ab:
 	jr	nz,l_22c5
 	xor	a
 	ld	(TASKEN_BEAM_COLORS),a
-	ld	(0x9aa5),a
-	ld	(0x9aa6),a
+	ld	(SND_BEAM),a
+	ld	(SND_BEAM_PULL),a
 	ld	(0x982b),a
 	ret
 l_22c1:
@@ -500,8 +500,8 @@ l_22d2:
 l_22e3:
 	xor	a
 	ld	(TASKEN_BEAM_COLORS),a
-	ld	(0x9aa5),a
-	ld	(0x9aa6),a
+	ld	(SND_BEAM),a
+	ld	(SND_BEAM_PULL),a
 	ld	a,(0x920d)
 	and	a
 	ld	a,(0x9829)
@@ -576,12 +576,12 @@ l_2352:
 l_236d:
 	xor	a
 	ld	(TASKEN_MOVE_FIGHTER),a
-	ld	(0x9aa5),a
+	ld	(SND_BEAM),a
 	ld	(TASKEN_FIGHTER_COLL),a
 	ld	(FIGHTER_LOST),a
 	inc	a
 	ld	(TASKEN_PULL),a
-	ld	(0x9aa6),a
+	ld	(SND_BEAM_PULL),a
 	ld	(STAR_REVERSE),a
 	ld	a,#0x0a
 	ld	(0x982a),a

@@ -131,11 +131,11 @@ NMI:
 	push	af
 	ld	hl,#IO_06XX_CTRL
 	ld	(hl),#0x10
-	ld	a,(0x9ab9)
+	ld	a,(EXPL54_REQ)
 	and	a
 	jr	z,l_008e
 	xor	a
-	ld	(0x9ab9),a
+	ld	(EXPL54_REQ),a
 	ld	hl,#io06xx_nmi_data
 	ld	de,#IO_06XX_DATA
 	ld	bc,#0x0004
@@ -255,7 +255,7 @@ l_01a2:
 	ld	c,#MSG_CHALLENGING_STAGE
 	rst	0x30
 	ld	a,#0x01
-	ld	(0x9aad),a
+	ld	(SND_CHAL_START),a
 	ld	a,#0x08
 l_01ac:
 	ld	(0x92a8),a
@@ -574,7 +574,7 @@ game_start:
 	ld	(SND_MUTE),a
 	ld	(STAR_SCROLL_ON),a
 	inc	a
-	ld	(0x9aab),a
+	ld	(SND_GAME_START),a
 	ld	(TASKEN_STARFIELD),a
 	ld	(0x98f2),a
 	call	init_scores
@@ -747,9 +747,9 @@ l_0540:
 	call	clear_screen
 	call	hs_entry
 	xor	a
-	ld	(0x9ab0),a
-	ld	hl,#0x9aac
-	ld	de,#0x9ab6
+	ld	(SND_HISCORE),a
+	ld	hl,#SND_TOP_SCORE
+	ld	de,#SND_TOP_SCORE_2
 l_0554:
 	ld	a,(de)
 	ld	b,(hl)
@@ -885,10 +885,10 @@ resume_play:
 l_0650:
 	ld	a,(0x9288)
 	ld	e,a
-	ld	hl,#0x9aae
+	ld	hl,#SND_CHAL_RESULT
 	cp	#0x28
 	jr	nz,l_065e
-	ld	hl,#0x9ab4
+	ld	hl,#SND_CHAL_PERFECT
 l_065e:
 	ld	(hl),#0x01
 	call	delay_6
@@ -1109,7 +1109,7 @@ l_07bc:
 	add	a,b
 l_07bd:
 	ld	(hl),a
-	ld	(0x9aaa),a
+	ld	(SND_EXTRA_SHIP),a
 	ld	hl,#LIVES
 	inc	(hl)
 	call	draw_lives

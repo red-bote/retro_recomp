@@ -758,7 +758,7 @@ l_0639:
 	ld	(TASKEN_FIGHTER_COLL),a
 	ld	(STAR_SCROLL_ON),a
 	ld	(0x9217),a
-;; Fighter slot to explosion: code 0x20, color 0x0B, 2x2 flags 0x0C, OBJ_STATE 8; sound 0x9AB9; FIGHTER_LOST = 1.
+;; Fighter slot to explosion: code 0x20, color 0x0B, 2x2 flags 0x0C, OBJ_STATE 8; 54xx explosion EXPL54_REQ; FIGHTER_LOST = 1.
 fighter_explode:
 	ex	de,hl
 	ld	h,#0x93
@@ -787,7 +787,7 @@ l_064f:
 	ld	(0x9827),a
 	ld	a,(GAME_MODE)
 	dec	a
-	ld	(0x9ab9),a
+	ld	(EXPL54_REQ),a
 	ld	a,(0x9217)
 	and	a
 	ret	nz
@@ -1046,7 +1046,7 @@ l_07f5:
 	dec	a
 	and	#0x03
 l_07f8:
-	ld	hl,#0x9aa1
+	ld	hl,#SND_BOSS_KILL
 	rst	0x10
 	ld	(hl),#0x01
 	ld	a,c
@@ -1141,7 +1141,7 @@ l_0852:
 	inc	a
 	ld	(TASKEN_29),a
 	ld	(0x928d),a
-	ld	(0x9ab1),a
+	ld	(SND_RESCUE),a
 	pop	hl
 l_0899:
 	pop	de
@@ -1178,7 +1178,7 @@ l_08b6:
 l_08ca:
 	inc	a
 	ld	(hl),a
-	ld	(0x9aa4),a
+	ld	(SND_BOSS_HIT),a
 	dec	l
 	jp	l_07b4
 ;; motion_task: run the motion interpreter for the 12 records at MOT_RECS.
@@ -1570,7 +1570,7 @@ mcmd_fc_until_y:
 	ld	(ix+7),#0x00
 	set	5,(ix+19)
 	jp	motion_save_ptr
-;; F9: horizontal = formation column of the slot (0x98xx, flip aware); sound 0x9AB3 if 0x92AA; ends the step (traced).
+;; F9: horizontal = formation column of the slot (0x98xx, flip aware); SND_DIVE if 0x92AA; ends the step (traced).
 mcmd_f9_x_form:
 	ld	a,(SCREEN_FLIPPED)
 	ld	c,a
@@ -1591,7 +1591,7 @@ l_0b76:
 	ld	a,(0x92aa)
 	and	a
 	jp	z,l_0b8b
-	ld	(0x9ab3),a
+	ld	(SND_DIVE),a
 	jr	l_0b8b
 ;; F8: vertical = 0x9C (top, re-entry after leaving the screen; traced); ends the step.
 mcmd_f8_y_top:
