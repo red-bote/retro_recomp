@@ -9,9 +9,9 @@
 	.include	"../../inc/msg.inc"
 	.include	"../../inc/gfx.inc"
 
-	.globl	l_1000
-	.globl	l_104e
-	.globl	l_1061
+	.globl	rnd_r_frame
+	.globl	mul_de_a
+	.globl	div_hl_a
 	.globl	task_29
 	.globl	pull_fighter
 	.globl	beam_start
@@ -958,7 +958,7 @@ l_25b4:
 	jr	z,l_25d3
 	ld	a,(0x9984)
 	ld	l,#0x11
-	call	l_104e
+	call	mul_de_a
 	ld	a,l
 	ld	hl,#wave_idx_normal_tab
 	rst	0x10
@@ -1011,11 +1011,11 @@ l_25f5:
 	add	a,#0x04
 	ld	e,a
 l_2612:
-	call	l_1000
+	call	rnd_r_frame
 	ld	l,a
 	ld	h,#0x00
 	ld	a,e
-	call	l_1061
+	call	div_hl_a
 	bit	0,b
 	jr	z,l_2622
 	set	3,a

@@ -127,3 +127,9 @@ sym   0x0947 OBJST_FLYING        # ld a,#: mcmd_f5
 
 # OBJST_SHOT (runtime trace SPEC.md O13, user-confirmed 2026-12-02)
 sym 0x0d8d OBJST_SHOT      # ld (hl),#: free enemy shot slot (0x80) -> shot state
+
+# ---- arithmetic helpers (copies of CPU0 mul_de_a / div_hl_a; user-accepted 2026-12-03) ----
+label 0x0e97 mul_de_a
+eol 0x0e97 HL = DE * A
+label 0x0eaa div_hl_a
+eol 0x0eaa HL = HL / A, A = remainder

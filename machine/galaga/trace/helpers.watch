@@ -1,0 +1,19 @@
+# gg1_2 helper names (proposed 2026-12-03): routine entries (opcode fetch taps, T4)
+# and tilemap rows used for stage badges (0x8002-0x8033) and reserve ships (0x8018-0x803F).
+after 860
+cpu0 r 0x1000                  # rnd_r_frame
+cpu0 r 0x104e                  # mul_de_a
+cpu0 r 0x1061                  # div_hl_a
+cpu0 r 0x110c                  # swap_player_state
+cpu0 r 0x117f                  # draw_stage_badges
+cpu0 r 0x11e3                  # draw_badges_n
+cpu0 r 0x11e9                  # draw_badge_code
+cpu0 r 0x1201                  # draw_badge_delayed
+cpu0 r 0x1216                  # put_badge
+cpu0 r 0x131f                  # delay_6
+cpu0 r 0x132b                  # fighter_ready
+cpu0 r 0x133a                  # fighter_place
+cpu0 r 0x136c                  # draw_lives
+cpu0 r 0x1386                  # draw_lives_col
+cpu0 w 0x8000 0x803f           # tilemap codes, rows 0/1 region
+cpu0 w 0x9ab5                  # sound trigger written by draw_badge_delayed

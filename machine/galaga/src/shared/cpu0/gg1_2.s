@@ -12,18 +12,18 @@
 	.globl	clear_sprite_bufs
 	.globl	clear_screen
 	.globl	l_01c5
-	.globl	l_1000
-	.globl	l_104e
-	.globl	l_1061
-	.globl	l_110c
-	.globl	l_117f
+	.globl	rnd_r_frame
+	.globl	mul_de_a
+	.globl	div_hl_a
+	.globl	swap_player_state
+	.globl	draw_stage_badges
 	.globl	init_tasks
 	.globl	init_shot_slots
 	.globl	spawn_object
 	.globl	formation_init
-	.globl	l_131f
-	.globl	l_132b
-	.globl	l_136c
+	.globl	delay_6
+	.globl	fighter_ready
+	.globl	draw_lives
 	.globl	print_message_at
 	.globl	print_message
 	.globl	demo_step
@@ -44,8 +44,8 @@
 
 	.area	GG1_2	(REL,CON)
 
-l_1000:
-	push	hl
+rnd_r_frame:
+	push	hl			; R + (0x92A0) indexes ROM 0x0100-0x01FF, + R
 	ld	a,r
 	ld	h,a
 	ld	a,(0x92a0)
@@ -95,7 +95,7 @@ l_102d:
 l_103b:
 	ld	h,c
 	ld	l,#0x00
-	call	l_1061
+	call	div_hl_a
 	ld	a,h
 	xor	b
 	and	#0x01
@@ -108,8 +108,8 @@ l_104a:
 	pop	de
 	pop	bc
 	ret
-l_104e:
-	push	de
+mul_de_a:
+	push	de			; HL = DE * A
 	ex	de,hl
 	ld	hl,#0x0000
 l_1053:
@@ -123,8 +123,8 @@ l_1058:
 	jr	nz,l_1053
 	pop	de
 	ret
-l_1061:
-	push	bc
+div_hl_a:
+	push	bc			; HL = HL / A, A = remainder
 	ld	c,a
 	xor	a
 	ld	b,#0x11
@@ -234,7 +234,8 @@ l_10ed:
 l_1108:
 	ld	(ix+15),a
 	ret
-l_110c:
+;; Exchange player blocks: LIVES <-> OTHER_LIVES (0x40 bytes), object states via 0x98B0, task enables with 0x98E0.
+swap_player_state:
 	ld	a,#0x1f
 	ld	(TASK_EN_CPU0),a
 	ld	(0x98e0),a
@@ -314,7 +315,8 @@ l_1171:
 	xor	a
 	ld	(TASK_EN_CPU0),a
 	ret
-l_117f:
+;; Clear badge rows 0x8002/0x8022, draw badges for STAGE (50s, 10s, rest; div_hl_a).
+draw_stage_badges:
 	ld	hl,#0x8002
 	ld	b,#0x12
 	.if	REVB				; galaga
@@ -360,7 +362,7 @@ l_119f:
 	ld	l,a
 	ld	h,#0x00
 	ld	a,#0x0a
-	call	l_1061
+	call	div_hl_a
 	ld	h,a
 	push	hl
 	ex	de,hl
@@ -381,12 +383,12 @@ l_11bc:
 	djnz	l_11dc
 	pop	bc
 	ld	a,c
-	call	l_11e3
+	call	draw_badges_n
 	ld	a,b
 	cp	#0x05
 	jr	c,l_11d0
 	ld	d,#0x38
-	call	l_1201
+	call	draw_badge_delayed
 	ld	a,b
 	sub	#0x05
 l_11d0:
@@ -395,24 +397,24 @@ l_11d0:
 l_11d2:
 	djnz	l_11d5
 	.if	REVB				; galaga
-	jp	l_136c
+	jp	draw_lives
 	.else					; galagao
 	ret
 	.endif
 l_11d5:
 	ld	d,#0x36
-	call	l_1201
+	call	draw_badge_delayed
 	jr	l_11d2
 l_11dc:
 	ld	a,#0x04
-	call	l_11e9
+	call	draw_badge_code
 	jr	l_11bc
-l_11e3:
+draw_badges_n:
 	and	a
 	ret	z
 	cp	#0x04
 	jr	z,l_11f0
-l_11e9:
+draw_badge_code:
 	rlca
 	rlca
 	add	a,#0x36
@@ -420,14 +422,15 @@ l_11e9:
 	jr	l_11fa
 l_11f0:
 	ld	d,#0x42
-	call	l_1201
-	call	l_1216
+	call	draw_badge_delayed
+	call	put_badge
 	ld	d,#0x3a
 l_11fa:
-	call	l_1201
-	call	l_1216
+	call	draw_badge_delayed
+	call	put_badge
 	ret
-l_1201:
+;; Unless AF' carry: wait 8 frames, sound trigger 0x9AB5; then put_badge.
+draw_badge_delayed:
 	ex	af,af'
 	jr	c,l_1215
 	ex	af,af'
@@ -442,7 +445,8 @@ l_120b:
 	ld	(0x9ab5),a
 l_1215:
 	ex	af,af'
-l_1216:
+;; Char D at HL and D+1 one row below (HL | 0x20), colors 1/2; D += 2, L -= 1 (traced: stage 1 = 0x36/0x37).
+put_badge:
 	ld	(hl),d
 	inc	d
 	set	5,l
@@ -602,8 +606,8 @@ l_12fd:
 formation_coords:
 	.db	0x31,0x41,0x51,0x61,0x71,0x81,0x91,0xa1
 	.db	0xb1,0xc1,0x92,0x8a,0x82,0x7c,0x76,0x70
-l_131f:
-	push	hl
+delay_6:
+	push	hl			; TIMERS+3 = 3, wait for 0 (dec_timers: every 2nd frame)
 	ld	hl,#0x92af
 	ld	(hl),#0x03
 l_1325:
@@ -612,19 +616,20 @@ l_1325:
 	jr	nz,l_1325
 	pop	hl
 	ret
-l_132b:
+fighter_ready:
 	ld	a,#0x01
 	ld	(TASKEN_MOVE_FIGHTER),a
 	ld	a,(0x8270)
 	cp	#CHR_SPACE
-	jr	nz,l_133a
+	jr	nz,fighter_place
 	ld	c,#MSG_READY
 	rst	0x30
-l_133a:
+;; Wait for 0x9287 = 0, draw_lives, fighter sprite and position (flip aware), stars on.
+fighter_place:
 	ld	a,(0x9287)
 	and	a
-	jr	nz,l_133a
-	call	l_136c
+	jr	nz,fighter_place
+	call	draw_lives
 	ld	hl,#(CS_SPR_FIGHTER<<8)|SPR_FIGHTER_6
 	ld	(0x8b62),hl
 	ld	hl,#FIGHTER_POSN
@@ -648,7 +653,8 @@ l_135a:
 	inc	a
 	ld	(STAR_SCROLL_ON),a
 	ret
-l_136c:
+;; Reserve ships at 0x801D (2 x 2 chars 0x4A-0x4D per ship, traced).
+draw_lives:
 	ld	a,(LIVES)
 	cpl
 	.if	REVB				; galaga
@@ -659,14 +665,14 @@ l_136c:
 	ld	e,a
 	ld	d,#0x49
 	ld	hl,#0x801d
-	call	l_1386
+	call	draw_lives_col
 	dec	l
-	call	l_1386
+	call	draw_lives_col
 	set	5,l
 	inc	l
-	call	l_1386
+	call	draw_lives_col
 	dec	l
-l_1386:
+draw_lives_col:
 	push	hl
 	inc	d
 	.if	REVB				; galaga
@@ -1178,7 +1184,7 @@ attract_07:
 	jp	attract_next
 ;; attract_demo1: step 10: DEMO_PTR = 0x181f (demo stream 1), tasks 3, 0x15, 0x25 flags set.
 attract_demo1:
-	call	l_133a
+	call	fighter_place
 	ld	hl,#d_181f
 	ld	(DEMO_PTR),hl
 	ld	a,#0x01
@@ -1230,7 +1236,7 @@ attract_demo2:
 	ld	hl,#d_1887
 	ld	(DEMO_PTR),hl
 	call	l_01c5
-	call	l_133a
+	call	fighter_place
 	ld	a,#0x01
 	ld	(0x920b),a
 	ld	(0x9842),a
@@ -1300,7 +1306,7 @@ l_18db:
 	xor	a
 	ld	(LIVES),a
 	ld	(TASKEN_DIFFIC),a
-	call	l_133a
+	call	fighter_place
 	ld	hl,#0xff0d
 	ld	(0x92c5),hl
 	ld	(0x92c4),hl
@@ -1602,7 +1608,7 @@ l_1aab:
 	ld	l,a
 	ld	h,#0x00
 	ld	a,#0x03
-	call	l_1061
+	call	div_hl_a
 	add	a,#0x04
 	ld	hl,#0x982d
 	ld	(hl),e

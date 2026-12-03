@@ -1396,7 +1396,7 @@ l_0a32:
 l_0a38:
 	ld	h,a
 	ld	a,#0x06
-	call	l_0eaa
+	call	div_hl_a
 	ld	a,h
 	inc	a
 	ex	de,hl
@@ -1535,7 +1535,7 @@ l_0b30:
 	add	a,#0x0e
 	ld	h,a
 	ld	a,#0x1e
-	call	l_0eaa
+	call	div_hl_a
 	ld	a,h
 	ex	de,hl
 	rst	0x10
@@ -1797,7 +1797,7 @@ l_0ce3:
 	ld	a,b
 	ld	b,h
 	ld	h,#0x00
-	call	l_0e97
+	call	mul_de_a
 	ld	a,b
 	xor	#0x02
 	dec	a
@@ -1936,7 +1936,7 @@ l_0dbc:
 	jr	nc,l_0dc1
 	neg
 l_0dc1:
-	call	l_0eaa
+	call	div_hl_a
 	ld	b,h
 	ld	c,l
 	srl	h
@@ -2059,7 +2059,7 @@ l_0e76:
 l_0e84:
 	ld	h,c
 	ld	l,#0x00
-	call	l_0eaa
+	call	div_hl_a
 	ld	a,h
 	xor	b
 	and	#0x01
@@ -2072,8 +2072,8 @@ l_0e93:
 	pop	de
 	pop	bc
 	ret
-l_0e97:
-	push	de
+mul_de_a:
+	push	de			; HL = DE * A
 	ex	de,hl
 	ld	hl,#0x0000
 l_0e9c:
@@ -2087,8 +2087,8 @@ l_0ea1:
 	jr	nz,l_0e9c
 	pop	de
 	ret
-l_0eaa:
-	push	bc
+div_hl_a:
+	push	bc			; HL = HL / A, A = remainder
 	ld	c,a
 	xor	a
 	ld	b,#0x11

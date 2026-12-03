@@ -666,6 +666,32 @@ label 0x3a6b print_text_ptr
 label 0x3ad6 cabinet_text_ptrs
 label 0x3b27 bonus_text_ptrs
 
+# ---- gg1_2 helper names (user-accepted 2026-12-03; trace trace/helpers, INPUTS=play2) ----
+label 0x1000 rnd_r_frame
+eol 0x1000 R + (0x92A0) indexes ROM 0x0100-0x01FF, + R
+label 0x104e mul_de_a
+eol 0x104e HL = DE * A
+label 0x1061 div_hl_a
+eol 0x1061 HL = HL / A, A = remainder
+label 0x110c swap_player_state
+comment 0x110c Exchange player blocks: LIVES <-> OTHER_LIVES (0x40 bytes), object states via 0x98B0, task enables with 0x98E0.
+label 0x117f draw_stage_badges
+comment 0x117f Clear badge rows 0x8002/0x8022, draw badges for STAGE (50s, 10s, rest; div_hl_a).
+label 0x11f5 draw_badges_n
+label 0x11fb draw_badge_code
+label 0x1213 draw_badge_delayed
+comment 0x1213 Unless AF' carry: wait 8 frames, sound trigger 0x9AB5; then put_badge.
+label 0x1228 put_badge
+comment 0x1228 Char D at HL and D+1 one row below (HL | 0x20), colors 1/2; D += 2, L -= 1 (traced: stage 1 = 0x36/0x37).
+label 0x1331 delay_6
+eol 0x1331 TIMERS+3 = 3, wait for 0 (dec_timers: every 2nd frame)
+label 0x133d fighter_ready
+label 0x134c fighter_place
+comment 0x134c Wait for 0x9287 = 0, draw_lives, fighter sprite and position (flip aware), stars on.
+label 0x137e draw_lives
+comment 0x137e Reserve ships at 0x801D (2 x 2 chars 0x4A-0x4D per ship, traced).
+label 0x1398 draw_lives_col
+
 # ---- hints/galaga/cpu0.extra.hints ----
 # Hand-ported hints for galaga rev. B (SPEC.md O12).
 # galagao 0x1184 'ld a,#CHR_SPACE; rst 0x18' became a loop that clears only

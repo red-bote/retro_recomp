@@ -662,3 +662,29 @@ label 0x3a3c clear_snd_trig
 label 0x3a61 print_text_ptr
 label 0x3acc cabinet_text_ptrs
 label 0x3b1a bonus_text_ptrs
+
+# ---- gg1_2 helper names (user-accepted 2026-12-03; trace trace/helpers, INPUTS=play2) ----
+label 0x1000 rnd_r_frame
+eol 0x1000 R + (0x92A0) indexes ROM 0x0100-0x01FF, + R
+label 0x104e mul_de_a
+eol 0x104e HL = DE * A
+label 0x1061 div_hl_a
+eol 0x1061 HL = HL / A, A = remainder
+label 0x110c swap_player_state
+comment 0x110c Exchange player blocks: LIVES <-> OTHER_LIVES (0x40 bytes), object states via 0x98B0, task enables with 0x98E0.
+label 0x117f draw_stage_badges
+comment 0x117f Clear badge rows 0x8002/0x8022, draw badges for STAGE (50s, 10s, rest; div_hl_a).
+label 0x11e3 draw_badges_n
+label 0x11e9 draw_badge_code
+label 0x1201 draw_badge_delayed
+comment 0x1201 Unless AF' carry: wait 8 frames, sound trigger 0x9AB5; then put_badge.
+label 0x1216 put_badge
+comment 0x1216 Char D at HL and D+1 one row below (HL | 0x20), colors 1/2; D += 2, L -= 1 (traced: stage 1 = 0x36/0x37).
+label 0x131f delay_6
+eol 0x131f TIMERS+3 = 3, wait for 0 (dec_timers: every 2nd frame)
+label 0x132b fighter_ready
+label 0x133a fighter_place
+comment 0x133a Wait for 0x9287 = 0, draw_lives, fighter sprite and position (flip aware), stars on.
+label 0x136c draw_lives
+comment 0x136c Reserve ships at 0x801D (2 x 2 chars 0x4A-0x4D per ship, traced).
+label 0x1386 draw_lives_col

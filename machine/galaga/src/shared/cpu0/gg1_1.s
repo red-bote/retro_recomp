@@ -14,17 +14,17 @@
 	.globl	clear_screen
 	.globl	l_01c5
 	.globl	l_02d3
-	.globl	l_104e
-	.globl	l_1061
-	.globl	l_110c
-	.globl	l_117f
+	.globl	mul_de_a
+	.globl	div_hl_a
+	.globl	swap_player_state
+	.globl	draw_stage_badges
 	.globl	init_tasks
 	.globl	init_shot_slots
 	.globl	spawn_object
 	.globl	formation_init
-	.globl	l_131f
-	.globl	l_132b
-	.globl	l_136c
+	.globl	delay_6
+	.globl	fighter_ready
+	.globl	draw_lives
 	.globl	print_message_at
 	.globl	print_message
 	.globl	demo_step
@@ -264,7 +264,7 @@ l_01ac:
 	ld	a,(STAGE_PHASE)
 	and	a
 	ex	af,af'
-	call	l_117f
+	call	draw_stage_badges
 l_01bf:
 	ld	a,(0x92ae)
 	and	a
@@ -707,8 +707,8 @@ lose_life:
 game_over:
 	ld	c,#MSG_GAME_OVER
 	rst	0x30
-	call	l_131f
-	call	l_131f
+	call	delay_6
+	call	delay_6
 	ld	hl,#TASKEN_BEAM_COLORS
 l_0509:
 	ld	a,(hl)
@@ -803,13 +803,13 @@ l_05a3:
 	ld	(0x9848),a
 	ld	a,(0x92ae)
 	ld	(0x983f),a
-	call	l_110c
+	call	swap_player_state
 	call	l_2c00
 	ld	a,(0x983f)
 	ld	(0x92ae),a
 	ld	a,(0x9848)
 	ld	(SND_TRIG),a
-	call	l_136c
+	call	draw_lives
 	ld	a,(0x9843)
 	and	a
 	jr	z,set_player_flip
@@ -826,7 +826,7 @@ set_player_flip:
 	call	formation_init
 	scf
 	ex	af,af'
-	call	l_117f
+	call	draw_stage_badges
 	ld	a,(0x9843)
 	and	a
 	jr	z,first_stage
@@ -858,7 +858,7 @@ show_player_msg:
 	ld	hl,#0x826e
 	call	print_message_at
 l_061e:
-	call	l_132b
+	call	fighter_ready
 	ld	a,(0x92ae)
 	add	a,#0x1e
 	cp	#0x78
@@ -866,7 +866,7 @@ l_061e:
 	ld	a,#0x78
 l_062c:
 	ld	(0x92ae),a
-	call	l_131f
+	call	delay_6
 ;; resume_play: enable play tasks, clear two message lines, enter game_loop.
 resume_play:
 	ld	a,#0x01
@@ -889,21 +889,21 @@ l_0650:
 	ld	hl,#0x9ab4
 l_065e:
 	ld	(hl),#0x01
-	call	l_131f
+	call	delay_6
 	ld	c,#MSG_NUMBER_OF_HITS
 	rst	0x30
-	call	l_131f
+	call	delay_6
 	ld	l,e
 	ld	h,#0x00
 	ld	de,#0x8110
 	call	print_number
-	call	l_131f
+	call	delay_6
 	ld	a,(0x9288)
 	cp	#0x28
 	jr	z,l_0699
 	ld	c,#MSG_BONUS
 	rst	0x30
-	call	l_131f
+	call	delay_6
 	ex	de,hl
 	ld	a,(0x9288)
 	and	a
@@ -946,8 +946,8 @@ l_06ba:
 	add	a,(hl)
 	ld	(hl),a
 	call	update_score
-	call	l_131f
-	call	l_131f
+	call	delay_6
+	call	delay_6
 	ld	hl,#0x83b0
 	ld	c,#MSG_BLANK_LINE
 	call	print_message_at
@@ -1110,7 +1110,7 @@ l_07bd:
 	ld	(0x9aaa),a
 	ld	hl,#LIVES
 	inc	(hl)
-	call	l_136c
+	call	draw_lives
 	ld	hl,#0x99eb
 	ld	a,(hl)
 	add	a,#0x01
@@ -1265,7 +1265,7 @@ l_08be:
 	ex	de,hl
 	ld	h,c
 	ld	a,#0x0a
-	call	l_1061
+	call	div_hl_a
 	ex	de,hl
 	ld	a,d
 	rst	0x10
@@ -1477,7 +1477,7 @@ l_0a55:
 	jr	c,l_0a68
 l_0a5e:
 	ld	a,#0x0a
-	call	l_1061
+	call	div_hl_a
 	push	af
 	inc	b
 	jr	l_0a55
@@ -1511,12 +1511,12 @@ l_0a82:
 	jr	l_0a82
 l_0a90:
 	ld	a,d
-	call	l_1061
+	call	div_hl_a
 	push	hl
 	ld	h,a
 	ld	l,#0x00
 	ld	a,d
-	call	l_1061
+	call	div_hl_a
 	ex	(sp),hl
 	ld	de,#0x99b0
 	ld	b,#0x04
@@ -1592,7 +1592,7 @@ l_0b03:
 	ret
 l_0b06:
 	ld	a,#0x0a
-	call	l_104e
+	call	mul_de_a
 	ld	a,h
 	ld	h,#0x00
 	ret
