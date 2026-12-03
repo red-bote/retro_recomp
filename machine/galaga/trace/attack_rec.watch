@@ -1,0 +1,18 @@
+# Attack group record 0x92CA-0x92D5 (try_launch_boss, add_escort, launch_queued_attacks) and
+# per-boss table 0x9830-0x9837 (d_1cfd values; read by CPU1 l_0899). Use with INPUTS=play.
+after 1500
+cpu0 r 0x1c8d                  # try_launch_boss
+cpu0 r 0x1ca0                  # l_1ca0: boss without escort candidates
+cpu0 r 0x1cf2                  # l_1cf2: append formation slot (boss & 7)
+cpu0 r 0x1d03                  # add_escort
+cpu0 r 0x1079                  # start_motion_alt
+cpu0 w 0x92ca 0x92d5
+cpu0 w 0x9830 0x9837
+cpu1 r 0x0899                  # l_0899
+cpu1 w 0x929f
+cpu0 w 0x8800 0x8807           # OBJ_STATE slots 0x00-0x06
+cpu0 w 0x8830 0x8837           # OBJ_STATE boss slots
+cpu1 w 0x8800 0x8807
+cpu1 w 0x8830 0x8837
+cpu1 w 0x9290 0x929f           # SCORE_PENDING counters (score of the boss kill)
+cpu0 w 0x9290 0x929f

@@ -244,3 +244,7 @@ MON_CURSOR      = 0x89E0        ; nibble position 5..0 (5-4 address high, 3-2 ad
 MON_DATA        = 0x89E1        ; data byte at MON_ADDR (written to memory on each data nibble)
 MON_ADDR        = 0x89E2        ; word: address
 MON_KEYS        = 0x89E4        ; 5 rows x 4 frames of samples (0x89E4-0x89F7), row n at +4n, newest first
+
+;; Boss attack group (try_launch_boss, add_escort, launch_queued_attacks; trace attack_rec)
+ATTACK_QUEUE    = 0x92CA        ; 4 x [slot | bit 7 side flag][CPU1 motion script word]; slot 0xFF = free
+BOSS_KILL_SCORE = 0x9830        ; 4 bosses x [count of 100 points][0x80 | score sprite] (boss_score_tab)

@@ -166,3 +166,6 @@ comment 0x0b87 F8: vertical = 0x9C (top, re-entry after leaving the screen; trac
 comment 0x0b5f F9: horizontal = formation column of the slot (0x98xx, flip aware); SND_DIVE if 0x92AA; ends the step (traced).
 comment 0x0b4e FC n: target vertical +6 = n, +19 bit 5: the current step runs until vertical reaches n (traced: 0x2E, 0x48).
 comment 0x0b16 FE: next step duration from the 8-byte inline table by (0x93E2) / 0x1E (not reached in traces).
+
+# ---- boss kill score (user-accepted 2026-12-03; trace attack_rec) ----
+eol   0x08a3 BOSS_KILL_SCORE of the boss (slot & 7): byte 0 -> SCORE_PENDING+15 (100 points), byte 1 -> hit flag

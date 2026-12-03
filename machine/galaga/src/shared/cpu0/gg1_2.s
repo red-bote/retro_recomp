@@ -1316,7 +1316,7 @@ l_18db:
 	ld	(DEMO_PTR),hl
 	xor	a
 	ld	b,#0x10
-	ld	hl,#0x92ca
+	ld	hl,#ATTACK_QUEUE
 	rst	0x18
 	ld	(0x9827),a
 	ld	(0x920b),a
@@ -1706,8 +1706,8 @@ d_1b5f:
 	.dw	0x04ea
 	.dw	0x0473
 	.dw	0x04ab
-;; launch_queued_attacks: CPU0 task 16; start the motion of queued entries (4 x 3 bytes at 0x92ca)
-;; with start_motion_alt; gated while the capture sequence runs (TASKEN_29).
+;; launch_queued_attacks: CPU0 task 16; start one ATTACK_QUEUE entry per frame with start_motion_alt (entry set
+;; to 0xFF; started only if the object is still in formation); gated while the capture sequence runs (TASKEN_29).
 launch_queued_attacks:
 	ld	a,(0x920b)
 	and	a
@@ -1720,7 +1720,7 @@ launch_queued_attacks:
 	ret	z
 l_1b75:
 	ld	b,#0x04
-	ld	hl,#0x92ca
+	ld	hl,#ATTACK_QUEUE
 l_1b7a:
 	ld	a,(hl)
 	inc	a
@@ -1844,7 +1844,7 @@ l_1c24:
 	ld	(BEAM_BOSS_SLOT),a
 	jp	l_1cae
 l_1c30:
-	ld	hl,#d_1d2c
+	ld	hl,#escort_slots
 	ld	d,#0x88
 	ld	bc,#0x0600
 l_1c38:
@@ -1901,7 +1901,10 @@ l_1c83:
 	inc	l
 	djnz	l_1c83
 	ret
-;; Boss slot 0x30 + 2k: if in formation (OBJ_STATE 1), drop the caller and build the attack group record at 0x92CA.
+;; Boss slot 0x30 + 2k: if in formation (OBJ_STATE 1), drop the caller and build the attack group in ATTACK_QUEUE:
+;; boss, escorts (add_escort, escort_slots), then the captured fighter at slot boss & 7 if in formation (l_1cf2).
+;; Side flag (bit 7) = boss slot bit 1 for the whole group; script 0x0411 if (0x920B) != 0, else 0x00F1.
+;; BOSS_KILL_SCORE of the boss from boss_score_tab by escort count (trace attack_rec).
 try_launch_boss:
 	ld	a,b
 	bit	1,a
@@ -1929,17 +1932,17 @@ l_1cae:
 	ld	a,e
 	rla
 	rrca
-	ld	(0x92ca),a
+	ld	(ATTACK_QUEUE),a
 	ex	af,af'
 	ld	(0x92cb),iy
 	inc	b
 	ld	a,e
 	and	#0x07
-	ld	hl,#0x9830
+	ld	hl,#BOSS_KILL_SCORE
 	rst	0x10
 	.db	0xdd,0x7d		; ld a,ixl
 	ex	de,hl
-	ld	hl,#d_1cfd
+	ld	hl,#boss_score_tab
 	rst	0x08
 	ld	a,(hl)
 	ld	(de),a
@@ -1957,7 +1960,7 @@ l_1cae:
 l_1ce0:
 	call	add_escort
 l_1ce3:
-	ld	a,(0x92ca)
+	ld	a,(ATTACK_QUEUE)
 	and	#0x07
 	ld	l,a
 	ld	h,#0x88
@@ -1965,7 +1968,7 @@ l_1ce3:
 	dec	a
 	ret	nz
 	ld	c,l
-	ld	hl,#0x92ca
+	ld	hl,#ATTACK_QUEUE
 l_1cf2:
 	inc	l
 	inc	l
@@ -1976,9 +1979,11 @@ l_1cf2:
 	ex	af,af'
 	ld	a,c
 	jr	l_1d16
-d_1cfd:
+;; BOSS_KILL_SCORE values by escort count: 2 -> 0x0D, 0x80|SPR_SCORE_1600; 1 -> 0x05, 0x80|SPR_SCORE_800;
+;; 0 -> 0x01, 0x80|SPR_SCORE_400 (count x 100 points plus 300 from CPU1 l_0808; trace attack_rec: 1600 measured).
+boss_score_tab:
 	.db	0x0d,0xba,0x05,0xb7,0x01,0xb5
-;; Next escort bit from C; append [slot][IY word] after the boss record (0x92CD, 0x92D0, 0x92D3).
+;; Next escort bit from C; append [slot | side flag][IY script word] to ATTACK_QUEUE at DE.
 add_escort:
 	rrc	c
 	jr	c,l_1d0d
@@ -1989,7 +1994,7 @@ add_escort:
 l_1d0d:
 	ld	a,b
 	dec	b
-	ld	hl,#d_1d2c
+	ld	hl,#escort_slots
 	rst	0x10
 	ex	af,af'
 	ld	a,(hl)
@@ -2012,7 +2017,8 @@ l_1d25:
 	ld	de,#0x0444
 	call	start_motion
 	ret
-d_1d2c:
+;; Escort candidate slots, one per bit of C (add_escort, l_1c30).
+escort_slots:
 	.db	0x4a,0x52,0x5a,0x58,0x50,0x48
 ;; formation_slide: CPU0 task 14, run at the 2-player switch (slide out, CUR_PLAYER change, slide in);
 ;; 0x7E frames of +-1 on 0x9814-0x9819 (sign from 0x99B4 bit 7 and SCREEN_FLIPPED), then clears its enable (trace O13).

@@ -306,7 +306,7 @@ l_01df:
 	ld	(TASKEN_WAVE_ENTRY),a
 	ld	(TASKEN_SWAY),a
 	call	load_diff_params
-	ld	hl,#0x9830
+	ld	hl,#BOSS_KILL_SCORE	; BOSS_KILL_SCORE: 4 bosses x 0x01, 0x80|SPR_SCORE_400 (no escorts)
 	ld	de,#0x01b5
 	ld	b,#0x04
 l_0220:
@@ -436,7 +436,7 @@ l_02d3:
 	ld	(SCREEN_FLIPPED),a
 	ld	(STAR_SCROLL_ON),a
 	dec	a
-	ld	hl,#0x92ca
+	ld	hl,#ATTACK_QUEUE
 	ld	b,#0x10
 	rst	0x18
 	ld	a,#0x01

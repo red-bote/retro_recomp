@@ -220,7 +220,12 @@ byte  0x1b5f 0x1b64
 word  0x1b65 0x1b6a
 # Slot/offset lists (0x1cc7, 0x1c30, 0x1d0f)
 byte  0x1d03 0x1d08
+label 0x1d03 boss_score_tab
+comment 0x1d03 BOSS_KILL_SCORE values by escort count: 2 -> 0x0D, 0x80|SPR_SCORE_1600; 1 -> 0x05, 0x80|SPR_SCORE_800;
+comment 0x1d03 0 -> 0x01, 0x80|SPR_SCORE_400 (count x 100 points plus 300 from CPU1 l_0808; trace attack_rec: 1600 measured).
 byte  0x1d32 0x1d37
+label 0x1d32 escort_slots
+comment 0x1d32 Escort candidate slots, one per bit of C (add_escort, l_1c30).
 # 4 x 16-byte blocks copied to 0x9920, index (x & 0x18) via rst 0x08 (0x1e13)
 byte  0x1e6a 0x1ea9
 # Angle routine: same code as CPU1 0x0e5b (relocated call); no caller found in CPU0
@@ -378,8 +383,8 @@ comment 0x1d38 0x7E frames of +-1 on 0x9814-0x9819 (sign from 0x99B4 bit 7 and S
 label 0x0935 blink_player_up
 comment 0x0935 blink_player_up: CPU0 task 15; draw "1UP"/"2UP" or blanks by frame counter bit (0x0944-0x096d).
 label 0x1b6b launch_queued_attacks
-comment 0x1b6b launch_queued_attacks: CPU0 task 16; start the motion of queued entries (4 x 3 bytes at 0x92ca)
-comment 0x1b6b with start_motion_alt; gated while the capture sequence runs (TASKEN_29).
+comment 0x1b6b launch_queued_attacks: CPU0 task 16; start one ATTACK_QUEUE entry per frame with start_motion_alt (entry set
+comment 0x1b6b to 0xFF; started only if the object is still in formation); gated while the capture sequence runs (TASKEN_29).
 label 0x19b2 fighter_captured
 comment 0x19b2 fighter_captured: CPU0 task 17; when (0x928e) != 0 print MSG_FIGHTER_CAPTURED; capture sequence timer 0x92ad.
 label 0x1d7c starfield_scroll
@@ -713,9 +718,12 @@ label 0x08ad diff_lookup_timer
 
 # ---- remaining CPU0 call targets (user-accepted 2026-12-03; trace trace/cpu0_rest, INPUTS=play) ----
 label 0x1c93 try_launch_boss
-comment 0x1c93 Boss slot 0x30 + 2k: if in formation (OBJ_STATE 1), drop the caller and build the attack group record at 0x92CA.
+comment 0x1c93 Boss slot 0x30 + 2k: if in formation (OBJ_STATE 1), drop the caller and build the attack group in ATTACK_QUEUE:
+comment 0x1c93 boss, escorts (add_escort, escort_slots), then the captured fighter at slot boss & 7 if in formation (l_1cf2).
+comment 0x1c93 Side flag (bit 7) = boss slot bit 1 for the whole group; script 0x0411 if (0x920B) != 0, else 0x00F1.
+comment 0x1c93 BOSS_KILL_SCORE of the boss from boss_score_tab by escort count (trace attack_rec).
 label 0x1d09 add_escort
-comment 0x1d09 Next escort bit from C; append [slot][IY word] after the boss record (0x92CD, 0x92D0, 0x92D3).
+comment 0x1d09 Next escort bit from C; append [slot | side flag][IY script word] to ATTACK_QUEUE at DE.
 label 0x1e49 breathe_cols
 comment 0x1e49 For IXL columns: rotate the pattern at (HL); on a set bit move 0x9900 / FORM_COL_POS by B.
 label 0x1f9c move_fighter_dir
@@ -737,6 +745,9 @@ sym 0x11e7 CHR_BADGE1_0     # ld d,#: badge 1
 sym 0x11fd CHR_BADGE1_0     # add a,#: draw_badge_code, A * 4 + base (10, 20, 30)
 sym 0x1202 CHR_BADGE30_0    # ld d,#: 4 tens = 30 + 10
 sym 0x120a CHR_BADGE10_0    # ld d,#
+
+# ---- attack queue / boss kill score (user-accepted 2026-12-03; trace attack_rec) ----
+eol   0x0218 BOSS_KILL_SCORE: 4 bosses x 0x01, 0x80|SPR_SCORE_400 (no escorts)
 
 # ---- hints/galaga/cpu0.extra.hints ----
 # Hand-ported hints for galaga rev. B (SPEC.md O12).

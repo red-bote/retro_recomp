@@ -1150,7 +1150,7 @@ l_0899:
 	ld	(0x92ad),a
 	ld	a,l
 	and	#0x07
-	ld	hl,#0x9830
+	ld	hl,#BOSS_KILL_SCORE	; BOSS_KILL_SCORE of the boss (slot & 7): byte 0 -> SCORE_PENDING+15 (100 points), byte 1 -> hit flag
 	rst	0x10
 	ld	a,(hl)
 	inc	l
