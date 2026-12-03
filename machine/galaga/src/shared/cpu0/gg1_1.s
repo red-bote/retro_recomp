@@ -49,7 +49,7 @@
 	.globl	stage_setup
 	.globl	wave_entry
 	.globl	formation_sway
-	.globl	l_2c00
+	.globl	load_diff_params
 	.globl	hs_entry
 	.globl	self_test
 
@@ -305,7 +305,7 @@ l_01df:
 	ld	(TASKEN_EXPLODE),a
 	ld	(TASKEN_WAVE_ENTRY),a
 	ld	(TASKEN_SWAY),a
-	call	l_2c00
+	call	load_diff_params
 	ld	hl,#0x9830
 	ld	de,#0x01b5
 	ld	b,#0x04
@@ -806,7 +806,7 @@ l_05a3:
 	ld	a,(0x92ae)
 	ld	(0x983f),a
 	call	swap_player_state
-	call	l_2c00
+	call	load_diff_params
 	ld	a,(0x983f)
 	ld	(0x92ae),a
 	ld	a,(0x9848)

@@ -39,7 +39,7 @@
 	.globl	move_enemy_shots
 	.globl	check_fire
 	.globl	move_fighter
-	.globl	l_23e0
+	.globl	object_states_part
 	.globl	hs_show_table
 
 	.area	GG1_2	(REL,CON)
@@ -1064,7 +1064,7 @@ l_1741:
 	jr	c,l_1755
 	ld	a,#0x02
 l_1755:
-	call	l_1f92
+	call	move_fighter_dir
 	ld	a,(0x92a0)
 	and	#0x03
 	ret	nz
@@ -1868,7 +1868,7 @@ l_1c4f:
 	cp	#0x04
 	jr	z,l_1c5b
 	cp	#0x03
-	call	nc,l_1c8d
+	call	nc,try_launch_boss
 l_1c5b:
 	rr	c
 	djnz	l_1c4f
@@ -1878,7 +1878,7 @@ l_1c5b:
 l_1c65:
 	ld	a,c
 	and	#0x07
-	call	nz,l_1c8d
+	call	nz,try_launch_boss
 	rr	c
 	djnz	l_1c65
 	.db	0xdd,0x2c		; inc ixl
@@ -1901,7 +1901,8 @@ l_1c83:
 	inc	l
 	djnz	l_1c83
 	ret
-l_1c8d:
+;; Boss slot 0x30 + 2k: if in formation (OBJ_STATE 1), drop the caller and build the attack group record at 0x92CA.
+try_launch_boss:
 	ld	a,b
 	bit	1,a
 	jr	z,l_1c94
@@ -1952,9 +1953,9 @@ l_1cae:
 	ld	de,#0x92cd
 	dec	a
 	jr	z,l_1ce0
-	call	l_1d03
+	call	add_escort
 l_1ce0:
-	call	l_1d03
+	call	add_escort
 l_1ce3:
 	ld	a,(0x92ca)
 	and	#0x07
@@ -1977,7 +1978,8 @@ l_1cf2:
 	jr	l_1d16
 d_1cfd:
 	.db	0x0d,0xba,0x05,0xb7,0x01,0xb5
-l_1d03:
+;; Next escort bit from C; append [slot][IY word] after the boss record (0x92CD, 0x92D0, 0x92D3).
+add_escort:
 	rrc	c
 	jr	c,l_1d0d
 	dec	b
@@ -2052,10 +2054,10 @@ l_1d5e:
 	and	#0xfc
 	inc	a
 	push	af
-	call	l_23e0
+	call	object_states_part
 	pop	af
 	add	a,#0x02
-	call	l_23e0
+	call	object_states_part
 	ret
 l_1d72:
 	ld	(TASKEN_FORMATION_SLIDE),a
@@ -2205,10 +2207,11 @@ l_1e36:
 	ld	bc,#0xff01
 l_1e39:
 	.db	0xdd,0x2e,0x05		; ld ixl,#0x05
-	call	l_1e43
+	call	breathe_cols
 	ld	b,c
 	.db	0xdd,0x2e,0x0b		; ld ixl,#0x0b
-l_1e43:
+;; For IXL columns: rotate the pattern at (HL); on a set bit move 0x9900 / FORM_COL_POS by B.
+breathe_cols:
 	rrc	(hl)
 	jr	nc,l_1e5c
 	ld	a,(de)
@@ -2234,7 +2237,7 @@ l_1e5c:
 	inc	e
 	inc	l
 	.db	0xdd,0x2d		; dec ixl
-	jr	nz,l_1e43
+	jr	nz,breathe_cols
 	ret
 d_1e64:
 	.db	0xff,0x77,0x55,0x14,0x10,0x10,0x14,0x55
@@ -2429,7 +2432,8 @@ move_fighter:
 	ld	l,a
 	ld	h,#0x99
 	ld	a,(hl)
-l_1f92:
+;; Entry with A = direction bits (0x02 / 0x08); demo_step passes synthetic directions.
+move_fighter_dir:
 	and	#0x0a
 	cp	#0x0a
 	jr	z,l_1fcf

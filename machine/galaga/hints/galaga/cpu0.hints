@@ -711,6 +711,26 @@ label 0x0b06 frac_digit
 eol 0x0b06 HL = DE * 10, A = high byte (next decimal digit), H = 0
 label 0x08ad diff_lookup_timer
 
+# ---- remaining CPU0 call targets (user-accepted 2026-12-03; trace trace/cpu0_rest, INPUTS=play) ----
+label 0x1c93 try_launch_boss
+comment 0x1c93 Boss slot 0x30 + 2k: if in formation (OBJ_STATE 1), drop the caller and build the attack group record at 0x92CA.
+label 0x1d09 add_escort
+comment 0x1d09 Next escort bit from C; append [slot][IY word] after the boss record (0x92CD, 0x92D0, 0x92D3).
+label 0x1e49 breathe_cols
+comment 0x1e49 For IXL columns: rotate the pattern at (HL); on a set bit move 0x9900 / FORM_COL_POS by B.
+label 0x1f9c move_fighter_dir
+comment 0x1f9c Entry with A = direction bits (0x02 / 0x08); demo_step passes synthetic directions.
+label 0x2188 rotate_step
+comment 0x2188 Step sprite frame (code bits 0-2, 6 = upright) and flip bits of slot HL by one; B = 1 when upright.
+label 0x238a beam_tile_addr
+eol 0x238a DE = tilemap address of BEAM_COL, row C
+label 0x23e0 object_states_part
+comment 0x23e0 Entry with A = slot group selector (formation_slide: 2 of 4 groups).
+label 0x28e9 set_slot_codes_bits
+comment 0x28e9 One bit per slot from (IY): code IXH or IXH+1 to SPR_CODE_BUF 0x8B08 + 2k (meaning of the choice open).
+label 0x2c00 load_diff_params
+comment 0x2c00 diff_rows_tab row by STAGE (above 26: cycles by 4) and rank DIP 0x9984; 5 nibbles to DIFF_PARAMS.
+
 # ---- hints/galaga/cpu0.extra.hints ----
 # Hand-ported hints for galaga rev. B (SPEC.md O12).
 # galagao 0x1184 'ld a,#CHR_SPACE; rst 0x18' became a loop that clears only

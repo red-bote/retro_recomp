@@ -17,12 +17,12 @@
 	.globl	beam_start
 	.globl	beam_colors
 	.globl	object_states
-	.globl	l_23e0
+	.globl	object_states_part
 	.globl	build_waves
 	.globl	stage_setup
 	.globl	wave_entry
 	.globl	formation_sway
-	.globl	l_2c00
+	.globl	load_diff_params
 
 	.area	GG1_3	(REL,CON)
 
@@ -168,7 +168,7 @@ l_20d1:
 	ld	a,(0x9287)
 	or	e
 	ld	(0x928d),a
-	call	l_2188
+	call	rotate_step
 	dec	b
 	ret	nz
 	ld	(TASKEN_MOVE_FIGHTER),a
@@ -181,7 +181,7 @@ l_20d1:
 ;; vertically toward 0x7a / 0x80 (capture sequence with fighter_captured, task_29).
 pull_fighter:
 	ld	hl,#0x9b62
-	call	l_2188
+	call	rotate_step
 	bit	0,b
 	jr	nz,l_2151
 	ld	a,(BEAM_STATE)
@@ -280,7 +280,8 @@ l_217f:
 	inc	a
 	ld	(TASKEN_C1_05),a
 	ret
-l_2188:
+;; Step sprite frame (code bits 0-2, 6 = upright) and flip bits of slot HL by one; B = 1 when upright.
+rotate_step:
 	ld	a,(hl)
 	ld	c,a
 	srl	a
@@ -452,7 +453,7 @@ l_226a:
 	ld	hl,#0x239b
 	rst	0x08
 	pop	af
-	call	l_238a
+	call	beam_tile_addr
 	ld	b,#0x06
 l_22a4:
 	ld	a,(hl)
@@ -477,7 +478,7 @@ l_22c1:
 	neg
 	add	a,#0x0b
 l_22c5:
-	call	l_238a
+	call	beam_tile_addr
 	ld	b,#0x06
 	ld	c,#0x24
 l_22cc:
@@ -585,8 +586,8 @@ l_236d:
 	ld	a,#0x0a
 	ld	(0x982a),a
 	ret
-l_238a:
-	ld	c,a
+beam_tile_addr:
+	ld	c,a			; DE = tilemap address of BEAM_COL, row C
 	ld	a,(BEAM_COL)
 	neg
 	add	a,#0x10
@@ -613,7 +614,8 @@ beam_layout:
 ;; else dispatch state through obj_state_tab (1 = in formation, 7 = entering).
 object_states:
 	ld	a,(0x92a0)
-l_23e0:
+;; Entry with A = slot group selector (formation_slide: 2 of 4 groups).
+object_states_part:
 	bit	0,a
 	jp	z,l_2596
 	and	#0x02
@@ -1198,13 +1200,14 @@ l_28d0:
 	.db	0xdd,0x2e,0x01		; ld ixl,#0x01
 	ld	b,#0x14
 	.db	0xdd,0x62		; ld ixh,d
-	call	l_28e9
+	call	set_slot_codes_bits
 	ld	b,#0x08
 	.db	0xdd,0x26,0x10		; ld ixh,#0x10
-	call	l_28e9
+	call	set_slot_codes_bits
 	ld	b,#0x10
 	.db	0xdd,0x63		; ld ixh,e
-l_28e9:
+;; One bit per slot from (IY): code IXH or IXH+1 to SPR_CODE_BUF 0x8B08 + 2k (meaning of the choice open).
+set_slot_codes_bits:
 	.db	0xdd,0x2d		; dec ixl
 	jr	nz,l_28f5
 	ld	c,(iy+0)
@@ -1217,7 +1220,7 @@ l_28f5:
 	ld	(hl),a
 	inc	l
 	inc	l
-	djnz	l_28e9
+	djnz	set_slot_codes_bits
 	ret
 stage_sel_w:
 	.dw	0xb80a
@@ -1532,7 +1535,8 @@ l_2ae9:
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.db	0xff,0xff,0xff		; unused (0xFF)
-l_2c00:
+;; diff_rows_tab row by STAGE (above 26: cycles by 4) and rank DIP 0x9984; 5 nibbles to DIFF_PARAMS.
+load_diff_params:
 	ld	a,(STAGE)
 l_2c03:
 	cp	#0x1b
