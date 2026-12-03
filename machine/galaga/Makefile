@@ -13,11 +13,11 @@
 #   make analyze CPU=cpu0 [ARGS=...]  P2 analysis report / listing
 #   make mame            run MAME on the built ROMs
 #   make trace WATCH=<topic> | tracecov   MAME runtime tracing (tooling/mame/SPEC-trace.md)
-#   make gfxextract [FORCE=1]  one-time: gfx ROMs/PROMs -> gfx/ sheets + tables
+#   make gfxextract [FORCE=1]  one-time: gfx ROMs/PROMs -> assets/ sheets + tables
 #   make gfx             build + verify gfx/PROM chips only
-#   make gfxinc          regenerate src/inc/gfx.inc from gfx/*.txt names
+#   make gfxinc          regenerate src/inc/gfx.inc from assets/*.txt names
 #   make gfxlint         sheet/metadata checks (tooling/gfx/SPEC.md)
-#   make gfxsheet        rewrite sheet palettes/color sets from gfx/*.txt
+#   make gfxsheet        rewrite sheet palettes/color sets from assets/*.txt
 
 SET     ?= galagao
 ROMDIR  ?= $(HOME)/roms
@@ -48,7 +48,7 @@ INC     := $(sort $(wildcard src/inc/*.inc) src/inc/gfx.inc)
 
 ROMTOOL := $(PYTHON) $(TOOLS)/romtool.py
 GFXTOOL := $(PYTHON) $(GFXTOOLS)/gfxtool.py
-GFXSRC  := $(wildcard gfx/*.png gfx/*.txt) machine.py $(wildcard $(GFXTOOLS)/*.py)
+GFXSRC  := $(wildcard assets/*.png assets/*.txt) machine.py $(wildcard $(GFXTOOLS)/*.py)
 
 .PHONY: all verify roms gen coverage refs selftest analyze stage mameverify mame clean gfxextract gfx gfxinc gfxlint gfxsheet trace tracecov
 # asez80 writes a .rel even when it reports errors; never keep it.
@@ -85,7 +85,7 @@ $(foreach c,$(CPUS),$(eval $(call CPU_RULES,$(c))))
 
 roms: $(foreach c,$(CPUS),$(ROMOUT)/.$(c).stamp)
 
-# Graphics and color PROM chips from gfx/ (SPEC.md D20; tooling/gfx/SPEC.md).
+# Graphics and color PROM chips from assets/ (SPEC.md D20; tooling/gfx/SPEC.md).
 $(ROMOUT)/.gfx.stamp: $(GFXSRC)
 	@mkdir -p $(ROMOUT)
 	$(GFXTOOL) build $(SET) $(ROMOUT)
@@ -99,7 +99,7 @@ gfx: $(ROMOUT)/.gfx.stamp
 	$(GFXTOOL) verify $(SET) $(ROMOUT)
 
 # Graphics symbols (tooling/gfx/SPEC.md X10); modules depend on $(INC).
-src/inc/gfx.inc: $(wildcard gfx/*.txt)
+src/inc/gfx.inc: $(wildcard assets/*.txt)
 	$(GFXTOOL) inc
 
 gfxinc: src/inc/gfx.inc
@@ -164,7 +164,7 @@ trace: stage
 tracecov: stage
 	$(PYTHON) $(MAMETOOLS)/trace.py cov $(SET) $(TRACEOPT)
 
-# One-time extraction (tooling/gfx/SPEC.md X12): refuses to overwrite gfx/
+# One-time extraction (tooling/gfx/SPEC.md X12): refuses to overwrite assets/
 # unless FORCE=1.
 gfxextract:
 	$(PYTHON) $(GFXTOOLS)/gfxtool.py extract $(SET) $(if $(FORCE),--force)

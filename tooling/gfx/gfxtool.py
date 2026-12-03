@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Graphics ROM / color PROM re-authoring (tooling/gfx/SPEC.md).
 
-  gfxtool.py extract <set> [--force]   ROMs -> gfx/<sheet>.png, gfx/<sheet>.txt,
-                                       gfx/<prom>.txt (one-time; G1)
-  gfxtool.py build <set> <outdir>      gfx/ sheets + tables -> gfx/PROM chip images (G2)
+  gfxtool.py extract <set> [--force] [--table <t> ...]
+                                       ROMs -> assets/<sheet>.png, assets/<sheet>.txt,
+                                       assets/<prom>.txt (one-time; G1); --table: only
+                                       the named PROM tables (X18)
+  gfxtool.py build <set> <outdir>      assets/ sheets + tables -> gfx/PROM chip images (G2)
   gfxtool.py verify <set> <dir>        SHA1 of built chips vs ref/<set>/
   gfxtool.py chips <set>               print gfx/PROM chip file names
   gfxtool.py lint                      color-set mixing, names, machine gfx_lint(); exit 1 on warnings
-  gfxtool.py inc                       gfx/<sheet>.txt + gfx/colorsets.txt names -> src/inc/gfx.inc (G3)
-  gfxtool.py sheet                     rewrite PNG palettes from gfx/<prom>.txt and re-base
+  gfxtool.py inc                       assets/<sheet>.txt + assets/colorsets.txt names -> src/inc/gfx.inc (G3)
+  gfxtool.py sheet                     rewrite PNG palettes from assets/<prom>.txt and re-base
                                        pixel indices to metadata color sets; pens unchanged
 
 Run with MACHINE_DIR set to the machine directory (default: cwd).
@@ -20,7 +22,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "common"))
 import machine_loader, romset, layout, png
 
 m = machine_loader.load()
-GFXDIR = os.path.join(m.ROOT, "gfx")
+GFXDIR = os.path.join(m.ROOT, "assets")    # galaga SPEC.md D40
 
 
 def bpp(sheet):
@@ -55,33 +57,74 @@ def table_path(t):
     return os.path.join(GFXDIR, t + ".txt")
 
 
+def rows_of(t):
+    """(row_len, bits) for row tables (X17), else None."""
+    return getattr(m, "PROM_ROWS", {}).get(t)
+
+
 def write_table(setname, t, data):
     src = [c[1] for c in m.GFX_CHIPS[setname] if c[0] == t]
+    rows = rows_of(t)
     with open(table_path(t), "w") as f:
         f.write("# %s: %s, %d bytes (set %s naming)\n" % (t, ", ".join(src), len(data), setname))
+        if rows:
+            n, bits = rows
+            bad = [i for i, v in enumerate(data) if v >> bits]
+            if bad:
+                sys.exit("%s: value 0x%02x at 0x%02x exceeds %d bits (X17)" % (t, data[bad[0]], bad[0], bits))
+            f.write("# Columns: row  %d samples (one hex digit each, %d bits)  ; note (ignored on input)\n"
+                    % (n, bits))
+            for r in range(len(data) // n):
+                c = m.prom_comment(t, r, data[r * n:(r + 1) * n]) if hasattr(m, "prom_comment") else ""
+                f.write("0x%02x  %s%s\n" % (r, "".join("%x" % v for v in data[r * n:(r + 1) * n]),
+                                            ("  ; " + c) if c else ""))
+            return
         f.write("# Columns: index  value  ; decoded fields (comment, ignored on input)\n")
         for i, v in enumerate(data):
             c = m.prom_comment(t, i, v) if hasattr(m, "prom_comment") else ""
             f.write("0x%02x  0x%02x%s\n" % (i, v, ("  ; " + c) if c else ""))
 
 
+def _table_lines(t):
+    with open(table_path(t)) as f:
+        for ln, line in enumerate(f, 1):
+            line = line.split(";", 1)[0].split("#", 1)[0].strip()
+            if line:
+                yield ln, line
+
+
 def read_table(t):
     size = m.PROMS[t]
     data = bytearray(size)
     seen = set()
-    with open(table_path(t)) as f:
-        for ln, line in enumerate(f, 1):
-            line = line.split(";", 1)[0].split("#", 1)[0].strip()
-            if not line:
-                continue
+    rows = rows_of(t)
+    if rows:
+        n, bits = rows
+        for ln, line in _table_lines(t):
+            f = line.split()
             try:
-                i, v = (int(x, 0) for x in line.split())
+                r = int(f[0], 0)
+                vals = [int(c, 16) for c in f[1]] if len(f) == 2 else None
             except ValueError:
-                sys.exit("%s:%d: expected '<index> <value>'" % (table_path(t), ln))
-            if not (0 <= i < size and 0 <= v <= 0xFF) or i in seen:
-                sys.exit("%s:%d: index/value out of range or duplicate" % (table_path(t), ln))
-            seen.add(i)
-            data[i] = v
+                vals = None
+            if vals is None or len(vals) != n or not 0 <= r < size // n or r in seen \
+                    or any(v >> bits for v in vals):
+                sys.exit("%s:%d: expected '<row> <%d hex digits>' (row < %d, unique)"
+                         % (table_path(t), ln, n, size // n))
+            seen.add(r)
+            data[r * n:(r + 1) * n] = bytes(vals)
+        if len(seen) != size // n:
+            sys.exit("%s: %d of %d rows present" % (table_path(t), len(seen), size // n))
+        return bytes(data)
+    for ln, line in _table_lines(t):
+        try:
+            i, v = (int(x, 0) for x in line.split())
+        except ValueError:
+            sys.exit("%s:%d: expected '<index> <value>'" % (table_path(t), ln))
+        if not (0 <= i < size and 0 <= v <= 0xFF) or i in seen:
+            sys.exit("%s:%d: index/value out of range or duplicate" % (table_path(t), ln))
+        seen.add(i)
+        data[i] = v
     if len(seen) != size:
         sys.exit("%s: %d of %d entries present" % (table_path(t), len(seen), size))
     return bytes(data)
@@ -149,8 +192,15 @@ def write_sheet(sheet, data, sets_, plte):
 
 # ---- commands ------------------------------------------------------------------
 
-def cmd_extract(setname, force):
-    outs = [png_path(s) for s in m.GFX] + [meta_path(s) for s in m.GFX] + [table_path(t) for t in m.PROMS]
+def cmd_extract(setname, force, only=None):
+    """only: list of PROM table names (X18); sheets are then not written."""
+    if only:
+        unknown = [t for t in only if t not in m.PROMS]
+        if unknown:
+            sys.exit("unknown PROM table(s): %s" % " ".join(unknown))
+        outs = [table_path(t) for t in only]
+    else:
+        outs = [png_path(s) for s in m.GFX] + [meta_path(s) for s in m.GFX] + [table_path(t) for t in m.PROMS]
     exist = [p for p in outs if os.path.exists(p)]
     if exist and not force:
         sys.exit("refusing to overwrite (X12; use --force):\n  " + "\n  ".join(exist))
@@ -159,8 +209,12 @@ def cmd_extract(setname, force):
     regions, tables = load_roms(setname)
     os.makedirs(GFXDIR, exist_ok=True)
     for t, d in tables.items():
+        if only and t not in only:
+            continue
         write_table(setname, t, d)
         print("table %-13s %4d bytes -> %s" % (t, len(d), os.path.relpath(table_path(t), m.ROOT)))
+    if only:
+        return 0
     rgb = m.palette_rgb(tables)
     for s, g in m.GFX.items():
         data = regions[g["region"]]
@@ -269,7 +323,7 @@ def colorsets_path():
 
 
 def read_colorsets():
-    """gfx/colorsets.txt (optional) -> list of (sheet, set, name or None, note)."""
+    """assets/colorsets.txt (optional) -> list of (sheet, set, name or None, note)."""
     p = colorsets_path()
     if not os.path.exists(p):
         return []
@@ -299,7 +353,7 @@ def cmd_inc():
     """Named entries and color sets -> src/inc/gfx.inc (X10)."""
     L = [";;" + "=" * 77,
          ";; gfx.inc: graphics symbols. Generated by tooling/gfx/gfxtool.py inc from",
-         ";; gfx/<sheet>.txt and gfx/colorsets.txt; edit those files, not this one.",
+         ";; assets/<sheet>.txt and assets/colorsets.txt; edit those files, not this one.",
          ";;" + "=" * 77]
     for s, g in m.GFX.items():
         L += ["", ";; %s (region %s): entry codes" % (s, g["region"])]
@@ -383,7 +437,8 @@ def cmd_sheet():
 if __name__ == "__main__":
     a = sys.argv[1:]
     cmds = {
-        "extract": (2, lambda: cmd_extract(a[1], "--force" in a[2:])),
+        "extract": (2, lambda: cmd_extract(a[1], "--force" in a[2:],
+                                           [a[i + 1] for i in range(2, len(a) - 1) if a[i] == "--table"])),
         "build": (3, lambda: cmd_build(a[1], a[2])),
         "verify": (3, lambda: cmd_verify(a[1], a[2])),
         "chips": (2, lambda: cmd_chips(a[1])),

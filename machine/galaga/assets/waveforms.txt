@@ -1,0 +1,10 @@
+# waveforms: prom-1.1d, 256 bytes (set galagao naming)
+# Columns: row  32 samples (one hex digit each, 4 bits)  ; note (ignored on input)
+0x00  79abcddeeeddcba97543211000112345  ; waveform 0: min 0 max 14
+0x01  79ab7dd7e7dd7ba97573717070717375  ; waveform 1: min 0 max 14
+0x02  eeeeeeeeeeeeeeee0000000000000000  ; waveform 2: min 0 max 14
+0x03  bdedca888acdedb84212357775321247  ; waveform 3: min 1 max 14
+0x04  7acdedca742101247bdedb7310137e70  ; waveform 4: min 0 max 14
+0x05  7ec9cea7cfd8ab728d94572038513631  ; waveform 5: min 0 max 15
+0x06  78acedccba87567889ab986544324689  ; waveform 6: min 2 max 14
+0x07  acca778bdeda65579984101367742247  ; waveform 7: min 0 max 14

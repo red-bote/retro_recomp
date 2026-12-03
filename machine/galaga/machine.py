@@ -102,7 +102,10 @@ GFX = {
     },
 }
 
-PROMS = {"palette": 0x20, "clut_chars": 0x100, "clut_sprites": 0x100}
+PROMS = {"palette": 0x20, "clut_chars": 0x100, "clut_sprites": 0x100, "waveforms": 0x100}
+# Row tables (tooling/gfx/SPEC.md X17): (samples per row, bits per sample).
+# waveforms: Namco WSG, 8 waveforms x 32 4-bit samples (SPEC.md D39).
+PROM_ROWS = {"waveforms": (32, 4)}
 
 # (target region or PROM table, rom file, offset in target, size, CRC32).
 # CRC allows lookup when a zip stores the chip under the parent set's name.
@@ -115,6 +118,7 @@ _PROM_CHIPS = [
     ("palette", "prom-5.5n", 0, 0x20, 0x54603c6b),
     ("clut_chars", "prom-4.2n", 0, 0x100, 0x59b6edab),
     ("clut_sprites", "prom-3.1c", 0, 0x100, 0x4a04bb6b),
+    ("waveforms", "prom-1.1d", 0, 0x100, 0x7a2815b4),
 ]
 GFX_CHIPS = {
     "galagao": [(t, "gg1-" + f, o, n, c) for t, f, o, n, c in _GFX_COMMON] + _PROM_CHIPS,
@@ -147,6 +151,8 @@ def prom_comment(table, index, value):
         return "set %2d pen %d -> palette 0x%02x" % (index >> 2, index & 3, (value & 0x0F) | 0x10)
     if table == "clut_sprites":
         return "set %2d pen %d -> palette 0x%02x" % (index >> 2, index & 3, value & 0x0F)
+    if table == "waveforms":    # index = waveform, value = its 32 samples
+        return "waveform %d: min %d max %d" % (index, min(value), max(value))
     return ""
 
 
