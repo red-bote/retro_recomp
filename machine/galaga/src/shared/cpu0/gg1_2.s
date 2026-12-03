@@ -1403,9 +1403,9 @@ attract_next:
 	ret	nz
 	ld	(hl),#0x00
 	ret
-;; fighter_captured: CPU0 task 17; when (0x928e) != 0 print MSG_FIGHTER_CAPTURED; capture sequence timer 0x92ad.
+;; fighter_captured: CPU0 task 17; when CAPTURE_MSG != 0 print MSG_FIGHTER_CAPTURED; capture sequence timer TIMER_CAPTURE.
 fighter_captured:
-	ld	a,(0x928e)
+	ld	a,(CAPTURE_MSG)
 	and	a
 	jr	nz,l_19d2
 	ld	hl,#TIMER_CAPTURE
@@ -1437,7 +1437,7 @@ l_19d2:
 	ld	(0x8b63),a
 	xor	a
 	ld	(BEAM_STATE),a
-	ld	(0x928e),a
+	ld	(CAPTURE_MSG),a
 	ret
 l_19e6_b:
 	ld	a,(0x82d1)
@@ -1475,7 +1475,7 @@ l_19e6_b:
 	.else					; galagao
 	xor	a
 	ld	(BEAM_STATE),a
-	ld	(0x928e),a
+	ld	(CAPTURE_MSG),a
 	ret
 l_1a01:
 	ld	a,(0x82d1)

@@ -167,7 +167,7 @@ l_20d1:
 	ld	e,a
 	ld	a,(0x9287)
 	or	e
-	ld	(0x928d),a
+	ld	(PULL_ACTIVE),a
 	call	rotate_step
 	dec	b
 	ret	nz
@@ -187,7 +187,7 @@ pull_fighter:
 	ld	a,(BEAM_STATE)
 	bit	7,a
 	jr	nz,l_215d
-	ld	a,(0x928d)
+	ld	a,(PULL_ACTIVE)
 	and	a
 	ret	z
 	ld	h,#0x93
@@ -232,7 +232,7 @@ l_2139:
 	ret	nz
 l_2141:
 	xor	a
-	ld	(0x928d),a
+	ld	(PULL_ACTIVE),a
 	inc	a
 	ld	a,#0x07
 	ld	(0x8b63),a
@@ -246,7 +246,7 @@ l_2151:
 	and	a
 	jr	nz,l_215d
 	inc	a
-	ld	(0x920d),a
+	ld	(FIGHTER_CAUGHT),a
 	jr	l_217f
 l_215d:
 	ld	h,#0x93
@@ -297,7 +297,7 @@ rotate_step:
 	inc	c
 	jr	nz,l_21a7
 	ex	af,af'
-	ld	a,(0x928d)
+	ld	a,(PULL_ACTIVE)
 	and	a
 	jr	nz,l_21a6
 	inc	b
@@ -360,16 +360,16 @@ l_21ec:
 	cp	#0x10
 	ret	nc
 	ld	a,(0x99c6)
-	ld	(0x982a),a
+	ld	(BEAM_STEP_PERIOD),a
 	xor	a
 	ld	(ix+12),a
 	ld	(TASKEN_BEAM_START),a
 	ld	(BEAM_STATE),a
-	ld	(0x920d),a
+	ld	(FIGHTER_CAUGHT),a
 	inc	a
 	ld	(TASKEN_BEAM_COLORS),a
-	ld	(0x928c),a
-	ld	(0x928d),a
+	ld	(BEAM_STEP_TIMER),a
+	ld	(PULL_ACTIVE),a
 	ret
 l_221a:
 	xor	a
@@ -424,10 +424,10 @@ l_2257:
 	cp	#0x09
 	jp	nz,l_2327
 l_226a:
-	ld	hl,#0x928c
+	ld	hl,#BEAM_STEP_TIMER
 	dec	(hl)
 	jp	nz,l_233d
-	ld	a,(0x982a)
+	ld	a,(BEAM_STEP_PERIOD)
 	ld	(hl),a
 	ld	hl,#BEAM_STATE
 	bit	7,(hl)
@@ -490,7 +490,7 @@ l_22cc:
 l_22d2:
 	bit	6,(hl)
 	jr	z,l_231c
-	ld	a,(0x920d)
+	ld	a,(FIGHTER_CAUGHT)
 	and	a
 	jr	z,l_22e3
 	bit	5,(hl)
@@ -502,7 +502,7 @@ l_22e3:
 	ld	(TASKEN_BEAM_COLORS),a
 	ld	(SND_BEAM),a
 	ld	(SND_BEAM_PULL),a
-	ld	a,(0x920d)
+	ld	a,(FIGHTER_CAUGHT)
 	and	a
 	ld	a,(0x9829)
 	jr	nz,l_2305
@@ -527,23 +527,23 @@ l_2305:
 	ld	(STAR_REVERSE),a
 	inc	a
 	ld	(TASKEN_CAPTURED),a
-	ld	(0x928e),a
+	ld	(CAPTURE_MSG),a
 	ret
 l_231c:
 	ld	a,#0x40
-	ld	(0x928c),a
+	ld	(BEAM_STEP_TIMER),a
 	ld	a,#0x40
 	ld	(BEAM_STATE),a
 	ret
 l_2327:
 	ld	a,#0x03
-	ld	(0x982a),a
+	ld	(BEAM_STEP_PERIOD),a
 	ld	(hl),#0x80
 	xor	a
-	ld	(0x928d),a
+	ld	(PULL_ACTIVE),a
 	ld	(STAR_REVERSE),a
 	inc	a
-	ld	(0x928c),a
+	ld	(BEAM_STEP_TIMER),a
 	ld	(TASKEN_MOVE_FIGHTER),a
 	ret
 l_233d:
@@ -584,7 +584,7 @@ l_236d:
 	ld	(SND_BEAM_PULL),a
 	ld	(STAR_REVERSE),a
 	ld	a,#0x0a
-	ld	(0x982a),a
+	ld	(BEAM_STEP_PERIOD),a
 	ret
 beam_tile_addr:
 	ld	c,a			; DE = tilemap address of BEAM_COL, row C

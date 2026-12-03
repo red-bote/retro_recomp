@@ -1148,7 +1148,7 @@ l_0852:
 	ld	(BEAM_STATE),a
 	inc	a
 	ld	(TASKEN_29),a
-	ld	(0x928d),a
+	ld	(PULL_ACTIVE),a
 	ld	(SND_RESCUE),a
 	pop	hl
 l_0899:

@@ -1,0 +1,16 @@
+# RAM map pass 0x92xx batch 2 (SPEC.md D41): beam/capture state 0x920D, 0x928C-0x928E, 0x982A (step period),
+# TIMER_CAPTURE. Use with INPUTS=boss_dive (beam dives at ~3901, ~4749, ~9613).
+after 3800
+cpu0 w 0x920d
+cpu0 w 0x928c =0x01
+cpu0 w 0x928c =0x40
+cpu0 w 0x928d 0x928e
+cpu1 w 0x928d 0x928e
+cpu0 w 0x982a
+cpu0 w TIMER_CAPTURE
+cpu1 w TIMER_CAPTURE
+cpu0 w TASKEN_CAPTURED
+cpu0 w TASKEN_PULL
+cpu0 w TASKEN_29
+cpu1 w TASKEN_29
+cpu0 w BEAM_BUSY

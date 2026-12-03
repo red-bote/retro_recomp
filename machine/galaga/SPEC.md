@@ -326,6 +326,7 @@ Findings recorded in hints:
 
 - 2026-11-07: Initial spec.
 - 2026-11-10: Added graphics re-authoring: D20-D22, section 3a, layout entries, O6-O7; D8 and D15 amended. Generic design in `tooling/gfx/SPEC.md`.
+- 2026-12-03: D41 batch 2 (trace `ram92_beam` with `boss_dive`): `FIGHTER_CAUGHT`, `PULL_ACTIVE`, `BEAM_STEP_TIMER`, `BEAM_STEP_PERIOD`, `CAPTURE_MSG`; `TIMER_CAPTURE` traced. Both sets 13/13 SHA1-identical.
 - 2026-12-03: D41 batch 1 (trace `ram92_timers`): `FRAME_COUNT`, `TICK32_COUNT`, `TICK32_PHASE`, `TIMER_CAPTURE`, `TIMER_SCREEN`, `TIMER_DELAY`; CPU1 `cpu1_task_scheduler`; `dec_timers` ticks every 32 frames (comment corrected). Both sets 13/13 SHA1-identical.
 - 2026-12-03: D41 RAM map pass; `tooling/z80/ramrefs.py`, `make ramrefs`. Region 0x9200-0x92FF: 36 raw addresses, 163 sites.
 - 2026-12-03: O23: `BEAM_BUSY` lifetime traced, `DUAL_FIGHTER` 0x9827, `l_2681` comment (trace `beam_dive`). Both sets 13/13 SHA1-identical.

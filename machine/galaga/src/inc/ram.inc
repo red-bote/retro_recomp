@@ -79,7 +79,7 @@ OTHER_LIVES     = 0x9860        ; other player's ships; 0xFF = other player out
 SHIPS_DIP       = 0x9982        ; ships per game from DIP switches
 SCORE_PENDING   = 0x9290        ; 16 counters of pending score adds (update_score, score_digit_tab)
 TIMERS          = 0x92AC        ; 4 countdown timers, decremented every 32 frames by dec_timers; +0 wave_entry
-TIMER_CAPTURE   = 0x92AD        ; TIMERS+1: capture sequence (fighter_captured, task_29; code only)
+TIMER_CAPTURE   = 0x92AD        ; TIMERS+1: capture sequence (fighter_captured sets 6, task_29 2; traced)
 TIMER_SCREEN    = 0x92AE        ; TIMERS+2: stage start, results, attract, high score entry
 TIMER_DELAY     = 0x92AF        ; TIMERS+3: game_start, round_end, delay_6, attract_14
 FRAME_COUNT     = 0x92A0        ; +1 per frame (cpu1_task_scheduler); CPU0 boot/test write it for waits
@@ -275,3 +275,10 @@ XFORM_LEFT      = 0x99B0        ; kills left (3); bonus at 0; also decremented b
                                 ; in slots 0x38-0x3E (CPU1 l_0852); results screen scratch (0x0AA5)
 XFORM_BONUS     = 0x99B1        ; 2 bytes from xform_bonus_tab: [100-point count][0x80 | score sprite]
 XFORM_ENEMY_MAX = 0x99CA        ; pick only while ENEMIES_LEFT is below (load_diff_params)
+
+;; Beam / capture state (RAM map pass D41 batch 2; trace ram92_beam with boss_dive)
+FIGHTER_CAUGHT  = 0x920D        ; 1: current beam caught the fighter (pull_fighter); 0 at beam start; beam end selects capture
+PULL_ACTIVE     = 0x928D        ; non-zero: pull_fighter / rotate_step move the ship (beam start, CPU1 rescue, task_29)
+BEAM_STEP_TIMER = 0x928C        ; frames to the next BEAM_STATE step (beam_colors); 0x40 = hold at full length
+BEAM_STEP_PERIOD = 0x982A       ; BEAM_STEP_TIMER reload: 9 at beam start (from 0x99C6), 0x0A during pull, 3 on abort
+CAPTURE_MSG     = 0x928E        ; 1 at capture end (l_2305); fighter_captured prints the message and clears it

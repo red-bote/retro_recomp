@@ -392,7 +392,7 @@ label 0x1b65 launch_queued_attacks
 comment 0x1b65 launch_queued_attacks: CPU0 task 16; start one ATTACK_QUEUE entry per frame with start_motion_alt (entry set
 comment 0x1b65 to 0xFF; started only if the object is still in formation); gated while the capture sequence runs (TASKEN_29).
 label 0x19b2 fighter_captured
-comment 0x19b2 fighter_captured: CPU0 task 17; when (0x928e) != 0 print MSG_FIGHTER_CAPTURED; capture sequence timer 0x92ad.
+comment 0x19b2 fighter_captured: CPU0 task 17; when CAPTURE_MSG != 0 print MSG_FIGHTER_CAPTURED; capture sequence timer TIMER_CAPTURE.
 label 0x1d76 starfield_scroll
 comment 0x1d76 starfield_scroll: CPU0 task 18; STAR_SCROLL = 05xx SCROLL_X speed index (7 = stationary when STAR_SCROLL_ON = 0);
 comment 0x1d76 0x99BA set: fixed index; else ramp 0x99BC up to limit 0x99BB, phase accumulator 0x99BD; sign by SCREEN_FLIPPED (trace O13).
