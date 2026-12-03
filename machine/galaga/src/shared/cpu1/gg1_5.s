@@ -57,7 +57,7 @@ task_table:
 	.dw	motion_task
 	.dw	task_null
 	.dw	move_player_shots
-	.dw	task_05
+	.dw	fighter_collision
 	.dw	task_null
 	.dw	test_input_scan
 d_004b:
@@ -711,9 +711,9 @@ l_05e7:
 	dec	a
 	jr	z,l_05e7
 	ret
-;; task_05: CPU1 task 5; runs while move_fighter is enabled; sets the fighter 2x2 flags (0x0c) and
-;; FIGHTER_LOST = 1 (0x0668-0x067d).
-task_05:
+;; fighter_collision: CPU1 task 5; while move_fighter is enabled, hit test of the fighter (slot 0x62) and
+;; the dual fighter (slot 0x60) against enemies and enemy shots; on a hit fighter_explode (trace cpu1_rest).
+fighter_collision:
 	ld	a,(TASKEN_MOVE_FIGHTER)
 	and	a
 	ret	z
@@ -725,11 +725,11 @@ task_05:
 	ld	a,(hl)
 	and	a
 	jr	z,l_0613
-	call	l_0681
-	ld	a,(0x99bf)
+	call	fighter_hit_check
+	ld	a,(FIGHTER_HIT)
 	and	a
 	jr	z,l_0613
-	call	l_0649
+	call	fighter_explode
 	xor	a
 	ld	(0x982b),a
 l_0613:
@@ -737,8 +737,8 @@ l_0613:
 	ld	a,(hl)
 	and	a
 	ret	z
-	call	l_0681
-	ld	a,(0x99bf)
+	call	fighter_hit_check
+	ld	a,(FIGHTER_HIT)
 	and	a
 	ret	z
 	ld	a,(0x9827)
@@ -755,10 +755,11 @@ l_0639:
 	xor	a
 	ld	(TASKEN_MOVE_FIGHTER),a
 	ld	(TASKEN_CHECK_FIRE),a
-	ld	(TASKEN_C1_05),a
+	ld	(TASKEN_FIGHTER_COLL),a
 	ld	(STAR_SCROLL_ON),a
 	ld	(0x9217),a
-l_0649:
+;; Fighter slot to explosion: code 0x20, color 0x0B, 2x2 flags 0x0C, OBJ_STATE 8; sound 0x9AB9; FIGHTER_LOST = 1.
+fighter_explode:
 	ex	de,hl
 	ld	h,#0x93
 	set	7,l
@@ -793,9 +794,10 @@ l_064f:
 	inc	a
 	ld	(FIGHTER_LOST),a
 	ret
-l_0681:
+;; Clear FIGHTER_HIT; scan enemies (0x00-0x5E, during wave entry 4 slots from 0x38) and enemy shots 0x68-0x76.
+fighter_hit_check:
 	xor	a
-	ld	(0x99bf),a
+	ld	(FIGHTER_HIT),a
 	ld	h,#0x88
 	ld	a,(hl)
 	ld	h,#0x93
@@ -822,12 +824,13 @@ l_06a8:
 	ld	l,#0x00
 	ld	b,#0x30
 l_06ac:
-	call	l_06b7
+	call	fighter_hit_scan
 	ld	l,#0x68
 	ld	b,#0x08
-	call	l_06b7
+	call	fighter_hit_scan
 	ret
-l_06b7:
+;; Box test of B slots from L against the fighter position; hit: FIGHTER_HIT = 1, shared hit handler 0x07C2.
+fighter_hit_scan:
 	ld	h,#0x92
 	ld	a,(hl)
 	ld	h,#0x88
@@ -858,23 +861,24 @@ l_06b7:
 	add	a,#0x07
 	jr	nc,l_06f0
 	ld	a,#0x01
-	ld	(0x99bf),a
+	ld	(FIGHTER_HIT),a
 	or	a
 	ex	af,af'
 	jp	l_07c2
 l_06f0:
 	inc	l
 	inc	l
-	djnz	l_06b7
+	djnz	fighter_hit_scan
 	ret
 ;; move_player_shots: CPU1 task 4; move shot slots 0x64 (0x92a4) and 0x66 (0x92a5) via 0x0704.
 move_player_shots:
 	ld	de,#0x92a4
 	ld	hl,#0x9364
-	call	l_0704
+	call	move_shot
 	ld	de,#0x92a5
 	ld	hl,#0x9366
-l_0704:
+;; One player shot (HL position, DE direction 0x92A4/0x92A5): move, clear off screen, shot_hit_scan.
+move_shot:
 	ld	a,(hl)
 	and	a
 	ret	z
@@ -935,7 +939,7 @@ l_0757:
 	ld	hl,#SPR_POSN_BUF
 	ld	b,#0x30
 l_075c:
-	call	l_076a
+	call	shot_hit_scan
 	ret
 l_0760:
 	dec	l
@@ -945,7 +949,8 @@ l_0763:
 	ld	h,#0x9b
 	ld	(hl),#0x00
 	ret
-l_076a:
+;; Box test of the shot against B enemy slots; hit: shared hit handler 0x07C2.
+shot_hit_scan:
 	ld	h,#0x92
 	ld	a,(hl)
 	ld	h,#0x88
@@ -994,7 +999,7 @@ l_07a4:
 l_07b4:
 	inc	l
 	inc	l
-	djnz	l_076a
+	djnz	shot_hit_scan
 	ret
 l_07b9:
 	ld	a,l
@@ -2268,7 +2273,7 @@ l_0fa3:
 l_0fab:
 	ld	a,(de)
 	inc	e
-	call	l_0fc6
+	call	put_byte_digits
 	djnz	l_0fab
 	ld	hl,#0x87ca
 	ld	a,(0x89e0)
@@ -2284,8 +2289,8 @@ l_0fc0:
 	dec	a
 	djnz	l_0fba
 	ret
-l_0fc6:
-	ld	c,a
+put_byte_digits:
+	ld	c,a			; low nibble, then high nibble, to consecutive tiles
 	and	#0x0f
 	ld	(hl),a
 	inc	l

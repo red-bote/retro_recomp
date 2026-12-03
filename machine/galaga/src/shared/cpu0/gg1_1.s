@@ -664,7 +664,7 @@ l_04a4:
 	xor	a
 	ld	(FIGHTER_LOST),a
 	inc	a
-	ld	(TASKEN_C1_05),a
+	ld	(TASKEN_FIGHTER_COLL),a
 	ld	a,(ENEMIES_LEFT)
 	and	a
 	jp	nz,game_loop
@@ -873,7 +873,7 @@ l_062c:
 resume_play:
 	ld	a,#0x01
 	ld	(TASKEN_CHECK_FIRE),a
-	ld	(TASKEN_C1_05),a
+	ld	(TASKEN_FIGHTER_COLL),a
 	ld	(0x9842),a
 	ld	c,#MSG_BLANK_LINE
 	ld	hl,#0x83b0

@@ -148,7 +148,7 @@ l_2097:
 	ld	a,#0x01
 	ld	(TASKEN_MOVE_FIGHTER),a
 	ld	(TASKEN_CHECK_FIRE),a
-	ld	(TASKEN_C1_05),a
+	ld	(TASKEN_FIGHTER_COLL),a
 	ld	(STAR_SCROLL_ON),a
 l_20bf:
 	xor	a
@@ -173,7 +173,7 @@ l_20d1:
 	ret	nz
 	ld	(TASKEN_MOVE_FIGHTER),a
 	ld	(TASKEN_CHECK_FIRE),a
-	ld	(TASKEN_C1_05),a
+	ld	(TASKEN_FIGHTER_COLL),a
 	ld	a,#0x02
 	ld	(BEAM_STATE),a
 	ret
@@ -278,7 +278,7 @@ l_217f:
 	xor	a
 	ld	(TASKEN_PULL),a
 	inc	a
-	ld	(TASKEN_C1_05),a
+	ld	(TASKEN_FIGHTER_COLL),a
 	ret
 ;; Step sprite frame (code bits 0-2, 6 = upright) and flip bits of slot HL by one; B = 1 when upright.
 rotate_step:
@@ -577,7 +577,7 @@ l_236d:
 	xor	a
 	ld	(TASKEN_MOVE_FIGHTER),a
 	ld	(0x9aa5),a
-	ld	(TASKEN_C1_05),a
+	ld	(TASKEN_FIGHTER_COLL),a
 	ld	(FIGHTER_LOST),a
 	inc	a
 	ld	(TASKEN_PULL),a

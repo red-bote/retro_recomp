@@ -114,9 +114,9 @@ comment 0x05bf CPU1 task 1.
 comment 0x08d3 CPU1 task 2.
 label 0x06f5 move_player_shots
 comment 0x06f5 move_player_shots: CPU1 task 4; move shot slots 0x64 (0x92a4) and 0x66 (0x92a5) via 0x0704.
-label 0x05ee task_05
-comment 0x05ee task_05: CPU1 task 5; runs while move_fighter is enabled; sets the fighter 2x2 flags (0x0c) and
-comment 0x05ee FIGHTER_LOST = 1 (0x0668-0x067d).
+label 0x05ee fighter_collision
+comment 0x05ee fighter_collision: CPU1 task 5; while move_fighter is enabled, hit test of the fighter (slot 0x62) and
+comment 0x05ee the dual fighter (slot 0x60) against enemies and enemy shots; on a hit fighter_explode (trace cpu1_rest).
 label 0x0eca test_input_scan
 comment 0x0eca test_input_scan: CPU1 task 7 (enabled from boot). Returns unless DSW 0x6802 bit 1 = 0 (DIP SWB:3,
 comment 0x0eca listed unused). Reads CPU1 0x10FF/0x10DF (bit 4 differs: rst 0x00) and 5 rows via read10_offsets
@@ -133,3 +133,18 @@ label 0x0e97 mul_de_a
 eol 0x0e97 HL = DE * A
 label 0x0eaa div_hl_a
 eol 0x0eaa HL = HL / A, A = remainder
+
+
+# ---- remaining CPU1 call targets (user-accepted 2026-12-03; trace trace/cpu1_rest, INPUTS=play) ----
+label 0x0649 fighter_explode
+comment 0x0649 Fighter slot to explosion: code 0x20, color 0x0B, 2x2 flags 0x0C, OBJ_STATE 8; sound 0x9AB9; FIGHTER_LOST = 1.
+label 0x0681 fighter_hit_check
+comment 0x0681 Clear FIGHTER_HIT; scan enemies (0x00-0x5E, during wave entry 4 slots from 0x38) and enemy shots 0x68-0x76.
+label 0x06b7 fighter_hit_scan
+comment 0x06b7 Box test of B slots from L against the fighter position; hit: FIGHTER_HIT = 1, shared hit handler 0x07C2.
+label 0x0704 move_shot
+comment 0x0704 One player shot (HL position, DE direction 0x92A4/0x92A5): move, clear off screen, shot_hit_scan.
+label 0x076a shot_hit_scan
+comment 0x076a Box test of the shot against B enemy slots; hit: shared hit handler 0x07C2.
+label 0x0fc6 put_byte_digits
+eol 0x0fc6 low nibble, then high nibble, to consecutive tiles

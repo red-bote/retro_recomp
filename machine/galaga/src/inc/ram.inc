@@ -118,7 +118,7 @@ TASKEN_COIN_CREDIT      = 0x901F        ; CPU0 task 31
 TASKEN_COPY_SPRITES_LO  = 0x9021        ; CPU1 task 1
 TASKEN_MOTION           = 0x9022        ; CPU1 task 2
 TASKEN_MOVE_PSHOTS      = 0x9024        ; CPU1 task 4
-TASKEN_C1_05            = 0x9025        ; CPU1 task 5
+TASKEN_FIGHTER_COLL     = 0x9025        ; CPU1 task 5 (fighter_collision)
 TASKEN_TEST_INPUT       = 0x9027        ; CPU1 task 7 (test_input_scan)
 
 ;; Tractor beam
@@ -179,3 +179,6 @@ BK_PLAYS        = 0x99E0        ; word: games played (+1 per 1-player game, +2 p
 BK_SCORE        = 0x99E2        ; 4 bytes: total score / 10 (add_score_total at game over)
 BK_TIME         = 0x99E6        ; 3 bytes seconds + 0x99E9 frames 0-59: play time (coin_credit_task)
 BK_BONUS        = 0x99EA        ; word: extra ships awarded
+
+;; Fighter hit test (CPU1 fighter_collision; trace cpu1_rest)
+FIGHTER_HIT     = 0x99BF        ; 1 = fighter hit this frame (fighter_hit_scan), cleared by fighter_hit_check

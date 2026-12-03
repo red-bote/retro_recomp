@@ -1190,7 +1190,7 @@ attract_demo1:
 	ld	a,#0x01
 	ld	(TASKEN_DEMO),a
 	ld	(TASKEN_CHECK_FIRE),a
-	ld	(TASKEN_C1_05),a
+	ld	(TASKEN_FIGHTER_COLL),a
 	jp	attract_next
 d_181f:
 	.db	0x08			; demo op 0 arg 0x08
