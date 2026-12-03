@@ -17,7 +17,7 @@
 
 	.area	GG1_4	(REL,CON)
 
-;; hs_entry: game over. Rank the score at (0x8A00) against the 5 entries, insert it, initials input.
+;; hs_entry: game over. Rank the score at (HS_SCORE_PTR) against the 5 entries, insert it, initials input.
 hs_entry:
 	ld	hl,#0x83fd
 	ld	a,(CUR_PLAYER)
@@ -25,7 +25,7 @@ hs_entry:
 	jr	z,l_300c
 	ld	hl,#0x83e8
 l_300c:
-	ld	(0x8a00),hl
+	ld	(HS_SCORE_PTR),hl
 	ld	de,#0x8a3d
 	call	hs_score_cmp
 	ret	nc
@@ -52,12 +52,12 @@ l_300c:
 l_3047:
 	ld	(0x9ab0),a
 l_304a:
-	ld	(0x8a11),a
+	ld	(HS_RANK),a
 	ld	hl,#hs_insert_tab
 	dec	a
 	rst	0x08
 	call	jp_via_hl
-	ld	a,(0x8a11)
+	ld	a,(HS_RANK)
 	ld	hl,#hs_rank_tab
 	dec	a
 	rst	0x10
@@ -72,19 +72,19 @@ l_304a:
 l_306c:
 	ld	b,#0x03
 	ld	a,#0x24
-	ld	(0x8a04),hl
+	ld	(HS_INITIAL_PTR),hl
 l_3073:
 	inc	l
 	ld	(hl),a
 	djnz	l_3073
 	ld	a,#0x49
-	ld	(0x8a10),a
+	ld	(HS_CURSOR),a
 	ld	hl,#d_327f
 	call	print_text_color
 	call	print_text
 	call	print_text_color
 	ld	de,#0x8309
-	ld	hl,(0x8a00)
+	ld	hl,(HS_SCORE_PTR)
 	call	print_digits6
 	ld	hl,#0x8149
 	ld	de,#0xffe0
@@ -126,8 +126,8 @@ l_30d8:
 	jp	z,hs_initial_accept
 	ld	a,(hl)
 	and	#0x0a
-	ld	hl,#0x8a02
-	ld	de,#0x8a03
+	ld	hl,#HS_JOY_LAST
+	ld	de,#HS_REPEAT
 	cp	(hl)
 	jr	z,l_30ed
 	ld	(hl),a
@@ -146,7 +146,7 @@ l_30ed:
 	jr	nz,hs_entry_loop
 	ld	a,#0x28
 	ld	(0x92ae),a
-	ld	a,(0x8a10)
+	ld	a,(HS_CURSOR)
 	ld	l,a
 	ld	h,#0x81
 	ld	a,(hl)
@@ -166,7 +166,7 @@ jp_via_hl:
 	jp	(hl)
 ;; Joystick right: next initial (A..Z, space, period, wraps to A).
 hs_initial_next:
-	ld	a,(0x8a10)
+	ld	a,(HS_CURSOR)
 	ld	l,a
 	ld	h,#0x81
 	ld	a,#0x28
@@ -190,16 +190,16 @@ hs_wrap_a:
 	ret
 ;; Toggles color bit pattern 0x05 of the current initial (every 16 frames).
 hs_cursor_blink:
-	ld	a,(0x8a10)
+	ld	a,(HS_CURSOR)
 	ld	l,a
 	ld	h,#0x85
 	ld	a,(hl)
 	xor	#0x05
 	ld	(hl),a
 	ret
-;; Button: store the initial at (0x8A04), next position; after 3, redraw the table and wait.
+;; Button: store the initial at (HS_INITIAL_PTR), next position; after 3, redraw the table and wait.
 hs_initial_accept:
-	ld	a,(0x8a10)
+	ld	a,(HS_CURSOR)
 	ld	l,a
 	ld	h,#0x85
 	ld	(hl),#0x00
@@ -207,11 +207,11 @@ hs_initial_accept:
 	ld	c,(hl)
 	ld	a,#0x28
 	ld	(0x92ae),a
-	ld	hl,(0x8a04)
+	ld	hl,(HS_INITIAL_PTR)
 	inc	hl
 	ld	(hl),c
-	ld	(0x8a04),hl
-	ld	hl,#0x8a10
+	ld	(HS_INITIAL_PTR),hl
+	ld	hl,#HS_CURSOR
 	ld	a,(hl)
 	sub	#0x20
 	ld	(hl),a
@@ -225,9 +225,9 @@ l_3179:
 	and	a
 	jr	nz,l_3179
 	ret
-;; Color 0x05 on the 22 tiles of the new entry's row (rank 0x8A11).
+;; Color 0x05 on the 22 tiles of the new entry's row (rank HS_RANK).
 hs_row_color:
-	ld	a,(0x8a11)
+	ld	a,(HS_RANK)
 	ld	hl,#hs_row_vram
 	dec	a
 	rst	0x08
@@ -279,16 +279,16 @@ hs_shift_1:
 	ld	hl,#0x8a37
 	ld	bc,#0x0006
 	lddr
-;; 6 score digits from (0x8A00) into the entry hs_entry_ptrs[rank-1].
+;; 6 score digits from (HS_SCORE_PTR) into the entry hs_entry_ptrs[rank-1].
 hs_store_score:
-	ld	a,(0x8a11)
+	ld	a,(HS_RANK)
 	dec	a
 	ld	hl,#hs_entry_ptrs
 	rst	0x08
 	ld	e,(hl)
 	inc	hl
 	ld	d,(hl)
-	ld	hl,(0x8a00)
+	ld	hl,(HS_SCORE_PTR)
 	ld	bc,#0x0006
 	lddr
 	ret
@@ -298,9 +298,9 @@ hs_entry_ptrs:
 	.dw	0x8a31
 	.dw	0x8a37
 	.dw	0x8a3d
-;; Compare 6 digits at (0x8A00) with the entry ending at DE; NC: not higher.
+;; Compare 6 digits at (HS_SCORE_PTR) with the entry ending at DE; NC: not higher.
 hs_score_cmp:
-	ld	hl,(0x8a00)
+	ld	hl,(HS_SCORE_PTR)
 	ld	b,#0x06
 l_31fc:
 	ld	a,(de)
@@ -433,9 +433,9 @@ hs_display_tab:
 	.dw	0x835c
 	.db	0x1d,0x11
 	.dw	0x8a3d,0x8a4a
-;; Returns while timer 0x92AE runs; on timeout or credit change (0x99B5) drops the caller and finishes the entry.
+;; Returns while timer 0x92AE runs; on timeout or credit change (IO51_BUF) drops the caller and finishes the entry.
 hs_entry_abort_check:
-	ld	a,(0x99b5)
+	ld	a,(IO51_BUF)
 	cp	#0xa0
 	jr	z,l_32fb
 	ld	b,a
@@ -449,9 +449,9 @@ l_32fb:
 l_3300:
 	pop	hl
 	ld	h,#0x81
-	ld	a,(0x8a10)
+	ld	a,(HS_CURSOR)
 	ld	l,a
-	ld	de,(0x8a04)
+	ld	de,(HS_INITIAL_PTR)
 	inc	de
 l_330c:
 	ldi
@@ -832,7 +832,7 @@ rom_test:
 	inc	hl
 	ld	(hl),#0x01
 	xor	a
-	ld	(0x9270),a
+	ld	(TEST_SOUND),a
 	inc	a
 	ld	(LATCH_RESET),a
 	ld	de,#0x0000
@@ -922,7 +922,7 @@ l_3619:
 	ld	a,(0x92a0)
 	and	#0x08
 	jr	z,l_3619
-;; Per frame while the service switch is on; first frame with 0x99B5 bit 7 set -> boot_crosshatch.
+;; Per frame while the service switch is on; first frame with IO51_BUF bit 7 set -> boot_crosshatch.
 test_mode_loop:
 	ld	a,(0x92a0)
 	ld	c,a
@@ -935,7 +935,7 @@ l_3624:
 	ld	bc,#0x0007
 	lddr
 	ex	de,hl
-	ld	de,#0x99b5
+	ld	de,#IO51_BUF
 	ld	a,(de)
 	bit	7,a
 	jp	nz,boot_crosshatch
@@ -969,12 +969,12 @@ l_3659:
 	call	c,test_input_bit
 	djnz	l_3659
 	call	test_show_dips
-	ld	hl,(0x9272)
+	ld	hl,(TEST_TIMER)
 	ld	a,h
 	or	l
 	jr	z,l_3672
 	dec	hl
-	ld	(0x9272),hl
+	ld	(TEST_TIMER),hl
 	ld	a,h
 	or	l
 	call	z,test_hide_99e0
@@ -983,7 +983,7 @@ l_3672:
 	rra
 	jr	nc,l_367f
 	xor	a
-	ld	(0x9271),a
+	ld	(TEST_SEQ_POS),a
 	jp	test_mode_loop
 l_367f:
 	ld	a,(0x9117)
@@ -991,7 +991,7 @@ l_367f:
 	jp	z,test_mode_loop
 	ld	c,a
 	ld	hl,#input_seq
-	ld	de,#0x9271
+	ld	de,#TEST_SEQ_POS
 	ld	a,(de)
 	rst	0x10
 	ld	a,(hl)
@@ -1016,7 +1016,7 @@ l_36af:
 	call	bitmap_col
 	djnz	l_36af
 l_36b4:
-	ld	a,(0x99b5)
+	ld	a,(IO51_BUF)
 	add	a,a
 	jr	nc,l_36b4
 boot_crosshatch:
@@ -1026,7 +1026,7 @@ l_36be:
 	ld	a,(0x92a0)
 	cp	#0x08
 	jr	c,l_36be
-	ld	a,(0x99b5)
+	ld	a,(IO51_BUF)
 	add	a,a
 	jp	nc,test_mode_loop
 	call	hide_sprites
@@ -1073,7 +1073,7 @@ l_370f:
 	add	a,a
 	jr	nc,l_370f
 l_3715:
-	ld	a,(0x99b5)
+	ld	a,(IO51_BUF)
 	add	a,a
 	jr	nc,l_3715
 	di
@@ -1161,7 +1161,7 @@ test_show_dips:
 	ld	hl,#cabinet_text_ptrs
 	rst	0x08
 	call	print_text_ptr
-	ld	a,(0x99b5)
+	ld	a,(IO51_BUF)
 	ld	c,#0x00
 	and	#0x0c
 	jr	nz,l_380f
@@ -1430,7 +1430,7 @@ test_99e0_on:
 	push	hl
 	call	test_show_99e0
 	ld	hl,#0x0384
-	ld	(0x9272),hl
+	ld	(TEST_TIMER),hl
 	pop	hl
 	pop	bc
 	ret
@@ -1444,27 +1444,27 @@ test_input_bit:
 	jr	z,l_39f5
 	cp	#0x04
 	jr	nz,test_sound_play
-	ld	a,(0x9270)
+	ld	a,(TEST_SOUND)
 	sub	#0x01
 	jr	nc,l_39ed
 	ld	a,#0x11
 l_39ed:
-	ld	(0x9270),a
+	ld	(TEST_SOUND),a
 	jr	l_39fc
 test_sound_show:
 	push	bc
 	jr	l_39fc
 l_39f5:
-	ld	a,(0x9270)
+	ld	a,(TEST_SOUND)
 	inc	a
-	ld	(0x9270),a
+	ld	(TEST_SOUND),a
 l_39fc:
-	ld	a,(0x9270)
+	ld	a,(TEST_SOUND)
 	cp	#0x12
 	jr	c,l_3a04
 	xor	a
 l_3a04:
-	ld	(0x9270),a
+	ld	(TEST_SOUND),a
 	push	hl
 	ld	c,#0x00
 	cp	#0x0a
@@ -1482,12 +1482,12 @@ l_3a11:
 	pop	bc
 	ret
 test_sound_play:
-	ld	a,(0x9270)
+	ld	a,(TEST_SOUND)
 	cp	#0x12
 	jr	c,l_3a29
 	xor	a
 l_3a29:
-	ld	(0x9270),a
+	ld	(TEST_SOUND),a
 	ex	de,hl
 	call	clear_snd_trig
 	ld	hl,#sound_trig_tab

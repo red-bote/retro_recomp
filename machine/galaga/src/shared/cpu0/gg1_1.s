@@ -389,7 +389,7 @@ l_0280:
 	and	#0xe0
 	jr	z,l_0273
 	ld	hl,#IO_06XX_DATA
-	ld	de,#0x99b5
+	ld	de,#IO51_BUF
 	ld	bc,#0x0003
 	exx
 	ld	a,#0x71
@@ -451,7 +451,7 @@ l_02d3:
 	ld	a,#0x03
 	rst	0x18
 	call	clear_screen
-	ld	de,#0x8a20
+	ld	de,#HS_SCORES
 	ld	a,#0x05
 	ld	b,#0x00
 l_0317:
@@ -482,7 +482,7 @@ l_032a:
 	rst	0x28
 	ld	a,#0x20
 	ld	(0x901e),a
-	ld	a,(0x99b5)
+	ld	a,(IO51_BUF)
 	ld	(CREDITS),a
 	xor	a
 	ld	(0x901e),a
@@ -1329,9 +1329,9 @@ d_096e:
 	.db	CHR_P,CHR_U,CHR_1,CHR_P,CHR_U,CHR_2,CHR_SPACE,CHR_SPACE
 	.db	CHR_SPACE
 ;; coin_credit_task: CPU0 task 31; MODE_GAME: BCD play-time counter at 0x99e6-0x99e9; otherwise
-;; credit / FREE PLAY display; attract -> credit mode switch (0x09e1). (0x99b5) == 0xbb: 0x336c.
+;; credit / FREE PLAY display; attract -> credit mode switch (0x09e1). IO51_BUF == 0xBB: self_test.
 coin_credit_task:
-	ld	a,(0x99b5)
+	ld	a,(IO51_BUF)
 	cp	#0xbb
 	jp	z,self_test
 	ld	a,(GAME_MODE)
@@ -1360,7 +1360,7 @@ l_099f:
 	cp	#0xa0
 	ld	de,#0x803c
 	jr	z,l_09d9
-	ld	a,(0x99b5)
+	ld	a,(IO51_BUF)
 	ld	hl,#0x09cf
 	ld	bc,#0x0006
 	lddr
@@ -1395,7 +1395,7 @@ l_09e1:
 	ret	z
 	dec	a
 	jr	nz,l_09ff
-	ld	a,(0x99b5)
+	ld	a,(IO51_BUF)
 	and	a
 	jr	z,l_09ff
 	ld	a,#MODE_CREDIT
@@ -1408,7 +1408,7 @@ l_09e1:
 	ld	b,#0x0f
 	rst	0x18
 l_09ff:
-	ld	a,(0x99b5)
+	ld	a,(IO51_BUF)
 	ld	c,a
 	ld	a,(CREDITS)
 	ld	b,a

@@ -2328,7 +2328,7 @@ l_1eff:
 	inc	e
 	inc	e
 	jr	l_1ef9
-;; check_fire: CPU0 task 21; return if input bit 4 (0x99b6 + player) is set, else fire_shot.
+;; check_fire: CPU0 task 21; return if input bit 4 (IO51_BUF+1 + player) is set, else fire_shot.
 check_fire:
 	ld	a,(SCREEN_FLIPPED)
 	add	a,#0xb6

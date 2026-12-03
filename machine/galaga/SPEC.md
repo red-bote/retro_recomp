@@ -298,7 +298,7 @@ Findings recorded in hints:
   - Coverage: no fetched byte is typed data/unknown (all CPUs). Code bytes read as data only by CPU0 `l_08bc` (0x099A-0x099B) and `l_08be+13` (0x0961, 0x0969, 0x0A25, 0x0A2D, 0x0A35): difficulty table lookups indexing past their tables. Resolved (`trace/difficulty.watch`): all such reads occur between boot end (frame 863) and the first write of DIFF_PARAMS 0x99C0-0x99C3 by `l_2c23` at stage start (frame 1725); `difficulty_update` (task 5) runs from boot on RAM test residue. After initialization all reads stay inside the tables; table bounds unchanged. Source comment added. Executed: CPU0 7410/9905, CPU1 2056/2733, CPU2 1165/1625 static code bytes.
 - O14: Customization branches (D38) need a build mode that does not require SHA1 identity: chip checksums fixed (`FIXSUM=1`) and verified, SHA1 differences reported per chip without failing the build. Not implemented.
 
-- O15: gg1_4 RAM names, proposed from traces 2026-12-03 (`trace/hs_entry`, `trace/test_mode`), not yet in `ram.inc` (user confirmation pending):
+- O15: Resolved 2026-12-03: gg1_4 RAM names from traces (`trace/hs_entry`, `trace/test_mode`), accepted by the user and added to `ram.inc`:
   - 0x8A00 `HS_SCORE_PTR` (word: player's score digits in tile RAM, 0x83FD P1 / 0x83E8 P2); 0x8A02 `HS_JOY_LAST` (last direction value); 0x8A03 `HS_REPEAT` (auto-repeat counter, 0xFD on direction change); 0x8A04 `HS_INITIAL_PTR` (word: next initial slot); 0x8A10 `HS_CURSOR` (tilemap low byte of the current initial; rows 0x81xx/0x85xx); 0x8A11 `HS_RANK` (1-5).
   - 0x8A20 `HS_SCORES` (5 x 6 digit chars, entry n ends at 0x8A25 + 6(n-1)); 0x8A3E `HS_INITIALS` (5 x 3 chars). Traced: rank 1 score inserted, initials 0x10/0x12/0x11 stored at 0x8A3E-0x8A40.
   - 0x9270 `TEST_SOUND` (service mode sound number 0-17); 0x9271 `TEST_SEQ_POS` (`input_seq` position); 0x9272 `TEST_TIMER` (word countdown for the 0x99E0 display; not initialised at boot).
@@ -310,6 +310,7 @@ Findings recorded in hints:
 - 2026-11-07: Initial spec.
 - 2026-11-10: Added graphics re-authoring: D20-D22, section 3a, layout entries, O6-O7; D8 and D15 amended. Generic design in `tooling/gfx/SPEC.md`.
 - 2026-11-10: G1: `machine.py` graphics definitions; `gfx/` extracted from `galagao` (`make gfxextract`); display sets: chars 1, sprites 0. O6, O7 resolved; O8 added.
+- 2026-12-03: O15 RAM names in `ram.inc` (`IO51_BUF`, `HS_*`, `TEST_*`); 0x8A20 base confirmed by the init copy of `hiscore_init` (0x0314); hint comments use the names.
 - 2026-12-03: gg1_2 helper names and CPU1 `mul_de_a`/`div_hl_a` through hints (trace `helpers`, play2: 2-player game). `div_hl_a` checked against a Python model of the loop. 25 unnamed call targets remain. O8: code and trace use chars 0x36-0x49 as stage badge pieces (`put_badge`: char D over D+1) and 0x4A-0x4D as the reserve-ship icon (2 x 2); names not assigned.
 - 2026-12-03: `REVIEW.md` removed (user decision); per-module contents moved to section 4a, open questions are the O-items.
 - 2026-12-03: gg1_4 names (35 call targets, tables) through hints; traces `hs_entry` (poke T9), `test_mode`, `test_flow`; O15 RAM names proposed. Both sets 13/13 SHA1-identical.

@@ -153,3 +153,22 @@ STAR_PHASE      = 0x99BD        ; 6-bit phase; speed = bits 6-7 of STAR_RAMP + S
 FORM_COL_POS    = 0x9800        ; 10 column positions, one byte each at stride 2 (0x9800-0x9812)
 FORM_ROW_POS    = 0x9814        ; 6 row positions: low byte, bit 8 (0x9814-0x981F)
 SLIDE_STEP      = 0x99B4        ; formation_slide: bit 7 = slide in, low bits count to 0x7E
+
+;; 51xx input buffer (NMI, 06xx read; SPEC.md O15, traces test_mode/test_flow)
+IO51_BUF        = 0x99B5        ; 3 bytes. Game mode: +0 credits. Switch mode: +0 test switch (bit 7, 0 = on)
+                                ; and buttons, +1/+2 player 1/2 inputs. +0 = 0xBB on service switch change
+
+;; High score table and entry (hs_entry; SPEC.md O15, trace hs_entry)
+HS_SCORE_PTR    = 0x8A00        ; word: player's score digits in tile RAM (0x83FD P1, 0x83E8 P2)
+HS_JOY_LAST     = 0x8A02        ; last joystick direction value
+HS_REPEAT       = 0x8A03        ; auto-repeat counter, 0xFD on direction change
+HS_INITIAL_PTR  = 0x8A04        ; word: next initial slot in HS_INITIALS
+HS_CURSOR       = 0x8A10        ; tilemap low byte of the current initial (0x81xx code, 0x85xx color)
+HS_RANK         = 0x8A11        ; rank of the new entry, 1-5
+HS_SCORES       = 0x8A20        ; 5 x 6 digit chars (from hiscore_init); entry n ends at 0x8A25 + 6(n-1)
+HS_INITIALS     = 0x8A3E        ; 5 x 3 chars
+
+;; Service mode (test_mode_loop; SPEC.md O15, trace test_mode)
+TEST_SOUND      = 0x9270        ; selected sound number 0-17
+TEST_SEQ_POS    = 0x9271        ; position in input_seq
+TEST_TIMER      = 0x9272        ; word: countdown for the 0x99E0 display (not initialised at boot)
