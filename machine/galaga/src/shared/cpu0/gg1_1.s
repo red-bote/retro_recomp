@@ -292,7 +292,7 @@ l_01df:
 	ld	(TASKEN_LAUNCH),a
 	ld	(TASKEN_TRANSFORM),a
 	ld	(0x9288),a
-	ld	(0x982c),a
+	ld	(BEAM_TURN),a
 	ld	(XFORM_PHASE),a
 	ld	(0x9842),a
 	ld	(WAVE_NUM),a

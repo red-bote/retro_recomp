@@ -1226,7 +1226,7 @@ attract_reset:
 ;; attract_demo2: step 8: DEMO_PTR = 0x1887 (demo stream 2) and demo setup.
 attract_demo2:
 	xor	a
-	ld	(0x982b),a
+	ld	(BEAM_BUSY),a
 	inc	a
 	ld	(SND_MUTE),a
 	ld	(STAGE),a
@@ -1240,7 +1240,7 @@ attract_demo2:
 	ld	a,#0x01
 	ld	(GAMEPLAY_ON),a
 	ld	(0x9842),a
-	ld	(0x982c),a
+	ld	(BEAM_TURN),a
 	inc	a
 	ld	(0x99c4),a
 	ld	(0x99c5),a
@@ -1321,7 +1321,7 @@ l_18db:
 	ld	(0x9827),a
 	ld	(GAMEPLAY_ON),a
 	inc	a
-	ld	(0x982b),a
+	ld	(BEAM_BUSY),a
 	ld	(TASKEN_LAUNCH),a
 	ld	(TASKEN_EXPLODE),a
 	ld	(TASKEN_DEMO),a
@@ -1823,16 +1823,18 @@ l_1bf7:
 	ld	hl,#0x8840
 	ld	de,#0x03a9
 	jr	l_1bdf
+;; Beam boss choice: if BEAM_BUSY == 0 and BEAM_TURN (incremented here) is even, queue a boss in formation
+;; (slots 0x30-0x36) without escorts, script CPU1 mscr_boss_beam; BEAM_BUSY = 1, BEAM_BOSS_SLOT = boss.
 l_1c01:
-	ld	a,(0x982b)
+	ld	a,(BEAM_BUSY)
 	and	a
 	jr	nz,l_1c30
-	ld	hl,#0x982c
+	ld	hl,#BEAM_TURN
 	inc	(hl)
 	bit	0,(hl)
 	jr	nz,l_1c30
 	.db	0xdd,0x2e,0x02		; ld ixl,#0x02
-	ld	iy,#0x0454
+	ld	iy,#0x0454		; CPU1 mscr_boss_beam
 	ld	de,#0x8830
 	ld	b,#0x04
 l_1c1b:
@@ -1845,7 +1847,7 @@ l_1c1b:
 	ret
 l_1c24:
 	ld	a,#0x01
-	ld	(0x982b),a
+	ld	(BEAM_BUSY),a
 	ld	a,e
 	ld	(BEAM_BOSS_SLOT),a
 	jp	l_1cae

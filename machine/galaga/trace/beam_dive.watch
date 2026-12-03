@@ -1,0 +1,21 @@
+# Beam boss dive (O23): ATTACK_QUEUE entries with script 0x0454, 0x982B/0x982C, BEAM_BOSS_SLOT, beam tasks,
+# BEAM_STATE, capture outcome. Use with INPUTS=boss_dive.
+after 1600
+cpu0 r 0x1c01                  # l_1c01: beam boss choice
+cpu0 r 0x1c24                  # l_1c24: beam boss queued
+cpu0 w 0x92cb =0x54            # ATTACK_QUEUE script low byte 0x54 (0x0454)
+cpu0 w 0x982b 0x982c
+cpu1 w 0x982b
+cpu0 w BEAM_BOSS_SLOT
+cpu0 w TASKEN_BEAM_COLORS TASKEN_BEAM_START
+cpu1 w TASKEN_BEAM_COLORS TASKEN_BEAM_START
+cpu0 w BEAM_STATE
+cpu1 w BEAM_STATE
+cpu0 w SND_BEAM
+cpu1 w SND_BEAM
+cpu0 w FIGHTER_LOST
+cpu1 w FIGHTER_LOST
+cpu1 r 0x0a53                  # mcmd_f4_aim
+cpu0 w TASKEN_29
+cpu0 w TASKEN_PULL
+cpu0 w TASKEN_CAPTURED

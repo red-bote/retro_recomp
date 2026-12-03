@@ -487,7 +487,9 @@ d_0444:
 	.db	0x12,0x01,0x20		; step speed/heading/duration
 	.db	0x12,0xfe,0x78		; step speed/heading/duration
 	.db	0xff			; end
-d_0454:
+;; mscr_boss_beam: beam boss dive (CPU0 l_1c01): aim at player x (F4, starts beam_start), descend to y 0x48,
+;; hover while the beam runs, return to the formation (trace beam_dive).
+mscr_boss_beam:
 	.db	0x12,0x18,0x14		; step speed/heading/duration
 	.db	0xf4			; cmd_f4 (aim at player x)
 	.db	0x12,0x00,0x04		; step speed/heading/duration
@@ -733,7 +735,7 @@ fighter_collision:
 	jr	z,l_0613
 	call	fighter_explode
 	xor	a
-	ld	(0x982b),a
+	ld	(BEAM_BUSY),a
 l_0613:
 	ld	hl,#FIGHTER_POSN
 	ld	a,(hl)
@@ -747,7 +749,7 @@ l_0613:
 	and	a
 	jr	z,l_0639
 	xor	a
-	ld	(0x982b),a
+	ld	(BEAM_BUSY),a
 	ld	a,(0x9360)
 	ld	(FIGHTER_POSN),a
 	ld	a,(0x93e2)
@@ -1034,7 +1036,7 @@ l_07df:
 	ld	a,(BEAM_BOSS_SLOT)
 	sub	l
 	jr	nz,l_07ec
-	ld	(0x982b),a
+	ld	(BEAM_BUSY),a
 	inc	a
 	ld	(BEAM_BOSS_SLOT),a
 l_07ec:
@@ -1054,7 +1056,7 @@ l_07f8:
 	ld	a,c
 	cp	#0x07
 	jr	nz,l_0808
-	ld	hl,#0x982b
+	ld	hl,#BEAM_BUSY
 	ld	(hl),#0x00
 l_0808:
 	ld	hl,#SCORE_PENDING

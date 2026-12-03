@@ -120,7 +120,7 @@ l_2075:
 	jr	z,l_208f
 	ld	de,#0x9363
 	xor	a
-	ld	(0x982b),a
+	ld	(BEAM_BUSY),a
 	jr	l_2097
 l_208f:
 	ld	a,#0x01
@@ -374,7 +374,7 @@ l_21ec:
 l_221a:
 	xor	a
 	ld	(TASKEN_BEAM_START),a
-	ld	(0x982b),a
+	ld	(BEAM_BUSY),a
 	ret
 ;; beam_colors: CPU0 task 24; every 4th frame write color sets 0x18-0x1A (cycling) to a 6 x 10
 ;; block of color RAM at BEAM_COL (tractor beam animation).
@@ -472,7 +472,7 @@ l_22ab:
 	ld	(TASKEN_BEAM_COLORS),a
 	ld	(SND_BEAM),a
 	ld	(SND_BEAM_PULL),a
-	ld	(0x982b),a
+	ld	(BEAM_BUSY),a
 	ret
 l_22c1:
 	neg
@@ -510,7 +510,7 @@ l_22e3:
 	ld	e,a
 	ld	d,#0x91
 	xor	a
-	ld	(0x982b),a
+	ld	(BEAM_BUSY),a
 	inc	a
 	ld	(BEAM_BOSS_SLOT),a
 	ld	(de),a
@@ -1093,7 +1093,7 @@ l_2679:
 	jp	l_25f5
 l_2681:
 	dec	e
-	ld	a,(0x982b)
+	ld	a,(BEAM_BUSY)
 	ld	b,a
 	ld	a,(0x9827)
 	dec	a

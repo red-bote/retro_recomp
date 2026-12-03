@@ -771,6 +771,11 @@ eol   0x1cb0 CPU1 mscr_boss_dive_demo
 # ---- slot codes (user-accepted 2026-12-03; trace slot_codes with stage9) ----
 eol   0x299d code byte & 0x78 = sprite base -> +0; & 0x07 = color set -> +1; bit 7 -> +15 = WAVE_FIRE_MASK, else 0
 
+# ---- beam boss dive (user-accepted 2026-12-03; trace beam_dive) ----
+comment 0x1c07 Beam boss choice: if BEAM_BUSY == 0 and BEAM_TURN (incremented here) is even, queue a boss in formation
+comment 0x1c07 (slots 0x30-0x36) without escorts, script CPU1 mscr_boss_beam; BEAM_BUSY = 1, BEAM_BOSS_SLOT = boss.
+eol   0x1c18 CPU1 mscr_boss_beam
+
 # ---- hints/galaga/cpu0.extra.hints ----
 # Hand-ported hints for galaga rev. B (SPEC.md O12).
 # galagao 0x1184 'ld a,#CHR_SPACE; rst 0x18' became a loop that clears only

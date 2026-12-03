@@ -122,6 +122,8 @@ TASKEN_FIGHTER_COLL     = 0x9025        ; CPU1 task 5 (fighter_collision)
 TASKEN_KEYPAD_MON       = 0x9027        ; CPU1 task 7 (keypad_monitor)
 
 ;; Tractor beam
+BEAM_BUSY       = 0x982B        ; non-zero: no new beam dive (set at queue, cleared at beam end without capture; also attract, CPU1)
+BEAM_TURN       = 0x982C        ; group launch counter at l_1c01; beam dive on every second launch
 BEAM_BOSS_SLOT  = 0x9828        ; slot of the boss using the beam (beam_start)
 BEAM_STATE      = 0x928B        ; beam sequence state (beam_start clears; task_29)
 BEAM_COL        = 0x928A        ; beam column (aim target, mcmd_f4_aim; beam_colors)
