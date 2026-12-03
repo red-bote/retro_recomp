@@ -4,7 +4,8 @@
 --   return { mode = "watch"|"cov", out = "<log path>",
 --            cpus = { {name="cpu0", tag=":maincpu", rom={0x0000,0x3fff}}, ... },
 --            watch = { {cpu="cpu0", rw="w", s=0x900e, e=0x900e, v=nil}, ... },
---            inputs = { {port=":IN1", mask=0x10, on=300, off=305}, ... } }  (T7)
+--            inputs = { {port=":IN1", mask=0x10, on=300, off=305}, ... },  (T7)
+--            pokes = { {cpu="cpu0", a=0x83f8, d={0,0}, at=2000}, ... } }   (T9)
 -- Output lines (hex):
 --   watch: W <frame> <cpu> <pc> <r|w> <addr> <data>
 --   cov:   X <cpu> <addr> <pc>         (read within 4 bytes of the instruction start:
@@ -85,9 +86,21 @@ for _, p in ipairs(cfg.inputs or {}) do
   assert(field, string.format("no field %s 0x%02x", p.port, p.mask))
   presses[#presses + 1] = { field = field, on = p.on, off = p.off, down = false }
 end
-if #presses > 0 then
+-- T9: memory writes at a frame
+local pokes = {}
+for _, p in ipairs(cfg.pokes or {}) do
+  pokes[#pokes + 1] = { space = assert(cpus[p.cpu], "unknown cpu " .. p.cpu).space, a = p.a, d = p.d, at = p.at, done = false }
+end
+if #presses > 0 or #pokes > 0 then
   local function step()
     local fr = frame()
+    for _, p in ipairs(pokes) do
+      if not p.done and fr >= p.at then
+        for i, b in ipairs(p.d) do p.space:write_u8(p.a + i - 1, b) end
+        p.done = true
+        out:write(string.format("P %d %04x %d\n", fr, p.a, #p.d))
+      end
+    end
     for _, p in ipairs(presses) do
       local want = fr >= p.on and fr < p.off
       if want ~= p.down then

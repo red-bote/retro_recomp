@@ -1,6 +1,6 @@
 # SPEC: MAME runtime tracing (T-series)
 
-Status: T1-T8 implemented 2026-12-02. Machine-agnostic tool; first user: `machine/galaga` (SPEC.md P4 open items).
+Status: T1-T8 implemented 2026-12-02; T9, T10 2026-12-03. Machine-agnostic tool; first user: `machine/galaga` (SPEC.md P4 open items).
 
 ## 1. Objective
 
@@ -26,6 +26,8 @@ Observe the program at run time in MAME to (a) resolve roles of code and RAM tha
 | T6 | A PC whose data reads cover >= 90% of a CPU's ROM is a ROM sum loop and is excluded from the coverage findings (listed in the summary) | Boot ROM tests read all ROM |
 | T7 | Scripted inputs file `trace/<name>.inputs`: `press <frame> <frames> <port> <mask>`, `every <period> <from> <to> <frames> <port> <mask>`; fields set with `field:set_value(1)` / `clear_value()` per frame (frame notifier) | Gameplay coverage without a recorded `.inp` |
 | T8 | Watch directive `after <frame>`: log only from that frame on | Boot RAM tests write every RAM address |
+| T10 | `cfg/` and `nvram/` under the trace dir are deleted before each run | MAME stores toggled inputs (e.g. the service switch) in `cfg/<set>.cfg`; a later run started in test mode |
+| T9 | Inputs directive `poke <frame> <cpu> <addr> <byte> [<byte> ...]`: writes bytes to the CPU's program space at that frame (frame notifier, `write_u8`). Address hex or equate name. Altered runs are marked in the log header | Reaches states that scripted play does not (e.g. high score entry needs a score above the table); changes program state, so results describe the poked run only |
 
 ## 4. Deliverables (done)
 
@@ -42,3 +44,5 @@ Observe the program at run time in MAME to (a) resolve roles of code and RAM tha
 ## 6. Change log
 
 - 2026-12-02: Draft; T1-T8 implemented; first galaga results in `machine/galaga/SPEC.md` 6a.
+- 2026-12-03: T9 `poke` directive (galaga high score entry trace).
+- 2026-12-03: T10: per-run cfg/nvram reset (a test-mode run left the service switch on for the next run).

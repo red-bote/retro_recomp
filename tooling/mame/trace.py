@@ -16,10 +16,11 @@ Watch file lines (T2):  <cpu> r|w|rw <start> [<end>] [=<value>]   [# comment]
 Inputs file lines (T7; frames counted by the screen):
   press <frame> <frames> <port> <mask>
   every <period> <from> <to> <frames> <port> <mask>
+  poke <frame> <cpu> <addr> <byte> [<byte> ...]   (T9: memory write at that frame)
 e.g. "press 300 5 IN1 0x10" (coin). Port tags and masks from the MAME driver. Machine from
 MACHINE_DIR (machine.py: CPUS tags, chips).
 """
-import bisect, glob, os, re, subprocess, sys
+import bisect, glob, os, re, shutil, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "common"))
 sys.path.insert(0, os.path.join(HERE, "..", "z80"))
@@ -70,6 +71,10 @@ def rom_range(cpu, setname):
     return min(c[3] for c in ch), max(c[3] + c[4] - 1 for c in ch)
 
 
+def addr_of(t):
+    return int(t, 16) if t.lower().startswith("0x") else equates()[t]
+
+
 def parse_watch(path):
     eq = equates()
     val = lambda t: int(t, 16) if t.lower().startswith("0x") else eq[t]
@@ -113,8 +118,12 @@ def parse_inputs(path):
             elif f[0] == "every" and len(f) == 7:
                 per, a, b, dur = (int(x, 0) for x in f[1:5])
                 ev += [(f[5], int(f[6], 0), t, t + dur) for t in range(a, b, per)]
+            elif f[0] == "poke" and len(f) >= 5:
+                if f[2] not in m.CPUS:
+                    raise ValueError("unknown cpu " + f[2])
+                ev.append(("poke", f[2], addr_of(f[3]), [int(x, 0) for x in f[4:]], int(f[1], 0)))
             else:
-                raise ValueError("expected press/every")
+                raise ValueError("expected press/every/poke")
         except ValueError as x:
             sys.exit("%s:%d: %s: %s" % (path, n, x, line.rstrip()))
     return ev
@@ -126,11 +135,13 @@ def run_mame(setname, mode, outdir, logpath, opts, watch=()):
                       % ((c, ":" + m.CPUS[c]["tag"]) + rom_range(c, setname)) for c in m.CPUS)
     ws = ",\n".join('  {cpu="%s", rw="%s", s=0x%04x, e=0x%04x, v=%s}'
                     % (c, rw, s, e, "nil" if v is None else "0x%02x" % v) for c, rw, s, e, v in watch)
-    ins = ",\n".join('  {port=":%s", mask=0x%02x, on=%d, off=%d}' % e
-                      for e in (parse_inputs(opts["inputs"]) if opts.get("inputs") else []))
+    evs = parse_inputs(opts["inputs"]) if opts.get("inputs") else []
+    ins = ",\n".join('  {port=":%s", mask=0x%02x, on=%d, off=%d}' % e for e in evs if e[0] != "poke")
+    pokes = ",\n".join('  {cpu="%s", a=0x%04x, d={%s}, at=%d}' % (c, a, ",".join("0x%02x" % b for b in d), fr)
+                        for _, c, a, d, fr in (e for e in evs if e[0] == "poke"))
     with open(cfgp, "w") as f:
-        f.write('return {\n after=%d, mode="%s", out="%s",\n cpus={\n%s\n },\n watch={\n%s\n },\n inputs={\n%s\n }\n}\n'
-                % (getattr(watch, "after", 0), mode, logpath, cpus, ws, ins))
+        f.write('return {\n after=%d, mode="%s", out="%s",\n cpus={\n%s\n },\n watch={\n%s\n },\n inputs={\n%s\n },\n pokes={\n%s\n }\n}\n'
+                % (getattr(watch, "after", 0), mode, logpath, cpus, ws, ins, pokes))
     stage = os.path.join(m.ROOT, "build", setname, "mame")
     if not os.path.isdir(stage):
         sys.exit("no staging dir %s: run make stage" % stage)
@@ -143,6 +154,9 @@ def run_mame(setname, mode, outdir, logpath, opts, watch=()):
     if opts.get("inp"):
         inp = os.path.abspath(opts["inp"])
         cmd += ["-input_directory", os.path.dirname(inp), "-playback", os.path.basename(inp)]
+    # T10: no state carried between runs (MAME saves toggled inputs and DIP state in cfg/)
+    for d in ("cfg", "nvram"):
+        shutil.rmtree(os.path.join(outdir, d), ignore_errors=True)
     env = dict(os.environ, TRACE_CONFIG=cfgp)
     print("run: %s" % " ".join(cmd), file=sys.stderr)
     # cwd = outdir: MAME's relative defaults (snap/, history/, sta/) stay in the trace dir
@@ -159,6 +173,11 @@ def do_watch(setname, path, opts, outdir):
     groups = {}
     with open(os.path.join(outdir, topic + ".log"), "w") as log:
         for line in open(raw):
+            if line.startswith("P "):       # T9 poke marker
+                _, fr, addr, n = line.split()
+                log.write("%6s POKE %s, %s bytes (altered run)\n" % (fr, nm.data(int(addr, 16)), n))
+                print("note: poke at frame %s, %s (%s bytes); results describe the poked run" % (fr, nm.data(int(addr, 16)), n))
+                continue
             _, fr, cpu, pc, kind, addr, data = line.split()
             fr, pc, addr = int(fr), int(pc, 16), int(addr, 16)
             log.write("%6d %s %-28s %s %-22s %s\n" % (fr, cpu, nm.code(cpu, pc), kind, nm.data(addr), data))
@@ -199,6 +218,9 @@ def do_cov(setname, opts, outdir):
     cand = {c: set() for c in m.CPUS}     # (addr, pc) within 4 bytes of pc
     for line in open(raw):
         f = line.split()
+        if f[0] == "P":
+            print("note: poke at frame %s (T9); coverage describes the poked run" % f[1])
+            continue
         if f[0] == "X":
             cand[f[1]].add((int(f[2], 16), int(f[3], 16)))
         else:
