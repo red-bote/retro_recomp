@@ -165,7 +165,7 @@ l_20d1:
 	ld	h,#0x9b
 	ld	a,(TIMER_CAPTURE)
 	ld	e,a
-	ld	a,(0x9287)
+	ld	a,(MOT_ACTIVE)
 	or	e
 	ld	(PULL_ACTIVE),a
 	call	rotate_step
@@ -620,7 +620,7 @@ object_states_part:
 	jp	z,l_2596
 	and	#0x02
 	ld	e,a
-	ld	a,(0x92a6)
+	ld	a,(ENEMIES_CNT)
 	.db	0xdd,0x6f		; ld ixl,a
 	ld	b,#0x20
 l_23ef:
@@ -657,7 +657,7 @@ obj_next:
 	ld	e,a
 	djnz	l_23ef
 	.db	0xdd,0x7d		; ld a,ixl
-	ld	(0x92a6),a
+	ld	(ENEMIES_CNT),a
 	ret
 ;; obj_to_formation: state 9 (set by mcmd_fb_formation): copy the formation position into
 ;; the motion record target (+0x11/+0x12).
@@ -932,7 +932,7 @@ obj_entering:
 l_2596:
 	bit	1,a
 	ret	z
-	ld	hl,#0x92a6
+	ld	hl,#ENEMIES_CNT
 	ld	a,(hl)
 	ld	(hl),#0x00
 	inc	l
@@ -1253,7 +1253,7 @@ wave_entry:
 	ld	a,(0x9842)
 	and	a
 	ret	z
-	ld	a,(0x9287)
+	ld	a,(MOT_ACTIVE)
 	and	a
 	jr	nz,l_294d
 	ld	a,(STAGE_PHASE)
@@ -1407,7 +1407,7 @@ l_2a05:
 	ld	(ix+19),a
 	ret
 l_2a29:
-	ld	a,(0x9287)
+	ld	a,(MOT_ACTIVE)
 	and	a
 	ret	nz
 	ld	(TASKEN_WAVE_ENTRY),a
@@ -1449,7 +1449,7 @@ start_pos_tab:
 	.db	0x03,0x9b,0x44,0x03
 ;; task_10 (CPU0 task 10).
 ;; formation_sway: CPU0 task 10; every 4th frame shift the 10 column positions (0x9800/0x9900)
-;; by +-1, reversing at the bounds; at 0x20 sets 0x920f = 1 (formation_breathe).
+;; by +-1, reversing at the bounds; FORM_PHASE = direction, 1 at column 0x20, 0 at 0xE0.
 formation_sway:
 	ld	a,(FRAME_COUNT)
 	dec	a
@@ -1460,7 +1460,7 @@ formation_sway:
 	ld	a,(TASKEN_WAVE_ENTRY)
 	or	b
 	jr	z,l_2ae9
-	ld	a,(0x920f)
+	ld	a,(FORM_PHASE)
 	and	a
 	ld	c,#0x01
 	jr	z,l_2aab
@@ -1491,16 +1491,16 @@ l_2ac9:
 	cp	#0x20
 	jr	nz,l_2ad3
 	ld	a,#0x01
-	ld	(0x920f),a
+	ld	(FORM_PHASE),a
 	ret
 l_2ad3:
 	sub	#0xe0
 	ret	nz
-	ld	(0x920f),a
+	ld	(FORM_PHASE),a
 	ret
 l_2ada:
 	xor	a
-	ld	(0x920f),a
+	ld	(FORM_PHASE),a
 	ld	(TASKEN_SWAY),a
 	inc	a
 	ld	(SND_TRIG),a
@@ -1599,8 +1599,8 @@ l_2c3f:
 l_2c46:
 	ld	(de),a
 	ld	bc,#0x0216
-	ld	(0x92c1),bc
-	ld	(0x92c0),bc
+	ld	(LAUNCH_T_40),bc
+	ld	(LAUNCH_T_BOSS),bc
 	ld	a,(STAGE)
 	cp	#0x10
 	jr	c,l_2c5b

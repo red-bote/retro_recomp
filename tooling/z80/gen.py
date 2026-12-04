@@ -134,10 +134,13 @@ class Hints:
                     self.data.append(("rec", a, int(e, 0)))
                     self.recspec[a] = fields
                 elif d == "addr":
-                    name = f[2].split()[0]
+                    mt = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)(?:\+(0x[0-9A-Fa-f]+|[0-9]+))?$", f[2].split()[0])
+                    if not mt:
+                        raise ValueError("expected 'addr <addr> <equate>[+<offset>]'")
+                    name = mt.group(1)
                     if name not in EQU:
                         raise ValueError("equate %s not in EQUATE_FILES" % name)
-                    self.addr[int(f[1], 0)] = name
+                    self.addr[int(f[1], 0)] = (name, mt.group(2))
                 elif d == "ref":
                     mt = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)(?:([+-])(0x[0-9A-Fa-f]+|[0-9]+))?$", f[2].split()[0])
                     if not mt:
@@ -653,12 +656,14 @@ class Cpu:
                 sys.exit("ref 0x%04x %s: value 0x%04x not an operand of this instruction"
                          % (ins.addr, expr, t))
         if ins.addr in self.hints.addr:
-            name = self.hints.addr[ins.addr]
-            if EQU[name] == v:
-                return name
-            if not any(isinstance(o, Ref) and EQU[name] == o.value for o in ins.ops):
+            name, off = self.hints.addr[ins.addr]
+            t = EQU[name] + (int(off, 0) if off else 0)
+            expr = name + ("+" + off if off else "")
+            if t == v:
+                return expr
+            if not any(isinstance(o, Ref) and o.value == t for o in ins.ops):
                 sys.exit("addr 0x%04x %s: value 0x%04x not an operand of this instruction"
-                         % (ins.addr, name, EQU[name]))
+                         % (ins.addr, expr, t))
         if ins.mnem == "ld" and ins.ops and ins.ops[0] == "sp":
             return STACKS.get(v)
         for o in ins.ops:

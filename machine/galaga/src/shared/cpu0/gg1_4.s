@@ -1087,7 +1087,7 @@ l_3724:
 	ld	(WATCHDOG),a
 ;; 51xx coinage setup (8 bytes from 0x9280, cmd 0xE1), read back 3 bytes, then game (l_02d3).
 boot_exit:
-	ld	hl,#SPAWN_PTR
+	ld	hl,#IO51_SETUP
 	ld	de,#IO_06XX_DATA
 	ld	bc,#0x0008
 	exx
@@ -1095,13 +1095,13 @@ boot_exit:
 	ld	(IO_06XX_CTRL),a
 	call	io06xx_wait
 	ld	hl,#IO_06XX_DATA
-	ld	de,#0x9288
+	ld	de,#IO51_SETUP+8
 	ld	bc,#0x0003
 	exx
 	ld	a,#0xb1
 	ld	(IO_06XX_CTRL),a
 	call	io06xx_wait
-	ld	a,(0x9288)
+	ld	a,(IO51_SETUP+8)
 	cp	#0xa1
 	jr	nc,boot_exit
 	and	#0x0f
@@ -1199,7 +1199,7 @@ l_380f:
 	ld	hl,#d_3aeb
 	call	print_text
 	ld	hl,#io51xx_coin_init
-	ld	de,#SPAWN_PTR
+	ld	de,#IO51_SETUP
 	ld	bc,#0x0008
 	ldir
 	ld	hl,#DSW_BASE
@@ -1219,7 +1219,7 @@ l_385c:
 	add	a,a
 	ld	hl,#coinage_tab
 	rst	0x10
-	ld	de,#0x9281
+	ld	de,#IO51_SETUP+1
 	ld	bc,#0x0004
 	ldir
 	ld	de,#0x82e8
@@ -1237,7 +1237,7 @@ l_385c:
 	call	print_text
 	jr	l_38ab
 l_389b:
-	ld	hl,#0x9281
+	ld	hl,#IO51_SETUP+1
 	ld	b,#0x04
 l_38a0:
 	ld	(hl),#0x00

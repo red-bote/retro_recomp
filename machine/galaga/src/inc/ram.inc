@@ -287,3 +287,36 @@ CAPTURE_MSG     = 0x928E        ; 1 at capture end (l_2305); fighter_captured pr
 DEMO_COUNT      = 0x9207        ; wait / move counter of the current demo element (demo_step)
 DEMO_TARGET     = 0x9209        ; slot whose x the demo fighter follows (demo ops 0/1)
 ATTRACT_LINE    = 0x9205        ; attract score table line 1-5 (attract_spawn); spawns from 3
+
+;; Formation / fighter / shot state (RAM map pass D41 batch 4; trace ram92_fighter with play)
+FORM_PHASE      = 0x920F        ; formation_sway: direction (0 = +1, else -1; 1 at column 0x20, 0 at 0xE0, cleared at
+                                ; sway end); formation_breathe: step 0x01-0x1F, bit 7 = direction; init SCREEN_FLIPPED
+FIGHTER_INTACT  = 0x9217        ; fighter_collision copies TASKEN_MOVE_FIGHTER; 0 at main fighter loss (l_0639);
+                                ; fighter_explode sets FIGHTER_LOST only when 0 (dual partner loss keeps it)
+FIGHTER_STEP_ALT = 0x92A3       ; move_fighter_dir: toggles bit 0 each call, step 1 / 2 (1.5 px/frame); 0 without input
+SHOT1_VEC       = 0x92A4        ; SLOT_SHOT1 vector (fire_shot, move_shot): bits 0-2 step, bit 7 axis swap (other axis
+                                ; 6), bits 6/5 negate, bit 3 DUAL_FIGHTER; 0xE0 = vertical
+SHOT2_VEC       = 0x92A5        ; SLOT_SHOT2 vector, as SHOT1_VEC
+
+;; Motion count, stage hits, launch timers (RAM map pass D41 batch 5; trace ram92_stage with chal_stage / play)
+MOT_ACTIVE_CNT  = 0x9286        ; motion_obj counts active MOT_RECS (+19 bit 0) during the pass
+MOT_ACTIVE      = 0x9287        ; active MOT_RECS of the previous pass (0-12): fighter_place / show_results / wave_entry
+                                ; wait for 0; timer launches held while >= 0x99C4; task_29 ORs it into PULL_ACTIVE
+MOT_LOOP        = 0x9289        ; motion_task record loop counter (12)
+STAGE_HITS      = 0x9288        ; 0 at stage_init; +1 on CPU1 l_081e kills (with CHAL_GROUP_LEFT); "NUMBER OF HITS",
+                                ; 0x28 = perfect (resume_play); boot_exit: 3-byte 06xx read scratch
+ENEMIES_LOW     = 0x92AA        ; 1: ENEMIES_LEFT < 0x99C7 and TASKEN_CHECK_FIRE (cpu1_task_scheduler); launch reloads 2,
+                                ; SND_DIVE (mcmd_f9), mcmd_fa condition
+LAUNCH_T_BOSS   = 0x92C0        ; launch countdowns, -1 every 16 frames (l_1ba8); at 0 reload from +4 and launch:
+LAUNCH_T_40     = 0x92C1        ;   beam boss choice (l_1c01) / one dive from slots 0x40-0x5E (l_1bf7) /
+LAUNCH_T_08     = 0x92C2        ;   one dive from slots 0x08-0x2E (l_1bd7)
+LAUNCH_R_BOSS   = 0x92C4        ; reloads from diff_tab_c1 / c2 / c3 (difficulty_update)
+LAUNCH_R_40     = 0x92C5
+LAUNCH_R_08     = 0x92C6
+
+;; Enemy count, enemy shot steps, 51xx setup (RAM map pass D41 batch 6; trace ram92_rest with play)
+ENEMIES_CNT     = 0x92A6        ; object_states_part count accumulator; l_2596 moves it to ENEMIES_LEFT and clears it
+ESHOT_DX        = 0x92B0        ; 8 x 2 bytes, enemy shot slots 0x68-0x76 at (slot + 8) & 0x0F: [x step, bit 7 =
+                                ; direction][accumulator]; CPU1 l_0de2 at shot spawn, CPU0 move_enemy_shots
+IO51_SETUP      = 0x9280        ; boot only, 8 bytes: io51xx_coin_init with +1..+4 from coinage_tab (0 free play),
+                                ; sent by boot_exit (06xx cmd 0xE1); +8..+10 3-byte readback (overlaps SPAWN_PTR ..)

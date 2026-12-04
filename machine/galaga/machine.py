@@ -217,7 +217,7 @@ BYTECODE = {
             0xFD: ("goto", 3, 1, False),
             0xFC: ("until y", 2, None, True),
             0xFB: ("cmd_fb (formation target)", 1, None, True),
-            0xFA: ("goto if (0x901d-1) & (0x92aa)", 3, 1, True),
+            0xFA: ("goto if ((TASKEN_29 - 1) & ENEMIES_LOW) == 0", 3, 1, True),
             0xF9: ("x = formation column", 1, None, True),
             0xF8: ("y = top (0x9C)", 1, None, True),
             0xF7: ("goto if slot & 0x38 == 0x38", 3, 1, True),

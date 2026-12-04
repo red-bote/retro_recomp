@@ -122,7 +122,7 @@ comment 0x05be task_null: empty task (tasks 0, 3, 6).
 comment 0x05bf CPU1 task 1.
 comment 0x08d3 CPU1 task 2.
 label 0x06f5 move_player_shots
-comment 0x06f5 move_player_shots: CPU1 task 4; move shot slots 0x64 (0x92a4) and 0x66 (0x92a5) via 0x0704.
+comment 0x06f5 move_player_shots: CPU1 task 4; move shot slots 0x64 (SHOT1_VEC) and 0x66 (SHOT2_VEC) via 0x0704.
 label 0x05ee fighter_collision
 comment 0x05ee fighter_collision: CPU1 task 5; while move_fighter is enabled, hit test of the fighter (slot 0x62) and
 comment 0x05ee the dual fighter (slot 0x60) against enemies and enemy shots; on a hit fighter_explode (trace cpu1_rest).
@@ -157,7 +157,7 @@ comment 0x0681 Clear FIGHTER_HIT; scan enemies (0x00-0x5E, during wave entry 4 s
 label 0x06b7 fighter_hit_scan
 comment 0x06b7 Box test of B slots from L against the fighter position; hit: FIGHTER_HIT = 1, shared hit handler 0x07C2.
 label 0x0704 move_shot
-comment 0x0704 One player shot (HL position, DE direction 0x92A4/0x92A5): move, clear off screen, shot_hit_scan.
+comment 0x0704 One player shot (HL position, DE vector SHOT1_VEC/SHOT2_VEC): move, clear off screen, shot_hit_scan.
 label 0x076a shot_hit_scan
 comment 0x076a Box test of the shot against B enemy slots; hit: shared hit handler 0x07C2.
 label 0x0fc6 put_byte_digits
@@ -170,7 +170,7 @@ comment 0x0a01 F3: next step duration from the 8-byte inline table by (player x 
 comment 0x0942 F5: OBJ_STATE = OBJST_FLYING (not reached in traces).
 comment 0x0ba8 F6 n: heading = n * 4 (mirrored by +19 bit 7), fire countdown 0x1E, fire mask from 0x92C8; ends the step (not reached in traces).
 comment 0x0b87 F8: vertical = 0x9C (top, re-entry after leaving the screen; traced); ends the step.
-comment 0x0b5f F9: horizontal = formation column of the slot (0x98xx, flip aware); SND_DIVE if 0x92AA; ends the step (traced).
+comment 0x0b5f F9: horizontal = formation column of the slot (0x98xx, flip aware); SND_DIVE if ENEMIES_LOW; ends the step (traced).
 comment 0x0b4e FC n: target vertical +6 = n, +19 bit 5: the current step runs until vertical reaches n (traced: 0x2E, 0x48).
 comment 0x0b16 FE: next step duration from the 8-byte inline table by (0x93E2) / 0x1E (not reached in traces).
 
@@ -178,7 +178,7 @@ comment 0x0b16 FE: next step duration from the 8-byte inline table by (0x93E2) /
 eol   0x08a3 BOSS_KILL_SCORE of the boss (slot & 7): byte 0 -> SCORE_PENDING+15 (100 points), byte 1 -> hit flag
 
 # ---- challenging stage group bonus (user-accepted 2026-12-03; trace chal_bonus) ----
-eol   0x0838 group complete (CHAL_GROUP_LEFT 0): hit flag = CHAL_BONUS+1 (0x80 | score sprite)
+eol   0x0838 group complete (CHAL_GROUP_LEFT 0): hit flag = 0x80 | score sprite
 eol   0x083c count of 100 points -> SCORE_PENDING+15
 
 # ---- transform kill counting (user-accepted 2026-12-03; trace transform_obj) ----
@@ -189,3 +189,9 @@ comment 0x0852 XFORM_LEFT (l_08b6); at 0 XFORM_BONUS is paid (traced: 1000, SPR_
 label 0x0513 cpu1_task_scheduler
 comment 0x0513 cpu1_task_scheduler: CPU1 IRQ (RST38_IRQ); FRAME_COUNT + 1, TICK32_COUNT / TICK32_PHASE every 32 frames,
 comment 0x0513 then the enabled CPU1 tasks from task_table.
+
+# ---- Structure offsets (RAM map pass D41 batch 6; D31 amended) ----
+addr  0x0838 CHAL_BONUS+1
+addr  0x0840 SCORE_PENDING+15
+addr  0x0844 SCORE_PENDING+15
+addr  0x08aa SCORE_PENDING+15

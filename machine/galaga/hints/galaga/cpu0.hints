@@ -300,9 +300,9 @@ label 0x3a59 sound_trig_tab
 # Service mode tables (0x3823, 0x386b, 0x38c6, 0x384b)
 byte  0x3a72 0x3ad5
 label 0x3a72 rank_chars         # B, C, D, A by DIP rank (0x9984)
-label 0x3a76 coinage_tab        # 7 x 8 bytes: 4 to 0x9281, 4 digit chars (coins/credits)
+label 0x3a76 coinage_tab        # 7 x 8 bytes: 4 to IO51_SETUP+1, 4 digit chars (coins/credits)
 label 0x3aae bonus_tab          # bonus life pairs by DIP bonus bits and SHIPS_DIP bit 2
-label 0x3ace io51xx_coin_init   # 8 bytes to 0x9280, sent to 51xx by boot_exit (06xx cmd 0xE1)
+label 0x3ace io51xx_coin_init   # 8 bytes to IO51_SETUP, sent to 51xx by boot_exit (06xx cmd 0xE1)
 
 # ---- P4 names (SPEC.md D28-D31) ----
 # RAM test 0x342b-0x3462: region bases, not variables
@@ -310,6 +310,17 @@ addr  0x343e RAM1
 addr  0x3444 RAM2
 addr  0x3455 RAM3
 addr  0x3469 TILE_RAM
+# Structure offsets and boot reuse (RAM map pass D41 batch 6; D31 amended)
+addr  0x18bd HIT_FLAGS+0x34
+addr  0x06ba SCORE_PENDING+15
+addr  0x1cbe ATTACK_QUEUE+1
+addr  0x1cdd ATTACK_QUEUE+3
+addr  0x3737 IO51_SETUP
+addr  0x374c IO51_SETUP+8
+addr  0x375b IO51_SETUP+8
+addr  0x3858 IO51_SETUP
+addr  0x3879 IO51_SETUP+1
+addr  0x38a5 IO51_SETUP+1
 # Routines (verified roles; SPEC.md 6a)
 label 0x0008 rst08_add_hl_2a
 comment 0x0008 rst 0x08: HL += 2*A.
@@ -379,7 +390,7 @@ comment 0x2916 wave_entry: CPU0 task 8; enemy entry stream at WAVE_PTR. 0x7F: en
 comment 0x2916 advance when conditions allow, WAVE_NUM += 1. Else [script index (bit 7: no 8-frame pacing)][slot]:
 comment 0x2916 claim a motion record, OBJ_STATE 7, start the script from motion_start_tab.
 label 0x1dec formation_breathe
-comment 0x1dec formation_breathe: CPU0 task 9; every 4th frame step 0x920f between 0x01 and 0x1f (bit 7 = direction);
+comment 0x1dec formation_breathe: CPU0 task 9; every 4th frame step FORM_PHASE between 0x01 and 0x1f (bit 7 = direction);
 comment 0x1dec copies a 16-byte block from 0x1e64 to 0x9920 and adjusts the position arrays 0x9800/0x9900.
 label 0x2a90 task_10
 comment 0x2a90 task_10 (CPU0 task 10).
@@ -558,7 +569,7 @@ comment 0x1a86 XFORM_LEFT = 3, XFORM_BONUS from xform_bonus_tab, start_motion wi
 comment 0x1a86 (mcmd_f2_spawn) add 2 copies in slots 0x38-0x3E (trace transform, transform_obj).
 label 0x2a90 formation_sway
 comment 0x2a90 formation_sway: CPU0 task 10; every 4th frame shift the 10 column positions (0x9800/0x9900)
-comment 0x2a90 by +-1, reversing at the bounds; at 0x20 sets 0x920f = 1 (formation_breathe).
+comment 0x2a90 by +-1, reversing at the bounds; FORM_PHASE = direction, 1 at column 0x20, 0 at 0xE0.
 label 0x23ff obj_state_tab
 label 0x2416 obj_next
 label 0x2488 obj_formation
@@ -710,7 +721,7 @@ label 0x1331 delay_6
 eol 0x1331 TIMER_DELAY = 3, wait for 0 (dec_timers: every 32 frames)
 label 0x133d fighter_ready
 label 0x134c fighter_place
-comment 0x134c Wait for 0x9287 = 0, draw_lives, fighter sprite and position (flip aware), stars on.
+comment 0x134c Wait for MOT_ACTIVE = 0, draw_lives, fighter sprite and position (flip aware), stars on.
 label 0x137e draw_lives
 comment 0x137e Reserve ships at 0x801D (2 x 2 chars 0x4A-0x4D per ship, traced).
 label 0x1398 draw_lives_col
@@ -783,7 +794,7 @@ comment 0x2681 Captured fighter carry-over (code only): if BEAM_BUSY and not DUA
 comment 0x2681 entry for slot 0x04 (code 0x87) so the held fighter enters with the next stage.
 
 # ---- RAM map pass 0x92xx batch 3 (user-accepted 2026-12-04; trace ram92_demo) ----
-eol   0x18bd HIT_FLAGS + slot 0x34 (boss); value 0x34 role open
+eol   0x18bd slot 0x34 (boss); value 0x34 role open
 
 # ---- hints/galaga/cpu0.extra.hints ----
 # Hand-ported hints for galaga rev. B (SPEC.md O12).

@@ -367,7 +367,7 @@ d_0358:
 	.db	0x12,0x00,0x02		; step speed/heading/duration
 	.db	0xfc,0x2e		; until y
 	.db	0x12,0xfa,0x3c		; step speed/heading/duration
-	.db	0xfa			; goto if (0x901d-1) & (0x92aa)
+	.db	0xfa			; goto if ((TASKEN_29 - 1) & ENEMIES_LOW) == 0
 	.dw	d_039e
 d_0363:
 	.db	0x12,0xf8,0x10		; step speed/heading/duration
@@ -391,7 +391,7 @@ d_037c:
 	.db	0x23,0x00,0x02		; step speed/heading/duration
 	.db	0xfc,0x30		; until y
 	.db	0x23,0xf7,0x26		; step speed/heading/duration
-	.db	0xfa			; goto if (0x901d-1) & (0x92aa)
+	.db	0xfa			; goto if ((TASKEN_29 - 1) & ENEMIES_LOW) == 0
 	.dw	d_039e
 	.db	0x23,0xf0,0x0a		; step speed/heading/duration
 	.db	0x23,0xf5,0x31		; step speed/heading/duration
@@ -415,7 +415,7 @@ d_03ac:
 	.db	0x12,0x00,0x18		; step speed/heading/duration
 	.db	0xf8			; y = top (0x9C)
 	.db	0xf9			; x = formation column
-	.db	0xfa			; goto if (0x901d-1) & (0x92aa)
+	.db	0xfa			; goto if ((TASKEN_29 - 1) & ENEMIES_LOW) == 0
 	.dw	d_040c
 	.db	0xef			; goto if (0x99c9)
 	.dw	d_03d7
@@ -433,7 +433,7 @@ d_03d7:
 	.db	0x23,0x00,0x48		; step speed/heading/duration
 	.db	0xf8			; y = top (0x9C)
 	.db	0xf9			; x = formation column
-	.db	0xfa			; goto if (0x901d-1) & (0x92aa)
+	.db	0xfa			; goto if ((TASKEN_29 - 1) & ENEMIES_LOW) == 0
 	.dw	d_040c
 	.db	0xf6,0xb0		; heading, fire reload
 	.db	0x23,0x08,0x20		; step speed/heading/duration
@@ -462,7 +462,7 @@ d_0414:
 d_0420:
 	.db	0xf9			; x = formation column
 	.db	0xf1			; y = formation row + 0x20
-	.db	0xfa			; goto if (0x901d-1) & (0x92aa)
+	.db	0xfa			; goto if ((TASKEN_29 - 1) & ENEMIES_LOW) == 0
 	.dw	d_040c
 d_0425:
 	.db	0xef			; goto if (0x99c9)
@@ -498,7 +498,7 @@ mscr_boss_beam:
 	.db	0x23,0x00,0x30		; step speed/heading/duration
 	.db	0xf8			; y = top (0x9C)
 	.db	0xf9			; x = formation column
-	.db	0xfa			; goto if (0x901d-1) & (0x92aa)
+	.db	0xfa			; goto if ((TASKEN_29 - 1) & ENEMIES_LOW) == 0
 	.dw	d_040c
 	.db	0xfd			; goto
 	.dw	d_0425
@@ -521,7 +521,7 @@ d_0473:
 	.db	0x12,0x00,0x02		; step speed/heading/duration
 	.db	0xfc,0x2e		; until y
 	.db	0x12,0xfa,0x3c		; step speed/heading/duration
-	.db	0xfa			; goto if (0x901d-1) & (0x92aa)
+	.db	0xfa			; goto if ((TASKEN_29 - 1) & ENEMIES_LOW) == 0
 	.dw	d_039e
 	.db	0xfd			; goto
 	.dw	d_0363
@@ -614,7 +614,7 @@ l_0537:
 	ld	a,(TASKEN_CHECK_FIRE)
 	and	b
 	and	#0x01
-	ld	(0x92aa),a
+	ld	(ENEMIES_LOW),a
 	ld	c,#0x00
 l_054f:
 	ld	hl,#TASK_EN_CPU1
@@ -723,7 +723,7 @@ fighter_collision:
 	ld	a,(TASKEN_MOVE_FIGHTER)
 	and	a
 	ret	z
-	ld	(0x9217),a
+	ld	(FIGHTER_INTACT),a
 	ld	a,(DUAL_FIGHTER)
 	and	a
 	jr	z,l_0613
@@ -763,7 +763,7 @@ l_0639:
 	ld	(TASKEN_CHECK_FIRE),a
 	ld	(TASKEN_FIGHTER_COLL),a
 	ld	(STAR_SCROLL_ON),a
-	ld	(0x9217),a
+	ld	(FIGHTER_INTACT),a
 ;; Fighter slot to explosion: code 0x20, color 0x0B, 2x2 flags 0x0C, OBJ_STATE 8; 54xx explosion EXPL54_REQ; FIGHTER_LOST = 1.
 fighter_explode:
 	ex	de,hl
@@ -794,7 +794,7 @@ l_064f:
 	ld	a,(GAME_MODE)
 	dec	a
 	ld	(EXPL54_REQ),a
-	ld	a,(0x9217)
+	ld	a,(FIGHTER_INTACT)
 	and	a
 	ret	nz
 	inc	a
@@ -876,14 +876,14 @@ l_06f0:
 	inc	l
 	djnz	fighter_hit_scan
 	ret
-;; move_player_shots: CPU1 task 4; move shot slots 0x64 (0x92a4) and 0x66 (0x92a5) via 0x0704.
+;; move_player_shots: CPU1 task 4; move shot slots 0x64 (SHOT1_VEC) and 0x66 (SHOT2_VEC) via 0x0704.
 move_player_shots:
-	ld	de,#0x92a4
+	ld	de,#SHOT1_VEC
 	ld	hl,#0x9364
 	call	move_shot
-	ld	de,#0x92a5
+	ld	de,#SHOT2_VEC
 	ld	hl,#0x9366
-;; One player shot (HL position, DE direction 0x92A4/0x92A5): move, clear off screen, shot_hit_scan.
+;; One player shot (HL position, DE vector SHOT1_VEC/SHOT2_VEC): move, clear off screen, shot_hit_scan.
 move_shot:
 	ld	a,(hl)
 	and	a
@@ -1086,20 +1086,20 @@ l_081e:
 	add	a,#0x13
 	ld	l,a
 	ld	(hl),#0x00
-	ld	hl,#0x9288
+	ld	hl,#STAGE_HITS
 	inc	(hl)
 	ld	hl,#CHAL_GROUP_LEFT
 	dec	(hl)
 	pop	hl
 	jr	nz,l_0849
 	ld	h,#0x92
-	ld	a,(0x9285)		; group complete (CHAL_GROUP_LEFT 0): hit flag = CHAL_BONUS+1 (0x80 | score sprite)
+	ld	a,(CHAL_BONUS+1)	; group complete (CHAL_GROUP_LEFT 0): hit flag = 0x80 | score sprite
 	ld	(hl),a
 	ld	a,(CHAL_BONUS)		; count of 100 points -> SCORE_PENDING+15
 	ld	h,a
-	ld	a,(0x929f)
+	ld	a,(SCORE_PENDING+15)
 	add	a,h
-	ld	(0x929f),a
+	ld	(SCORE_PENDING+15),a
 	jr	l_07df
 l_0849:
 	ld	a,c
@@ -1164,7 +1164,7 @@ l_0899:
 	inc	l
 	ld	d,(hl)
 l_08aa:
-	ld	hl,#0x929f
+	ld	hl,#SCORE_PENDING+15
 	add	a,(hl)
 	ld	(hl),a
 	pop	hl
@@ -1194,8 +1194,8 @@ l_08ca:
 motion_task:
 	ld	ix,#MOT_RECS
 	ld	a,#0x0c
-	ld	(0x9289),a
-	ld	hl,#0x9286
+	ld	(MOT_LOOP),a
+	ld	hl,#MOT_ACTIVE_CNT
 	ld	a,(hl)
 	ld	(hl),#0x00
 	inc	hl
@@ -1204,7 +1204,7 @@ motion_task:
 motion_obj:
 	bit	0,(ix+19)
 	jp	z,motion_next_obj
-	ld	hl,#0x9286
+	ld	hl,#MOT_ACTIVE_CNT
 	inc	(hl)
 	ld	l,(ix+16)
 	ld	h,#0x88
@@ -1578,7 +1578,7 @@ mcmd_fc_until_y:
 	ld	(ix+7),#0x00
 	set	5,(ix+19)
 	jp	motion_save_ptr
-;; F9: horizontal = formation column of the slot (0x98xx, flip aware); SND_DIVE if 0x92AA; ends the step (traced).
+;; F9: horizontal = formation column of the slot (0x98xx, flip aware); SND_DIVE if ENEMIES_LOW; ends the step (traced).
 mcmd_f9_x_form:
 	ld	a,(SCREEN_FLIPPED)
 	ld	c,a
@@ -1596,7 +1596,7 @@ mcmd_f9_x_form:
 l_0b76:
 	srl	a
 	ld	(ix+3),a
-	ld	a,(0x92aa)
+	ld	a,(ENEMIES_LOW)
 	and	a
 	jp	z,l_0b8b
 	ld	(SND_DIVE),a
@@ -1642,7 +1642,7 @@ l_0bb4:
 	ld	(ix+15),a
 	jp	l_0b8b
 mcmd_fa_goto_if:
-	ld	a,(0x92aa)
+	ld	a,(ENEMIES_LOW)
 	ld	c,a
 	ld	a,(TASKEN_29)
 	dec	a
@@ -1985,7 +1985,7 @@ l_0de2:
 	ld	a,l
 	add	a,#0x08
 	and	#0x0f
-	ld	hl,#0x92b0
+	ld	hl,#ESHOT_DX
 	add	a,l
 	ld	l,a
 	ld	(hl),b
@@ -1995,7 +1995,7 @@ l_0df5:
 	ld	a,(WAVE_FIRE_INTERVAL)
 	ld	(ix+14),a
 motion_next_obj:
-	ld	hl,#0x9289
+	ld	hl,#MOT_LOOP
 	dec	(hl)
 	ret	z
 	ld	de,#0x0014

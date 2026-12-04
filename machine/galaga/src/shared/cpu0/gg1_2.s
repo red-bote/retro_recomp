@@ -601,7 +601,7 @@ l_12fd:
 	inc	l
 	djnz	l_12f2
 	ld	a,(SCREEN_FLIPPED)
-	ld	(0x920f),a
+	ld	(FORM_PHASE),a
 	ret
 formation_coords:
 	.db	0x31,0x41,0x51,0x61,0x71,0x81,0x91,0xa1
@@ -624,9 +624,9 @@ fighter_ready:
 	jr	nz,fighter_place
 	ld	c,#MSG_READY
 	rst	0x30
-;; Wait for 0x9287 = 0, draw_lives, fighter sprite and position (flip aware), stars on.
+;; Wait for MOT_ACTIVE = 0, draw_lives, fighter sprite and position (flip aware), stars on.
 fighter_place:
-	ld	a,(0x9287)
+	ld	a,(MOT_ACTIVE)
 	and	a
 	jr	nz,fighter_place
 	call	draw_lives
@@ -1282,7 +1282,7 @@ attract_05:
 	ret
 l_18bb:
 	ld	a,#0x34
-	ld	(0x9234),a		; HIT_FLAGS + slot 0x34 (boss); value 0x34 role open
+	ld	(HIT_FLAGS+0x34),a	; slot 0x34 (boss); value 0x34 role open
 	ld	a,#0x09
 	ld	(TIMER_SCREEN),a
 	ret
@@ -1311,10 +1311,10 @@ l_18db:
 	ld	(TASKEN_DIFFIC),a
 	call	fighter_place
 	ld	hl,#0xff0d
-	ld	(0x92c5),hl
-	ld	(0x92c4),hl
-	ld	(0x92c1),hl
-	ld	(0x92c0),hl
+	ld	(LAUNCH_R_40),hl
+	ld	(LAUNCH_R_BOSS),hl
+	ld	(LAUNCH_T_40),hl
+	ld	(LAUNCH_T_BOSS),hl
 	ld	hl,#d_1928
 	ld	(DEMO_PTR),hl
 	xor	a
@@ -1764,7 +1764,7 @@ l_1b8b:
 	ld	(SND_DIVE),a
 	ret
 l_1ba8:
-	ld	hl,#0x92c0
+	ld	hl,#LAUNCH_T_BOSS
 	ld	b,#0x03
 l_1bad:
 	dec	(hl)
@@ -1775,7 +1775,7 @@ l_1bad:
 l_1bb4:
 	ld	a,(0x99c4)
 	ld	c,a
-	ld	a,(0x9287)
+	ld	a,(MOT_ACTIVE)
 	cp	c
 	jr	c,l_1bc0
 	inc	(hl)
@@ -1945,7 +1945,7 @@ l_1cae:
 	rrca
 	ld	(ATTACK_QUEUE),a
 	ex	af,af'
-	ld	(0x92cb),iy
+	ld	(ATTACK_QUEUE+1),iy
 	inc	b
 	ld	a,e
 	and	#0x07
@@ -1964,7 +1964,7 @@ l_1cae:
 	.db	0xdd,0x7d		; ld a,ixl
 	cp	#0x02
 	jr	z,l_1ce3
-	ld	de,#0x92cd
+	ld	de,#ATTACK_QUEUE+3
 	dec	a
 	jr	z,l_1ce0
 	call	add_escort
@@ -2170,13 +2170,13 @@ l_1de2:
 	inc	l
 	djnz	l_1ddd
 	ret
-;; formation_breathe: CPU0 task 9; every 4th frame step 0x920f between 0x01 and 0x1f (bit 7 = direction);
+;; formation_breathe: CPU0 task 9; every 4th frame step FORM_PHASE between 0x01 and 0x1f (bit 7 = direction);
 ;; copies a 16-byte block from 0x1e64 to 0x9920 and adjusts the position arrays 0x9800/0x9900.
 formation_breathe:
 	ld	a,(FRAME_COUNT)
 	and	#0x03
 	ret	nz
-	ld	hl,#0x920f
+	ld	hl,#FORM_PHASE
 	ld	a,(hl)
 	ld	e,a
 	ld	d,#0xff
@@ -2280,7 +2280,7 @@ move_enemy_shots:
 l_1eb5:
 	.db	0xdd,0x67		; ld ixh,a
 	ld	l,#0x68
-	ld	de,#0x92b0
+	ld	de,#ESHOT_DX
 	.db	0xdd,0x2e,0x08		; ld ixl,#0x08
 l_1ebf:
 	ld	h,#0x8b
@@ -2361,7 +2361,7 @@ check_fire:
 ;; shot code from the fighter rotation frame.
 fire_shot:
 	ld	hl,#0x9364
-	ld	de,#0x92a4
+	ld	de,#SHOT1_VEC
 	xor	a
 	cp	(hl)
 	jr	z,l_1f1e
@@ -2460,7 +2460,7 @@ move_fighter_dir:
 	jr	z,l_1fa1
 	xor	#0x0a
 l_1fa1:
-	ld	hl,#0x92a3
+	ld	hl,#FIGHTER_STEP_ALT
 	ld	b,a
 	ld	c,#0x01
 	ld	a,(hl)
@@ -2495,7 +2495,7 @@ l_1fc7:
 	jr	l_1fd4
 l_1fcf:
 	xor	a
-	ld	(0x92a3),a
+	ld	(FIGHTER_STEP_ALT),a
 	ret
 l_1fd4:
 	bit	0,e

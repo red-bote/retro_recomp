@@ -1,0 +1,6 @@
+# RAM map pass 0x92xx batch 6 (SPEC.md D41): 51xx setup buffer 0x9280-0x928A at boot, 0x92A6 enemy count
+# accumulator, 0x92B0-0x92BF enemy shot horizontal step records. INPUTS=play.
+cpu0 w 0x9280 0x928a
+cpu0 w 0x92a6
+cpu0 w ENEMIES_LEFT
+cpu1 w 0x92b0 0x92bf

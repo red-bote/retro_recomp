@@ -291,7 +291,7 @@ l_01df:
 	ld	(TASKEN_BREATHE),a
 	ld	(TASKEN_LAUNCH),a
 	ld	(TASKEN_TRANSFORM),a
-	ld	(0x9288),a
+	ld	(STAGE_HITS),a
 	ld	(BEAM_TURN),a
 	ld	(XFORM_PHASE),a
 	ld	(0x9842),a
@@ -788,7 +788,7 @@ l_058e:
 	and	a
 	jr	z,l_059a
 l_0594:
-	ld	a,(0x9287)
+	ld	a,(MOT_ACTIVE)
 	and	a
 	jr	nz,l_0594
 l_059a:
@@ -883,7 +883,7 @@ resume_play:
 	call	print_message_at
 	jp	game_loop
 l_0650:
-	ld	a,(0x9288)
+	ld	a,(STAGE_HITS)
 	ld	e,a
 	ld	hl,#SND_CHAL_RESULT
 	cp	#0x28
@@ -900,14 +900,14 @@ l_065e:
 	ld	de,#0x8110
 	call	print_number
 	call	delay_6
-	ld	a,(0x9288)
+	ld	a,(STAGE_HITS)
 	cp	#0x28
 	jr	z,l_0699
 	ld	c,#MSG_BONUS
 	rst	0x30
 	call	delay_6
 	ex	de,hl
-	ld	a,(0x9288)
+	ld	a,(STAGE_HITS)
 	and	a
 	jr	z,l_0693
 	ld	l,a
@@ -919,7 +919,7 @@ l_065e:
 	xor	a
 l_0693:
 	ld	(de),a
-	ld	a,(0x9288)
+	ld	a,(STAGE_HITS)
 	jr	l_06ba
 l_0699:
 	ld	b,#0x07
@@ -944,7 +944,7 @@ l_06ac:
 	rst	0x30
 	ld	a,#0x64
 l_06ba:
-	ld	hl,#0x929f
+	ld	hl,#SCORE_PENDING+15
 	add	a,(hl)
 	ld	(hl),a
 	call	update_score
@@ -1220,10 +1220,10 @@ l_0865:
 	ld	hl,#diff_tab_c0
 	call	diff_lookup_enemies
 	ld	(FIRE_MASK_DIFF),a
-	ld	a,(0x92aa)
+	ld	a,(ENEMIES_LOW)
 	and	a
 	jr	z,l_0888
-	ld	hl,#0x92c4
+	ld	hl,#LAUNCH_R_BOSS
 	ld	a,#0x02
 	ld	b,#0x03
 	rst	0x18
@@ -1234,15 +1234,15 @@ l_0888:
 	ld	a,(0x99c1)
 	ld	hl,#diff_tab_c1
 	call	diff_lookup_enemies
-	ld	(0x92c4),a
+	ld	(LAUNCH_R_BOSS),a
 	ld	a,(0x99c2)
 	ld	hl,#diff_tab_c2
 	call	diff_lookup_timer
-	ld	(0x92c5),a
+	ld	(LAUNCH_R_40),a
 	ld	a,(0x99c3)
 	ld	hl,#diff_tab_c3
 	call	diff_lookup_timer
-	ld	(0x92c6),a
+	ld	(LAUNCH_R_08),a
 	ret
 ;; diff_lookup_timer: A = table[3*A + k], k = 0 if B >= 0x28, 1 if 0 < B < 0x28, 2 if B = 0 (B = (0x92AE)).
 diff_lookup_timer:

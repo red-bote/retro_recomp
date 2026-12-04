@@ -1,0 +1,11 @@
+# RAM map pass 0x92xx batch 4 (SPEC.md D41): formation phase 0x920F, fighter/shot state 0x9217,
+# 0x92A3-0x92A5, FIGHTER_LOST, TASKEN_SWAY. Use with INPUTS=play.
+after 1400
+cpu0 w 0x920f
+cpu1 w 0x9217
+cpu0 w 0x92a3
+cpu0 w 0x92a4 0x92a5
+cpu1 w FIGHTER_LOST
+cpu0 w TASKEN_SWAY
+cpu1 w DUAL_FIGHTER
+cpu0 w DUAL_FIGHTER

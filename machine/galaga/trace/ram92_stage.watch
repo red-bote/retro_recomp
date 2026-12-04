@@ -1,0 +1,10 @@
+# RAM map pass 0x92xx batch 5 (SPEC.md D41): 0x9287 (in-flight count?), 0x9288 (challenging hits),
+# 0x92AA (few-enemies flag), 0x92C0-0x92C6 (launch timers / reloads). INPUTS=play or chal_stage.
+after 1400
+cpu0 w 0x9287
+cpu1 w 0x9287
+cpu0 w 0x9288
+cpu1 w 0x9288
+cpu1 w 0x92aa =0x01
+cpu0 w 0x92c0 0x92c7
+cpu0 w SND_DIVE
