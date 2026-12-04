@@ -282,3 +282,8 @@ PULL_ACTIVE     = 0x928D        ; non-zero: pull_fighter / rotate_step move the 
 BEAM_STEP_TIMER = 0x928C        ; frames to the next BEAM_STATE step (beam_colors); 0x40 = hold at full length
 BEAM_STEP_PERIOD = 0x982A       ; BEAM_STEP_TIMER reload: 9 at beam start (from 0x99C6), 0x0A during pull, 3 on abort
 CAPTURE_MSG     = 0x928E        ; 1 at capture end (l_2305); fighter_captured prints the message and clears it
+
+;; Attract / demo state (RAM map pass D41 batch 3; trace ram92_demo)
+DEMO_COUNT      = 0x9207        ; wait / move counter of the current demo element (demo_step)
+DEMO_TARGET     = 0x9209        ; slot whose x the demo fighter follows (demo ops 0/1)
+ATTRACT_LINE    = 0x9205        ; attract score table line 1-5 (attract_spawn); spawns from 3

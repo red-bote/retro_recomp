@@ -180,10 +180,20 @@ def _note(raw):
 
 
 def _demo(raw):
-    """CPU0 attract-mode demo stream element: bits 7-5 = handler (tables
-    0x1713 / 0x1786), bits 4-0 = argument; 2-byte form has a second byte."""
-    t = "demo op %d arg 0x%02x" % (raw[0] >> 5, raw[0] & 0x1F)
-    return t + (" 0x%02x" % raw[1] if len(raw) > 1 else "")
+    """CPU0 attract-mode demo stream element: bits 7-5 = handler (per-frame table
+    0x1713, init table 0x1786), bits 4-0 = argument; ops 4/5 have a count byte.
+    Roles traced (SPEC.md D41 batch 3, trace ram92_demo)."""
+    b, op = raw[0], raw[0] >> 5
+    if op in (0, 1):
+        return "target slot 0x%02x" % ((b << 1) & 0x7E)
+    if op == 2:
+        return "wait %d x16 frames" % (b & 0x1F)
+    if op == 3:
+        return "message 0x%02x" % (b & 0x1F)
+    if op in (4, 5) and len(raw) > 1:
+        how = "track" if b & 1 else "dir 0x%02x" % (b & 0x0A)
+        return "%smove %s, 0x%02x x4 frames, fire" % ("fire+" if op == 5 else "", how, raw[1])
+    return "demo op %d arg 0x%02x" % (op, b & 0x1F)
 
 
 BYTECODE = {

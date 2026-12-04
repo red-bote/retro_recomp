@@ -1,0 +1,11 @@
+# RAM map pass 0x92xx batch 3 (SPEC.md D41): attract demo interpreter state 0x9207 / 0x9209, DEMO_PTR,
+# attract_spawn counter 0x9205, 0x9234 (HIT_FLAGS + 0x34). Attract mode, no inputs.
+after 860
+cpu0 w DEMO_PTR
+cpu0 w 0x9205
+cpu0 w 0x9207 =0x00
+cpu0 w 0x9209
+cpu0 w 0x9234
+cpu0 r 0x17a4                  # l_17a4: demo count set
+cpu0 r 0x1f0f                  # fire_shot
+cpu0 w 0x9207

@@ -340,7 +340,10 @@ comment 0x139a print_message: draw message C (msg_table, msg.inc) as ASCII until
 comment 0x139a In: C = message 1-30; AF' carry set (rst 0x30): address before the record, clear (print_message_at): DE.
 ref   0x139d msg_table-2         # ld hl,#: rst 0x08 adds 2*C, entry 1 = msg_table
 label 0x1700 demo_step
-comment 0x1700 demo_step: run the attract demo control stream at DEMO_PTR.
+comment 0x1700 demo_step: run the attract demo control stream at DEMO_PTR. Element bits 7-5: per-frame handler (d_1713)
+comment 0x1700 and, on entry, init handler (d_1786): 0/1 DEMO_TARGET = (byte << 1) & 0x7E; 2 wait DEMO_COUNT x16 frames;
+comment 0x1700 3 message; 4 move (bit 0: follow DEMO_TARGET x, else direction bits), DEMO_COUNT x4 frames, then fire_shot;
+comment 0x1700 5 as 4 with fire_shot every frame; 0xC0 end. The first element after a DEMO_PTR load is skipped (trace ram92_demo).
 label 0x1ea4 move_enemy_shots
 comment 0x1ea4 move_enemy_shots: move the 8 enemy shot slots 0x68-0x76 (code SPR_SHOT_V). CPU0 task 13.
 label 0x1f0f fire_shot
@@ -439,7 +442,7 @@ comment 0x1940 attract_clear: attract steps 0, 6, 13: clear_screen, clear_sprite
 label 0x1948 attract_spawn_init
 comment 0x1948 attract_spawn_init: step 1: SPAWN_PTR = 0x195c (10 enemy records), counters cleared.
 label 0x1984 attract_spawn
-comment 0x1984 attract_spawn: step 2: every 2nd tick count 0x9205 to 5; spawn_object from count 3.
+comment 0x1984 attract_spawn: step 2: every 2nd tick count ATTRACT_LINE to 5, print message 0x0D + n; spawn_object from 3.
 label 0x18d9 attract_spawn7
 comment 0x18d9 attract_spawn7: step 3: spawn_object x7.
 label 0x18d1 attract_wait
@@ -775,3 +778,6 @@ comment 0x1c01 (slots 0x30-0x36) without escorts, script CPU1 mscr_boss_beam; BE
 eol   0x1c12 CPU1 mscr_boss_beam
 comment 0x2681 Captured fighter carry-over (code only): if BEAM_BUSY and not DUAL_FIGHTER on a normal stage, append a wave
 comment 0x2681 entry for slot 0x04 (code 0x87) so the held fighter enters with the next stage.
+
+# ---- RAM map pass 0x92xx batch 3 (user-accepted 2026-12-04; trace ram92_demo) ----
+eol   0x18bd HIT_FLAGS + slot 0x34 (boss); value 0x34 role open
