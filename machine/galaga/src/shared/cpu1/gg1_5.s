@@ -1281,7 +1281,7 @@ l_0963:
 	inc	hl
 	inc	hl
 	jp	l_0b8b
-;; F1: vertical = formation row coordinate (0x9900 via ROM 0x0100 + slot) + 0x20; ends the step (traced: 0xA2/0xAA, then descends).
+;; F1: vertical = formation row coordinate (FORM_DISP+1 via ROM 0x0100 + slot) + 0x20; ends the step (traced: 0xA2/0xAA, then descends).
 mcmd_f1_y_form:
 	ld	e,(ix+16)
 	ld	d,#0x01

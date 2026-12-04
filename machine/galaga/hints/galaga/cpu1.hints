@@ -165,7 +165,7 @@ eol 0x0fc6 low nibble, then high nibble, to consecutive tiles
 
 # ---- motion command meanings (user-accepted 2026-12-03; trace trace/mcmd, INPUTS=play) ----
 # Record coordinates: +1 vertical (decreases moving down), +3 horizontal / 2.
-comment 0x0968 F1: vertical = formation row coordinate (0x9900 via ROM 0x0100 + slot) + 0x20; ends the step (traced: 0xA2/0xAA, then descends).
+comment 0x0968 F1: vertical = formation row coordinate (FORM_DISP+1 via ROM 0x0100 + slot) + 0x20; ends the step (traced: 0xA2/0xAA, then descends).
 comment 0x0a01 F3: next step duration from the 8-byte inline table by (player x - object x) / 6.
 comment 0x0942 F5: OBJ_STATE = OBJST_FLYING (not reached in traces).
 comment 0x0ba8 F6 n: heading = n * 4 (mirrored by +19 bit 7), fire countdown 0x1E, fire mask from 0x92C8; ends the step (not reached in traces).

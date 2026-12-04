@@ -550,13 +550,13 @@ l_12a6:
 	inc	de
 	ld	(SPAWN_PTR),de
 	ret
-;; formation_init: A = row offset (IXL); fill 0x9900 (16 x {0, coord}), FORM_COL_POS (10 columns,
+;; formation_init: A = row offset (IXL); fill FORM_DISP (16 x {0, coord}), FORM_COL_POS (10 columns,
 ;; stride 2) and FORM_ROW_POS (6 rows: low byte, bit 8) from formation_coords; mirrored when SCREEN_FLIPPED.
 formation_init:
 	.db	0xdd,0x6f		; ld ixl,a
 	ld	a,(SCREEN_FLIPPED)
 	ld	c,a
-	ld	hl,#0x9900
+	ld	hl,#FORM_DISP
 	ld	de,#formation_coords
 	ld	b,#0x10
 l_12d1:
@@ -2171,7 +2171,7 @@ l_1de2:
 	djnz	l_1ddd
 	ret
 ;; formation_breathe: CPU0 task 9; every 4th frame step FORM_PHASE between 0x01 and 0x1f (bit 7 = direction);
-;; copies a 16-byte block from 0x1e64 to 0x9920 and adjusts the position arrays 0x9800/0x9900.
+;; copies a 16-byte block from 0x1e64 to BREATHE_PAT and adjusts FORM_DISP / FORM_COL_POS (breathe_cols).
 formation_breathe:
 	ld	a,(FRAME_COUNT)
 	and	#0x03
@@ -2208,7 +2208,7 @@ l_1e09:
 	and	#0x18
 	rst	0x08
 	ld	a,e
-	ld	de,#0x9920
+	ld	de,#BREATHE_PAT
 	ld	bc,#0x0010
 	ldir
 l_1e23:
@@ -2216,8 +2216,8 @@ l_1e23:
 	rlca
 	xor	(hl)
 	rrca
-	ld	hl,#0x9920
-	ld	de,#0x9900
+	ld	hl,#BREATHE_PAT
+	ld	de,#FORM_DISP
 	jr	nc,l_1e36
 	ld	bc,#0x01ff
 	jr	l_1e39
@@ -2228,7 +2228,7 @@ l_1e39:
 	call	breathe_cols
 	ld	b,c
 	.db	0xdd,0x2e,0x0b		; ld ixl,#0x0b
-;; For IXL columns: rotate the pattern at (HL); on a set bit move 0x9900 / FORM_COL_POS by B.
+;; For IXL columns: rotate the pattern at (HL); on a set bit move FORM_DISP / FORM_COL_POS by B.
 breathe_cols:
 	rrc	(hl)
 	jr	nc,l_1e5c

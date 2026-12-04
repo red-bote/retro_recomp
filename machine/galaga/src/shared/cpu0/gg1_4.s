@@ -1178,7 +1178,7 @@ l_380f:
 	ld	a,(hl)
 	and	#0x02
 	or	c
-	ld	(0x9984),a
+	ld	(RANK_DIP),a
 	ld	hl,#rank_chars
 	rst	0x10
 	ld	de,#0x822c
@@ -1265,7 +1265,7 @@ l_38b1:
 	add	a,a
 	ld	hl,#bonus_tab
 	rst	0x10
-	ld	de,#0x9980
+	ld	de,#BONUS_FIRST
 	ldi
 	ldi
 	dec	hl
@@ -1330,7 +1330,7 @@ l_3928:
 test_bonus_none:
 	ld	hl,#d_3b64
 	call	print_text
-	ld	hl,#0x9980
+	ld	hl,#BONUS_FIRST
 	ld	(hl),#0xff
 	inc	hl
 	ld	(hl),#0xff

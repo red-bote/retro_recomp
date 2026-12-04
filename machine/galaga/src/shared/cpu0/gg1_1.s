@@ -533,20 +533,20 @@ credit_screen:
 	rst	0x30
 	ld	hl,#d_0452
 	ld	(SPAWN_PTR),hl
-	ld	a,(0x9980)
+	ld	a,(BONUS_FIRST)
 	cp	#0xff
 	jr	z,wait_start
 	ld	e,a
 	ld	c,#MSG_1ST_BONUS
 	call	show_bonus_line
-	ld	a,(0x9981)
+	ld	a,(BONUS_NEXT)
 	cp	#0xff
 	jr	z,wait_start
 	and	#0x7f
 	ld	e,a
 	ld	c,#MSG_2ND_BONUS
 	call	show_bonus_line
-	ld	a,(0x9981)
+	ld	a,(BONUS_NEXT)
 	bit	7,a
 	jr	nz,wait_start
 	and	#0x7f
@@ -598,7 +598,7 @@ l_0414:
 	call	print_message_at
 	ld	a,#0x01
 	ld	(0x9880),a
-	ld	a,(0x9980)
+	ld	a,(BONUS_FIRST)
 	ld	(0x983e),a
 	ld	(0x987e),a
 	jp	first_stage
@@ -1096,7 +1096,7 @@ l_07a8:
 	ld	hl,#0x983e
 	cp	(hl)
 	ret	nz
-	ld	a,(0x9981)
+	ld	a,(BONUS_NEXT)
 	ld	b,a
 	and	#0x7f
 	ld	c,a

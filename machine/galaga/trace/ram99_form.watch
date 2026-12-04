@@ -1,0 +1,8 @@
+# RAM map pass 0x99xx batch 8 (SPEC.md D41): formation displacement array 0x9900 (pairs, col 0 / row 0),
+# breathe pattern 0x9920, column 0 absolute FORM_COL_POS, bonus / rank DIP copies. INPUTS=play.
+after 600
+cpu0 w 0x9900 0x9901
+cpu0 w 0x9914 0x9915
+cpu0 w 0x9920 0x9921
+cpu0 w FORM_COL_POS
+cpu0 w 0x9980 0x9984

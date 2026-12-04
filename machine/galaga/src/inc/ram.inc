@@ -87,6 +87,9 @@ CUR_PLAYER      = 0x9840        ; 0 = player 1, 1 = player 2 (MSG_PLAYER_1 + CUR
 SHOTS_FIRED     = 0x9846        ; 16-bit, incremented by fire_shot; results "SHOTS FIRED" (0x051d)
 HITS            = 0x9844        ; 16-bit, results "NUMBER OF HITS" (0x0529)
 OTHER_LIVES     = 0x9860        ; other player's ships; 0xFF = other player out
+BONUS_FIRST     = 0x9980        ; first extra ship score / 10000 from bonus_tab (test_show_dips); 0xFF none
+BONUS_NEXT      = 0x9981        ; next extra ship step / 10000 (bits 0-6); bit 7: once only; 0xFF none
+RANK_DIP        = 0x9984        ; rank DIP 0-3 = B, C, D, A (rank_chars); diff_rows_tab / wave_idx_normal_tab index
 SHIPS_DIP       = 0x9982        ; ships per game from DIP switches
 SCORE_PENDING   = 0x9290        ; 16 counters of pending score adds (update_score, score_digit_tab)
 TIMERS          = 0x92AC        ; 4 countdown timers, decremented every 32 frames by dec_timers; +0 wave_entry
@@ -175,6 +178,10 @@ STAR_PHASE      = 0x99BD        ; 6-bit phase; speed = bits 6-7 of STAR_RAMP + S
 ;; Formation positions (formation_init; obj_formation_pos; trace SPEC.md O13)
 FORM_COL_POS    = 0x9800        ; 10 column positions, one byte each at stride 2 (0x9800-0x9812)
 FORM_ROW_POS    = 0x9814        ; 6 row positions: low byte, bit 8 (0x9814-0x981F)
+FORM_DISP       = 0x9900        ; 16 x [displacement from home][formation_coords byte], same offsets as FORM_COL_POS /
+                                ; FORM_ROW_POS; sway / breathe add to both pages; sway reverses at col 0 0x20 / 0xE0
+BREATHE_PAT     = 0x9920        ; 16 bytes from d_1e64 (formation_breathe); breathe_cols rotates one per column / row,
+                                ; set bit = move by 1 (trace ram99_form)
 SLIDE_STEP      = 0x99B4        ; formation_slide: bit 7 = slide in, low bits count to 0x7E
 
 ;; 51xx input buffer (NMI, 06xx read; SPEC.md O15, traces test_mode/test_flow)

@@ -939,7 +939,7 @@ l_2596:
 	ld	(hl),a
 	ret
 ;; build_waves: fill WAVE_BUF for STAGE (stages >= 0x17 repeat in a cycle of 4).
-;; Normal stage: offset wave_idx_normal_tab[rank 0x9984 via l_104e + stage] into wave_def_normal;
+;; Normal stage: offset wave_idx_normal_tab[RANK_DIP via l_104e + stage] into wave_def_normal;
 ;; challenging stage: offset wave_idx_chal_tab[(STAGE >> 2) & 7] into wave_def_chal.
 ;; Definition: 2 parameter bytes (0x92e2, 0x92e3), waves until 0xFF; slots from wave_slot_tab (0x92e0).
 ;; Output: 0x7E, [script index][slot] pairs per wave, 0x7E between waves, 0x7F at the end.
@@ -958,7 +958,7 @@ l_25b4:
 	inc	a
 	and	#0x03
 	jr	z,l_25d3
-	ld	a,(0x9984)
+	ld	a,(RANK_DIP)
 	ld	l,#0x11
 	call	mul_de_a
 	ld	a,l
@@ -1448,7 +1448,7 @@ start_pos_tab:
 	.db	0x9b,0x34,0x03,0x9b,0x34,0x03,0x9b,0x44
 	.db	0x03,0x9b,0x44,0x03
 ;; task_10 (CPU0 task 10).
-;; formation_sway: CPU0 task 10; every 4th frame shift the 10 column positions (0x9800/0x9900)
+;; formation_sway: CPU0 task 10; every 4th frame shift the 10 column positions (FORM_COL_POS / FORM_DISP)
 ;; by +-1, reversing at the bounds; FORM_PHASE = direction, 1 at column 0x20, 0 at 0xE0.
 formation_sway:
 	ld	a,(FRAME_COUNT)
@@ -1483,7 +1483,7 @@ l_2aaf:
 	djnz	l_2aaf
 	ld	a,(0x9824)
 	and	a
-	ld	a,(0x9900)
+	ld	a,(FORM_DISP)
 	jr	z,l_2ac9
 	and	a
 	jr	z,l_2ada
@@ -1544,7 +1544,7 @@ l_2ae9:
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.db	0xff,0xff,0xff		; unused (0xFF)
-;; diff_rows_tab row by STAGE (above 26: cycles by 4) and rank DIP 0x9984; 10 nibbles to DIFF_PARAMS; XFORM_ENEMY_MAX 0 / 0x0A by STAGE.
+;; diff_rows_tab row by STAGE (above 26: cycles by 4) and RANK_DIP; 10 nibbles to DIFF_PARAMS; XFORM_ENEMY_MAX 0 / 0x0A by STAGE.
 load_diff_params:
 	ld	a,(STAGE)
 l_2c03:
@@ -1559,7 +1559,7 @@ l_2c0b:
 	rlca
 	add	a,l
 	ld	e,a
-	ld	a,(0x9984)
+	ld	a,(RANK_DIP)
 	ld	hl,#diff_rows_tab
 	rst	0x08
 	ld	a,(hl)
