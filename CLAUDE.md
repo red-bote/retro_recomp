@@ -17,6 +17,20 @@ Reverse engineering of arcade machine program ROMs: commented assembly that rebu
 - Git: the user makes all commits and pushes. Do not run `git commit`/`git push`; give a suggested commit message (no Co-Authored-By line) at the end of each work item (user instruction 2026-12-02).
 - Each machine has a `SPEC.md`; create one before starting work on a new machine and keep it current (decisions table, status, change log).
 
+## Fresh environment
+
+Not in git: ROM sets and everything derived from them (`ref/`, `build/`). A new machine needs `~/roms` with `galagao` and `galaga` zips (CRC/SHA1 checked by `romset.py`), `/usr/local/bin/asez80` and `aslink` (ASxxxx V05.40), `/usr/games/mame` (0.242, traces and `mameverify`), Python 3.10+. Check with `make && make SET=galaga` (13/13 OK each). Resume point for P4: `machine/galaga/SPEC.md` O24 and section 8 (change log).
+
+## Work item routine (P4 / D41 RAM map pass)
+
+1. `make ramrefs RANGE="<lo> <hi>"` for the region; group addresses into batches.
+2. Read the code; write `trace/<name>.watch` (numeric addresses or equate names, no labels) and run `make trace WATCH=<name> INPUTS=<play|stage9|chal_stage|boss_dive|...>`.
+3. Present a proposal table (address, proposed name, code basis, trace observation) plus unconfirmed points; no edits before the user accepts.
+4. Apply: `src/inc/ram.inc` equates (hex values, traced role), hint comments/`addr` hints (`NAME+off` for structure offsets, D31), `machine.py` command texts where affected.
+5. `make gen && make && make SET=galaga`: 13/13 OK for both sets.
+6. `SPEC.md` change log entry (and O-items / decisions where affected).
+7. Give commit steps as commands run from the repo root with full paths: `git add ...`, `git commit -m "..."` (no Co-Authored-By), `git status --short`, `git log --oneline -1`, `git push`. Before starting the next item, confirm with `git log` that the previous commit is in.
+
 ## Layout
 
 - `tooling/common/`: `machine_loader.py` (loads `machine.py` from `MACHINE_DIR`, default cwd) and `romset.py` (zip lookup by name then CRC, `ref/` extraction, SHA1 verify, MAME staging). Shared by all tools.

@@ -207,7 +207,10 @@ One directive per line; `#` starts a comment.
 - Checksum validity per chip (section 3).
 - Optional: `mame -rompath build galagao -verifyroms` (installed `/usr/games/mame`).
 
-## 6a. Status (2026-11-07)
+## 6a. Status (2026-12-04)
+
+- Current phase (2026-12-04): P4 naming, D41 RAM map pass by region; progress, region queue and open residues in O24. Both sets 13/13 chips SHA1-identical (6 program, 7 gfx / PROM) from `src/shared` + `assets/`.
+- Historical entries below (2026-11-07 .. 2026-11-11) are kept as recorded; counts and "not started" notes in them are superseded by the change log (section 8).
 
 - P1 complete: all 6 `galagao` chips SHA1-identical; checksums valid; `mame -verifyroms` (MAME 0.242, isolated staging) reports set good. Decoder self-test: 754 forms, 0 failures.
 - Graphics G1-G2 complete (2026-11-10): 6/6 gfx and color PROM chips rebuilt from `assets/`, SHA1-identical for `galagao` and `galaga`; `mameverify` good with built program + gfx chips.
@@ -321,11 +324,24 @@ Findings recorded in hints:
 - O22: Resolved 2026-12-03: enemy transform (trace `transform`: STAGE poke 3, `XFORM_ENEMY_MAX` poked to 0x28, LIVES kept at 3; altered run; user-accepted names). `pick_attacker` -> `transform_task`, `TASKEN_PICK_ATTACK` -> `TASKEN_TRANSFORM`, `SND_ATTACK` -> `SND_TRANSFORM`; RAM `XFORM_*`; tables `xform_bonus_tab`, `xform_scripts`. Traced (stage 4, type 5): pick of slot 0x08 at wave entry end, color flash 64 frames, sound 0x12 about 33 frames, code 0x5E (`SPR_SCORPION_6`), `XFORM_LEFT` 3, bonus 1000; the object was shot 8 frames later (`XFORM_LEFT` 2). Second pass (trace `transform_obj`, inputs `transform_hold`: fire held 3100-3320; `transform_bonus`: `XFORM_LEFT` poked to 1 at 3320): `mcmd_f2_spawn` in the transform script copies the object into slots 0x38 and 0x3A (3295, 3305; code 0x59, color 5, state 9); the next kill paid 0x0A (1000) and `SPR_SCORE_1000`. Slot 0x08 reverts to the bee code when it rejoins the formation (`l_0e08`). CPU1 `l_0852` counts kills of `XFORM_SLOT` or slots 0x38-0x3F; `wave_entry` (`l_29b3`) also places extra entering enemies (codes 0x10/0x18) in 0x38-0x3E, which explains the pre-pick decrements (0 -> 0xFF, 0xFE); from code, such kills during a transform also count toward the bonus (not traced). Types 4 and 6 traced (STAGE pokes 11 and 7 with `transform_hold`): type 4 (stage 12) code 0x56 `SPR_ENEMY_A_6`, bonus 0x1E/0xBD (3000), copies 0x51 color 4 in 0x38/0x3A; type 6 (stage 8) code 0x66 `SPR_ENEMY_B_6`, bonus 0x14/0xBC (2000), copies not observed (transform at 2975 during scripted fire).
 
 - O23: Resolved 2026-12-03: CPU1 0x0454 `mscr_boss_beam` (trace `beam_dive` with `boss_dive`; user-accepted). `l_1c01` queues a boss without escorts when `BEAM_BUSY` 0x982B = 0 and `BEAM_TURN` 0x982C is even; `mcmd_f4_aim` enables `beam_start`; `BEAM_STATE` 1-0x0B extend, 0x40-0x4B retract (no capture: `BEAM_BUSY` = 0), or capture (`l_236d`, `TASKEN_PULL`, `BEAM_STATE` 0x68-0x6B, `TASKEN_CAPTURED`). 3 beam dives traced: 1 without, 2 with capture. `BEAM_BUSY` lifetime (trace `beam_dive`, second run): stays 1 after a capture (4983-6336, 9613-11093) and while `DUAL_FIGHTER` 0x9827 = 1 (10902-11093); cleared by `l_2075` C != 0 path (6336) and by CPU1 `fighter_collision` on dual fighter loss (11093); no beam dive queued while set. Open: meaning of `l_2075` C (0x8B62 code - `SPR_FIGHTER_6`); `build_waves` `l_2681` carry-over of a held fighter (code only, not reached).
+- O24: D41 RAM map pass progress (2026-12-04; resume point). Done: 0x9200-0x92FF (batches 1-6), 0x9900-0x99FF (batches 7-9); 0 raw references in both (page-base loads remain, D31). Remaining raw references (`make ramrefs RANGE="<lo> <hi>"`, 2026-12-04):
+
+| Region | Content | Addresses | Sites |
+|---|---|---|---|
+| 0x8000-0x87FF | tile / color RAM (mostly fixed screen positions; may need a position macro or expression instead of names) | 55 | 74 |
+| 0x8800-0x8BFF | object state / sprite code shadow | 24 | 32 |
+| 0x9000-0x91FF | task enables, motion records | 7 | 11 |
+| 0x9300-0x97FF | sprite position shadow | 10 | 14 |
+| 0x9800-0x98FF | formation, per-player state (0x9824, 0x983E / 0x987E next bonus, 0x9842) | 13 | 31 |
+| 0x9A00-0x9BFF | sound triggers, sprite attribute shadow | 23 | 32 |
+
+  Next region (recommended, not yet confirmed by the user): 0x9800-0x98FF. Open residues from completed batches: 0x9234 (`HIT_FLAGS+0x34`) value 0x34 role; F0 / EF motion branch effect (scripts 0x001D-0x01B0, 0x036C-0x0425; EF not reached); enemy types of slot ranges 0x08-0x2E / 0x40-0x5E (LAUNCH_*_08 / _40); `l_07c2` condition flag selecting `l_081e` (STAGE_HITS on normal stages); ENEMIES_LOW near stage end not reached; shot vectors other than 0xE0 (SHOT1_VEC / SHOT2_VEC); FIGHTER_STEP_ALT start value 0xEA / 0xEB; O23 residue.
 
 ## 8. Change Log
 
 - 2026-11-07: Initial spec.
 - 2026-11-10: Added graphics re-authoring: D20-D22, section 3a, layout entries, O6-O7; D8 and D15 amended. Generic design in `tooling/gfx/SPEC.md`.
+- 2026-12-04: Resume information: O24 (D41 progress, region queue, open residues); 6a current phase; `CLAUDE.md` per-batch routine and fresh-environment prerequisites.
 - 2026-12-04: D41 batch 9: offset forms `XFORM_BONUS+1`, `IO51_BUF+1`, `BK_PLAYS+1`, `BK_SCORE+3`, `BK_TIME+3`, `BK_BONUS+1` (`addr` hints, D31 amended); layouts checked against the equate comments (BCD words / longs big-endian, carry by `dec`). Region 0x9900-0x99FF: 0 raw addresses (page-base loads remain, D31). Both sets 13/13 SHA1-identical.
 - 2026-12-04: D41 batch 8 (trace `ram99_form` with `play`): `FORM_DISP` (0x9900, displacement / table coordinate pairs parallel to FORM_COL_POS / FORM_ROW_POS), `BREATHE_PAT`, `BONUS_FIRST`, `BONUS_NEXT`, `RANK_DIP` (0-3 = B, C, D, A per `rank_chars`); hint comments moved to the names. Region 0x9900-0x99FF: 6 raw addresses left (offset forms, batch 9). Both sets 13/13 SHA1-identical.
 - 2026-12-04: D41 region 0x9900-0x99FF, batch 7 (trace `ram99_diff` with `play` / `stage9`): `DIFF_LAUNCH_BOSS/_40/_08`, `MOT_ACTIVE_MAX`, `MOT_ACTIVE_MAX_LATE`, `DIFF_BEAM_PERIOD`, `ENEMIES_LOW_MAX`, `MCMD_F0_FLAG`, `MCMD_EF_FLAG` (0x99C1-0x99C9); `DIFF_PARAMS` documented as 10 nibbles (comments said 5 parameters / 0x99c0-0x99c4); motion command F0 / EF texts (`machine.py`). Open: game-level effect of the F0 / EF branches (scripts 0x001D-0x01B0, 0x036C-0x0425 unnamed); EF not reached. Both sets 13/13 SHA1-identical.
