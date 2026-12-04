@@ -986,7 +986,7 @@ l_06e0:
 	call	add_score_total
 	ld	a,(TWO_PLAYERS)
 	inc	a
-	ld	hl,#0x99e1
+	ld	hl,#BK_PLAYS+1
 	add	a,(hl)
 	daa
 	ld	(hl),a
@@ -1113,7 +1113,7 @@ l_07bd:
 	ld	hl,#LIVES
 	inc	(hl)
 	call	draw_lives
-	ld	hl,#0x99eb
+	ld	hl,#BK_BONUS+1
 	ld	a,(hl)
 	add	a,#0x01
 	daa
@@ -1340,7 +1340,7 @@ coin_credit_task:
 	ld	a,(GAME_MODE)
 	cp	#0x03
 	jr	nz,l_099f
-	ld	hl,#0x99e9
+	ld	hl,#BK_TIME+3
 	ld	a,(hl)
 	add	a,#0x01
 	daa
@@ -1457,7 +1457,7 @@ l_0a3a:
 	dec	l
 	ld	(hl),#0x00
 	ld	l,#0x03
-	ld	de,#0x99e5
+	ld	de,#BK_SCORE+3
 	ld	b,#0x04
 	and	a
 l_0a4a:

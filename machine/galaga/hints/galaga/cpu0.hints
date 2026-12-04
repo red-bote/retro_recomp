@@ -321,6 +321,11 @@ addr  0x375b IO51_SETUP+8
 addr  0x3858 IO51_SETUP
 addr  0x3879 IO51_SETUP+1
 addr  0x38a5 IO51_SETUP+1
+addr  0x0713 BK_PLAYS+1
+addr  0x07c8 BK_BONUS+1
+addr  0x0986 BK_TIME+3
+addr  0x0a44 BK_SCORE+3
+addr  0x30ce IO51_BUF+1
 # Routines (verified roles; SPEC.md 6a)
 label 0x0008 rst08_add_hl_2a
 comment 0x0008 rst 0x08: HL += 2*A.

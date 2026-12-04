@@ -116,7 +116,7 @@ hs_entry_loop:
 	ld	c,a
 	and	#0x0f
 	call	z,hs_cursor_blink
-	ld	hl,#0x99b6
+	ld	hl,#IO51_BUF+1
 	ld	a,(SCREEN_FLIPPED)
 	and	a
 	jr	z,l_30d8

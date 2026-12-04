@@ -1178,7 +1178,7 @@ l_08b6:
 	dec	(hl)
 	pop	hl
 	jp	nz,l_07db
-	ld	a,(0x99b2)
+	ld	a,(XFORM_BONUS+1)
 	ld	d,a
 	ld	a,(XFORM_BONUS)
 	push	hl
