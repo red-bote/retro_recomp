@@ -37,7 +37,18 @@ SPR_COPY_BUSY0  = 0x92D6        ; CPU0 copying slots 0x40-0x7E
 SPR_COPY_BUSY1  = 0x92D7        ; CPU1 copying slots 0x00-0x3E
 
 ;; Difficulty
-DIFF_PARAMS     = 0x99C0        ; 5 parameters unpacked from diff_rows (0x2C14)
+DIFF_PARAMS     = 0x99C0        ; 10 nibbles from a 5-byte diff_rows_tab row (load_diff_params) at 0x99C0-0x99C9;
+                                ; +0: diff_tab_c0 index (FIRE_MASK_DIFF)
+DIFF_LAUNCH_BOSS = 0x99C1       ; diff_tab_c1 index -> LAUNCH_R_BOSS (difficulty_update)
+DIFF_LAUNCH_40  = 0x99C2        ; diff_tab_c2 index -> LAUNCH_R_40
+DIFF_LAUNCH_08  = 0x99C3        ; diff_tab_c3 index -> LAUNCH_R_08
+MOT_ACTIVE_MAX  = 0x99C4        ; timer launches held while MOT_ACTIVE >= this; = MOT_ACTIVE_MAX_LATE once
+                                ; TIMER_SCREEN < 0x3C (difficulty_update); attract 2 (trace ram99_diff: stage 9 3 -> 4)
+MOT_ACTIVE_MAX_LATE = 0x99C5    ; later MOT_ACTIVE_MAX (stage 1: 2, stage 9: 4)
+DIFF_BEAM_PERIOD = 0x99C6       ; BEAM_STEP_PERIOD at beam start (stage 1: 0x0C, stage 9: 6)
+ENEMIES_LOW_MAX = 0x99C7        ; ENEMIES_LOW while ENEMIES_LEFT is below (stage 1: 6, stage 9: 9)
+MCMD_F0_FLAG    = 0x99C8        ; motion command F0 goto when nonzero (scripts 0x001D-0x01B0; stage 9: 1)
+MCMD_EF_FLAG    = 0x99C9        ; motion command EF goto when nonzero (scripts 0x036C-0x0425; not reached)
 
 ;; Sound (CPU2)
 SND_TRIG        = 0x9AA0        ; trigger flags set by CPU0 (sound_trig_tab), read by CPU2
@@ -280,7 +291,7 @@ XFORM_ENEMY_MAX = 0x99CA        ; pick only while ENEMIES_LEFT is below (load_di
 FIGHTER_CAUGHT  = 0x920D        ; 1: current beam caught the fighter (pull_fighter); 0 at beam start; beam end selects capture
 PULL_ACTIVE     = 0x928D        ; non-zero: pull_fighter / rotate_step move the ship (beam start, CPU1 rescue, task_29)
 BEAM_STEP_TIMER = 0x928C        ; frames to the next BEAM_STATE step (beam_colors); 0x40 = hold at full length
-BEAM_STEP_PERIOD = 0x982A       ; BEAM_STEP_TIMER reload: 9 at beam start (from 0x99C6), 0x0A during pull, 3 on abort
+BEAM_STEP_PERIOD = 0x982A       ; BEAM_STEP_TIMER reload: DIFF_BEAM_PERIOD at beam start, 0x0A during pull, 3 on abort
 CAPTURE_MSG     = 0x928E        ; 1 at capture end (l_2305); fighter_captured prints the message and clears it
 
 ;; Attract / demo state (RAM map pass D41 batch 3; trace ram92_demo)
@@ -301,11 +312,11 @@ SHOT2_VEC       = 0x92A5        ; SLOT_SHOT2 vector, as SHOT1_VEC
 ;; Motion count, stage hits, launch timers (RAM map pass D41 batch 5; trace ram92_stage with chal_stage / play)
 MOT_ACTIVE_CNT  = 0x9286        ; motion_obj counts active MOT_RECS (+19 bit 0) during the pass
 MOT_ACTIVE      = 0x9287        ; active MOT_RECS of the previous pass (0-12): fighter_place / show_results / wave_entry
-                                ; wait for 0; timer launches held while >= 0x99C4; task_29 ORs it into PULL_ACTIVE
+                                ; wait for 0; timer launches held while >= MOT_ACTIVE_MAX; task_29 ORs it into PULL_ACTIVE
 MOT_LOOP        = 0x9289        ; motion_task record loop counter (12)
 STAGE_HITS      = 0x9288        ; 0 at stage_init; +1 on CPU1 l_081e kills (with CHAL_GROUP_LEFT); "NUMBER OF HITS",
                                 ; 0x28 = perfect (resume_play); boot_exit: 3-byte 06xx read scratch
-ENEMIES_LOW     = 0x92AA        ; 1: ENEMIES_LEFT < 0x99C7 and TASKEN_CHECK_FIRE (cpu1_task_scheduler); launch reloads 2,
+ENEMIES_LOW     = 0x92AA        ; 1: ENEMIES_LEFT < ENEMIES_LOW_MAX and TASKEN_CHECK_FIRE (cpu1_task_scheduler); launch reloads 2,
                                 ; SND_DIVE (mcmd_f9), mcmd_fa condition
 LAUNCH_T_BOSS   = 0x92C0        ; launch countdowns, -1 every 16 frames (l_1ba8); at 0 reload from +4 and launch:
 LAUNCH_T_40     = 0x92C1        ;   beam boss choice (l_1c01) / one dive from slots 0x40-0x5E (l_1bf7) /

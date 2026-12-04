@@ -96,7 +96,7 @@ text  0x0495 0x049d
 # 06xx command bytes, ldir to 0x7000 (0x06e7)
 byte  0x0725 0x0727
 label 0x0725 io06xx_init
-# Difficulty tables: indexed by 0x99c0-0x99c3 via diff_lookup_timer / diff_lookup_enemies (0x0865-0x08a6)
+# Difficulty tables: indexed by DIFF_PARAMS+0..+3 via diff_lookup_timer / diff_lookup_enemies (0x0865-0x08a6)
 byte  0x08cd 0x0934
 label 0x08cd diff_tab_c2
 label 0x08eb diff_tab_c3
@@ -271,7 +271,7 @@ label 0x2a3c motion_start_tab
 # Start positions, 3 bytes (+3 for mirrored side), read at 0x29fa
 byte  0x2a6c 0x2a8f
 label 0x2a6c start_pos_tab
-# Difficulty rows: 4 pointers (index DIP 0x9984) to 5-byte rows unpacked into 0x99c0-0x99c4 (0x2c14)
+# Difficulty rows: 4 pointers (index DIP 0x9984) to 5-byte rows unpacked as 10 nibbles into DIFF_PARAMS 0x99c0-0x99c9 (0x2c14)
 ptr   0x2c65 0x2c6c
 label 0x2c65 diff_rows_tab
 byte  0x2c6d 0x2e74
@@ -767,7 +767,7 @@ label 0x28e9 set_slot_codes
 comment 0x28e9 set_slot_codes: B slots from HL (SPR_CODE_BUF, step 2): byte = (IXH >> 1) | next bit of (IY) << 7, i.e.
 comment 0x28e9 [bit 7 fires during entry][bits 6-3 sprite base][bits 2-0 color set] (trace slot_codes, stage9).
 label 0x2c00 load_diff_params
-comment 0x2c00 diff_rows_tab row by STAGE (above 26: cycles by 4) and rank DIP 0x9984; 5 nibbles to DIFF_PARAMS.
+comment 0x2c00 diff_rows_tab row by STAGE (above 26: cycles by 4) and rank DIP 0x9984; 10 nibbles to DIFF_PARAMS; XFORM_ENEMY_MAX 0 / 0x0A by STAGE.
 
 # ---- stage badge chars (SPEC.md O8; user-accepted 2026-12-03; trace trace/badges with STAGE pokes) ----
 sym 0x11d8 CHR_BADGE5_0     # ld d,#: draw_stage_badges, badge 5

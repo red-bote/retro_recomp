@@ -40,7 +40,7 @@ d_001d:
 	.db	0xf7			; goto if slot & 0x38 == 0x38
 	.dw	d_004b
 	.db	0x23,0xf0,0x02		; step speed/heading/duration
-	.db	0xf0			; goto if (0x99c8)
+	.db	0xf0			; goto if MCMD_F0_FLAG
 	.dw	d_005e
 	.db	0x23,0xf0,0x24		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
@@ -81,7 +81,7 @@ d_0067:
 	.db	0xf7			; goto if slot & 0x38 == 0x38
 	.dw	d_0084
 	.db	0x23,0x16,0x03		; step speed/heading/duration
-	.db	0xf0			; goto if (0x99c8)
+	.db	0xf0			; goto if MCMD_F0_FLAG
 	.dw	d_0097
 	.db	0x23,0x16,0x19		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
@@ -104,7 +104,7 @@ d_009f:
 	.db	0xf7			; goto if slot & 0x38 == 0x38
 	.dw	d_00b6
 	.db	0x23,0xf0,0x08		; step speed/heading/duration
-	.db	0xf0			; goto if (0x99c8)
+	.db	0xf0			; goto if MCMD_F0_FLAG
 	.dw	d_00cc
 	.db	0x23,0xf0,0x20		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
@@ -130,7 +130,7 @@ d_00d4:
 	.db	0xf7			; goto if slot & 0x38 == 0x38
 	.dw	d_0160
 	.db	0x44,0x16,0x03		; step speed/heading/duration
-	.db	0xf0			; goto if (0x99c8)
+	.db	0xf0			; goto if MCMD_F0_FLAG
 	.dw	d_0173
 	.db	0x44,0x16,0x1d		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
@@ -172,7 +172,7 @@ d_017b:
 	.db	0xf7			; goto if slot & 0x38 == 0x38
 	.dw	d_0192
 	.db	0x44,0xf0,0x08		; step speed/heading/duration
-	.db	0xf0			; goto if (0x99c8)
+	.db	0xf0			; goto if MCMD_F0_FLAG
 	.dw	d_01a8
 	.db	0x44,0xf0,0x20		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
@@ -197,7 +197,7 @@ d_01b0:
 	.db	0xf7			; goto if slot & 0x38 == 0x38
 	.dw	d_01ca
 	.db	0x23,0x16,0x03		; step speed/heading/duration
-	.db	0xf0			; goto if (0x99c8)
+	.db	0xf0			; goto if MCMD_F0_FLAG
 	.dw	d_01e0
 	.db	0x23,0x16,0x1d		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
@@ -376,7 +376,7 @@ d_0363:
 d_036c:
 	.db	0xf8			; y = top (0x9C)
 	.db	0xf9			; x = formation column
-	.db	0xef			; goto if (0x99c9)
+	.db	0xef			; goto if MCMD_EF_FLAG
 	.dw	d_037c
 	.db	0xf6,0xab		; heading, fire reload
 	.db	0x12,0x01,0x28		; step speed/heading/duration
@@ -417,7 +417,7 @@ d_03ac:
 	.db	0xf9			; x = formation column
 	.db	0xfa			; goto if ((TASKEN_29 - 1) & ENEMIES_LOW) == 0
 	.dw	d_040c
-	.db	0xef			; goto if (0x99c9)
+	.db	0xef			; goto if MCMD_EF_FLAG
 	.dw	d_03d7
 d_03cc:
 	.db	0xf6,0xb0		; heading, fire reload
@@ -465,7 +465,7 @@ d_0420:
 	.db	0xfa			; goto if ((TASKEN_29 - 1) & ENEMIES_LOW) == 0
 	.dw	d_040c
 d_0425:
-	.db	0xef			; goto if (0x99c9)
+	.db	0xef			; goto if MCMD_EF_FLAG
 	.dw	d_0430
 	.db	0xf6,0xab		; heading, fire reload
 	.db	0x12,0x02,0x20		; step speed/heading/duration
@@ -606,7 +606,7 @@ l_0536:
 	inc	h
 l_0537:
 	ld	(TICK32_COUNT),hl
-	ld	a,(0x99c7)
+	ld	a,(ENEMIES_LOW_MAX)
 	ld	e,a
 	ld	a,(ENEMIES_LEFT)
 	cp	e
@@ -1263,11 +1263,11 @@ mcmd_f5_flying:
 	inc	hl
 	jp	motion_fetch
 mcmd_ef_goto_if:
-	ld	a,(0x99c9)
+	ld	a,(MCMD_EF_FLAG)
 	and	a
 	jp	l_0959
 mcmd_f0_goto_if:
-	ld	a,(0x99c8)
+	ld	a,(MCMD_F0_FLAG)
 	and	a
 l_0959:
 	jr	z,l_0963

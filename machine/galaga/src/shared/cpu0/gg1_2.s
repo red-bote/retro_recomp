@@ -1245,8 +1245,8 @@ attract_demo2:
 	ld	(0x9842),a
 	ld	(BEAM_TURN),a
 	inc	a
-	ld	(0x99c4),a
-	ld	(0x99c5),a
+	ld	(MOT_ACTIVE_MAX),a
+	ld	(MOT_ACTIVE_MAX_LATE),a
 	jp	attract_next
 d_1887:
 	.db	0x02			; target slot 0x04
@@ -1773,7 +1773,7 @@ l_1bad:
 	djnz	l_1bad
 	ret
 l_1bb4:
-	ld	a,(0x99c4)
+	ld	a,(MOT_ACTIVE_MAX)
 	ld	c,a
 	ld	a,(MOT_ACTIVE)
 	cp	c

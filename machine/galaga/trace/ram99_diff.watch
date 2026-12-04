@@ -1,0 +1,7 @@
+# RAM map pass 0x99xx batch 7 (SPEC.md D41): difficulty parameters 0x99C0-0x99CA (load_diff_params,
+# difficulty_update), MOT_ACTIVE limit, F0/EF script conditions. INPUTS=play or stage9.
+after 1400
+cpu0 w 0x99c0 0x99ca
+cpu0 w STAGE
+cpu1 r 0x99c8 0x99c9
+cpu0 r 0x99c6

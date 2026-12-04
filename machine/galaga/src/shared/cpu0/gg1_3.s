@@ -359,7 +359,7 @@ l_21ec:
 	sub	#0x78
 	cp	#0x10
 	ret	nc
-	ld	a,(0x99c6)
+	ld	a,(DIFF_BEAM_PERIOD)
 	ld	(BEAM_STEP_PERIOD),a
 	xor	a
 	ld	(ix+12),a
@@ -1544,7 +1544,7 @@ l_2ae9:
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.db	0xff,0xff,0xff		; unused (0xFF)
-;; diff_rows_tab row by STAGE (above 26: cycles by 4) and rank DIP 0x9984; 5 nibbles to DIFF_PARAMS.
+;; diff_rows_tab row by STAGE (above 26: cycles by 4) and rank DIP 0x9984; 10 nibbles to DIFF_PARAMS; XFORM_ENEMY_MAX 0 / 0x0A by STAGE.
 load_diff_params:
 	ld	a,(STAGE)
 l_2c03:

@@ -1211,8 +1211,8 @@ difficulty_update:
 	ld	b,a
 	cp	#0x3c
 	jr	nc,l_0865
-	ld	a,(0x99c5)
-	ld	(0x99c4),a
+	ld	a,(MOT_ACTIVE_MAX_LATE)
+	ld	(MOT_ACTIVE_MAX),a
 l_0865:
 	ld	a,(ENEMIES_LEFT)
 	ld	c,a
@@ -1231,15 +1231,15 @@ l_0865:
 	ld	(SND_TRIG),a
 	ret
 l_0888:
-	ld	a,(0x99c1)
+	ld	a,(DIFF_LAUNCH_BOSS)
 	ld	hl,#diff_tab_c1
 	call	diff_lookup_enemies
 	ld	(LAUNCH_R_BOSS),a
-	ld	a,(0x99c2)
+	ld	a,(DIFF_LAUNCH_40)
 	ld	hl,#diff_tab_c2
 	call	diff_lookup_timer
 	ld	(LAUNCH_R_40),a
-	ld	a,(0x99c3)
+	ld	a,(DIFF_LAUNCH_08)
 	ld	hl,#diff_tab_c3
 	call	diff_lookup_timer
 	ld	(LAUNCH_R_08),a
