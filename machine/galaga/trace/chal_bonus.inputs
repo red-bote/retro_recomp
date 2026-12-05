@@ -1,9 +1,9 @@
-# Challenging stage group bonus (stage_sel_w -> 0x9284/0x9285; T7, T9). STAGE poked to 2 (first stage = 3,
+# Challenging stage group bonus (stage_sel_w -> 0x9284/0x9285; T7, T9). CURRP_STAGE poked to 2 (first stage = 3,
 # challenging). 0x92A8 (group kill countdown, 8 per wave) poked to 1 repeatedly, so the next in-flight kill
 # completes the group; results describe the poked run.
 press 1200 6 IN1 0x10                   # coin
 press 1400 6 IN1 0x04                   # 1 player start
-poke 1500 cpu0 STAGE 0x02
+poke 1500 cpu0 CURRP_STAGE 0x02
 every 12 1700 6000 3 IN1 0x01           # fire
 every 240 1700 6000 60 IN0 0x08         # sweep left
 every 240 1820 6000 60 IN0 0x02         # sweep right

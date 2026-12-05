@@ -232,20 +232,20 @@ clear_screen:
 	ld	b,#0x20
 	rst	0x18
 	ret
-;; next_stage: STAGE += 1, STAGE_PHASE = (STAGE + 1) & 3; print MSG_STAGE and the number,
-;; or MSG_CHALLENGING_STAGE when STAGE_PHASE == 0 (stages 3, 7, 11, ...).
+;; next_stage: CURRP_STAGE += 1, CURRP_STAGE_PHASE = (CURRP_STAGE + 1) & 3; print MSG_STAGE and the number,
+;; or MSG_CHALLENGING_STAGE when CURRP_STAGE_PHASE == 0 (stages 3, 7, 11, ...).
 next_stage:
-	ld	hl,#STAGE
+	ld	hl,#CURRP_STAGE
 	inc	(hl)
 	ld	a,(hl)
 	inc	a
 	and	#0x03
-	ld	(STAGE_PHASE),a
+	ld	(CURRP_STAGE_PHASE),a
 	jr	z,l_01a2
 	ld	c,#MSG_STAGE
 	rst	0x30
 	ex	de,hl
-	ld	a,(STAGE)
+	ld	a,(CURRP_STAGE)
 	ld	l,a
 	ld	h,#0x00
 	call	print_number
@@ -262,7 +262,7 @@ l_01ac:
 	ld	a,#0x03
 	ld	(TIMER_SCREEN),a
 	ld	(GAMEPLAY_ON),a
-	ld	a,(STAGE_PHASE)
+	ld	a,(CURRP_STAGE_PHASE)
 	and	a
 	ex	af,af'
 	call	draw_stage_badges
@@ -292,21 +292,21 @@ l_01df:
 	ld	(TASKEN_LAUNCH),a
 	ld	(TASKEN_TRANSFORM),a
 	ld	(STAGE_HITS),a
-	ld	(BEAM_TURN),a
-	ld	(XFORM_PHASE),a
-	ld	(0x9842),a
-	ld	(WAVE_NUM),a
+	ld	(CURRP_BEAM_TURN),a
+	ld	(CURRP_XFORM_PHASE),a
+	ld	(CURRP_FIGHTER_IN_PLAY),a
+	ld	(CURRP_WAVE_NUM),a
 	ld	(XFORM_LEFT),a
-	ld	(0x9824),a
+	ld	(CURRP_ENTRY_DONE),a
 	inc	a
-	ld	(XFORM_SLOT),a
-	ld	(0x986d),a
-	ld	(BEAM_BOSS_SLOT),a
+	ld	(CURRP_XFORM_SLOT),a
+	ld	(IDLEP_XFORM_SLOT),a
+	ld	(CURRP_BEAM_BOSS_SLOT),a
 	ld	(TASKEN_EXPLODE),a
 	ld	(TASKEN_WAVE_ENTRY),a
 	ld	(TASKEN_SWAY),a
 	call	load_diff_params
-	ld	hl,#BOSS_KILL_SCORE	; BOSS_KILL_SCORE: 4 bosses x 0x01, 0x80|SPR_SCORE_400 (no escorts)
+	ld	hl,#CURRP_BOSS_KILL_SCORE	; CURRP_BOSS_KILL_SCORE: 4 bosses x 0x01, 0x80|SPR_SCORE_400 (no escorts)
 	ld	de,#0x01b5
 	ld	b,#0x04
 l_0220:
@@ -567,7 +567,7 @@ game_start:
 	ld	hl,#0xa005
 	ld	(hl),#0x00
 	ld	(hl),#0x01
-	ld	hl,#LIVES
+	ld	hl,#CURRP_LIVES
 	xor	a
 	ld	b,#0xa0
 	rst	0x18
@@ -576,7 +576,7 @@ game_start:
 	inc	a
 	ld	(SND_GAME_START),a
 	ld	(TASKEN_STARFIELD),a
-	ld	(0x98f2),a
+	ld	(IDLEP_TASKEN+0x12),a
 	call	init_scores
 	call	init_shot_slots
 	ld	c,#MSG_PLAYER_1
@@ -591,16 +591,16 @@ l_0414:
 	ld	b,#0x10
 	rst	0x18
 	ld	b,#0x30
-	ld	hl,#0x98b0
+	ld	hl,#IDLEP_FORM
 	rst	0x18
 	ld	hl,#0x83b0
 	ld	c,#MSG_BLANK_LINE
 	call	print_message_at
 	ld	a,#0x01
-	ld	(0x9880),a
+	ld	(IDLEP_NUM),a
 	ld	a,(BONUS_FIRST)
-	ld	(0x983e),a
-	ld	(0x987e),a
+	ld	(CURRP_BONUS_AT),a
+	ld	(IDLEP_BONUS_AT),a
 	jp	first_stage
 ;; show_bonus_line: message C, bonus value E (0x0a53), MSG_0000_PTS, spawn_object (fighter icon).
 ;; In: C = MSG_1ST_BONUS / MSG_2ND_BONUS / MSG_AND_FOR_EVERY, E = bonus setting.
@@ -626,11 +626,11 @@ game_loop:
 	call	update_score
 	call	round_check
 	jr	game_loop
-;; init_scores: LIVES and OTHER_LIVES from SHIPS_DIP; draw initial score fields (2 fields if TWO_PLAYERS).
+;; init_scores: CURRP_LIVES and IDLEP_LIVES from SHIPS_DIP; draw initial score fields (2 fields if TWO_PLAYERS).
 init_scores:
 	ld	a,(SHIPS_DIP)
-	ld	(LIVES),a
-	ld	(OTHER_LIVES),a
+	ld	(CURRP_LIVES),a
+	ld	(IDLEP_LIVES),a
 	ld	de,#0x83f8
 	ld	hl,#d_0495
 	call	init_score_field
@@ -679,20 +679,20 @@ l_04c1:
 	jr	nz,l_04a4
 	call	update_score
 	ld	a,(ENEMIES_LEFT)
-	ld	(0x9843),a
+	ld	(CURRP_ENEMIES_SAVED),a
 	ld	c,a
 	ld	a,(FIGHTER_LOST)
 	or	c
 	jr	nz,lose_life
-	ld	a,(STAGE_PHASE)
+	ld	a,(CURRP_STAGE_PHASE)
 	and	a
 	jp	z,l_0650
 l_04dc:
 	call	next_stage
 	jp	resume_play
-;; lose_life: LIVES -= 1; when no ships remain: game_over.
+;; lose_life: CURRP_LIVES -= 1; when no ships remain: game_over.
 lose_life:
-	ld	hl,#LIVES
+	ld	hl,#CURRP_LIVES
 	ld	a,(hl)
 	dec	(hl)
 	and	a
@@ -701,7 +701,7 @@ lose_life:
 	and	a
 	jr	z,game_over
 	ld	hl,#0x824e
-	ld	a,(CUR_PLAYER)
+	ld	a,(CURRP_NUM)
 	add	a,#MSG_PLAYER_1
 	ld	c,a
 	call	print_message_at
@@ -725,12 +725,12 @@ show_results:
 	ld	c,#MSG_SHOTS_FIRED
 	rst	0x30
 	ld	de,#0x8132
-	ld	hl,(SHOTS_FIRED)
+	ld	hl,(CURRP_SHOTS_FIRED)
 	call	print_number
 	ld	c,#MSG_NUMBER_OF_HITS_2
 	rst	0x30
 	ld	de,#0x8135
-	ld	hl,(HITS)
+	ld	hl,(CURRP_HITS)
 	call	print_number
 	ld	c,#MSG_HIT_MISS_RATIO
 	rst	0x30
@@ -767,7 +767,7 @@ l_0562:
 	ld	a,(TWO_PLAYERS)
 	and	a
 	jp	z,l_06de
-	ld	a,(OTHER_LIVES)
+	ld	a,(IDLEP_LIVES)
 	inc	a
 	jp	z,l_06de
 	ld	a,(FIGHTER_LOST)
@@ -777,7 +777,7 @@ l_0579:
 	ld	a,(TWO_PLAYERS)
 	and	a
 	jp	z,l_0604
-	ld	a,(OTHER_LIVES)
+	ld	a,(IDLEP_LIVES)
 	inc	a
 	jp	z,show_player_msg
 	ld	a,(FIGHTER_LOST)
@@ -802,23 +802,23 @@ l_05a3:
 	and	a
 	jr	nz,l_05a3
 	ld	a,(SND_TRIG)
-	ld	(0x9848),a
+	ld	(CURRP_SND_TRIG),a
 	ld	a,(TIMER_SCREEN)
-	ld	(0x983f),a
+	ld	(CURRP_TIMER_SCREEN),a
 	call	swap_player_state
 	call	load_diff_params
-	ld	a,(0x983f)
+	ld	a,(CURRP_TIMER_SCREEN)
 	ld	(TIMER_SCREEN),a
-	ld	a,(0x9848)
+	ld	a,(CURRP_SND_TRIG)
 	ld	(SND_TRIG),a
 	call	draw_lives
-	ld	a,(0x9843)
+	ld	a,(CURRP_ENEMIES_SAVED)
 	and	a
 	jr	z,set_player_flip
 	call	build_waves
-;; set_player_flip: FLIP_SCREEN and SCREEN_FLIPPED = CUR_PLAYER & CABINET_DIP.
+;; set_player_flip: FLIP_SCREEN and SCREEN_FLIPPED = CURRP_NUM & CABINET_DIP.
 set_player_flip:
-	ld	a,(CUR_PLAYER)
+	ld	a,(CURRP_NUM)
 	ld	c,a
 	ld	a,(CABINET_DIP)
 	and	c
@@ -829,7 +829,7 @@ set_player_flip:
 	scf
 	ex	af,af'
 	call	draw_stage_badges
-	ld	a,(0x9843)
+	ld	a,(CURRP_ENEMIES_SAVED)
 	and	a
 	jr	z,first_stage
 	ld	c,#MSG_READY
@@ -845,16 +845,16 @@ l_05fd:
 	jr	nz,l_05fd
 	jp	show_player_msg
 l_0604:
-	ld	a,(0x9843)
+	ld	a,(CURRP_ENEMIES_SAVED)
 	and	a
 	jr	nz,l_061e
 	call	next_stage
 	jr	l_061e
 first_stage:
 	call	next_stage
-;; show_player_msg: MSG_PLAYER_1 + CUR_PLAYER at 0x826e.
+;; show_player_msg: MSG_PLAYER_1 + CURRP_NUM at 0x826e.
 show_player_msg:
-	ld	a,(CUR_PLAYER)
+	ld	a,(CURRP_NUM)
 	add	a,#MSG_PLAYER_1
 	ld	c,a
 	ld	hl,#0x826e
@@ -874,7 +874,7 @@ resume_play:
 	ld	a,#0x01
 	ld	(TASKEN_CHECK_FIRE),a
 	ld	(TASKEN_FIGHTER_COLL),a
-	ld	(0x9842),a
+	ld	(CURRP_FIGHTER_IN_PLAY),a
 	ld	c,#MSG_BLANK_LINE
 	ld	hl,#0x83b0
 	call	print_message_at
@@ -1001,7 +1001,7 @@ io06xx_init:
 	.db	0x02,0x02,0x02
 ;; update_score: apply SCORE_PENDING counters (score_digit_tab) to the current player's score on screen.
 update_score:
-	ld	a,(CUR_PLAYER)
+	ld	a,(CURRP_NUM)
 	and	a
 	ld	a,#0xf9
 	jr	z,l_0732
@@ -1093,7 +1093,7 @@ l_0799:
 	xor	a
 l_07a8:
 	add	a,c
-	ld	hl,#0x983e
+	ld	hl,#CURRP_BONUS_AT
 	cp	(hl)
 	ret	nz
 	ld	a,(BONUS_NEXT)
@@ -1110,7 +1110,7 @@ l_07bc:
 l_07bd:
 	ld	(hl),a
 	ld	(SND_EXTRA_SHIP),a
-	ld	hl,#LIVES
+	ld	hl,#CURRP_LIVES
 	inc	(hl)
 	call	draw_lives
 	ld	hl,#BK_BONUS+1
@@ -1173,7 +1173,7 @@ l_081b:
 	and	a
 	ret	z
 	xor	a
-	ld	(0x9842),a
+	ld	(CURRP_FIGHTER_IN_PLAY),a
 	jp	round_end
 ;; task_null: empty task (tasks 0, 6, 7, 19, 22, 26, 27, 30).
 task_null:
@@ -1304,7 +1304,7 @@ show_player_up:
 	ld	a,(GAME_MODE)
 	cp	#0x03
 	ret	nz
-	ld	a,(CUR_PLAYER)
+	ld	a,(CURRP_NUM)
 	ld	b,a
 	cpl
 	and	c
@@ -1494,10 +1494,10 @@ l_0a68:
 put_digit:
 	ld	(de),a			; (DE) = A, next column
 	jp	rst20_de_sub_20
-;; hit_ratio: HITS / SHOTS_FIRED for the results screen (printed before MSG_PERCENT).
+;; hit_ratio: CURRP_HITS / CURRP_SHOTS_FIRED for the results screen (printed before MSG_PERCENT).
 hit_ratio:
-	ld	hl,(HITS)
-	ld	de,(SHOTS_FIRED)
+	ld	hl,(CURRP_HITS)
+	ld	de,(CURRP_SHOTS_FIRED)
 	ld	a,d
 	or	e
 	jr	nz,l_0a82

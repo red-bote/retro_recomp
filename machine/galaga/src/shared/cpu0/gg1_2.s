@@ -234,13 +234,13 @@ l_10ed:
 l_1108:
 	ld	(ix+15),a
 	ret
-;; Exchange player blocks: LIVES <-> OTHER_LIVES (0x40 bytes), object states via 0x98B0, task enables with 0x98E0.
+;; Exchange active and idle player: CURRP_ <-> IDLEP_ block (0x40 bytes), OBJ_STATE with IDLEP_FORM, TASK_EN_CPU0 with IDLEP_TASKEN.
 swap_player_state:
 	ld	a,#0x1f
 	ld	(TASK_EN_CPU0),a
-	ld	(0x98e0),a
-	ld	hl,#LIVES
-	ld	de,#OTHER_LIVES
+	ld	(IDLEP_TASKEN),a
+	ld	hl,#CURRP_LIVES
+	ld	de,#IDLEP_LIVES
 	ld	b,#0x40
 l_111c:
 	ld	c,(hl)
@@ -252,7 +252,7 @@ l_111c:
 	inc	e
 	djnz	l_111c
 	ld	hl,#OBJ_STATE
-	ld	de,#0x98b0
+	ld	de,#IDLEP_FORM
 	ld	b,#0x30
 l_112d:
 	ld	a,(hl)
@@ -301,7 +301,7 @@ l_1161:
 	inc	l
 	djnz	l_112d
 	ld	hl,#TASK_EN_CPU0
-	ld	de,#0x98e0
+	ld	de,#IDLEP_TASKEN
 	ld	b,#0x20
 l_1171:
 	ld	c,(hl)
@@ -315,7 +315,7 @@ l_1171:
 	xor	a
 	ld	(TASK_EN_CPU0),a
 	ret
-;; Clear badge rows 0x8002/0x8022, draw badges for STAGE (50s, 10s, rest; div_hl_a).
+;; Clear badge rows 0x8002/0x8022, draw badges for CURRP_STAGE (50s, 10s, rest; div_hl_a).
 draw_stage_badges:
 	ld	hl,#0x8002
 	ld	b,#0x12
@@ -346,7 +346,7 @@ l_1199_b:
 	.else					; galagao
 	rst	0x18
 	.endif
-	ld	a,(STAGE)
+	ld	a,(CURRP_STAGE)
 	ld	b,#0x00
 	ld	hl,#0x8001
 l_1194:
@@ -476,7 +476,7 @@ init_tasks:
 	ldir
 	pop	hl
 	pop	bc
-	ld	de,#0x98e0
+	ld	de,#IDLEP_TASKEN
 	ldir
 	xor	a
 	ld	(TASK_EN_CPU0),a
@@ -655,7 +655,7 @@ l_135a:
 	ret
 ;; Reserve ships at 0x801D (2 x 2 chars 0x4A-0x4D per ship, traced).
 draw_lives:
-	ld	a,(LIVES)
+	ld	a,(CURRP_LIVES)
 	cpl
 	.if	REVB				; galaga
 	add	a,#0x09
@@ -1049,7 +1049,7 @@ l_172d:
 	ld	de,(DEMO_PTR)
 l_1734:
 	ld	a,(de)
-	ld	hl,#DUAL_FIGHTER
+	ld	hl,#CURRP_DUAL_FIGHTER
 	ld	e,(hl)
 	bit	0,a
 	jr	nz,l_1741
@@ -1229,21 +1229,21 @@ attract_reset:
 ;; attract_demo2: step 8: DEMO_PTR = 0x1887 (demo stream 2) and demo setup.
 attract_demo2:
 	xor	a
-	ld	(BEAM_BUSY),a
+	ld	(CURRP_BEAM_BUSY),a
 	inc	a
 	ld	(SND_MUTE),a
-	ld	(STAGE),a
+	ld	(CURRP_STAGE),a
 	ld	(TASKEN_DEMO),a
 	ld	(TASKEN_CHECK_FIRE),a
-	ld	(STAGE_PHASE),a
+	ld	(CURRP_STAGE_PHASE),a
 	ld	hl,#d_1887
 	ld	(DEMO_PTR),hl
 	call	stage_init
 	call	fighter_place
 	ld	a,#0x01
 	ld	(GAMEPLAY_ON),a
-	ld	(0x9842),a
-	ld	(BEAM_TURN),a
+	ld	(CURRP_FIGHTER_IN_PLAY),a
+	ld	(CURRP_BEAM_TURN),a
 	inc	a
 	ld	(MOT_ACTIVE_MAX),a
 	ld	(MOT_ACTIVE_MAX_LATE),a
@@ -1307,7 +1307,7 @@ l_18db:
 	call	spawn_object
 	djnz	l_18db
 	xor	a
-	ld	(LIVES),a
+	ld	(CURRP_LIVES),a
 	ld	(TASKEN_DIFFIC),a
 	call	fighter_place
 	ld	hl,#0xff0d
@@ -1321,10 +1321,10 @@ l_18db:
 	ld	b,#0x10
 	ld	hl,#ATTACK_QUEUE
 	rst	0x18
-	ld	(DUAL_FIGHTER),a
+	ld	(CURRP_DUAL_FIGHTER),a
 	ld	(GAMEPLAY_ON),a
 	inc	a
-	ld	(BEAM_BUSY),a
+	ld	(CURRP_BEAM_BUSY),a
 	ld	(TASKEN_LAUNCH),a
 	ld	(TASKEN_EXPLODE),a
 	ld	(TASKEN_DEMO),a
@@ -1424,7 +1424,7 @@ fighter_captured:
 	ld	(hl),a
 	ld	(SND_CAPTURED),a
 l_19c7:
-	ld	a,(0x9829)
+	ld	a,(CURRP_BEAM_MOT_REC)
 	add	a,#0x0d
 	ld	l,a
 	ld	h,#0x91
@@ -1449,7 +1449,7 @@ l_19e6_b:
 	.else					; galagao
 	.endif
 	ld	hl,#FIGHTER_POSN
-	ld	a,(BEAM_BOSS_SLOT)
+	ld	a,(CURRP_BEAM_BOSS_SLOT)
 	and	#0x07
 	ld	e,a
 	ld	d,h
@@ -1489,7 +1489,7 @@ l_1a01:
 	ld	hl,#0x83b1
 	call	print_message_at
 l_1a10:
-	ld	a,(BEAM_BOSS_SLOT)
+	ld	a,(CURRP_BEAM_BOSS_SLOT)
 	ld	l,a
 	and	#0x07
 	ld	e,a
@@ -1562,16 +1562,16 @@ l_1a6a:
 	ld	d,#0x88
 	inc	a
 	ld	(de),a
-	ld	(BEAM_BOSS_SLOT),a
+	ld	(CURRP_BEAM_BOSS_SLOT),a
 	ld	(STAR_SCROLL_ON),a
 	inc	a
 	ld	(FIGHTER_LOST),a
 	ret
 ;; task_04 (CPU0 task 4).
 ;; transform_task: CPU0 task 4 (enabled when wave entry is done); while ENEMIES_LEFT < XFORM_ENEMY_MAX and
-;; XFORM_PHASE == 0: pick an object in formation from slots 0x08-0x2e / 0x40-0x5e; XFORM_SLOT, XFORM_COLOR,
-;; XFORM_TYPE = (STAGE >> 2) mod 3 + 4, SND_TRANSFORM = type, XFORM_PHASE = 0xC0. Phase steps to 0: color
-;; flashes (XFORM_COLOR / type); 0xE0 holds while fire is off; then l_1b00: new code SPR_ENEMY_A_6 + (type - 4) * 8,
+;; CURRP_XFORM_PHASE == 0: pick an object in formation from slots 0x08-0x2e / 0x40-0x5e; CURRP_XFORM_SLOT, CURRP_XFORM_COLOR,
+;; CURRP_XFORM_TYPE = (CURRP_STAGE >> 2) mod 3 + 4, SND_TRANSFORM = type, CURRP_XFORM_PHASE = 0xC0. Phase steps to 0: color
+;; flashes (CURRP_XFORM_COLOR / type); 0xE0 holds while fire is off; then l_1b00: new code SPR_ENEMY_A_6 + (type - 4) * 8,
 ;; XFORM_LEFT = 3, XFORM_BONUS from xform_bonus_tab, start_motion with xform_scripts; the script's F2 commands
 ;; (mcmd_f2_spawn) add 2 copies in slots 0x38-0x3E (trace transform, transform_obj).
 transform_task:
@@ -1580,7 +1580,7 @@ transform_task:
 	ld	a,(ENEMIES_LEFT)
 	cp	c
 	ret	nc
-	ld	a,(XFORM_PHASE)
+	ld	a,(CURRP_XFORM_PHASE)
 	and	a
 	jr	nz,l_1ad5
 	ld	hl,#0x8807
@@ -1601,7 +1601,7 @@ l_1aa3:
 	ret
 l_1aab:
 	ld	a,#0xc0
-	ld	(XFORM_PHASE),a
+	ld	(CURRP_XFORM_PHASE),a
 	dec	l
 	ld	e,l
 	ld	d,#0x8b
@@ -1609,7 +1609,7 @@ l_1aab:
 	ld	a,(de)
 	dec	e
 	ld	c,a
-	ld	a,(STAGE)
+	ld	a,(CURRP_STAGE)
 	srl	a
 	srl	a
 	ld	l,a
@@ -1617,7 +1617,7 @@ l_1aab:
 	ld	a,#0x03
 	call	div_hl_a
 	add	a,#0x04
-	ld	hl,#XFORM_SLOT
+	ld	hl,#CURRP_XFORM_SLOT
 	ld	(hl),e
 	inc	l
 	ld	(hl),c
@@ -1628,9 +1628,9 @@ l_1aab:
 l_1ad5:
 	inc	a
 	jr	z,l_1af4
-	ld	(XFORM_PHASE),a
+	ld	(CURRP_XFORM_PHASE),a
 	ex	af,af'
-	ld	hl,#XFORM_SLOT
+	ld	hl,#CURRP_XFORM_SLOT
 	ld	e,(hl)
 	ld	d,#0x88
 	ld	a,(de)
@@ -1652,10 +1652,10 @@ l_1af4:
 	and	a
 	jr	nz,l_1b00
 	ld	a,#0xe0
-	ld	(XFORM_PHASE),a
+	ld	(CURRP_XFORM_PHASE),a
 	ret
 l_1b00:
-	ld	a,(XFORM_SLOT)
+	ld	a,(CURRP_XFORM_SLOT)
 	ld	l,a
 	ld	h,#0x88
 	ld	a,(hl)
@@ -1665,7 +1665,7 @@ l_1b00:
 	ld	a,(hl)
 	bit	7,a
 	jr	nz,l_1b54
-	ld	a,(XFORM_TYPE)
+	ld	a,(CURRP_XFORM_TYPE)
 	sub	#0x04
 	ld	hl,#xform_bonus_tab
 	rst	0x08
@@ -1675,7 +1675,7 @@ l_1b00:
 	inc	e
 	ldi
 	ldi
-	ld	a,(XFORM_TYPE)
+	ld	a,(CURRP_XFORM_TYPE)
 	sub	#0x04
 	and	#0x0f
 	ld	c,a
@@ -1685,7 +1685,7 @@ l_1b00:
 	inc	hl
 	ld	d,(hl)
 	ld	h,#0x8b
-	ld	a,(XFORM_SLOT)
+	ld	a,(CURRP_XFORM_SLOT)
 	ld	l,a
 	ld	a,c
 	rlca
@@ -1697,10 +1697,10 @@ l_1b00:
 	ld	a,c
 	and	#0xf8
 	ld	c,a
-	ld	a,(XFORM_COLOR)
+	ld	a,(CURRP_XFORM_COLOR)
 	and	#0x07
 	or	c
-	ld	(XFORM_COLOR),a
+	ld	(CURRP_XFORM_COLOR),a
 	ld	h,#0x88
 	call	start_motion
 l_1b54:
@@ -1803,7 +1803,7 @@ l_1bd7:
 	ld	hl,#0x8808
 	ld	de,#0x034f
 l_1bdf:
-	ld	a,(XFORM_SLOT)
+	ld	a,(CURRP_XFORM_SLOT)
 	ld	c,a
 l_1be3:
 	ld	a,(hl)
@@ -1826,13 +1826,13 @@ l_1bf7:
 	ld	hl,#0x8840
 	ld	de,#0x03a9
 	jr	l_1bdf
-;; Beam boss choice: if BEAM_BUSY == 0 and BEAM_TURN (incremented here) is even, queue a boss in formation
-;; (slots 0x30-0x36) without escorts, script CPU1 mscr_boss_beam; BEAM_BUSY = 1, BEAM_BOSS_SLOT = boss.
+;; Beam boss choice: if CURRP_BEAM_BUSY == 0 and CURRP_BEAM_TURN (incremented here) is even, queue a boss in formation
+;; (slots 0x30-0x36) without escorts, script CPU1 mscr_boss_beam; CURRP_BEAM_BUSY = 1, CURRP_BEAM_BOSS_SLOT = boss.
 l_1c01:
-	ld	a,(BEAM_BUSY)
+	ld	a,(CURRP_BEAM_BUSY)
 	and	a
 	jr	nz,l_1c30
-	ld	hl,#BEAM_TURN
+	ld	hl,#CURRP_BEAM_TURN
 	inc	(hl)
 	bit	0,(hl)
 	jr	nz,l_1c30
@@ -1850,9 +1850,9 @@ l_1c1b:
 	ret
 l_1c24:
 	ld	a,#0x01
-	ld	(BEAM_BUSY),a
+	ld	(CURRP_BEAM_BUSY),a
 	ld	a,e
-	ld	(BEAM_BOSS_SLOT),a
+	ld	(CURRP_BEAM_BOSS_SLOT),a
 	jp	l_1cae
 l_1c30:
 	ld	hl,#escort_slots
@@ -1861,7 +1861,7 @@ l_1c30:
 l_1c38:
 	ld	e,(hl)
 	inc	hl
-	ld	a,(XFORM_SLOT)
+	ld	a,(CURRP_XFORM_SLOT)
 	cp	e
 	jr	z,l_1c44
 	ld	a,(de)
@@ -1915,7 +1915,7 @@ l_1c83:
 ;; Boss slot 0x30 + 2k: if in formation (OBJ_STATE 1), drop the caller and build the attack group in ATTACK_QUEUE:
 ;; boss, escorts (add_escort, escort_slots), then the captured fighter at slot boss & 7 if in formation (l_1cf2).
 ;; Side flag (bit 7) = boss slot bit 1 for the whole group; script 0x0411 if GAMEPLAY_ON, else 0x00F1.
-;; BOSS_KILL_SCORE of the boss from boss_score_tab by escort count (trace attack_rec).
+;; CURRP_BOSS_KILL_SCORE of the boss from boss_score_tab by escort count (trace attack_rec).
 try_launch_boss:
 	ld	a,b
 	bit	1,a
@@ -1949,7 +1949,7 @@ l_1cae:
 	inc	b
 	ld	a,e
 	and	#0x07
-	ld	hl,#BOSS_KILL_SCORE
+	ld	hl,#CURRP_BOSS_KILL_SCORE
 	rst	0x10
 	.db	0xdd,0x7d		; ld a,ixl
 	ex	de,hl
@@ -1990,7 +1990,7 @@ l_1cf2:
 	ex	af,af'
 	ld	a,c
 	jr	l_1d16
-;; BOSS_KILL_SCORE values by escort count: 2 -> 0x0D, 0x80|SPR_SCORE_1600; 1 -> 0x05, 0x80|SPR_SCORE_800;
+;; CURRP_BOSS_KILL_SCORE values by escort count: 2 -> 0x0D, 0x80|SPR_SCORE_1600; 1 -> 0x05, 0x80|SPR_SCORE_800;
 ;; 0 -> 0x01, 0x80|SPR_SCORE_400 (count x 100 points plus 300 from CPU1 l_0808; trace attack_rec: 1600 measured).
 boss_score_tab:
 	.db	0x0d,0xba,0x05,0xb7,0x01,0xb5
@@ -2031,7 +2031,7 @@ l_1d25:
 ;; Escort candidate slots, one per bit of C (add_escort, l_1c30).
 escort_slots:
 	.db	0x4a,0x52,0x5a,0x58,0x50,0x48
-;; formation_slide: CPU0 task 14, run at the 2-player switch (slide out, CUR_PLAYER change, slide in);
+;; formation_slide: CPU0 task 14, run at the 2-player switch (slide out, CURRP_NUM change, slide in);
 ;; 0x7E frames of +-1 on 0x9814-0x9819 (sign from 0x99B4 bit 7 and SCREEN_FLIPPED), then clears its enable (trace O13).
 formation_slide:
 	ld	hl,#SLIDE_STEP
@@ -2389,7 +2389,7 @@ l_1f2b:
 	ld	d,h
 	ld	b,(hl)
 	ex	de,hl
-	ld	a,(DUAL_FIGHTER)
+	ld	a,(CURRP_DUAL_FIGHTER)
 	and	#0x01
 	rlca
 	rlca
@@ -2436,14 +2436,14 @@ l_1f71:
 	ld	(hl),#OBJST_SHOT
 	ld	a,#0x01
 	ld	(SND_SHOT),a
-	ld	hl,(SHOTS_FIRED)
+	ld	hl,(CURRP_SHOTS_FIRED)
 	inc	hl
-	ld	(SHOTS_FIRED),hl
+	ld	(CURRP_SHOTS_FIRED),hl
 	ret
 ;; move_fighter: move FIGHTER_POSN by the controls within bounds.
 ;; CPU0 task 20.
 move_fighter:
-	ld	a,(DUAL_FIGHTER)
+	ld	a,(CURRP_DUAL_FIGHTER)
 	ld	e,a
 	ld	a,(SCREEN_FLIPPED)
 	add	a,#0xb6

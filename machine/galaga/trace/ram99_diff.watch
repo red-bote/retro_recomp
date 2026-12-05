@@ -2,6 +2,6 @@
 # difficulty_update), MOT_ACTIVE limit, F0/EF script conditions. INPUTS=play or stage9.
 after 1400
 cpu0 w 0x99c0 0x99ca
-cpu0 w STAGE
+cpu0 w CURRP_STAGE
 cpu1 r 0x99c8 0x99c9
 cpu0 r 0x99c6

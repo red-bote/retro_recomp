@@ -9,5 +9,5 @@ cpu0 r 0x3300                  # abort/finish path of 0x32ED
 cpu0 r 0x3214                  # hs_show_table
 after 1900
 cpu0 w 0x8a00 0x8a4c
-cpu0 w LIVES                   # game progress (lives)
+cpu0 w CURRP_LIVES                   # game progress (lives)
 cpu0 w 0x83f8 0x83fd           # score digits

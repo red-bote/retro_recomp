@@ -1,9 +1,9 @@
-# Enemy transform (transform_task, SND_TRANSFORM; T7, T9): STAGE poked to 3 after game_start, so the first
-# stage is stage 4. Other stages: copy with another STAGE value (type = (STAGE >> 2) mod 3 + 4).
+# Enemy transform (transform_task, SND_TRANSFORM; T7, T9): CURRP_STAGE poked to 3 after game_start, so the first
+# stage is stage 4. Other stages: copy with another CURRP_STAGE value (type = (CURRP_STAGE >> 2) mod 3 + 4).
 # Pick threshold 0x99CA (from load_diff_params) poked to 0x28 so transform_task runs with many enemies left.
 press 1200 6 IN1 0x10                   # coin
 press 1400 6 IN1 0x04                   # 1 player start
-poke 1500 cpu0 STAGE 0x03
+poke 1500 cpu0 CURRP_STAGE 0x03
 every 12 1700 9000 3 IN1 0x01           # fire
 every 240 1700 9000 60 IN0 0x08         # sweep left
 every 240 1820 9000 60 IN0 0x02         # sweep right
@@ -51,48 +51,48 @@ poke 2900 cpu0 0x99ca 0x28
 poke 2930 cpu0 0x99ca 0x28
 poke 2960 cpu0 0x99ca 0x28
 poke 2990 cpu0 0x99ca 0x28
-# LIVES kept at 3 so the game continues past wave entry
-poke 1700 cpu0 LIVES 0x03
-poke 1800 cpu0 LIVES 0x03
-poke 1900 cpu0 LIVES 0x03
-poke 2000 cpu0 LIVES 0x03
-poke 2100 cpu0 LIVES 0x03
-poke 2200 cpu0 LIVES 0x03
-poke 2300 cpu0 LIVES 0x03
-poke 2400 cpu0 LIVES 0x03
-poke 2500 cpu0 LIVES 0x03
-poke 2600 cpu0 LIVES 0x03
-poke 2700 cpu0 LIVES 0x03
-poke 2800 cpu0 LIVES 0x03
-poke 2900 cpu0 LIVES 0x03
-poke 3000 cpu0 LIVES 0x03
-poke 3100 cpu0 LIVES 0x03
-poke 3200 cpu0 LIVES 0x03
-poke 3300 cpu0 LIVES 0x03
-poke 3400 cpu0 LIVES 0x03
-poke 3500 cpu0 LIVES 0x03
-poke 3600 cpu0 LIVES 0x03
-poke 3700 cpu0 LIVES 0x03
-poke 3800 cpu0 LIVES 0x03
-poke 3900 cpu0 LIVES 0x03
-poke 4000 cpu0 LIVES 0x03
-poke 4100 cpu0 LIVES 0x03
-poke 4200 cpu0 LIVES 0x03
-poke 4300 cpu0 LIVES 0x03
-poke 4400 cpu0 LIVES 0x03
-poke 4500 cpu0 LIVES 0x03
-poke 4600 cpu0 LIVES 0x03
-poke 4700 cpu0 LIVES 0x03
-poke 4800 cpu0 LIVES 0x03
-poke 4900 cpu0 LIVES 0x03
-poke 5000 cpu0 LIVES 0x03
-poke 5100 cpu0 LIVES 0x03
-poke 5200 cpu0 LIVES 0x03
-poke 5300 cpu0 LIVES 0x03
-poke 5400 cpu0 LIVES 0x03
-poke 5500 cpu0 LIVES 0x03
-poke 5600 cpu0 LIVES 0x03
-poke 5700 cpu0 LIVES 0x03
-poke 5800 cpu0 LIVES 0x03
-poke 5900 cpu0 LIVES 0x03
-poke 6000 cpu0 LIVES 0x03
+# CURRP_LIVES kept at 3 so the game continues past wave entry
+poke 1700 cpu0 CURRP_LIVES 0x03
+poke 1800 cpu0 CURRP_LIVES 0x03
+poke 1900 cpu0 CURRP_LIVES 0x03
+poke 2000 cpu0 CURRP_LIVES 0x03
+poke 2100 cpu0 CURRP_LIVES 0x03
+poke 2200 cpu0 CURRP_LIVES 0x03
+poke 2300 cpu0 CURRP_LIVES 0x03
+poke 2400 cpu0 CURRP_LIVES 0x03
+poke 2500 cpu0 CURRP_LIVES 0x03
+poke 2600 cpu0 CURRP_LIVES 0x03
+poke 2700 cpu0 CURRP_LIVES 0x03
+poke 2800 cpu0 CURRP_LIVES 0x03
+poke 2900 cpu0 CURRP_LIVES 0x03
+poke 3000 cpu0 CURRP_LIVES 0x03
+poke 3100 cpu0 CURRP_LIVES 0x03
+poke 3200 cpu0 CURRP_LIVES 0x03
+poke 3300 cpu0 CURRP_LIVES 0x03
+poke 3400 cpu0 CURRP_LIVES 0x03
+poke 3500 cpu0 CURRP_LIVES 0x03
+poke 3600 cpu0 CURRP_LIVES 0x03
+poke 3700 cpu0 CURRP_LIVES 0x03
+poke 3800 cpu0 CURRP_LIVES 0x03
+poke 3900 cpu0 CURRP_LIVES 0x03
+poke 4000 cpu0 CURRP_LIVES 0x03
+poke 4100 cpu0 CURRP_LIVES 0x03
+poke 4200 cpu0 CURRP_LIVES 0x03
+poke 4300 cpu0 CURRP_LIVES 0x03
+poke 4400 cpu0 CURRP_LIVES 0x03
+poke 4500 cpu0 CURRP_LIVES 0x03
+poke 4600 cpu0 CURRP_LIVES 0x03
+poke 4700 cpu0 CURRP_LIVES 0x03
+poke 4800 cpu0 CURRP_LIVES 0x03
+poke 4900 cpu0 CURRP_LIVES 0x03
+poke 5000 cpu0 CURRP_LIVES 0x03
+poke 5100 cpu0 CURRP_LIVES 0x03
+poke 5200 cpu0 CURRP_LIVES 0x03
+poke 5300 cpu0 CURRP_LIVES 0x03
+poke 5400 cpu0 CURRP_LIVES 0x03
+poke 5500 cpu0 CURRP_LIVES 0x03
+poke 5600 cpu0 CURRP_LIVES 0x03
+poke 5700 cpu0 CURRP_LIVES 0x03
+poke 5800 cpu0 CURRP_LIVES 0x03
+poke 5900 cpu0 CURRP_LIVES 0x03
+poke 6000 cpu0 CURRP_LIVES 0x03

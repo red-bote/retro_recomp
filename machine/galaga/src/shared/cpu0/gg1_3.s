@@ -26,11 +26,11 @@
 
 	.area	GG1_3	(REL,CON)
 
-;; task_29: CPU0 task 29; tractor beam sequence by BEAM_STATE: moves the object at BEAM_BOSS_SLOT
+;; task_29: CPU0 task 29; tractor beam sequence by BEAM_STATE: moves the object at CURRP_BEAM_BOSS_SLOT
 ;; toward position 0x80 and toggles its flip bit; disables move_fighter and check_fire
 ;; (player control off). Consistent with fighter capture; not fully verified.
 task_29:
-	ld	a,(BEAM_BOSS_SLOT)
+	ld	a,(CURRP_BEAM_BOSS_SLOT)
 	ld	l,a
 	ld	h,#0x88
 	ld	a,(hl)
@@ -111,7 +111,7 @@ l_2075:
 	ld	a,(BEAM_STATE)
 	cp	#0x03
 	ret	nz
-	ld	a,(BEAM_BOSS_SLOT)
+	ld	a,(CURRP_BEAM_BOSS_SLOT)
 	ld	l,a
 	ld	(hl),#0x00
 	inc	l
@@ -120,11 +120,11 @@ l_2075:
 	jr	z,l_208f
 	ld	de,#0x9363
 	xor	a
-	ld	(BEAM_BUSY),a
+	ld	(CURRP_BEAM_BUSY),a
 	jr	l_2097
 l_208f:
 	ld	a,#0x01
-	ld	(DUAL_FIGHTER),a
+	ld	(CURRP_DUAL_FIGHTER),a
 	ld	de,#0x9361
 l_2097:
 	ld	a,(hl)
@@ -177,7 +177,7 @@ l_20d1:
 	ld	a,#0x02
 	ld	(BEAM_STATE),a
 	ret
-;; pull_fighter: CPU0 task 28; move the fighter (slot 0x62) toward the BEAM_BOSS_SLOT column and
+;; pull_fighter: CPU0 task 28; move the fighter (slot 0x62) toward the CURRP_BEAM_BOSS_SLOT column and
 ;; vertically toward 0x7a / 0x80 (capture sequence with fighter_captured, task_29).
 pull_fighter:
 	ld	hl,#0x9b62
@@ -191,7 +191,7 @@ pull_fighter:
 	and	a
 	ret	z
 	ld	h,#0x93
-	ld	a,(BEAM_BOSS_SLOT)
+	ld	a,(CURRP_BEAM_BOSS_SLOT)
 	ld	e,a
 	ld	d,h
 	ld	a,(de)
@@ -330,10 +330,10 @@ l_21c7:
 	ld	h,#0x9b
 	ld	(hl),a
 	ret
-;; beam_start: CPU0 task 25; when the boss at BEAM_BOSS_SLOT is in state 9 and stopped near the
+;; beam_start: CPU0 task 25; when the boss at CURRP_BEAM_BOSS_SLOT is in state 9 and stopped near the
 ;; center column: clear BEAM_STATE, enable beam_colors (TASKEN_BEAM_COLORS), disable itself.
 beam_start:
-	ld	hl,#BEAM_BOSS_SLOT
+	ld	hl,#CURRP_BEAM_BOSS_SLOT
 	ld	e,(hl)
 	ld	d,#0x88
 	ld	a,(de)
@@ -360,7 +360,7 @@ l_21ec:
 	cp	#0x10
 	ret	nc
 	ld	a,(DIFF_BEAM_PERIOD)
-	ld	(BEAM_STEP_PERIOD),a
+	ld	(CURRP_BEAM_STEP_PERIOD),a
 	xor	a
 	ld	(ix+12),a
 	ld	(TASKEN_BEAM_START),a
@@ -374,7 +374,7 @@ l_21ec:
 l_221a:
 	xor	a
 	ld	(TASKEN_BEAM_START),a
-	ld	(BEAM_BUSY),a
+	ld	(CURRP_BEAM_BUSY),a
 	ret
 ;; beam_colors: CPU0 task 24; every 4th frame write color sets 0x18-0x1A (cycling) to a 6 x 10
 ;; block of color RAM at BEAM_COL (tractor beam animation).
@@ -417,7 +417,7 @@ l_2257:
 	ld	hl,#BEAM_STATE
 	bit	7,(hl)
 	jr	nz,l_226a
-	ld	a,(BEAM_BOSS_SLOT)
+	ld	a,(CURRP_BEAM_BOSS_SLOT)
 	ld	e,a
 	ld	d,#0x88
 	ld	a,(de)
@@ -427,13 +427,13 @@ l_226a:
 	ld	hl,#BEAM_STEP_TIMER
 	dec	(hl)
 	jp	nz,l_233d
-	ld	a,(BEAM_STEP_PERIOD)
+	ld	a,(CURRP_BEAM_STEP_PERIOD)
 	ld	(hl),a
 	ld	hl,#BEAM_STATE
 	bit	7,(hl)
 	jr	nz,l_22ab
 	ld	(SND_BEAM),a
-	ld	a,(0x9829)
+	ld	a,(CURRP_BEAM_MOT_REC)
 	add	a,#0x0d
 	ld	e,a
 	ld	d,#0x91
@@ -472,7 +472,7 @@ l_22ab:
 	ld	(TASKEN_BEAM_COLORS),a
 	ld	(SND_BEAM),a
 	ld	(SND_BEAM_PULL),a
-	ld	(BEAM_BUSY),a
+	ld	(CURRP_BEAM_BUSY),a
 	ret
 l_22c1:
 	neg
@@ -504,15 +504,15 @@ l_22e3:
 	ld	(SND_BEAM_PULL),a
 	ld	a,(FIGHTER_CAUGHT)
 	and	a
-	ld	a,(0x9829)
+	ld	a,(CURRP_BEAM_MOT_REC)
 	jr	nz,l_2305
 	add	a,#0x0d
 	ld	e,a
 	ld	d,#0x91
 	xor	a
-	ld	(BEAM_BUSY),a
+	ld	(CURRP_BEAM_BUSY),a
 	inc	a
-	ld	(BEAM_BOSS_SLOT),a
+	ld	(CURRP_BEAM_BOSS_SLOT),a
 	ld	(de),a
 	ret
 l_2305:
@@ -537,7 +537,7 @@ l_231c:
 	ret
 l_2327:
 	ld	a,#0x03
-	ld	(BEAM_STEP_PERIOD),a
+	ld	(CURRP_BEAM_STEP_PERIOD),a
 	ld	(hl),#0x80
 	xor	a
 	ld	(PULL_ACTIVE),a
@@ -584,7 +584,7 @@ l_236d:
 	ld	(SND_BEAM_PULL),a
 	ld	(STAR_REVERSE),a
 	ld	a,#0x0a
-	ld	(BEAM_STEP_PERIOD),a
+	ld	(CURRP_BEAM_STEP_PERIOD),a
 	ret
 beam_tile_addr:
 	ld	c,a			; DE = tilemap address of BEAM_COL, row C
@@ -938,15 +938,15 @@ l_2596:
 	inc	l
 	ld	(hl),a
 	ret
-;; build_waves: fill WAVE_BUF for STAGE (stages >= 0x17 repeat in a cycle of 4).
+;; build_waves: fill WAVE_BUF for CURRP_STAGE (stages >= 0x17 repeat in a cycle of 4).
 ;; Normal stage: offset wave_idx_normal_tab[RANK_DIP via l_104e + stage] into wave_def_normal;
-;; challenging stage: offset wave_idx_chal_tab[(STAGE >> 2) & 7] into wave_def_chal.
+;; challenging stage: offset wave_idx_chal_tab[(CURRP_STAGE >> 2) & 7] into wave_def_chal.
 ;; Definition: 2 parameter bytes (0x92e2, 0x92e3), waves until 0xFF; slots from wave_slot_tab (0x92e0).
 ;; Output: 0x7E, [script index][slot] pairs per wave, 0x7E between waves, 0x7F at the end.
 build_waves:
 	ld	hl,#wave_slot_tab
 	ld	(WAVE_SLOT_PTR),hl
-	ld	a,(STAGE)
+	ld	a,(CURRP_STAGE)
 	ld	c,a
 l_25ac:
 	cp	#0x17
@@ -1091,17 +1091,17 @@ l_2679:
 	inc	e
 	pop	hl
 	jp	l_25f5
-;; Captured fighter carry-over (code only): if BEAM_BUSY and not DUAL_FIGHTER on a normal stage, append a wave
+;; Captured fighter carry-over (code only): if CURRP_BEAM_BUSY and not CURRP_DUAL_FIGHTER on a normal stage, append a wave
 ;; entry for slot 0x04 (code 0x87) so the held fighter enters with the next stage.
 l_2681:
 	dec	e
-	ld	a,(BEAM_BUSY)
+	ld	a,(CURRP_BEAM_BUSY)
 	ld	b,a
-	ld	a,(DUAL_FIGHTER)
+	ld	a,(CURRP_DUAL_FIGHTER)
 	dec	a
 	and	b
 	jr	z,l_26a4
-	ld	a,(STAGE_PHASE)
+	ld	a,(CURRP_STAGE_PHASE)
 	and	a
 	jr	z,l_26a4
 	ld	h,d
@@ -1163,16 +1163,16 @@ wave_slot_tab:
 	.db	0x42,0x46,0x40,0x44,0x4a,0x4e,0x48,0x4c
 	.db	0x1a,0x1e,0x20,0x24,0x22,0x26,0x18,0x1c
 	.db	0x08,0x0c,0x12,0x16,0x10,0x14,0x0a,0x0e
-;; stage_setup: WAVE_PTR = WAVE_BUF; challenging stage (STAGE_PHASE 0): CHAL_BONUS from chal_bonus_tab and
+;; stage_setup: CURRP_WAVE_PTR = WAVE_BUF; challenging stage (CURRP_STAGE_PHASE 0): CHAL_BONUS from chal_bonus_tab and
 ;; slot codes from chal_enemy_codes; normal stage: bee / butterfly codes; entry fire bits from entry_fire_bits.
 stage_setup:
 	ld	hl,#WAVE_BUF
-	ld	(WAVE_PTR),hl
+	ld	(CURRP_WAVE_PTR),hl
 	ld	iy,#entry_fire_bits
-	ld	a,(STAGE_PHASE)
+	ld	a,(CURRP_STAGE_PHASE)
 	and	a
 	jr	nz,l_28cd
-	ld	a,(STAGE)
+	ld	a,(CURRP_STAGE)
 	rrca
 	rrca
 	ld	c,a
@@ -1227,7 +1227,7 @@ l_28f5:
 	djnz	set_slot_codes
 	ret
 ;; chal_bonus_tab: challenging stage group bonus [100-point count][0x80 | score sprite]: 1000, 1500, 2000, 3000;
-;; index (STAGE >> 3) & 3, 3 from stage 32; copied to CHAL_BONUS (trace chal_bonus).
+;; index (CURRP_STAGE >> 3) & 3, 3 from stage 32; copied to CHAL_BONUS (trace chal_bonus).
 chal_bonus_tab:
 	.dw	0xb80a
 	.dw	0xb90f
@@ -1236,27 +1236,27 @@ chal_bonus_tab:
 ;; entry_fire_bits: one bit per formation slot 0x08-0x5E (set_slot_codes code bit 7: fires during entry); all stages.
 entry_fire_bits:
 	.db	0xa5,0x5a,0xa9,0x0f,0x0a,0x50
-;; chal_enemy_codes: challenging stage slot code (sprite base, color set) x 2, index (STAGE >> 2) & 7;
+;; chal_enemy_codes: challenging stage slot code (sprite base, color set) x 2, index (CURRP_STAGE >> 2) & 7;
 ;; normal stages use 0x36 (bee, color 3) / 0x24 (butterfly, color 2).
 chal_enemy_codes:
 	.db	0x36,0x24,0xd4,0xba,0xe4,0xcc,0xa8,0xf4
-;; wave_entry: CPU0 task 8; enemy entry stream at WAVE_PTR. 0x7F: end (0x2a29). 0x7E: wave break,
-;; advance when conditions allow, WAVE_NUM += 1. Else [script index (bit 7: no 8-frame pacing)][slot]:
+;; wave_entry: CPU0 task 8; enemy entry stream at CURRP_WAVE_PTR. 0x7F: end (0x2a29). 0x7E: wave break,
+;; advance when conditions allow, CURRP_WAVE_NUM += 1. Else [script index (bit 7: no 8-frame pacing)][slot]:
 ;; claim a motion record, OBJ_STATE 7, start the script from motion_start_tab.
 wave_entry:
-	ld	hl,(WAVE_PTR)
+	ld	hl,(CURRP_WAVE_PTR)
 	ld	a,(hl)
 	cp	#0x7f
 	jp	z,l_2a29
 	cp	#0x7e
 	jr	nz,l_2953
-	ld	a,(0x9842)
+	ld	a,(CURRP_FIGHTER_IN_PLAY)
 	and	a
 	ret	z
 	ld	a,(MOT_ACTIVE)
 	and	a
 	jr	nz,l_294d
-	ld	a,(STAGE_PHASE)
+	ld	a,(CURRP_STAGE_PHASE)
 	ld	b,a
 	and	a
 	jr	nz,l_2944
@@ -1271,8 +1271,8 @@ l_2942:
 	ret	nz
 l_2944:
 	inc	hl
-	ld	(WAVE_PTR),hl
-	ld	hl,#WAVE_NUM
+	ld	(CURRP_WAVE_PTR),hl
+	ld	hl,#CURRP_WAVE_NUM
 	inc	(hl)
 	ret
 l_294d:
@@ -1309,7 +1309,7 @@ l_2974:
 l_2980:
 	ld	(ix+16),a
 	inc	hl
-	ld	(WAVE_PTR),hl
+	ld	(CURRP_WAVE_PTR),hl
 	ld	h,#0x88
 	ld	l,a
 	ld	(hl),#OBJST_ENTERING
@@ -1342,7 +1342,7 @@ l_29b3:
 	bit	6,b
 	jr	nz,l_29c7
 	ld	de,#0x0318
-	ld	a,(WAVE_NUM)
+	ld	a,(CURRP_WAVE_NUM)
 	cp	#0x02
 	jr	nz,l_29c7
 	ld	de,#0x0008
@@ -1414,7 +1414,7 @@ l_2a29:
 	inc	a
 	ld	(TASKEN_TRANSFORM),a
 	ld	(TASKEN_LAUNCH),a
-	ld	(0x9824),a
+	ld	(CURRP_ENTRY_DONE),a
 	ret
 motion_start_tab:
 	.dw	0x001d
@@ -1481,7 +1481,7 @@ l_2aaf:
 	inc	l
 	inc	l
 	djnz	l_2aaf
-	ld	a,(0x9824)
+	ld	a,(CURRP_ENTRY_DONE)
 	and	a
 	ld	a,(FORM_DISP)
 	jr	z,l_2ac9
@@ -1544,9 +1544,9 @@ l_2ae9:
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.db	0xff,0xff,0xff		; unused (0xFF)
-;; diff_rows_tab row by STAGE (above 26: cycles by 4) and RANK_DIP; 10 nibbles to DIFF_PARAMS; XFORM_ENEMY_MAX 0 / 0x0A by STAGE.
+;; diff_rows_tab row by CURRP_STAGE (above 26: cycles by 4) and RANK_DIP; 10 nibbles to DIFF_PARAMS; XFORM_ENEMY_MAX 0 / 0x0A by CURRP_STAGE.
 load_diff_params:
-	ld	a,(STAGE)
+	ld	a,(CURRP_STAGE)
 l_2c03:
 	cp	#0x1b
 	jr	c,l_2c0b
@@ -1586,7 +1586,7 @@ l_2c23:
 	inc	e
 	inc	hl
 	djnz	l_2c23
-	ld	a,(STAGE)
+	ld	a,(CURRP_STAGE)
 	cp	#0x03
 	jr	nc,l_2c3f
 	xor	a
@@ -1601,7 +1601,7 @@ l_2c46:
 	ld	bc,#0x0216
 	ld	(LAUNCH_T_40),bc
 	ld	(LAUNCH_T_BOSS),bc
-	ld	a,(STAGE)
+	ld	a,(CURRP_STAGE)
 	cp	#0x10
 	jr	c,l_2c5b
 	ld	a,#0x10

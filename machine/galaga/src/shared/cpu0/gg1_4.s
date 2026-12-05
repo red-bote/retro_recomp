@@ -20,7 +20,7 @@
 ;; hs_entry: game over. Rank the score at (HS_SCORE_PTR) against the 5 entries, insert it, initials input.
 hs_entry:
 	ld	hl,#0x83fd
-	ld	a,(CUR_PLAYER)
+	ld	a,(CURRP_NUM)
 	and	a
 	jr	z,l_300c
 	ld	hl,#0x83e8

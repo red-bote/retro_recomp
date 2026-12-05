@@ -8,7 +8,7 @@ Observe the program at run time in MAME to (a) resolve roles of code and RAM tha
 
 ## 2. Constraints
 
-- MAME binary `/usr/games/mame` 0.242 (approved, execute only). Lua API of 0.242; the MAME clone (`~/Documents/recomp-retro/mame`, read-only) is newer and is a reference only (`docs/source/luascript/`).
+- MAME binary 0.242 (approved, execute only; make variable `MAME`; source build `~/src/mame0242/galaga` since 2026-12-04). Lua API of 0.242 (0.220 fails at `manager.machine`); the MAME clone (`~/Documents/recomp-retro/mame`, read-only) is newer and is a reference only (`docs/source/luascript/`).
 - Runs against the isolated staging dir (`make stage`): built ROMs, no `~/roms` on the rompath. `-noreadconfig`; cfg/nvram directories under the trace output dir.
 - Headless: `-video none -sound none -nothrottle -seconds_to_run N`; no user interaction required.
 - Outputs under `machine/<name>/build/<set>/trace/` (git-ignored): run data from ROM execution, not committed. Watch and input scripts (`machine/<name>/trace/`) are committed.
@@ -41,6 +41,7 @@ Observe the program at run time in MAME to (a) resolve roles of code and RAM tha
 - TO1: resolved: taps see Z80 opcode/operand fetches (cache path); `CURPC` available in callbacks.
 - TO2: resolved by T6 (sum loops) and T8 (RAM tests).
 - TO3: MAME 0.242 dumped core at exit when taps were left installed; taps are removed in the stop notifier.
+- TO4: open: a Lua error in `trace.lua` (e.g. MAME 0.220) is not detected; `trace.py` reports success with an empty log. Proposed: fail on `[LUA ERROR]` in MAME output (not yet confirmed by the user).
 
 ## 6. Change log
 
@@ -48,3 +49,4 @@ Observe the program at run time in MAME to (a) resolve roles of code and RAM tha
 - 2026-12-03: T9 `poke` directive (galaga high score entry trace).
 - 2026-12-03: T11 `read` override directive (galaga CPU1 keypad monitor trace).
 - 2026-12-03: T10: per-run cfg/nvram reset (a test-mode run left the service switch on for the next run).
+- 2026-12-04: MAME binary: 0.242 source build replaces package 0.220 (incompatible Lua API); TO4 recorded.

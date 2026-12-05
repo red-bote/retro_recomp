@@ -225,7 +225,7 @@ comment 0x1b65 xform_scripts: CPU1 motion script of the transformed enemy by typ
 # Slot/offset lists (0x1cc7, 0x1c30, 0x1d0f)
 byte  0x1d03 0x1d08
 label 0x1d03 boss_score_tab
-comment 0x1d03 BOSS_KILL_SCORE values by escort count: 2 -> 0x0D, 0x80|SPR_SCORE_1600; 1 -> 0x05, 0x80|SPR_SCORE_800;
+comment 0x1d03 CURRP_BOSS_KILL_SCORE values by escort count: 2 -> 0x0D, 0x80|SPR_SCORE_1600; 1 -> 0x05, 0x80|SPR_SCORE_800;
 comment 0x1d03 0 -> 0x01, 0x80|SPR_SCORE_400 (count x 100 points plus 300 from CPU1 l_0808; trace attack_rec: 1600 measured).
 byte  0x1d32 0x1d37
 label 0x1d32 escort_slots
@@ -257,13 +257,13 @@ label 0x286e wave_slot_tab
 word  0x2900 0x2907
 label 0x2900 chal_bonus_tab
 comment 0x2900 chal_bonus_tab: challenging stage group bonus [100-point count][0x80 | score sprite]: 1000, 1500, 2000, 3000;
-comment 0x2900 index (STAGE >> 3) & 3, 3 from stage 32; copied to CHAL_BONUS (trace chal_bonus).
+comment 0x2900 index (CURRP_STAGE >> 3) & 3, 3 from stage 32; copied to CHAL_BONUS (trace chal_bonus).
 byte  0x2908 0x290d
 label 0x2908 entry_fire_bits
 comment 0x2908 entry_fire_bits: one bit per formation slot 0x08-0x5E (set_slot_codes code bit 7: fires during entry); all stages.
 byte  0x290e 0x2915
 label 0x290e chal_enemy_codes
-comment 0x290e chal_enemy_codes: challenging stage slot code (sprite base, color set) x 2, index (STAGE >> 2) & 7;
+comment 0x290e chal_enemy_codes: challenging stage slot code (sprite base, color set) x 2, index (CURRP_STAGE >> 2) & 7;
 comment 0x290e normal stages use 0x36 (bee, color 3) / 0x24 (butterfly, color 2).
 # CPU1 motion script start table (24 packed entries: low byte, high & 0x1f; upper bits flags), read at 0x29e1
 word  0x2a3c 0x2a6b
@@ -326,6 +326,7 @@ addr  0x07c8 BK_BONUS+1
 addr  0x0986 BK_TIME+3
 addr  0x0a44 BK_SCORE+3
 addr  0x30ce IO51_BUF+1
+addr  0x0403 IDLEP_TASKEN+0x12
 # Routines (verified roles; SPEC.md 6a)
 label 0x0008 rst08_add_hl_2a
 comment 0x0008 rst 0x08: HL += 2*A.
@@ -391,8 +392,8 @@ comment 0x0857 Runs from boot; DIFF_PARAMS are first written at stage start (l_2
 comment 0x0857 residue and diff_lookup_timer / diff_lookup_enemies read past the tables into code (results overwritten later; trace SPEC.md O13).
 comment 0x08ad diff_lookup_timer: A = table[3*A + k], k = 0 if B >= 0x28, 1 if 0 < B < 0x28, 2 if B = 0 (B = (0x92AE)).
 label 0x2916 wave_entry
-comment 0x2916 wave_entry: CPU0 task 8; enemy entry stream at WAVE_PTR. 0x7F: end (0x2a29). 0x7E: wave break,
-comment 0x2916 advance when conditions allow, WAVE_NUM += 1. Else [script index (bit 7: no 8-frame pacing)][slot]:
+comment 0x2916 wave_entry: CPU0 task 8; enemy entry stream at CURRP_WAVE_PTR. 0x7F: end (0x2a29). 0x7E: wave break,
+comment 0x2916 advance when conditions allow, CURRP_WAVE_NUM += 1. Else [script index (bit 7: no 8-frame pacing)][slot]:
 comment 0x2916 claim a motion record, OBJ_STATE 7, start the script from motion_start_tab.
 label 0x1dec formation_breathe
 comment 0x1dec formation_breathe: CPU0 task 9; every 4th frame step FORM_PHASE between 0x01 and 0x1f (bit 7 = direction);
@@ -406,7 +407,7 @@ label 0x23dd object_states
 comment 0x23dd object_states: CPU0 task 12; 32 slots per frame (half by frame bit 1): OBJ_STATE bit 7 set = inactive,
 comment 0x23dd else dispatch state through obj_state_tab (1 = in formation, 7 = entering).
 label 0x1d38 formation_slide
-comment 0x1d38 formation_slide: CPU0 task 14, run at the 2-player switch (slide out, CUR_PLAYER change, slide in);
+comment 0x1d38 formation_slide: CPU0 task 14, run at the 2-player switch (slide out, CURRP_NUM change, slide in);
 comment 0x1d38 0x7E frames of +-1 on 0x9814-0x9819 (sign from 0x99B4 bit 7 and SCREEN_FLIPPED), then clears its enable (trace O13).
 label 0x0935 blink_player_up
 comment 0x0935 blink_player_up: CPU0 task 15; draw "1UP"/"2UP" or blanks by frame counter bit (0x0944-0x096d).
@@ -428,13 +429,13 @@ label 0x2222 beam_colors
 comment 0x2222 beam_colors: CPU0 task 24; every 4th frame write color sets 0x18-0x1A (cycling) to a 6 x 10
 comment 0x2222 block of color RAM at BEAM_COL (tractor beam animation).
 label 0x21cb beam_start
-comment 0x21cb beam_start: CPU0 task 25; when the boss at BEAM_BOSS_SLOT is in state 9 and stopped near the
+comment 0x21cb beam_start: CPU0 task 25; when the boss at CURRP_BEAM_BOSS_SLOT is in state 9 and stopped near the
 comment 0x21cb center column: clear BEAM_STATE, enable beam_colors (TASKEN_BEAM_COLORS), disable itself.
 label 0x20f2 pull_fighter
-comment 0x20f2 pull_fighter: CPU0 task 28; move the fighter (slot 0x62) toward the BEAM_BOSS_SLOT column and
+comment 0x20f2 pull_fighter: CPU0 task 28; move the fighter (slot 0x62) toward the CURRP_BEAM_BOSS_SLOT column and
 comment 0x20f2 vertically toward 0x7a / 0x80 (capture sequence with fighter_captured, task_29).
 label 0x2000 task_29
-comment 0x2000 task_29: CPU0 task 29; tractor beam sequence by BEAM_STATE: moves the object at BEAM_BOSS_SLOT
+comment 0x2000 task_29: CPU0 task 29; tractor beam sequence by BEAM_STATE: moves the object at CURRP_BEAM_BOSS_SLOT
 comment 0x2000 toward position 0x80 and toggles its flip bit; disables move_fighter and check_fire
 comment 0x2000 (player control off). Consistent with fighter capture; not fully verified.
 label 0x0977 coin_credit_task
@@ -527,49 +528,49 @@ comment 0x043d In: C = MSG_1ST_BONUS / MSG_2ND_BONUS / MSG_AND_FOR_EVERY, E = bo
 label 0x045e game_loop
 comment 0x045e game_loop: update_score, round check (0x080b); repeat.
 label 0x0466 init_scores
-comment 0x0466 init_scores: LIVES and OTHER_LIVES from SHIPS_DIP; draw initial score fields (2 fields if TWO_PLAYERS).
+comment 0x0466 init_scores: CURRP_LIVES and IDLEP_LIVES from SHIPS_DIP; draw initial score fields (2 fields if TWO_PLAYERS).
 label 0x0728 update_score
 comment 0x0728 update_score: apply SCORE_PENDING counters (score_digit_tab) to the current player's score on screen.
 label 0x07d8 add_score_digit
 comment 0x07d8 add_score_digit: add digit A to the tilemap digit at HL with carry to the next digit (CHR_SPACE = 0).
 label 0x04e2 lose_life
-comment 0x04e2 lose_life: LIVES -= 1; when no ships remain: game_over.
+comment 0x04e2 lose_life: CURRP_LIVES -= 1; when no ships remain: game_over.
 label 0x04fd game_over
 comment 0x04fd game_over: MSG_GAME_OVER, then the results screen (shots fired, hits, hit/miss ratio), then 0x3000.
 label 0x050d show_results
 label 0x0a53 print_number
 comment 0x0a53 print_number: draw the number in HL at tilemap address DE (bonus lines, results screen).
 label 0x0a72 hit_ratio
-comment 0x0a72 hit_ratio: HITS / SHOTS_FIRED for the results screen (printed before MSG_PERCENT).
+comment 0x0a72 hit_ratio: CURRP_HITS / CURRP_SHOTS_FIRED for the results screen (printed before MSG_PERCENT).
 label 0x0185 next_stage
-comment 0x0185 next_stage: STAGE += 1, STAGE_PHASE = (STAGE + 1) & 3; print MSG_STAGE and the number,
-comment 0x0185 or MSG_CHALLENGING_STAGE when STAGE_PHASE == 0 (stages 3, 7, 11, ...).
+comment 0x0185 next_stage: CURRP_STAGE += 1, CURRP_STAGE_PHASE = (CURRP_STAGE + 1) & 3; print MSG_STAGE and the number,
+comment 0x0185 or MSG_CHALLENGING_STAGE when CURRP_STAGE_PHASE == 0 (stages 3, 7, 11, ...).
 label 0x05d1 set_player_flip
-comment 0x05d1 set_player_flip: FLIP_SCREEN and SCREEN_FLIPPED = CUR_PLAYER & CABINET_DIP.
+comment 0x05d1 set_player_flip: FLIP_SCREEN and SCREEN_FLIPPED = CURRP_NUM & CABINET_DIP.
 label 0x060f first_stage
 label 0x0612 show_player_msg
-comment 0x0612 show_player_msg: MSG_PLAYER_1 + CUR_PLAYER at 0x826e.
+comment 0x0612 show_player_msg: MSG_PLAYER_1 + CURRP_NUM at 0x826e.
 label 0x0632 resume_play
 comment 0x0632 resume_play: enable play tasks, clear two message lines, enter game_loop.
-sym   0x0615 MSG_PLAYER_1        # add a,#: + CUR_PLAYER
-sym   0x04f7 MSG_PLAYER_1        # add a,#: + CUR_PLAYER (game over, 2 players)
+sym   0x0615 MSG_PLAYER_1        # add a,#: + CURRP_NUM
+sym   0x04f7 MSG_PLAYER_1        # add a,#: + CURRP_NUM (game over, 2 players)
 sym   0x063d MSG_BLANK_LINE
 sym   0x0645 MSG_BLANK_LINE
 label 0x2896 stage_setup
-comment 0x2896 stage_setup: WAVE_PTR = WAVE_BUF; challenging stage (STAGE_PHASE 0): CHAL_BONUS from chal_bonus_tab and
+comment 0x2896 stage_setup: CURRP_WAVE_PTR = WAVE_BUF; challenging stage (CURRP_STAGE_PHASE 0): CHAL_BONUS from chal_bonus_tab and
 comment 0x2896 slot codes from chal_enemy_codes; normal stage: bee / butterfly codes; entry fire bits from entry_fire_bits.
 label 0x25a2 build_waves
-comment 0x25a2 build_waves: fill WAVE_BUF for STAGE (stages >= 0x17 repeat in a cycle of 4).
+comment 0x25a2 build_waves: fill WAVE_BUF for CURRP_STAGE (stages >= 0x17 repeat in a cycle of 4).
 comment 0x25a2 Normal stage: offset wave_idx_normal_tab[RANK_DIP via l_104e + stage] into wave_def_normal;
-comment 0x25a2 challenging stage: offset wave_idx_chal_tab[(STAGE >> 2) & 7] into wave_def_chal.
+comment 0x25a2 challenging stage: offset wave_idx_chal_tab[(CURRP_STAGE >> 2) & 7] into wave_def_chal.
 comment 0x25a2 Definition: 2 parameter bytes (0x92e2, 0x92e3), waves until 0xFF; slots from wave_slot_tab (0x92e0).
 comment 0x25a2 Output: 0x7E, [script index][slot] pairs per wave, 0x7E between waves, 0x7F at the end.
 # Remaining tasks (P4 slice 8)
 label 0x1a86 transform_task
 comment 0x1a86 transform_task: CPU0 task 4 (enabled when wave entry is done); while ENEMIES_LEFT < XFORM_ENEMY_MAX and
-comment 0x1a86 XFORM_PHASE == 0: pick an object in formation from slots 0x08-0x2e / 0x40-0x5e; XFORM_SLOT, XFORM_COLOR,
-comment 0x1a86 XFORM_TYPE = (STAGE >> 2) mod 3 + 4, SND_TRANSFORM = type, XFORM_PHASE = 0xC0. Phase steps to 0: color
-comment 0x1a86 flashes (XFORM_COLOR / type); 0xE0 holds while fire is off; then l_1b00: new code SPR_ENEMY_A_6 + (type - 4) * 8,
+comment 0x1a86 CURRP_XFORM_PHASE == 0: pick an object in formation from slots 0x08-0x2e / 0x40-0x5e; CURRP_XFORM_SLOT, CURRP_XFORM_COLOR,
+comment 0x1a86 CURRP_XFORM_TYPE = (CURRP_STAGE >> 2) mod 3 + 4, SND_TRANSFORM = type, CURRP_XFORM_PHASE = 0xC0. Phase steps to 0: color
+comment 0x1a86 flashes (CURRP_XFORM_COLOR / type); 0xE0 holds while fire is off; then l_1b00: new code SPR_ENEMY_A_6 + (type - 4) * 8,
 comment 0x1a86 XFORM_LEFT = 3, XFORM_BONUS from xform_bonus_tab, start_motion with xform_scripts; the script's F2 commands
 comment 0x1a86 (mcmd_f2_spawn) add 2 copies in slots 0x38-0x3E (trace transform, transform_obj).
 label 0x2a90 formation_sway
@@ -713,9 +714,9 @@ eol 0x104e HL = DE * A
 label 0x1061 div_hl_a
 eol 0x1061 HL = HL / A, A = remainder
 label 0x110c swap_player_state
-comment 0x110c Exchange player blocks: LIVES <-> OTHER_LIVES (0x40 bytes), object states via 0x98B0, task enables with 0x98E0.
+comment 0x110c Exchange active and idle player: CURRP_ <-> IDLEP_ block (0x40 bytes), OBJ_STATE with IDLEP_FORM, TASK_EN_CPU0 with IDLEP_TASKEN.
 label 0x117f draw_stage_badges
-comment 0x117f Clear badge rows 0x8002/0x8022, draw badges for STAGE (50s, 10s, rest; div_hl_a).
+comment 0x117f Clear badge rows 0x8002/0x8022, draw badges for CURRP_STAGE (50s, 10s, rest; div_hl_a).
 label 0x11f5 draw_badges_n
 label 0x11fb draw_badge_code
 label 0x1213 draw_badge_delayed
@@ -755,7 +756,7 @@ label 0x1c93 try_launch_boss
 comment 0x1c93 Boss slot 0x30 + 2k: if in formation (OBJ_STATE 1), drop the caller and build the attack group in ATTACK_QUEUE:
 comment 0x1c93 boss, escorts (add_escort, escort_slots), then the captured fighter at slot boss & 7 if in formation (l_1cf2).
 comment 0x1c93 Side flag (bit 7) = boss slot bit 1 for the whole group; script 0x0411 if GAMEPLAY_ON, else 0x00F1.
-comment 0x1c93 BOSS_KILL_SCORE of the boss from boss_score_tab by escort count (trace attack_rec).
+comment 0x1c93 CURRP_BOSS_KILL_SCORE of the boss from boss_score_tab by escort count (trace attack_rec).
 label 0x1d09 add_escort
 comment 0x1d09 Next escort bit from C; append [slot | side flag][IY script word] to ATTACK_QUEUE at DE.
 label 0x1e49 breathe_cols
@@ -772,9 +773,9 @@ label 0x28e9 set_slot_codes
 comment 0x28e9 set_slot_codes: B slots from HL (SPR_CODE_BUF, step 2): byte = (IXH >> 1) | next bit of (IY) << 7, i.e.
 comment 0x28e9 [bit 7 fires during entry][bits 6-3 sprite base][bits 2-0 color set] (trace slot_codes, stage9).
 label 0x2c00 load_diff_params
-comment 0x2c00 diff_rows_tab row by STAGE (above 26: cycles by 4) and RANK_DIP; 10 nibbles to DIFF_PARAMS; XFORM_ENEMY_MAX 0 / 0x0A by STAGE.
+comment 0x2c00 diff_rows_tab row by CURRP_STAGE (above 26: cycles by 4) and RANK_DIP; 10 nibbles to DIFF_PARAMS; XFORM_ENEMY_MAX 0 / 0x0A by CURRP_STAGE.
 
-# ---- stage badge chars (SPEC.md O8; user-accepted 2026-12-03; trace trace/badges with STAGE pokes) ----
+# ---- stage badge chars (SPEC.md O8; user-accepted 2026-12-03; trace trace/badges with CURRP_STAGE pokes) ----
 sym 0x11d8 CHR_BADGE5_0     # ld d,#: draw_stage_badges, badge 5
 sym 0x11e7 CHR_BADGE1_0     # ld d,#: badge 1
 sym 0x11fd CHR_BADGE1_0     # add a,#: draw_badge_code, A * 4 + base (10, 20, 30)
@@ -782,7 +783,7 @@ sym 0x1202 CHR_BADGE30_0    # ld d,#: 4 tens = 30 + 10
 sym 0x120a CHR_BADGE10_0    # ld d,#
 
 # ---- attack queue / boss kill score (user-accepted 2026-12-03; trace attack_rec) ----
-eol   0x0218 BOSS_KILL_SCORE: 4 bosses x 0x01, 0x80|SPR_SCORE_400 (no escorts)
+eol   0x0218 CURRP_BOSS_KILL_SCORE: 4 bosses x 0x01, 0x80|SPR_SCORE_400 (no escorts)
 
 # ---- GAMEPLAY_ON 0x920B (user-accepted 2026-12-03; trace flag_920b) ----
 eol   0x1ca6 CPU1 mscr_boss_dive
@@ -792,10 +793,10 @@ eol   0x1cb0 CPU1 mscr_boss_dive_demo
 eol   0x299d code byte & 0x78 = sprite base -> +0; & 0x07 = color set -> +1; bit 7 -> +15 = WAVE_FIRE_MASK, else 0
 
 # ---- beam boss dive (user-accepted 2026-12-03; trace beam_dive) ----
-comment 0x1c07 Beam boss choice: if BEAM_BUSY == 0 and BEAM_TURN (incremented here) is even, queue a boss in formation
-comment 0x1c07 (slots 0x30-0x36) without escorts, script CPU1 mscr_boss_beam; BEAM_BUSY = 1, BEAM_BOSS_SLOT = boss.
+comment 0x1c07 Beam boss choice: if CURRP_BEAM_BUSY == 0 and CURRP_BEAM_TURN (incremented here) is even, queue a boss in formation
+comment 0x1c07 (slots 0x30-0x36) without escorts, script CPU1 mscr_boss_beam; CURRP_BEAM_BUSY = 1, CURRP_BEAM_BOSS_SLOT = boss.
 eol   0x1c18 CPU1 mscr_boss_beam
-comment 0x2681 Captured fighter carry-over (code only): if BEAM_BUSY and not DUAL_FIGHTER on a normal stage, append a wave
+comment 0x2681 Captured fighter carry-over (code only): if CURRP_BEAM_BUSY and not CURRP_DUAL_FIGHTER on a normal stage, append a wave
 comment 0x2681 entry for slot 0x04 (code 0x87) so the held fighter enters with the next stage.
 
 # ---- RAM map pass 0x92xx batch 3 (user-accepted 2026-12-04; trace ram92_demo) ----

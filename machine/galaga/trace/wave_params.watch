@@ -3,4 +3,4 @@
 after 860
 cpu0 rw 0x92e2 0x92e3
 cpu1 rw 0x92e2 0x92e3
-cpu0 w STAGE
+cpu0 w CURRP_STAGE

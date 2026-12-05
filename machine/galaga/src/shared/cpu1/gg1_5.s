@@ -724,7 +724,7 @@ fighter_collision:
 	and	a
 	ret	z
 	ld	(FIGHTER_INTACT),a
-	ld	a,(DUAL_FIGHTER)
+	ld	a,(CURRP_DUAL_FIGHTER)
 	and	a
 	jr	z,l_0613
 	ld	hl,#0x9360
@@ -737,7 +737,7 @@ fighter_collision:
 	jr	z,l_0613
 	call	fighter_explode
 	xor	a
-	ld	(BEAM_BUSY),a
+	ld	(CURRP_BEAM_BUSY),a
 l_0613:
 	ld	hl,#FIGHTER_POSN
 	ld	a,(hl)
@@ -747,11 +747,11 @@ l_0613:
 	ld	a,(FIGHTER_HIT)
 	and	a
 	ret	z
-	ld	a,(DUAL_FIGHTER)
+	ld	a,(CURRP_DUAL_FIGHTER)
 	and	a
 	jr	z,l_0639
 	xor	a
-	ld	(BEAM_BUSY),a
+	ld	(CURRP_BEAM_BUSY),a
 	ld	a,(0x9360)
 	ld	(FIGHTER_POSN),a
 	ld	a,(0x93e2)
@@ -790,7 +790,7 @@ l_064f:
 	ld	h,#0x9b
 	ld	(hl),#0x0c
 	xor	a
-	ld	(DUAL_FIGHTER),a
+	ld	(CURRP_DUAL_FIGHTER),a
 	ld	a,(GAME_MODE)
 	dec	a
 	ld	(EXPL54_REQ),a
@@ -984,7 +984,7 @@ shot_hit_scan:
 	dec	a
 	and	#0xfe
 	ex	af,af'
-	ld	a,(DUAL_FIGHTER)
+	ld	a,(CURRP_DUAL_FIGHTER)
 	and	a
 	ld	a,(hl)
 	jr	nz,l_07a4
@@ -1009,9 +1009,9 @@ l_07b4:
 	ret
 l_07b9:
 	ld	a,l
-	ld	hl,(HITS)
+	ld	hl,(CURRP_HITS)
 	inc	hl
-	ld	(HITS),hl
+	ld	(CURRP_HITS),hl
 	ld	l,a
 l_07c2:
 	ld	d,#0x93
@@ -1035,12 +1035,12 @@ l_07db:
 	ld	h,#0x92
 	ld	(hl),#0x81
 l_07df:
-	ld	a,(BEAM_BOSS_SLOT)
+	ld	a,(CURRP_BEAM_BOSS_SLOT)
 	sub	l
 	jr	nz,l_07ec
-	ld	(BEAM_BUSY),a
+	ld	(CURRP_BEAM_BUSY),a
 	inc	a
-	ld	(BEAM_BOSS_SLOT),a
+	ld	(CURRP_BEAM_BOSS_SLOT),a
 l_07ec:
 	push	hl
 	ld	a,c
@@ -1058,7 +1058,7 @@ l_07f8:
 	ld	a,c
 	cp	#0x07
 	jr	nz,l_0808
-	ld	hl,#BEAM_BUSY
+	ld	hl,#CURRP_BEAM_BUSY
 	ld	(hl),#0x00
 l_0808:
 	ld	hl,#SCORE_PENDING
@@ -1107,10 +1107,10 @@ l_0849:
 	jr	nz,l_0852
 	ld	d,#0xb8
 	jr	l_08b0
-;; Kills of XFORM_SLOT or of slots 0x38-0x3F (transform copies; also wave_entry extra enemies) count toward
+;; Kills of CURRP_XFORM_SLOT or of slots 0x38-0x3F (transform copies; also wave_entry extra enemies) count toward
 ;; XFORM_LEFT (l_08b6); at 0 XFORM_BONUS is paid (traced: 1000, SPR_SCORE_1000, with an XFORM_LEFT poke).
 l_0852:
-	ld	a,(XFORM_SLOT)
+	ld	a,(CURRP_XFORM_SLOT)
 	cp	l
 	jp	z,l_08b6
 	ld	a,l
@@ -1141,7 +1141,7 @@ l_0852:
 	ld	(hl),#0x09
 	dec	l
 	ld	a,l
-	ld	(BEAM_BOSS_SLOT),a
+	ld	(CURRP_BEAM_BOSS_SLOT),a
 	ld	h,#0x88
 	xor	a
 	ld	(hl),a
@@ -1158,7 +1158,7 @@ l_0899:
 	ld	(TIMER_CAPTURE),a
 	ld	a,l
 	and	#0x07
-	ld	hl,#BOSS_KILL_SCORE	; BOSS_KILL_SCORE of the boss (slot & 7): byte 0 -> SCORE_PENDING+15 (100 points), byte 1 -> hit flag
+	ld	hl,#CURRP_BOSS_KILL_SCORE	; CURRP_BOSS_KILL_SCORE of the boss (slot & 7): byte 0 -> SCORE_PENDING+15 (100 points), byte 1 -> hit flag
 	rst	0x10
 	ld	a,(hl)
 	inc	l
@@ -1462,7 +1462,7 @@ l_0a73:
 	inc	a
 	ld	(TASKEN_BEAM_START),a
 	.db	0xdd,0x7d		; ld a,ixl
-	ld	(0x9829),a
+	ld	(CURRP_BEAM_MOT_REC),a
 	pop	hl
 	inc	hl
 	jp	motion_fetch
@@ -2017,7 +2017,7 @@ l_0e08:
 	and	#0x07
 	cp	#0x05
 	jr	c,l_0e3a
-	ld	a,(XFORM_COLOR)
+	ld	a,(CURRP_XFORM_COLOR)
 	ld	c,a
 	and	#0xf8
 	add	a,#0x06
@@ -2028,7 +2028,7 @@ l_0e08:
 	ld	(hl),a
 	dec	l
 	ld	a,#0x01
-	ld	(XFORM_SLOT),a
+	ld	(CURRP_XFORM_SLOT),a
 l_0e3a:
 	ld	a,(ix+6)
 	ld	(ix+1),a

@@ -45,7 +45,7 @@ DIFF_LAUNCH_08  = 0x99C3        ; diff_tab_c3 index -> LAUNCH_R_08
 MOT_ACTIVE_MAX  = 0x99C4        ; timer launches held while MOT_ACTIVE >= this; = MOT_ACTIVE_MAX_LATE once
                                 ; TIMER_SCREEN < 0x3C (difficulty_update); attract 2 (trace ram99_diff: stage 9 3 -> 4)
 MOT_ACTIVE_MAX_LATE = 0x99C5    ; later MOT_ACTIVE_MAX (stage 1: 2, stage 9: 4)
-DIFF_BEAM_PERIOD = 0x99C6       ; BEAM_STEP_PERIOD at beam start (stage 1: 0x0C, stage 9: 6)
+DIFF_BEAM_PERIOD = 0x99C6       ; CURRP_BEAM_STEP_PERIOD at beam start (stage 1: 0x0C, stage 9: 6)
 ENEMIES_LOW_MAX = 0x99C7        ; ENEMIES_LOW while ENEMIES_LEFT is below (stage 1: 6, stage 9: 9)
 MCMD_F0_FLAG    = 0x99C8        ; motion command F0 goto when nonzero (scripts 0x001D-0x01B0; stage 9: 1)
 MCMD_EF_FLAG    = 0x99C9        ; motion command EF goto when nonzero (scripts 0x036C-0x0425; not reached)
@@ -81,12 +81,52 @@ ATTRACT_STEP    = 0x9203        ; attract sequencer step 0-14 (task_02, attract_
 CREDITS         = 0x99B8        ; credit count, BCD
 TWO_PLAYERS     = 0x99B3        ; nonzero: 2-player game (set at 0x0A0D)
 
+;; Player blocks (CPU0; RAM map pass D41 batch 10, D42; traces ram98 with play / play2).
+;; CURRP_ block 0x9820-0x985F = active player, IDLEP_ block 0x9860-0x989F = idle player (same layout,
+;; +0x40). swap_player_state exchanges the blocks at a turn change, and OBJ_STATE / TASK_EN_CPU0 with
+;; IDLEP_FORM / IDLEP_TASKEN. CURRP_NUM tells which physical player is active.
+CURRP_LIVES             = 0x9820        ; remaining ships (from SHIPS_DIP; lose_life)
+CURRP_STAGE             = 0x9821        ; stage number (next_stage increments)
+CURRP_WAVE_PTR          = 0x9822        ; entry stream pointer read by wave_entry (task 8)
+CURRP_ENTRY_DONE        = 0x9824        ; 0 at stage_init; 1 when the entry stream ended (0x7F) and MOT_ACTIVE is 0
+                                        ; (l_2a29); formation_sway then stops at FORM_DISP 0 and enables TASKEN_BREATHE
+CURRP_STAGE_PHASE       = 0x9825        ; (CURRP_STAGE + 1) & 3; 0 = challenging stage
+CURRP_WAVE_NUM          = 0x9826        ; incremented at each 0x7E wave break
+CURRP_DUAL_FIGHTER      = 0x9827        ; 1 after rescue (l_2075 / l_208f); 0 when a fighter of the pair is lost (CPU1 l_064f)
+CURRP_BEAM_BOSS_SLOT    = 0x9828        ; slot of the boss using the beam (beam_start)
+CURRP_BEAM_MOT_REC      = 0x9829        ; low byte of the beam boss motion record (MOT_RECS + n * MOT_REC_SIZE; CPU1
+                                        ; mcmd_f4_aim); CPU0 writes record +13 (step duration) through it (beam_colors, fighter_captured)
+CURRP_BEAM_STEP_PERIOD  = 0x982A        ; BEAM_STEP_TIMER reload: DIFF_BEAM_PERIOD at beam start, 0x0A during pull, 3 on abort
+CURRP_BEAM_BUSY         = 0x982B        ; non-zero: no new beam dive. Set at beam dive queue (l_1c24); stays set while a
+                                        ; captured fighter is held and while CURRP_DUAL_FIGHTER; cleared at beam end without capture
+                                        ; (l_22e3), l_2075 (C != 0), kill of the beam boss / code 7 object (CPU1 l_07df),
+                                        ; dual fighter loss (CPU1 fighter_collision); attract sets 1 / 0 (trace beam_dive)
+CURRP_BEAM_TURN         = 0x982C        ; group launch counter at l_1c01; beam dive on every second launch
+CURRP_XFORM_SLOT        = 0x982D        ; transform: picked formation slot
+CURRP_XFORM_COLOR       = 0x982E        ; transform: slot color set (flash alternates with CURRP_XFORM_TYPE)
+CURRP_XFORM_TYPE        = 0x982F        ; transform: (CURRP_STAGE >> 2) mod 3 + 4
+CURRP_BOSS_KILL_SCORE   = 0x9830        ; 4 bosses x [count of 100 points][0x80 | score sprite] (boss_score_tab)
+CURRP_BONUS_AT          = 0x983E        ; next extra ship score / 10000; BONUS_FIRST at game_start; update_score compares
+                                        ; the score with it, then adds BONUS_NEXT, a ship and BK_BONUS
+CURRP_TIMER_SCREEN      = 0x983F        ; TIMER_SCREEN kept across swap_player_state
+CURRP_NUM               = 0x9840        ; 0 = player 1, 1 = player 2 (MSG_PLAYER_1 + CURRP_NUM)
+CURRP_XFORM_PHASE       = 0x9841        ; transform: 0xC0 -> 0 flash; 0xE0 hold while fire is off; 0 idle
+CURRP_FIGHTER_IN_PLAY   = 0x9842        ; 1 from resume_play / attract_demo2; 0 at stage_init and on FIGHTER_LOST
+                                        ; (l_081b); wave_entry holds at a 0x7E wave break while 0
+CURRP_ENEMIES_SAVED     = 0x9843        ; ENEMIES_LEFT at the end of a life (l_04c1); after the swap 0 = next stage,
+                                        ; else build_waves + READY. 0x29 seen (ship lost during entry, unconfirmed; O24)
+CURRP_HITS              = 0x9844        ; 16-bit, results "NUMBER OF CURRP_HITS" (0x0529)
+CURRP_SHOTS_FIRED       = 0x9846        ; 16-bit, incremented by fire_shot; results "SHOTS FIRED" (0x051d)
+CURRP_SND_TRIG          = 0x9848        ; SND_TRIG (first byte) kept across swap_player_state
+IDLEP_LIVES             = 0x9860        ; idle player's ships; 0xFF = idle player out
+IDLEP_XFORM_SLOT        = 0x986D        ; stage_init sets 1 (as CURRP_XFORM_SLOT)
+IDLEP_BONUS_AT          = 0x987E        ; BONUS_FIRST at game_start
+IDLEP_NUM               = 0x9880        ; 1 at game_start (player 2 waits first)
+IDLEP_FORM              = 0x98B0        ; 0x30 bytes, idle player's formation slot states (one per slot): bit 7 set =
+                                        ; occupied, sprite family | color set; else state (swap_player_state)
+IDLEP_TASKEN            = 0x98E0        ; 0x20 bytes, idle player's TASK_EN_CPU0 (init_tasks copies task_enable_init)
+
 ;; Players and scoring (CPU0)
-LIVES           = 0x9820        ; current player's remaining ships (from SHIPS_DIP; lose_life)
-CUR_PLAYER      = 0x9840        ; 0 = player 1, 1 = player 2 (MSG_PLAYER_1 + CUR_PLAYER)
-SHOTS_FIRED     = 0x9846        ; 16-bit, incremented by fire_shot; results "SHOTS FIRED" (0x051d)
-HITS            = 0x9844        ; 16-bit, results "NUMBER OF HITS" (0x0529)
-OTHER_LIVES     = 0x9860        ; other player's ships; 0xFF = other player out
 BONUS_FIRST     = 0x9980        ; first extra ship score / 10000 from bonus_tab (test_show_dips); 0xFF none
 BONUS_NEXT      = 0x9981        ; next extra ship step / 10000 (bits 0-6); bit 7: once only; 0xFF none
 RANK_DIP        = 0x9984        ; rank DIP 0-3 = B, C, D, A (rank_chars); diff_rows_tab / wave_idx_normal_tab index
@@ -99,13 +139,9 @@ TIMER_DELAY     = 0x92AF        ; TIMERS+3: game_start, round_end, delay_6, attr
 FRAME_COUNT     = 0x92A0        ; +1 per frame (cpu1_task_scheduler); CPU0 boot/test write it for waits
 TICK32_COUNT    = 0x92A1        ; +1 every 32 frames (FRAME_COUNT & 0x1F == 0)
 TICK32_PHASE    = 0x92A2        ; even on the tick frame, odd otherwise; bit 0 = 0 -> dec_timers; bit 1 wing flap
-STAGE           = 0x9821        ; stage number (next_stage increments)
-STAGE_PHASE     = 0x9825        ; (STAGE + 1) & 3; 0 = challenging stage
-SCREEN_FLIPPED  = 0x9215        ; CUR_PLAYER & CABINET_DIP (cocktail flip), copy of FLIP_SCREEN
+SCREEN_FLIPPED  = 0x9215        ; CURRP_NUM & CABINET_DIP (cocktail flip), copy of FLIP_SCREEN
 CABINET_DIP     = 0x9983        ; cocktail cabinet setting (DIP)
-WAVE_PTR        = 0x9822        ; entry stream pointer read by wave_entry (task 8)
 WAVE_BUF        = 0x8920        ; entry stream start (stage_setup)
-WAVE_NUM        = 0x9826        ; incremented at each 0x7E wave break
 WAVE_SLOT_PTR   = 0x92E0        ; next slot group in wave_slot_tab (build_waves)
 WAVE_FIRE_INTERVAL = 0x92E2     ; wave definition +0: frames between fire checks (MOT_RECS +14 reload)
 WAVE_FIRE_MASK  = 0x92E3        ; wave definition +1: fire mask for entering enemies (MOT_RECS +15)
@@ -142,13 +178,6 @@ TASKEN_FIGHTER_COLL     = 0x9025        ; CPU1 task 5 (fighter_collision)
 TASKEN_KEYPAD_MON       = 0x9027        ; CPU1 task 7 (keypad_monitor)
 
 ;; Tractor beam
-BEAM_BUSY       = 0x982B        ; non-zero: no new beam dive. Set at beam dive queue (l_1c24); stays set while a
-                                ; captured fighter is held and while DUAL_FIGHTER; cleared at beam end without capture
-                                ; (l_22e3), l_2075 (C != 0), kill of the beam boss / code 7 object (CPU1 l_07df),
-                                ; dual fighter loss (CPU1 fighter_collision); attract sets 1 / 0 (trace beam_dive)
-DUAL_FIGHTER    = 0x9827        ; 1 after rescue (l_2075 / l_208f); 0 when a fighter of the pair is lost (CPU1 l_064f)
-BEAM_TURN       = 0x982C        ; group launch counter at l_1c01; beam dive on every second launch
-BEAM_BOSS_SLOT  = 0x9828        ; slot of the boss using the beam (beam_start)
 BEAM_STATE      = 0x928B        ; beam sequence state (beam_start clears; task_29)
 BEAM_COL        = 0x928A        ; beam column (aim target, mcmd_f4_aim; beam_colors)
 ENEMIES_LEFT    = 0x92A7        ; enemies remaining; 0 with wave_entry done ends the stage (round_check)
@@ -282,13 +311,8 @@ GAMEPLAY_ON     = 0x920B        ; 0 scripted demo / credit; 1 demo 2, 3 game (st
 CHAL_BONUS      = 0x9284        ; 2 bytes from chal_bonus_tab: [100-point count][0x80 | score sprite] (stage_setup)
 CHAL_GROUP_LEFT = 0x92A8        ; in-flight kills left in the current challenging group (8 at each wave break; bonus at 0)
 FIRE_MASK_DIFF  = 0x92C8        ; enemy fire mask from diff_tab_c0 by ENEMIES_LEFT; motion record +15 while GAMEPLAY_ON
-BOSS_KILL_SCORE = 0x9830        ; 4 bosses x [count of 100 points][0x80 | score sprite] (boss_score_tab)
 
 ;; Enemy transform (transform_task, CPU0 task 4; CPU1 l_08b6; trace transform)
-XFORM_SLOT      = 0x982D        ; picked formation slot
-XFORM_COLOR     = 0x982E        ; slot color set (flash alternates with XFORM_TYPE)
-XFORM_TYPE      = 0x982F        ; (STAGE >> 2) mod 3 + 4
-XFORM_PHASE     = 0x9841        ; 0xC0 -> 0 flash; 0xE0 hold while fire is off; 0 idle
 XFORM_LEFT      = 0x99B0        ; kills left (3); bonus at 0; also decremented by kills of extra entering enemies
                                 ; in slots 0x38-0x3E (CPU1 l_0852); results screen scratch (0x0AA5)
 XFORM_BONUS     = 0x99B1        ; 2 bytes from xform_bonus_tab: [100-point count][0x80 | score sprite]
@@ -298,7 +322,6 @@ XFORM_ENEMY_MAX = 0x99CA        ; pick only while ENEMIES_LEFT is below (load_di
 FIGHTER_CAUGHT  = 0x920D        ; 1: current beam caught the fighter (pull_fighter); 0 at beam start; beam end selects capture
 PULL_ACTIVE     = 0x928D        ; non-zero: pull_fighter / rotate_step move the ship (beam start, CPU1 rescue, task_29)
 BEAM_STEP_TIMER = 0x928C        ; frames to the next BEAM_STATE step (beam_colors); 0x40 = hold at full length
-BEAM_STEP_PERIOD = 0x982A       ; BEAM_STEP_TIMER reload: DIFF_BEAM_PERIOD at beam start, 0x0A during pull, 3 on abort
 CAPTURE_MSG     = 0x928E        ; 1 at capture end (l_2305); fighter_captured prints the message and clears it
 
 ;; Attract / demo state (RAM map pass D41 batch 3; trace ram92_demo)
@@ -313,7 +336,7 @@ FIGHTER_INTACT  = 0x9217        ; fighter_collision copies TASKEN_MOVE_FIGHTER; 
                                 ; fighter_explode sets FIGHTER_LOST only when 0 (dual partner loss keeps it)
 FIGHTER_STEP_ALT = 0x92A3       ; move_fighter_dir: toggles bit 0 each call, step 1 / 2 (1.5 px/frame); 0 without input
 SHOT1_VEC       = 0x92A4        ; SLOT_SHOT1 vector (fire_shot, move_shot): bits 0-2 step, bit 7 axis swap (other axis
-                                ; 6), bits 6/5 negate, bit 3 DUAL_FIGHTER; 0xE0 = vertical
+                                ; 6), bits 6/5 negate, bit 3 CURRP_DUAL_FIGHTER; 0xE0 = vertical
 SHOT2_VEC       = 0x92A5        ; SLOT_SHOT2 vector, as SHOT1_VEC
 
 ;; Motion count, stage hits, launch timers (RAM map pass D41 batch 5; trace ram92_stage with chal_stage / play)
@@ -321,7 +344,7 @@ MOT_ACTIVE_CNT  = 0x9286        ; motion_obj counts active MOT_RECS (+19 bit 0) 
 MOT_ACTIVE      = 0x9287        ; active MOT_RECS of the previous pass (0-12): fighter_place / show_results / wave_entry
                                 ; wait for 0; timer launches held while >= MOT_ACTIVE_MAX; task_29 ORs it into PULL_ACTIVE
 MOT_LOOP        = 0x9289        ; motion_task record loop counter (12)
-STAGE_HITS      = 0x9288        ; 0 at stage_init; +1 on CPU1 l_081e kills (with CHAL_GROUP_LEFT); "NUMBER OF HITS",
+STAGE_HITS      = 0x9288        ; 0 at stage_init; +1 on CPU1 l_081e kills (with CHAL_GROUP_LEFT); "NUMBER OF CURRP_HITS",
                                 ; 0x28 = perfect (resume_play); boot_exit: 3-byte 06xx read scratch
 ENEMIES_LOW     = 0x92AA        ; 1: ENEMIES_LEFT < ENEMIES_LOW_MAX and TASKEN_CHECK_FIRE (cpu1_task_scheduler); launch reloads 2,
                                 ; SND_DIVE (mcmd_f9), mcmd_fa condition

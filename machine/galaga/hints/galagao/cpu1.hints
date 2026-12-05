@@ -173,14 +173,14 @@ comment 0x0b4e FC n: target vertical +6 = n, +19 bit 5: the current step runs un
 comment 0x0b16 FE: next step duration from the 8-byte inline table by (0x93E2) / 0x1E (not reached in traces).
 
 # ---- boss kill score (user-accepted 2026-12-03; trace attack_rec) ----
-eol   0x08a3 BOSS_KILL_SCORE of the boss (slot & 7): byte 0 -> SCORE_PENDING+15 (100 points), byte 1 -> hit flag
+eol   0x08a3 CURRP_BOSS_KILL_SCORE of the boss (slot & 7): byte 0 -> SCORE_PENDING+15 (100 points), byte 1 -> hit flag
 
 # ---- challenging stage group bonus (user-accepted 2026-12-03; trace chal_bonus) ----
 eol   0x0838 group complete (CHAL_GROUP_LEFT 0): hit flag = 0x80 | score sprite
 eol   0x083c count of 100 points -> SCORE_PENDING+15
 
 # ---- transform kill counting (user-accepted 2026-12-03; trace transform_obj) ----
-comment 0x0852 Kills of XFORM_SLOT or of slots 0x38-0x3F (transform copies; also wave_entry extra enemies) count toward
+comment 0x0852 Kills of CURRP_XFORM_SLOT or of slots 0x38-0x3F (transform copies; also wave_entry extra enemies) count toward
 comment 0x0852 XFORM_LEFT (l_08b6); at 0 XFORM_BONUS is paid (traced: 1000, SPR_SCORE_1000, with an XFORM_LEFT poke).
 
 # ---- RAM map pass 0x92xx batch 1 (user-accepted 2026-12-03; trace ram92_timers) ----
