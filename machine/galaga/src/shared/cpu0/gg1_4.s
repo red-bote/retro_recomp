@@ -812,7 +812,7 @@ rom_fail:
 	ld	hl,#d_3b88
 	call	print_text
 	ld	de,#0x8244
-	ld	hl,#0x9102
+	ld	hl,#ROM_TEST_CHIP
 	xor	a
 	rld
 	ld	(de),a
@@ -856,7 +856,7 @@ l_357f:
 	inc	a
 	jr	z,l_3592
 	dec	a
-	ld	(0x9102),a
+	ld	(ROM_TEST_CHIP),a
 	jp	rom_fail
 l_3592:
 	ld	a,(CPU2_ROM_STATUS)
@@ -866,7 +866,7 @@ l_3592:
 	inc	a
 	jr	z,boot_io_init
 	dec	a
-	ld	(0x9102),a
+	ld	(ROM_TEST_CHIP),a
 	jp	rom_fail
 io06xx_cmd_a:
 	.db	0x05,0x05,0x05,0x05
@@ -930,8 +930,8 @@ l_3624:
 	ld	a,(FRAME_COUNT)
 	cp	c
 	jr	z,l_3624
-	ld	hl,#0x9116
-	ld	de,#0x9117
+	ld	hl,#TEST_IN_HIST+6
+	ld	de,#TEST_IN_HIST+7
 	ld	bc,#0x0007
 	lddr
 	ex	de,hl
@@ -979,14 +979,14 @@ l_3659:
 	or	l
 	call	z,test_hide_bookkeeping
 l_3672:
-	ld	a,(0x9110)
+	ld	a,(TEST_IN_HIST)
 	rra
 	jr	nc,l_367f
 	xor	a
 	ld	(TEST_SEQ_POS),a
 	jp	test_mode_loop
 l_367f:
-	ld	a,(0x9117)
+	ld	a,(TEST_IN_HIST+7)
 	and	#0x0f
 	jp	z,test_mode_loop
 	ld	c,a

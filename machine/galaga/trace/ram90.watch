@@ -1,0 +1,8 @@
+# RAM map pass 0x90xx-0x91xx batch 11 (SPEC.md D41): task 30 enable 0x901E (hiscore_init),
+# MOT_RECS reused at boot (rom_test 0x9102), at game over (add_score_total 0x9100-0x9103) and in
+# service mode (test_mode_loop 0x9110-0x9117); CPU1 free record scan 0x91EF.
+# INPUTS=play (boot, game over) and test_mode (service mode).
+cpu0 w 0x901E
+cpu0 w 0x9100 0x9103
+cpu0 w 0x9110 0x9117
+cpu1 r 0x91EF

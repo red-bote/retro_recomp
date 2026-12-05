@@ -190,6 +190,8 @@ comment 0x0513 then the enabled CPU1 tasks from task_table.
 
 # ---- Structure offsets (RAM map pass D41 batch 6; D31 amended) ----
 addr  0x0838 CHAL_BONUS+1
+addr  0x099b MOT_RECS+0xEF
+eol 0x099b record 11 +19 flags; scan down by MOT_REC_SIZE for a free record
 addr  0x0840 SCORE_PENDING+15
 addr  0x0844 SCORE_PENDING+15
 addr  0x08aa SCORE_PENDING+15

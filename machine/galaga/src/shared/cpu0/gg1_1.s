@@ -483,11 +483,11 @@ l_032a:
 	call	init_tasks
 	rst	0x28
 	ld	a,#0x20
-	ld	(0x901e),a
+	ld	(TASKEN_30),a
 	ld	a,(IO51_BUF)
 	ld	(CREDITS),a
 	xor	a
-	ld	(0x901e),a
+	ld	(TASKEN_30),a
 	ld	(TASK_EN_CPU1),a
 l_035a:
 	xor	a
@@ -1435,9 +1435,9 @@ l_0a1a:
 	daa
 	ld	(SND_COIN_ADD),a
 	ret
-;; Add the score at DE (5 digits, units dropped) in BCD to BK_SCORE (via 0x9100-0x9103).
+;; Add the score at DE (5 digits, units dropped) in BCD to BK_SCORE (via BK_SCORE_ADD).
 add_score_total:
-	ld	hl,#0x9103
+	ld	hl,#BK_SCORE_ADD+3
 	ld	b,#0x05
 l_0a2c:
 	ld	a,(de)

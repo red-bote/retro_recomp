@@ -1318,7 +1318,7 @@ l_098f:
 	dec	l
 	ld	a,l
 	ex	af,af'
-	ld	hl,#0x91ef
+	ld	hl,#MOT_RECS+0xEF	; record 11 +19 flags; scan down by MOT_REC_SIZE for a free record
 	ld	de,#0xffec
 	ld	b,#0x0c
 l_09a3:

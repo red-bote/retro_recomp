@@ -324,6 +324,10 @@ addr  0x0986 BK_TIME+3
 addr  0x0a44 BK_SCORE+3
 addr  0x30ce IO51_BUF+1
 addr  0x0403 IDLEP_TASKEN+0x12
+addr  0x0a27 BK_SCORE_ADD+3
+addr  0x362a TEST_IN_HIST+6
+addr  0x362d TEST_IN_HIST+7
+addr  0x367f TEST_IN_HIST+7
 # Routines (verified roles; SPEC.md 6a)
 label 0x0008 rst08_add_hl_2a
 comment 0x0008 rst 0x08: HL += 2*A.
@@ -741,7 +745,7 @@ label 0x093c show_player_up
 label 0x095f draw_player_up
 eol 0x095f 1UP/2UP at DE, blanks if A bit 0
 label 0x0a27 add_score_total
-comment 0x0a27 Add the score at DE (5 digits, units dropped) in BCD to BK_SCORE (via 0x9100-0x9103).
+comment 0x0a27 Add the score at DE (5 digits, units dropped) in BCD to BK_SCORE (via BK_SCORE_ADD).
 label 0x0a6e put_digit
 eol 0x0a6e (DE) = A, next column
 label 0x0b06 frac_digit

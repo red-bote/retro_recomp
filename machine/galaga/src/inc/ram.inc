@@ -69,6 +69,17 @@ STACK_CPU2      = 0x9B00        ; below SPR_CTRL_BUF
 
 ;; CPU2 reset handshake (cpu2_init); shares the address with MOT_RECS+1 (boot only)
 CPU2_ROM_STATUS = 0x9101        ; CPU2 writes 0xFF (ROM sum ok) or 0x11; CPU0 clears
+
+;; Scratch overlays of MOT_RECS outside play (D41 batch 11; trace ram90 with play / test_mode).
+;; Same value as MOT_RECS: gen.py keeps MOT_RECS (first defined); sites use addr hints.
+ROM_TEST_CHIP   = 0x9102        ; boot (MOT_RECS+2): rom_test chip 1-4, then CPU1 / CPU2 failure value;
+                                ; rom_fail prints it as two digits
+BK_SCORE_ADD    = 0x9100        ; game over: 4-byte BCD (high byte first) built from a player's screen score
+                                ; by add_score_total, added to BK_SCORE
+TEST_IN_HIST    = 0x9110        ; service mode, 8 bytes (test_mode_loop): group IO51_BUF at +0, IO51_BUF+1 at +4;
+                                ; per group +0 raw (0 = pressed), +1 / +2 previous frames, +3 new presses
+                                ; (1 = pressed 2 frames after 2 frames released); +7 low nibble vs input_seq;
+                                ; TEST_SEQ_POS reset while +0 bit 0 is 1
 SND_RESET       = 0x9AB8        ; nonzero: sound_reset
 SND_NMI_BUSY    = 0x9A8C        ; rev. B only: nonzero while the NMI runs sound_update (re-entry guard)
 
@@ -170,6 +181,7 @@ TASKEN_BEAM_COLORS      = 0x9018        ; CPU0 task 24
 TASKEN_BEAM_START       = 0x9019        ; CPU0 task 25
 TASKEN_PULL             = 0x901C        ; CPU0 task 28
 TASKEN_29               = 0x901D        ; CPU0 task 29
+TASKEN_30               = 0x901E        ; CPU0 task 30 (task_null; hiscore_init writes 0x20 then 0, no effect)
 TASKEN_COIN_CREDIT      = 0x901F        ; CPU0 task 31
 TASKEN_COPY_SPRITES_LO  = 0x9021        ; CPU1 task 1
 TASKEN_MOTION           = 0x9022        ; CPU1 task 2
