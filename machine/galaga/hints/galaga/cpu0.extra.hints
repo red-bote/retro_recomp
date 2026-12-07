@@ -6,3 +6,5 @@ sym 0x1189 CHR_SPACE   # ld (hl),#; HL=0x8002 loop, keeps chars >= 0x4a
 # 0x3FFE: lone 0xC9 before the checksum byte in fill; no reference found (SPEC.md D34).
 byte 0x3ffe 0x3ffe
 eol  0x3ffe unreferenced (ret opcode)
+# D41 batch 13: rev. B only store in fighter_captured (no galagao counterpart).
+addr  0x19db SPR_CODE_BUF+SLOT_FIGHTER+1

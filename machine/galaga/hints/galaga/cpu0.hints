@@ -806,6 +806,44 @@ comment 0x2681 entry for slot 0x04 (code 0x87) so the held fighter enters with t
 # ---- RAM map pass 0x92xx batch 3 (user-accepted 2026-12-04; trace ram92_demo) ----
 eol   0x18bd slot 0x34 (boss); value 0x34 role open
 
+# D41 batch 13: sprite shadow page offsets (slot = offset into the per-slot arrays)
+addr  0x082d SPR_CODE_BUF+0x40
+addr  0x0830 SPRITE_CODE+0x40
+addr  0x0838 SPR_POSN_BUF+0x40
+addr  0x083b SPRITE_POSN+0x40
+addr  0x0842 SPR_CTRL_BUF+0x40
+addr  0x0845 SPRITE_CTRL+0x40
+addr  0x127b SPR_CODE_BUF+SLOT_SHOT1
+addr  0x1358 SPR_CODE_BUF+SLOT_FIGHTER
+addr  0x1a95 OBJ_STATE+0x07
+addr  0x1aa4 OBJ_STATE+0x3F
+addr  0x1bdf OBJ_STATE+0x08
+addr  0x1bff OBJ_STATE+0x40
+addr  0x1c1c OBJ_STATE+0x30
+addr  0x1c77 OBJ_STATE+0x30
+addr  0x1f19 SPR_POSN_BUF+SLOT_SHOT1
+addr  0x1f2a SPR_CTRL_BUF+SLOT_FIGHTER+1
+addr  0x1fe3 SPR_POSN_BUF+SLOT_FIGHTER2
+addr  0x205e SPR_CODE_BUF+SLOT_FIGHTER
+addr  0x2086 FIGHTER_POSN+1
+addr  0x2094 SPR_POSN_BUF+SLOT_FIGHTER2+1
+addr  0x20f2 SPR_CTRL_BUF+SLOT_FIGHTER
+addr  0x2148 SPR_CODE_BUF+SLOT_FIGHTER+1
+addr  0x26a1 SPR_CODE_BUF+0x04
+addr  0x28d0 SPR_CODE_BUF+0x08
+addr  0x300f HS_SCORES+0x1D
+addr  0x3016 HS_SCORES+0x17
+addr  0x3020 HS_SCORES+0x11
+addr  0x302a HS_SCORES+0x0B
+addr  0x3034 HS_SCORES+0x05
+addr  0x305e HS_INITIALS+0x0B
+addr  0x3061 HS_INITIALS+0x0E
+addr  0x31ba HS_SCORES+0x17
+addr  0x31bd HS_SCORES+0x1D
+addr  0x31c5 HS_SCORES+0x17
+addr  0x31ce HS_SCORES+0x1D
+addr  0x31d1 HS_SCORES+0x17
+
 # ---- hints/galaga/cpu0.extra.hints ----
 # Hand-ported hints for galaga rev. B (SPEC.md O12).
 # galagao 0x1184 'ld a,#CHR_SPACE; rst 0x18' became a loop that clears only
@@ -815,3 +853,5 @@ sym 0x1189 CHR_SPACE   # ld (hl),#; HL=0x8002 loop, keeps chars >= 0x4a
 # 0x3FFE: lone 0xC9 before the checksum byte in fill; no reference found (SPEC.md D34).
 byte 0x3ffe 0x3ffe
 eol  0x3ffe unreferenced (ret opcode)
+# D41 batch 13: rev. B only store in fighter_captured (no galagao counterpart).
+addr  0x19db SPR_CODE_BUF+SLOT_FIGHTER+1

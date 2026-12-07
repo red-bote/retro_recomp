@@ -26,22 +26,22 @@ hs_entry:
 	ld	hl,#0x83e8
 l_300c:
 	ld	(HS_SCORE_PTR),hl
-	ld	de,#0x8a3d
+	ld	de,#HS_SCORES+0x1D
 	call	hs_score_cmp
 	ret	nc
-	ld	de,#0x8a37
+	ld	de,#HS_SCORES+0x17
 	call	hs_score_cmp
 	ld	a,#0x05
 	jr	nc,l_3047
-	ld	de,#0x8a31
+	ld	de,#HS_SCORES+0x11
 	call	hs_score_cmp
 	ld	a,#0x04
 	jr	nc,l_3047
-	ld	de,#0x8a2b
+	ld	de,#HS_SCORES+0x0B
 	call	hs_score_cmp
 	ld	a,#0x03
 	jr	nc,l_3047
-	ld	de,#0x8a25
+	ld	de,#HS_SCORES+0x05
 	call	hs_score_cmp
 	ld	a,#0x02
 	jr	nc,l_3047
@@ -62,8 +62,8 @@ l_304a:
 	dec	a
 	rst	0x10
 	ld	a,(hl)
-	ld	hl,#0x8a49
-	ld	de,#0x8a4c
+	ld	hl,#HS_INITIALS+0x0B
+	ld	de,#HS_INITIALS+0x0E
 	and	a
 	jr	z,l_306c
 	ld	c,a
@@ -266,17 +266,17 @@ hs_shift_3:
 hs_shift_2:
 	ld	a,#0x06
 l_31ba:
-	ld	hl,#0x8a37
-	ld	de,#0x8a3d
+	ld	hl,#HS_SCORES+0x17
+	ld	de,#HS_SCORES+0x1D
 	ld	bc,#0x0006
 	lddr
-	ld	de,#0x8a37
+	ld	de,#HS_SCORES+0x17
 	ld	c,a
 	lddr
 	jp	hs_store_score
 hs_shift_1:
-	ld	de,#0x8a3d
-	ld	hl,#0x8a37
+	ld	de,#HS_SCORES+0x1D
+	ld	hl,#HS_SCORES+0x17
 	ld	bc,#0x0006
 	lddr
 ;; 6 score digits from (HS_SCORE_PTR) into the entry hs_entry_ptrs[rank-1].
@@ -668,7 +668,7 @@ l_3411:
 	ld	de,#BK_PLAYS
 	ld	bc,#0x0020
 	ldir
-	ld	sp,#0x8b00
+	ld	sp,#STACK_TEST
 	ld	de,#TILE_RAM
 	call	ram_test_block
 	call	test_clear_screen

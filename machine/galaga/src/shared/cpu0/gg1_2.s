@@ -488,7 +488,7 @@ task_enable_init:
 	.db	0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x0a
 ;; init_shot_slots: set code/color/flags of the 2 player shot and 8 enemy shot slots (0x64-0x76).
 init_shot_slots:
-	ld	hl,#0x8b64
+	ld	hl,#SPR_CODE_BUF+SLOT_SHOT1
 	ld	de,#(CS_SPR_FIGHTER<<8)|SPR_SHOT_V
 	ld	c,#0x00
 	ld	b,#0x0a
@@ -631,7 +631,7 @@ fighter_place:
 	jr	nz,fighter_place
 	call	draw_lives
 	ld	hl,#(CS_SPR_FIGHTER<<8)|SPR_FIGHTER_6
-	ld	(0x8b62),hl
+	ld	(SPR_CODE_BUF+SLOT_FIGHTER),hl
 	ld	hl,#FIGHTER_POSN
 	ld	a,(SCREEN_FLIPPED)
 	and	#0x01
@@ -1437,7 +1437,7 @@ l_19d2:
 	ld	(TIMER_CAPTURE),a
 	.if	REVB				; galaga
 	inc	a
-	ld	(0x8b63),a
+	ld	(SPR_CODE_BUF+SLOT_FIGHTER+1),a
 	xor	a
 	ld	(BEAM_STATE),a
 	ld	(CAPTURE_MSG),a
@@ -1583,7 +1583,7 @@ transform_task:
 	ld	a,(CURRP_XFORM_PHASE)
 	and	a
 	jr	nz,l_1ad5
-	ld	hl,#0x8807
+	ld	hl,#OBJ_STATE+0x07
 	ld	bc,#0x14ff
 	ld	a,#0x01
 l_1a97:
@@ -1591,7 +1591,7 @@ l_1a97:
 	cpi
 	jr	z,l_1aab
 	djnz	l_1a97
-	ld	hl,#0x883f
+	ld	hl,#OBJ_STATE+0x3F
 	ld	b,#0x10
 l_1aa3:
 	inc	l
@@ -1800,7 +1800,7 @@ d_1bd1:
 	.dw	l_1c01
 l_1bd7:
 	ld	b,#0x14
-	ld	hl,#0x8808
+	ld	hl,#OBJ_STATE+0x08
 	ld	de,#0x034f
 l_1bdf:
 	ld	a,(CURRP_XFORM_SLOT)
@@ -1823,7 +1823,7 @@ l_1bf0:
 	ret
 l_1bf7:
 	ld	b,#0x10
-	ld	hl,#0x8840
+	ld	hl,#OBJ_STATE+0x40
 	ld	de,#0x03a9
 	jr	l_1bdf
 ;; Beam boss choice: if CURRP_BEAM_BUSY == 0 and CURRP_BEAM_TURN (incremented here) is even, queue a boss in formation
@@ -1838,7 +1838,7 @@ l_1c01:
 	jr	nz,l_1c30
 	.db	0xdd,0x2e,0x02		; ld ixl,#0x02
 	ld	iy,#0x0454		; CPU1 mscr_boss_beam
-	ld	de,#0x8830
+	ld	de,#OBJ_STATE+0x30
 	ld	b,#0x04
 l_1c1b:
 	ld	a,(de)
@@ -1893,7 +1893,7 @@ l_1c65:
 	rr	c
 	djnz	l_1c65
 	.db	0xdd,0x2c		; inc ixl
-	ld	de,#0x8830
+	ld	de,#OBJ_STATE+0x30
 	ld	b,#0x04
 l_1c76:
 	ld	a,(de)
@@ -2360,7 +2360,7 @@ check_fire:
 ;; fire_shot: start a player shot in a free slot (0x64/0x66) at the fighter position;
 ;; shot code from the fighter rotation frame.
 fire_shot:
-	ld	hl,#0x9364
+	ld	hl,#SPR_POSN_BUF+SLOT_SHOT1
 	ld	de,#SHOT1_VEC
 	xor	a
 	cp	(hl)
@@ -2372,7 +2372,7 @@ fire_shot:
 l_1f1e:
 	push	de
 	ex	de,hl
-	ld	hl,#0x9b63
+	ld	hl,#SPR_CTRL_BUF+SLOT_FIGHTER+1
 	ld	d,h
 	inc	e
 	bit	2,(hl)
@@ -2501,7 +2501,7 @@ l_1fd4:
 	bit	0,e
 	ret	z
 	add	a,#0x0f
-	ld	(0x9360),a
+	ld	(SPR_POSN_BUF+SLOT_FIGHTER2),a
 	ret
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)

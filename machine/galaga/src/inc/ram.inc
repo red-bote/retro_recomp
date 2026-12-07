@@ -12,6 +12,7 @@ SPR_CTRL_BUF    = 0x9B00        ; +0 flip/size flags, +1 x msb; copied to SPRITE
 
 ;; Fixed slots (offsets into the per-slot arrays)
 SLOT_FIGHTER    = 0x62          ; player fighter
+SLOT_FIGHTER2   = 0x60          ; second fighter of the dual fighter (rescue l_2097; kept at FIGHTER_POSN + 0x0F)
 SLOT_SHOT1      = 0x64          ; player shots
 SLOT_SHOT2      = 0x66
 SLOT_ESHOT0     = 0x68          ; enemy shots 0x68-0x76
@@ -66,6 +67,7 @@ SND_STREAM_HDR  = 0x9A88        ; 3-byte stream header copy: +0 attack shape (0 
 STACK_CPU0      = 0x90A0        ; CPU0 main (0x02D3)
 STACK_CPU1      = 0x9100        ; below MOT_RECS
 STACK_CPU2      = 0x9B00        ; below SPR_CTRL_BUF
+STACK_TEST      = 0x8B00        ; self_test stack before the tile RAM test, below SPR_CODE_BUF
 
 ;; CPU2 reset handshake (cpu2_init); shares the address with MOT_RECS+1 (boot only)
 CPU2_ROM_STATUS = 0x9101        ; CPU2 writes 0xFF (ROM sum ok) or 0x11; CPU0 clears

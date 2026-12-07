@@ -92,7 +92,7 @@ l_2059:
 	inc	a
 	jr	z,l_2044
 l_205e:
-	ld	hl,#0x8b62
+	ld	hl,#SPR_CODE_BUF+SLOT_FIGHTER
 	ld	a,(hl)
 	sub	#SPR_FIGHTER_6
 	ld	c,a
@@ -118,14 +118,14 @@ l_2075:
 	dec	c
 	inc	c
 	jr	z,l_208f
-	ld	de,#0x9363
+	ld	de,#FIGHTER_POSN+1
 	xor	a
 	ld	(CURRP_BEAM_BUSY),a
 	jr	l_2097
 l_208f:
 	ld	a,#0x01
 	ld	(CURRP_DUAL_FIGHTER),a
-	ld	de,#0x9361
+	ld	de,#SPR_POSN_BUF+SLOT_FIGHTER2+1
 l_2097:
 	ld	a,(hl)
 	ld	(de),a
@@ -180,7 +180,7 @@ l_20d1:
 ;; pull_fighter: CPU0 task 28; move the fighter (slot 0x62) toward the CURRP_BEAM_BOSS_SLOT column and
 ;; vertically toward 0x7a / 0x80 (capture sequence with fighter_captured, task_29).
 pull_fighter:
-	ld	hl,#0x9b62
+	ld	hl,#SPR_CTRL_BUF+SLOT_FIGHTER
 	call	rotate_step
 	bit	0,b
 	jr	nz,l_2151
@@ -235,7 +235,7 @@ l_2141:
 	ld	(PULL_ACTIVE),a
 	inc	a
 	ld	a,#0x07
-	ld	(0x8b63),a
+	ld	(SPR_CODE_BUF+SLOT_FIGHTER+1),a
 	ret
 l_214c:
 	xor	a
@@ -1115,7 +1115,7 @@ l_2681:
 	ld	(de),a
 	inc	e
 	ld	a,#0x87
-	ld	(0x8b04),a
+	ld	(SPR_CODE_BUF+0x04),a
 l_26a4:
 	ld	a,#0x7f
 	ld	(de),a
@@ -1199,7 +1199,7 @@ l_28b5:
 l_28cd:
 	ld	de,#0x3624
 l_28d0:
-	ld	hl,#0x8b08
+	ld	hl,#SPR_CODE_BUF+0x08
 	.db	0xdd,0x2e,0x01		; ld ixl,#0x01
 	ld	b,#0x14
 	.db	0xdd,0x62		; ld ixh,d

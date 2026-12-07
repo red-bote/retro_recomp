@@ -1184,16 +1184,16 @@ task_null:
 copy_sprites_hi:
 	ld	a,#0x01
 	ld	(SPR_COPY_BUSY0),a
-	ld	hl,#0x8b40
-	ld	de,#0x8bc0
+	ld	hl,#SPR_CODE_BUF+0x40
+	ld	de,#SPRITE_CODE+0x40
 	ld	bc,#0x0040
 	ldir
-	ld	hl,#0x9340
-	ld	de,#0x93c0
+	ld	hl,#SPR_POSN_BUF+0x40
+	ld	de,#SPRITE_POSN+0x40
 	ld	c,#0x40
 	ldir
-	ld	hl,#0x9b40
-	ld	de,#0x9bc0
+	ld	hl,#SPR_CTRL_BUF+0x40
+	ld	de,#SPRITE_CTRL+0x40
 	ld	c,#0x40
 	ldir
 	xor	a

@@ -134,13 +134,16 @@ class Hints:
                     self.data.append(("rec", a, int(e, 0)))
                     self.recspec[a] = fields
                 elif d == "addr":
-                    mt = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)(?:\+(0x[0-9A-Fa-f]+|[0-9]+))?$", f[2].split()[0])
-                    if not mt:
-                        raise ValueError("expected 'addr <addr> <equate>[+<offset>]'")
-                    name = mt.group(1)
-                    if name not in EQU:
-                        raise ValueError("equate %s not in EQUATE_FILES" % name)
-                    self.addr[int(f[1], 0)] = (name, mt.group(2))
+                    # NAME[+TERM...], TERM = number or equate (slot offsets, SPEC D31)
+                    expr = f[2].split()[0]
+                    terms = expr.split("+")
+                    if not all(re.match(r"^([A-Za-z_][A-Za-z0-9_]*|0x[0-9A-Fa-f]+|[0-9]+)$", t) for t in terms) \
+                            or not re.match(r"^[A-Za-z_]", terms[0]):
+                        raise ValueError("expected 'addr <addr> <equate>[+<offset>|+<equate>...]'")
+                    for t in terms:
+                        if re.match(r"^[A-Za-z_]", t) and t not in EQU:
+                            raise ValueError("equate %s not in EQUATE_FILES" % t)
+                    self.addr[int(f[1], 0)] = expr
                 elif d == "ref":
                     mt = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)(?:([+-])(0x[0-9A-Fa-f]+|[0-9]+))?$", f[2].split()[0])
                     if not mt:
@@ -656,9 +659,8 @@ class Cpu:
                 sys.exit("ref 0x%04x %s: value 0x%04x not an operand of this instruction"
                          % (ins.addr, expr, t))
         if ins.addr in self.hints.addr:
-            name, off = self.hints.addr[ins.addr]
-            t = EQU[name] + (int(off, 0) if off else 0)
-            expr = name + ("+" + off if off else "")
+            expr = self.hints.addr[ins.addr]
+            t = sum(EQU[x] if x in EQU else int(x, 0) for x in expr.split("+"))
             if t == v:
                 return expr
             if not any(isinstance(o, Ref) and o.value == t for o in ins.ops):

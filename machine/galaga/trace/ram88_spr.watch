@@ -1,0 +1,11 @@
+# RAM map pass sprite shadow pages (SPEC.md D41): slot offsets into SPR_CODE_BUF / SPR_POSN_BUF /
+# SPR_CTRL_BUF and the hardware sprite RAM. Slot 0x60 (dual fighter partner?), fighter slot 0x62
+# code/color, slot 0x04 carry-over code, CPU1 reads of SPRITE_POSN+0x60/+0x62.
+# INPUTS: none (attract demo: capture and rescue), play, boss_dive.
+cpu0 w 0x9360 0x9363
+cpu1 w 0x9360 0x9363
+cpu0 w 0x8B60 0x8B63
+cpu1 w 0x8B60 0x8B63
+cpu0 w 0x8B04
+cpu1 r 0x93E0 0x93E2
+cpu0 w 0x9B62 0x9B63

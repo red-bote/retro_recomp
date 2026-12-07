@@ -727,7 +727,7 @@ fighter_collision:
 	ld	a,(CURRP_DUAL_FIGHTER)
 	and	a
 	jr	z,l_0613
-	ld	hl,#0x9360
+	ld	hl,#SPR_POSN_BUF+SLOT_FIGHTER2
 	ld	a,(hl)
 	and	a
 	jr	z,l_0613
@@ -752,10 +752,10 @@ l_0613:
 	jr	z,l_0639
 	xor	a
 	ld	(CURRP_BEAM_BUSY),a
-	ld	a,(0x9360)
+	ld	a,(SPR_POSN_BUF+SLOT_FIGHTER2)
 	ld	(FIGHTER_POSN),a
-	ld	a,(0x93e2)
-	ld	hl,#0x93e0
+	ld	a,(SPRITE_POSN+SLOT_FIGHTER)
+	ld	hl,#SPRITE_POSN+SLOT_FIGHTER2
 	jr	l_064f
 l_0639:
 	xor	a
@@ -879,10 +879,10 @@ l_06f0:
 ;; move_player_shots: CPU1 task 4; move shot slots 0x64 (SHOT1_VEC) and 0x66 (SHOT2_VEC) via 0x0704.
 move_player_shots:
 	ld	de,#SHOT1_VEC
-	ld	hl,#0x9364
+	ld	hl,#SPR_POSN_BUF+SLOT_SHOT1
 	call	move_shot
 	ld	de,#SHOT2_VEC
-	ld	hl,#0x9366
+	ld	hl,#SPR_POSN_BUF+SLOT_SHOT2
 ;; One player shot (HL position, DE vector SHOT1_VEC/SHOT2_VEC): move, clear off screen, shot_hit_scan.
 move_shot:
 	ld	a,(hl)
@@ -938,7 +938,7 @@ l_0738:
 	ld	a,(TASKEN_29)
 	and	a
 	jr	z,l_0757
-	ld	hl,#0x9308
+	ld	hl,#SPR_POSN_BUF+0x08
 	ld	b,#0x2c
 	jr	l_075c
 l_0757:
@@ -1296,7 +1296,7 @@ mcmd_f1_y_form:
 mcmd_f2_spawn:
 	push	hl
 	ld	e,(ix+16)
-	ld	hl,#0x8838
+	ld	hl,#OBJ_STATE+0x38
 	ld	b,#0x04
 l_0984:
 	ld	a,(hl)
@@ -1539,7 +1539,7 @@ mcmd_fe_dur_by_player:
 	ld	b,(ix+19)
 	xor	b
 	rlca
-	ld	a,(0x93e2)
+	ld	a,(SPRITE_POSN+SLOT_FIGHTER)
 	inc	a
 	dec	a
 	jr	nz,l_0b2a
@@ -1903,7 +1903,7 @@ l_0d50:
 	and	a
 	jp	nz,l_0df5
 	ex	de,hl
-	ld	hl,#0x8868
+	ld	hl,#OBJ_STATE+SLOT_ESHOT0
 	ld	b,#0x08
 l_0d82:
 	ld	a,(hl)
@@ -2158,8 +2158,8 @@ keypad_monitor:
 	jr	nz,l_0ede
 	rst	0x00
 l_0ede:
-	ld	de,#0x89f7
-	ld	hl,#0x89f6
+	ld	de,#MON_KEYS+0x13
+	ld	hl,#MON_KEYS+0x12
 	ld	bc,#0x0013
 	lddr
 	ld	ix,#keypad_rows
