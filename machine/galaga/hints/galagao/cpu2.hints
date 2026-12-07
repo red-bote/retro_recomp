@@ -87,3 +87,34 @@ comment 0x0550 stream_step: advance the current stream (stream_table[SND_ENTRY])
 comment 0x0550 from note_freq >> shift, scaled duration from sound_tempo.
 label 0x068b voice_off
 comment 0x068b voice_off: zero the volume of voice SND_VOICE, set SND_STREAM_END.
+
+# D41 batch 12: offset forms of the sound engine arrays (SND_ACTIVE+n: n = sound index)
+addr  0x009f SND_TICK+1
+addr  0x067f SND_TICK+1
+addr  0x013c SND_V0_FREQ+1
+addr  0x015c SND_ACTIVE+0x13
+addr  0x0179 SND_ACTIVE+0x0F
+addr  0x0196 SND_ACTIVE+0x03
+addr  0x01b3 SND_ACTIVE+0x02
+addr  0x01d0 SND_ACTIVE+0x04
+addr  0x01ed SND_ACTIVE+0x01
+addr  0x0236 SND_ACTIVE+0x05
+addr  0x025e SND_WAVEFORM+2
+addr  0x0263 SND_ACTIVE+0x06
+addr  0x0276 SND_ACTIVE+0x09
+addr  0x0297 SND_ACTIVE+0x11
+addr  0x030e SND_ACTIVE+0x10
+addr  0x034f SND_ACTIVE+1
+addr  0x0368 SND_WAVEFORM+1
+addr  0x036e SND_WAVEFORM+2
+addr  0x038e SND_POS+0x1C
+addr  0x0397 SND_POS+0x1D
+addr  0x0416 SND_POS+0x1C
+addr  0x041f SND_POS+0x1D
+addr  0x0463 SND_POS+0x1C
+addr  0x046c SND_POS+0x1D
+addr  0x04bb SND_POS+0x1C
+addr  0x04c4 SND_POS+0x1D
+addr  0x060d SND_STREAM_HDR+1
+addr  0x0636 SND_STREAM_HDR+2
+eol   0x025e voice 2 waveform (rev. B: SND_WAVEFORM, voice 0)

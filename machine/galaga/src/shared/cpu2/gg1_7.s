@@ -112,7 +112,7 @@ l_0092:
 	ld	(LATCH_NMION),a
 	ld	hl,#SND_TICK
 	ld	(hl),#0x00
-	ld	de,#0x9a01
+	ld	de,#SND_TICK+1
 	ld	bc,#0x00ff
 	ldir
 idle:
@@ -196,7 +196,7 @@ l_0129:
 	rrca
 	rrca
 	rrca
-	ld	(0x9a62),a
+	ld	(SND_V0_FREQ+1),a
 	ld	a,#0x0a
 	ld	(SND_V0_VOL),a
 	xor	a
@@ -212,7 +212,7 @@ l_0148:
 	call	sound_play_b
 	jr	l_0165
 l_015c:
-	ld	a,(0x9ad3)
+	ld	a,(SND_ACTIVE+0x13)
 	and	a
 	jr	z,l_0165
 	call	sound_play_c
@@ -227,7 +227,7 @@ l_0165:
 	call	sound_play_b
 	jr	l_0182
 l_0179:
-	ld	a,(0x9acf)
+	ld	a,(SND_ACTIVE+0x0F)
 	and	a
 	jr	z,l_0182
 	call	sound_play_c
@@ -242,7 +242,7 @@ l_0182:
 	call	sound_play_b
 	jr	l_019f
 l_0196:
-	ld	a,(0x9ac3)
+	ld	a,(SND_ACTIVE+0x03)
 	and	a
 	jr	z,l_019f
 	call	sound_play_c
@@ -257,7 +257,7 @@ l_019f:
 	call	sound_play_b
 	jr	l_01bc
 l_01b3:
-	ld	a,(0x9ac2)
+	ld	a,(SND_ACTIVE+0x02)
 	and	a
 	jr	z,l_01bc
 	call	sound_play_c
@@ -272,7 +272,7 @@ l_01bc:
 	call	sound_play_b
 	jr	l_01d9
 l_01d0:
-	ld	a,(0x9ac4)
+	ld	a,(SND_ACTIVE+0x04)
 	and	a
 	jr	z,l_01d9
 	call	sound_play_c
@@ -287,7 +287,7 @@ l_01d9:
 	call	sound_play_b
 	jr	l_01f6
 l_01ed:
-	ld	a,(0x9ac1)
+	ld	a,(SND_ACTIVE+0x01)
 	and	a
 	jr	z,l_01f6
 	call	sound_play_c
@@ -325,7 +325,7 @@ l_022e:
 	ld	(SND_V2_VOL),a
 	jr	l_0239
 l_0236:
-	ld	(0x9ac5),a
+	ld	(SND_ACTIVE+0x05),a
 l_0239:
 	ld	a,(SND_BEAM_PULL)
 	and	a
@@ -346,13 +346,13 @@ l_0239:
 l_025b:
 	ld	a,(SND_PULL_WAVE)
 	.if	REVB				; galaga
-	ld	(SND_WAVEFORM),a
+	ld	(SND_WAVEFORM),a	; voice 0 waveform (galagao: SND_WAVEFORM+2, voice 2)
 	.else					; galagao
-	ld	(0x9a72),a
+	ld	(SND_WAVEFORM+2),a	; voice 2 waveform (rev. B: SND_WAVEFORM, voice 0)
 	.endif
 	jr	l_0266
 l_0263:
-	ld	(0x9ac6),a
+	ld	(SND_ACTIVE+0x06),a
 l_0266:
 	ld	a,(SND_CAPTURED)
 	and	a
@@ -362,7 +362,7 @@ l_0266:
 	call	sound_play_a
 	jr	l_0279
 l_0276:
-	ld	(0x9ac9),a
+	ld	(SND_ACTIVE+0x09),a
 l_0279:
 	ld	a,(SND_CAPTIVE_KILL)
 	and	a
@@ -383,7 +383,7 @@ l_0287:
 	call	sound_play_a
 	jr	l_029a
 l_0297:
-	ld	(0x9ad1),a
+	ld	(SND_ACTIVE+0x11),a
 l_029a:
 	ld	a,(SND_CHAL_START)
 	and	a
@@ -450,7 +450,7 @@ l_02fe:
 	call	sound_play_a
 	jr	l_0311
 l_030e:
-	ld	(0x9ad0),a
+	ld	(SND_ACTIVE+0x10),a
 l_0311:
 	ld	a,(SND_TOP_SCORE)
 	and	a
@@ -482,7 +482,7 @@ l_033d:
 	ldir
 	ld	hl,#SND_ACTIVE
 	ld	(hl),#0x00
-	ld	de,#0x9ac1
+	ld	de,#SND_ACTIVE+1
 	ld	bc,#0x0016
 	ldir
 l_0357:
@@ -492,9 +492,9 @@ l_0357:
 	ldir
 	ld	a,(SND_WAVEFORM)
 	ld	(0x6805),a
-	ld	a,(0x9a71)
+	ld	a,(SND_WAVEFORM+1)
 	ld	(0x680a),a
-	ld	a,(0x9a72)
+	ld	a,(SND_WAVEFORM+2)
 	ld	(0x680f),a
 	ret
 ;; sound_play_a..d: copy sound_table[SND_INDEX] to SND_ENTRY ([first stream][SND_NSTREAMS][SND_VOICE];
@@ -513,12 +513,12 @@ sound_play_a:
 	ld	a,(SND_INDEX)
 	cp	#0x0e
 	jr	nz,l_03a6
-	ld	a,(0x9a4c)
+	ld	a,(SND_POS+0x1C)
 	and	a
 	jr	z,l_03a1
 	dec	a
 	jr	z,l_039d
-	ld	a,(0x9a4d)
+	ld	a,(SND_POS+0x1D)
 	and	a
 	jr	nz,l_03a6
 l_039d:
@@ -593,12 +593,12 @@ sound_play_b:
 	ld	a,(SND_INDEX)
 	cp	#0x0e
 	jr	nz,l_042e
-	ld	a,(0x9a4c)
+	ld	a,(SND_POS+0x1C)
 	and	a
 	jr	z,l_0429
 	dec	a
 	jr	z,l_0425
-	ld	a,(0x9a4d)
+	ld	a,(SND_POS+0x1D)
 	and	a
 	jr	nz,l_042e
 l_0425:
@@ -639,12 +639,12 @@ sound_play_c:
 	ld	a,(SND_INDEX)
 	cp	#0x0e
 	jr	nz,l_047b
-	ld	a,(0x9a4c)
+	ld	a,(SND_POS+0x1C)
 	and	a
 	jr	z,l_0476
 	dec	a
 	jr	z,l_0472
-	ld	a,(0x9a4d)
+	ld	a,(SND_POS+0x1D)
 	and	a
 	jr	nz,l_047b
 l_0472:
@@ -689,12 +689,12 @@ sound_play_d:
 	ld	a,(SND_INDEX)
 	cp	#0x0e
 	jr	nz,l_04d3
-	ld	a,(0x9a4c)
+	ld	a,(SND_POS+0x1C)
 	and	a
 	jr	z,l_04ce
 	dec	a
 	jr	z,l_04ca
-	ld	a,(0x9a4d)
+	ld	a,(SND_POS+0x1D)
 	and	a
 	jr	nz,l_04d3
 l_04ca:
@@ -935,7 +935,7 @@ l_05fd:
 	add	a,a
 	jr	l_062d
 l_060d:
-	ld	a,(0x9a89)
+	ld	a,(SND_STREAM_HDR+1)
 	and	a
 	jr	z,l_062b
 	ld	b,a
@@ -961,7 +961,7 @@ l_062d:
 	ld	a,(SND_VOICE)
 	add	a,l
 	ld	l,a
-	ld	a,(0x9a8a)
+	ld	a,(SND_STREAM_HDR+2)
 	ld	(hl),a
 	ld	hl,#sound_tempo
 	ld	a,(SND_INDEX)
@@ -1005,7 +1005,7 @@ l_0653:
 sound_reset:
 	ld	hl,#SND_TICK
 	ld	(hl),#0x00
-	ld	de,#0x9a01
+	ld	de,#SND_TICK+1
 	ld	bc,#0x00ff
 	ldir
 	ld	sp,#STACK_CPU2

@@ -7,3 +7,7 @@ label 0x0070 nmi_run
 eol   0x0066 rev. B: re-entry guard
 eol   0x0067 set while a previous NMI is still in sound_update
 eol   0x006e return from nested NMI
+# D41 batch 12: sound 6 waveform goes to voice 0 in rev. B (galagao 0x025e: SND_WAVEFORM+2, voice 2);
+# overrides the ported addr / eol hints for this instruction.
+addr  0x0270 SND_WAVEFORM
+eol   0x0270 voice 0 waveform (galagao: SND_WAVEFORM+2, voice 2)

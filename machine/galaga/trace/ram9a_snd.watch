@@ -1,0 +1,9 @@
+# RAM map pass 0x9Axx (SPEC.md D41): offset forms of the sound engine arrays.
+# SND_ACTIVE+n per sound (0x9AC1-0x9AD3), SND_POS of streams 0x1C/0x1D (sound 0x0E),
+# SND_WAVEFORM+1/+2 (voices 1/2), SND_V0_FREQ+1, SND_STREAM_HDR+1/+2.
+# INPUTS=play, chal_stage, boss_dive.
+cpu2 w 0x9AC1 0x9AD3
+cpu2 w 0x9A4C 0x9A4D
+cpu2 w 0x9A71 0x9A72
+cpu2 w 0x9A62
+cpu2 w 0x9A89 0x9A8A

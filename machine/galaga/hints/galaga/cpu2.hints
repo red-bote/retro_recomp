@@ -90,6 +90,37 @@ comment 0x0581 from note_freq >> shift, scaled duration from sound_tempo.
 label 0x06bc voice_off
 comment 0x06bc voice_off: zero the volume of voice SND_VOICE, set SND_STREAM_END.
 
+# D41 batch 12: offset forms of the sound engine arrays (SND_ACTIVE+n: n = sound index)
+addr  0x00b1 SND_TICK+1
+addr  0x06b0 SND_TICK+1
+addr  0x014e SND_V0_FREQ+1
+addr  0x016e SND_ACTIVE+0x13
+addr  0x018b SND_ACTIVE+0x0F
+addr  0x01a8 SND_ACTIVE+0x03
+addr  0x01c5 SND_ACTIVE+0x02
+addr  0x01e2 SND_ACTIVE+0x04
+addr  0x01ff SND_ACTIVE+0x01
+addr  0x0248 SND_ACTIVE+0x05
+addr  0x0270 SND_WAVEFORM+2
+addr  0x0275 SND_ACTIVE+0x06
+addr  0x0288 SND_ACTIVE+0x09
+addr  0x02ac SND_ACTIVE+0x11
+addr  0x031d SND_ACTIVE+0x10
+addr  0x035e SND_ACTIVE+1
+addr  0x0377 SND_WAVEFORM+1
+addr  0x037d SND_WAVEFORM+2
+addr  0x039d SND_POS+0x1C
+addr  0x03a6 SND_POS+0x1D
+addr  0x0425 SND_POS+0x1C
+addr  0x042e SND_POS+0x1D
+addr  0x0472 SND_POS+0x1C
+addr  0x047b SND_POS+0x1D
+addr  0x04ca SND_POS+0x1C
+addr  0x04d3 SND_POS+0x1D
+addr  0x063e SND_STREAM_HDR+1
+addr  0x0667 SND_STREAM_HDR+2
+eol   0x0270 voice 2 waveform (rev. B: SND_WAVEFORM, voice 0)
+
 # ---- hints/galaga/cpu2.extra.hints ----
 # Hand-written galaga (rev. B) additions for CPU2 (appended by porthints.py).
 # Rev. B NMI entry: re-entry guard before the galagao NMI body (now at 0x0070).
@@ -100,3 +131,7 @@ label 0x0070 nmi_run
 eol   0x0066 rev. B: re-entry guard
 eol   0x0067 set while a previous NMI is still in sound_update
 eol   0x006e return from nested NMI
+# D41 batch 12: sound 6 waveform goes to voice 0 in rev. B (galagao 0x025e: SND_WAVEFORM+2, voice 2);
+# overrides the ported addr / eol hints for this instruction.
+addr  0x0270 SND_WAVEFORM
+eol   0x0270 voice 0 waveform (galagao: SND_WAVEFORM+2, voice 2)
