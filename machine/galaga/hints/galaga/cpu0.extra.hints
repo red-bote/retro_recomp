@@ -8,3 +8,5 @@ byte 0x3ffe 0x3ffe
 eol  0x3ffe unreferenced (ret opcode)
 # D41 batch 13: rev. B only store in fighter_captured (no galagao counterpart).
 addr  0x19db SPR_CODE_BUF+SLOT_FIGHTER+1
+# D41 batch 14: rev. B l_19e6_b reads the cell at 0x19e6 (galagao 0x1a01 has no aligned counterpart).
+txy   0x19e6

@@ -22,6 +22,13 @@ IO_06XX_CTRL    = 0x7100
 
 ;; Video
 TILE_RAM        = 0x8000        ; 0x8000-0x83FF codes, 0x8400-0x87FF colors
+COLOR_RAM       = 0x8400        ; color set per tile, TILE_RAM + 0x400
+;; Tile position expression bases (SPEC.md D43; MAME galaga.cpp tilemap_scan, ROT90). Screen x 0-27
+;; left to right, y 0-35 top to bottom; code + 1 = x - 1 in rows 0-1 / 34-35, code - 0x20 = x + 1 in
+;; the playfield. Not substituted by value (machine.py EQU_NO_AUTO); written by gen.py hint txy.
+TILE_PF         = 0x839E        ; y 2-33:  TILE_PF-x*0x20+y
+TILE_TOP        = 0x83DD        ; y 0-1:   TILE_TOP-x+y*0x20
+TILE_BOT        = 0x7BDD        ; y 34-35: TILE_BOT-x+y*0x20 (color RAM: +0x400)
 RAM1            = 0x8800        ; 0x8800-0x8BFF shared work RAM
 RAM2            = 0x9000        ; 0x9000-0x93FF shared work RAM
 RAM3            = 0x9800        ; 0x9800-0x9BFF shared work RAM

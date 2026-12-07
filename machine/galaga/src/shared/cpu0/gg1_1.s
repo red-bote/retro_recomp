@@ -186,7 +186,7 @@ task_table:
 	.dw	coin_credit_task
 ;; High score digits (hiscore_init) to 0x83ED; reversed text HIGH SCORE / 1UP (d_00eb) to 0x83CB.
 draw_score_header:
-	ld	de,#0x83ed
+	ld	de,#TILE_HI_SCORE
 	ld	hl,#hiscore_init
 	ld	bc,#0x0005
 	ldir
@@ -215,13 +215,13 @@ formation_map:
 	.db	0x18,0x08,0x18,0x0a,0x1a,0x08,0x1a,0x0a
 ;; clear_screen: tilemap codes 0x8040-0x83BF to CHR_SPACE, colors likewise.
 clear_screen:
-	ld	hl,#0x8040
-	ld	de,#0x8041
+	ld	hl,#TILE_RAM+0x40
+	ld	de,#TILE_RAM+0x41
 	ld	bc,#0x037f
 	ld	(hl),#CHR_SPACE
 	ldir
-	ld	hl,#0x8440
-	ld	de,#0x8441
+	ld	hl,#COLOR_RAM+0x40
+	ld	de,#COLOR_RAM+0x41
 	ld	bc,#0x037f
 	ld	(hl),#0x00
 	ldir
@@ -319,7 +319,7 @@ l_0220:
 	bit	1,a
 	ret	nz
 	ld	c,#0x0b
-	ld	hl,#0x83b0
+	ld	hl,#TILE_PF-0*0x20+18
 	call	print_message_at
 	jp	next_stage
 ;; task_scheduler: IRQ (VBLANK) handler; runs task n from task_table for each nonzero TASK_EN_CPU0+n.
@@ -441,14 +441,14 @@ l_02d3:
 	rst	0x18
 	ld	a,#0x01
 	ld	(LATCH_IRQ1),a
-	ld	hl,#0x83c0
+	ld	hl,#TILE_RAM+0x3C0
 	ld	b,#0x40
 	ld	a,#CHR_SPACE
 	rst	0x18
 	ld	h,#0x80
 	ld	b,#0x40
 	rst	0x18
-	ld	hl,#0x8400
+	ld	hl,#COLOR_RAM
 	ld	b,#0x40
 	ld	a,#0x03
 	rst	0x18
@@ -593,7 +593,7 @@ l_0414:
 	ld	b,#0x30
 	ld	hl,#IDLEP_FORM
 	rst	0x18
-	ld	hl,#0x83b0
+	ld	hl,#TILE_PF-0*0x20+18
 	ld	c,#MSG_BLANK_LINE
 	call	print_message_at
 	ld	a,#0x01
@@ -631,10 +631,10 @@ init_scores:
 	ld	a,(SHIPS_DIP)
 	ld	(CURRP_LIVES),a
 	ld	(IDLEP_LIVES),a
-	ld	de,#0x83f8
+	ld	de,#TILE_P1_SCORE
 	ld	hl,#d_0495
 	call	init_score_field
-	ld	de,#0x83e3
+	ld	de,#TILE_P2_SCORE
 	ld	hl,#d_0495
 	ld	a,(TWO_PLAYERS)
 	and	a
@@ -645,7 +645,7 @@ init_score_field:
 	ld	c,#0x07
 	ldir
 	ld	hl,#0x0497
-	ld	de,#0x83c3
+	ld	de,#TILE_TOP-26+0*0x20
 	ld	c,#0x04
 	ldir
 	ret
@@ -700,7 +700,7 @@ lose_life:
 	ld	a,(TWO_PLAYERS)
 	and	a
 	jr	z,game_over
-	ld	hl,#0x824e
+	ld	hl,#TILE_PF-11*0x20+16
 	ld	a,(CURRP_NUM)
 	add	a,#MSG_PLAYER_1
 	ld	c,a
@@ -724,12 +724,12 @@ show_results:
 	rst	0x30
 	ld	c,#MSG_SHOTS_FIRED
 	rst	0x30
-	ld	de,#0x8132
+	ld	de,#TILE_PF-20*0x20+20
 	ld	hl,(CURRP_SHOTS_FIRED)
 	call	print_number
 	ld	c,#MSG_NUMBER_OF_HITS_2
 	rst	0x30
-	ld	de,#0x8135
+	ld	de,#TILE_PF-20*0x20+23
 	ld	hl,(CURRP_HITS)
 	call	print_number
 	ld	c,#MSG_HIT_MISS_RATIO
@@ -857,7 +857,7 @@ show_player_msg:
 	ld	a,(CURRP_NUM)
 	add	a,#MSG_PLAYER_1
 	ld	c,a
-	ld	hl,#0x826e
+	ld	hl,#TILE_PF-10*0x20+16
 	call	print_message_at
 l_061e:
 	call	fighter_ready
@@ -876,10 +876,10 @@ resume_play:
 	ld	(TASKEN_FIGHTER_COLL),a
 	ld	(CURRP_FIGHTER_IN_PLAY),a
 	ld	c,#MSG_BLANK_LINE
-	ld	hl,#0x83b0
+	ld	hl,#TILE_PF-0*0x20+18
 	call	print_message_at
 	ld	c,#MSG_BLANK_LINE
-	ld	hl,#0x83ae
+	ld	hl,#TILE_PF-0*0x20+16
 	call	print_message_at
 	jp	game_loop
 l_0650:
@@ -897,7 +897,7 @@ l_065e:
 	call	delay_6
 	ld	l,e
 	ld	h,#0x00
-	ld	de,#0x8110
+	ld	de,#TILE_PF-21*0x20+18
 	call	print_number
 	call	delay_6
 	ld	a,(STAGE_HITS)
@@ -950,10 +950,10 @@ l_06ba:
 	call	update_score
 	call	delay_6
 	call	delay_6
-	ld	hl,#0x83b0
+	ld	hl,#TILE_PF-0*0x20+18
 	ld	c,#MSG_BLANK_LINE
 	call	print_message_at
-	ld	hl,#0x83b3
+	ld	hl,#TILE_PF-0*0x20+21
 	ld	c,#MSG_BLANK_LINE
 	call	print_message_at
 	ld	c,#MSG_BLANK_LINE
@@ -980,9 +980,9 @@ l_06e0:
 	ld	b,#0x20
 	ld	hl,#SND_TRIG
 	rst	0x18
-	ld	de,#0x83f9
+	ld	de,#TILE_P1_SCORE+1
 	call	add_score_total
-	ld	de,#0x83e4
+	ld	de,#TILE_P2_SCORE+1
 	call	add_score_total
 	ld	a,(TWO_PLAYERS)
 	inc	a
@@ -1046,7 +1046,7 @@ l_0762:
 	.db	0xdd,0x7d		; ld a,ixl
 	add	a,#0x04
 	ld	e,a
-	ld	hl,#0x83f2
+	ld	hl,#TILE_HI_SCORE+5
 	ld	d,#0x83
 	ld	b,#0x06
 l_0771:
@@ -1309,7 +1309,7 @@ show_player_up:
 	cpl
 	and	c
 	ld	hl,#d_096e
-	ld	de,#0x83d9
+	ld	de,#TILE_1UP
 	call	draw_player_up
 	ld	a,(TWO_PLAYERS)
 	and	a
@@ -1317,7 +1317,7 @@ show_player_up:
 	ld	a,b
 	and	c
 	ld	hl,#0x0971
-	ld	de,#0x83c4
+	ld	de,#TILE_2UP
 draw_player_up:
 	push	bc			; 1UP/2UP at DE, blanks if A bit 0
 	and	#0x01
@@ -1361,7 +1361,7 @@ l_0995:
 l_099f:
 	ld	a,(CREDITS)
 	cp	#0xa0
-	ld	de,#0x803c
+	ld	de,#TILE_CREDIT
 	jr	z,l_09d9
 	ld	a,(IO51_BUF)
 	ld	hl,#0x09cf
@@ -1563,7 +1563,7 @@ l_0ad7:
 	ld	b,#0x04
 	ld	c,#0x00
 	ld	hl,#XFORM_LEFT
-	ld	de,#0x8138
+	ld	de,#TILE_PF-20*0x20+26
 l_0ae1:
 	dec	b
 	jr	nz,l_0ae8

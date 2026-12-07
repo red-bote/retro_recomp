@@ -2288,7 +2288,7 @@ l_0f9f:
 	ld	(hl),#0x05
 	jr	l_0f58
 l_0fa3:
-	ld	hl,#0x83ca
+	ld	hl,#TILE_TOP-19+0*0x20
 	ld	de,#MON_DATA
 	ld	b,#0x03
 l_0fab:
@@ -2296,7 +2296,7 @@ l_0fab:
 	inc	e
 	call	put_byte_digits
 	djnz	l_0fab
-	ld	hl,#0x87ca
+	ld	hl,#TILE_TOP-19+0*0x20+0x400
 	ld	a,(MON_CURSOR)
 	ld	b,#0x06
 l_0fba:

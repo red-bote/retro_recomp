@@ -17,6 +17,17 @@ SLOT_SHOT1      = 0x64          ; player shots
 SLOT_SHOT2      = 0x66
 SLOT_ESHOT0     = 0x68          ; enemy shots 0x68-0x76
 
+;; Screen positions in tile RAM (SPEC.md D43): x/y screen cells (hw.inc TILE_PF). Digit fields are
+;; written leftward: +n = 10^n digit. Text anchors are the rightmost character.
+TILE_P1_SCORE   = 0x83F8        ; x 5 y 1: player 1 score ones digit (init_scores, hs_entry +5)
+TILE_P2_SCORE   = 0x83E3        ; x 26 y 1: player 2 score ones digit
+TILE_HI_SCORE   = 0x83ED        ; x 16 y 1: high score ones digit (draw_score_header; update_score +5)
+TILE_1UP        = 0x83D9        ; x 4 y 0: 1UP text (draw_player_up, blink l_0967)
+TILE_2UP        = 0x83C4        ; x 25 y 0: 2UP text
+TILE_LIVES      = 0x801D        ; x 0 y 34: reserve ships (draw_lives)
+TILE_BADGES     = 0x8002        ; x 27 y 34: stage badges, rows 34-35 (draw_stage_badges, put_badge)
+TILE_CREDIT     = 0x803C        ; x 1 y 35: credit display (coin_credit_task)
+
 FIGHTER_POSN    = 0x9362        ; fighter position byte moved by the controls (l_1f85)
 
 ;; Task schedulers (IRQ): nonzero byte n enables task n
@@ -67,7 +78,8 @@ SND_STREAM_HDR  = 0x9A88        ; 3-byte stream header copy: +0 attack shape (0 
 STACK_CPU0      = 0x90A0        ; CPU0 main (0x02D3)
 STACK_CPU1      = 0x9100        ; below MOT_RECS
 STACK_CPU2      = 0x9B00        ; below SPR_CTRL_BUF
-STACK_TEST      = 0x8B00        ; self_test stack before the tile RAM test, below SPR_CODE_BUF
+STACK_TEST_TILE = 0x8400        ; self_test stack in tile code RAM while color RAM and work RAM are tested
+STACK_TEST_RAM1 = 0x8B00        ; self_test stack in RAM1 while tile RAM is retested, below SPR_CODE_BUF
 
 ;; CPU2 reset handshake (cpu2_init); shares the address with MOT_RECS+1 (boot only)
 CPU2_ROM_STATUS = 0x9101        ; CPU2 writes 0xFF (ROM sum ok) or 0x11; CPU0 clears

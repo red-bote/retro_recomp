@@ -317,7 +317,7 @@ l_1171:
 	ret
 ;; Clear badge rows 0x8002/0x8022, draw badges for CURRP_STAGE (50s, 10s, rest; div_hl_a).
 draw_stage_badges:
-	ld	hl,#0x8002
+	ld	hl,#TILE_BADGES
 	ld	b,#0x12
 	.if	REVB				; galaga
 l_1184_b:
@@ -348,7 +348,7 @@ l_1199_b:
 	.endif
 	ld	a,(CURRP_STAGE)
 	ld	b,#0x00
-	ld	hl,#0x8001
+	ld	hl,#TILE_BOT-28+34*0x20
 l_1194:
 	cp	#0x32
 	jr	c,l_119f
@@ -619,7 +619,7 @@ l_1325:
 fighter_ready:
 	ld	a,#0x01
 	ld	(TASKEN_MOVE_FIGHTER),a
-	ld	a,(0x8270)
+	ld	a,(TILE_PF-10*0x20+18)
 	cp	#CHR_SPACE
 	jr	nz,fighter_place
 	ld	c,#MSG_READY
@@ -664,7 +664,7 @@ draw_lives:
 	.endif
 	ld	e,a
 	ld	d,#0x49
-	ld	hl,#0x801d
+	ld	hl,#TILE_LIVES
 	call	draw_lives_col
 	dec	l
 	call	draw_lives_col
@@ -1443,7 +1443,7 @@ l_19d2:
 	ld	(CAPTURE_MSG),a
 	ret
 l_19e6_b:
-	ld	a,(0x82d1)
+	ld	a,(TILE_PF-7*0x20+19)
 	cp	#0x24
 	jr	z,l_1a10
 	.else					; galagao
@@ -1481,12 +1481,12 @@ l_19e6_b:
 	ld	(CAPTURE_MSG),a
 	ret
 l_1a01:
-	ld	a,(0x82d1)
+	ld	a,(TILE_PF-7*0x20+19)
 	cp	#0x24
 	jr	z,l_1a10
 	.endif
 	ld	c,#0x0b
-	ld	hl,#0x83b1
+	ld	hl,#TILE_PF-0*0x20+19
 	call	print_message_at
 l_1a10:
 	ld	a,(CURRP_BEAM_BOSS_SLOT)

@@ -23,6 +23,8 @@ UNK, HEAD, TAIL, DATA = 0, 1, 2, 3
 HW = {}  # value -> first equate name defined for it (addresses >= 0x100, no STACK_*)
 EQU = {}  # name -> value, all equates (for hint 'addr')
 STACKS = {}  # value -> STACK_* name (only for 'ld sp,#nn', galaga SPEC D31)
+NO_AUTO = set(getattr(sets, "EQU_NO_AUTO", ()))  # equates never substituted by value (expression bases)
+TILE_XY = getattr(sets, "tile_xy", None)          # hint 'txy': value -> coordinate expression (galaga SPEC D43)
 for inc in sets.EQUATE_FILES:
     for line in open(os.path.join(ROOT, inc)):
         m = re.match(r"^\s*([A-Za-z_]\w*)\s*=\s*(0x[0-9A-Fa-f]+)", line)
@@ -31,7 +33,7 @@ for inc in sets.EQUATE_FILES:
             EQU.setdefault(nm, v)
             if nm.startswith("STACK_"):
                 STACKS.setdefault(v, nm)
-            elif v >= 0x100:                        # addresses only, not small constants
+            elif v >= 0x100 and nm not in NO_AUTO:  # addresses only, not small constants
                 HW.setdefault(v, nm)
 IO_RANGES = sets.IO_RANGES
 RAM_RANGES = getattr(sets, "RAM_RANGES", [])   # galaga SPEC D31
@@ -73,6 +75,7 @@ class Hints:
         self.sym, self.dbsheet, self.strs = {}, {}, []
         self.sym16, self.recspec = {}, {}
         self.addr = {}             # hint 'addr': 16-bit operand name override
+        self.txy = set()           # hint 'txy': tile RAM operand as coordinate expression (machine tile_xy)
         self.refs = {}             # hint 'ref': operand as ROM label +/- offset (SPEC D33)
         self.scripts = []          # (entry, kind) for hint 'script'
         if not os.path.exists(path):
@@ -133,6 +136,10 @@ class Hints:
                         raise ValueError("rec range not a multiple of record size %d" % size)
                     self.data.append(("rec", a, int(e, 0)))
                     self.recspec[a] = fields
+                elif d == "txy":
+                    if TILE_XY is None:
+                        raise ValueError("txy: machine.py defines no tile_xy")
+                    self.txy.add(int(f[1], 0))
                 elif d == "addr":
                     # NAME[+TERM...], TERM = number or equate (slot offsets, SPEC D31)
                     expr = f[2].split()[0]
@@ -658,6 +665,15 @@ class Cpu:
             if not any(isinstance(o, Ref) and o.value == t for o in ins.ops):
                 sys.exit("ref 0x%04x %s: value 0x%04x not an operand of this instruction"
                          % (ins.addr, expr, t))
+        if ins.addr in self.hints.txy:
+            expr = TILE_XY(v)
+            if expr is not None:
+                t = eval(re.sub(r"(?<![0-9A-Za-z_])[A-Za-z_]\w*", lambda mm: str(EQU[mm.group(0)]), expr), {"__builtins__": {}})
+                if t != v:
+                    sys.exit("txy 0x%04x: %s = 0x%04x, operand 0x%04x" % (ins.addr, expr, t, v))
+                return expr
+            if not any(isinstance(o, Ref) and TILE_XY(o.value) for o in ins.ops):
+                sys.exit("txy 0x%04x: no tile RAM operand" % ins.addr)
         if ins.addr in self.hints.addr:
             expr = self.hints.addr[ins.addr]
             t = sum(EQU[x] if x in EQU else int(x, 0) for x in expr.split("+"))

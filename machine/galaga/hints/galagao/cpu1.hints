@@ -210,3 +210,7 @@ addr  0x0b21 SPRITE_POSN+SLOT_FIGHTER
 addr  0x0d7d OBJ_STATE+SLOT_ESHOT0
 addr  0x0ede MON_KEYS+0x13
 addr  0x0ee1 MON_KEYS+0x12
+
+# D41 batch 14: tile / color RAM cells (D43)
+txy   0x0fa3
+txy   0x0fb2

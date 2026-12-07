@@ -844,6 +844,59 @@ addr  0x31c5 HS_SCORES+0x17
 addr  0x31ce HS_SCORES+0x1D
 addr  0x31d1 HS_SCORES+0x17
 
+# D41 batch 14: tile / color RAM (D43): block bases by addr, screen cells by txy (TILE_PF/TOP/BOT expression)
+addr  0x0160 TILE_RAM+0x40
+addr  0x0163 TILE_RAM+0x41
+addr  0x016d COLOR_RAM+0x40
+addr  0x0170 COLOR_RAM+0x41
+txy   0x022e
+addr  0x02f8 TILE_RAM+0x3C0
+txy   0x0424
+txy   0x048d
+txy   0x04f1
+txy   0x051a
+txy   0x0526
+txy   0x0618
+txy   0x063f
+txy   0x0647
+txy   0x066c
+txy   0x06c8
+txy   0x06d0
+addr  0x0703 TILE_P1_SCORE+1
+addr  0x0709 TILE_P2_SCORE+1
+addr  0x076a TILE_HI_SCORE+5
+txy   0x0ade
+txy   0x11a1
+txy   0x1342
+# UNMAPPED: txy   0x1a01
+
+txy   0x1a10
+addr  0x3000 TILE_P1_SCORE+5
+addr  0x3009 TILE_P2_SCORE+5
+txy   0x3088
+txy   0x3091
+addr  0x34eb TILE_RAM+1
+txy   0x3500
+txy   0x3545
+txy   0x36b4
+addr  0x3705 TILE_RAM+0x40
+txy   0x376a
+txy   0x3831
+txy   0x384c
+txy   0x3881
+txy   0x3886
+txy   0x388b
+txy   0x3890
+txy   0x3897
+txy   0x3901
+txy   0x3916
+txy   0x3946
+txy   0x3953
+addr  0x3965 TILE_RAM+1
+txy   0x398a
+txy   0x39c5
+txy   0x3a1b
+
 # ---- hints/galaga/cpu0.extra.hints ----
 # Hand-ported hints for galaga rev. B (SPEC.md O12).
 # galagao 0x1184 'ld a,#CHR_SPACE; rst 0x18' became a loop that clears only
@@ -855,3 +908,5 @@ byte 0x3ffe 0x3ffe
 eol  0x3ffe unreferenced (ret opcode)
 # D41 batch 13: rev. B only store in fighter_captured (no galagao counterpart).
 addr  0x19db SPR_CODE_BUF+SLOT_FIGHTER+1
+# D41 batch 14: rev. B l_19e6_b reads the cell at 0x19e6 (galagao 0x1a01 has no aligned counterpart).
+txy   0x19e6

@@ -8,7 +8,29 @@ ROMDIR = os.path.expanduser(os.environ.get("ROMDIR", "~/roms"))
 # immediates are replaced by equate names.
 EQUATE_FILES = ["src/inc/ram.inc", "src/inc/hw.inc", "src/inc/msg.inc"]
 # Shared work RAM; 16-bit immediates here are replaced by ram.inc names (SPEC.md D31)
-RAM_RANGES = [(0x8800, 0x8C00), (0x9000, 0x9400), (0x9800, 0x9C00)]
+RAM_RANGES = [(0x8000, 0x8800), (0x8800, 0x8C00), (0x9000, 0x9400), (0x9800, 0x9C00)]
+# Tile RAM area bases (hw.inc): expression bases only, never substituted by value (SPEC.md D43)
+EQU_NO_AUTO = ("TILE_PF", "TILE_TOP", "TILE_BOT")
+
+
+def tile_xy(v):
+    """Tile / color RAM address -> screen coordinate expression (gen.py hint 'txy', SPEC.md D43).
+    Screen x 0-27 left to right, y 0-35 top to bottom (MAME galaga.cpp tilemap_scan, ROT90):
+    y 2-33 TILE_PF-x*0x20+y; y 0-1 TILE_TOP-x+y*0x20; y 34-35 TILE_BOT-x+y*0x20; color RAM +0x400.
+    x 28/29 are the off-screen cells of the top/bottom rows. None outside 0x8000-0x87FF."""
+    if not 0x8000 <= v < 0x8800:
+        return None
+    o = v & 0x3FF
+    hi, lo = o >> 5, o & 0x1F
+    if (hi >= 30 or hi <= 1) and lo >= 30:
+        return None                         # unused cells (x would be negative)
+    if hi >= 30:
+        expr = "TILE_TOP-%d+%d*0x20" % (29 - lo, hi - 30)
+    elif hi <= 1:
+        expr = "TILE_BOT-%d+%d*0x20" % (29 - lo, 34 + hi)
+    else:
+        expr = "TILE_PF-%d*0x20+%d" % (29 - hi, lo + 2)
+    return expr + ("+0x400" if v & 0x400 else "")
 IO_RANGES = [(0x6800, 0x6831), (0x7000, 0x7101), (0xA000, 0xA008)]
 # Generated modules live in src/<set>/<cpu>/ and are assembled from there.
 MODULE_INCLUDE = '\t.include\t"../../inc/hw.inc"\n\t.include\t"../../inc/ram.inc"\n\t.include\t"../../inc/msg.inc"\n\t.include\t"../../inc/gfx.inc"'

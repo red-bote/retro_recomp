@@ -19,11 +19,11 @@
 
 ;; hs_entry: game over. Rank the score at (HS_SCORE_PTR) against the 5 entries, insert it, initials input.
 hs_entry:
-	ld	hl,#0x83fd
+	ld	hl,#TILE_P1_SCORE+5
 	ld	a,(CURRP_NUM)
 	and	a
 	jr	z,l_300c
-	ld	hl,#0x83e8
+	ld	hl,#TILE_P2_SCORE+5
 l_300c:
 	ld	(HS_SCORE_PTR),hl
 	ld	de,#HS_SCORES+0x1D
@@ -83,10 +83,10 @@ l_3073:
 	call	print_text_color
 	call	print_text
 	call	print_text_color
-	ld	de,#0x8309
+	ld	de,#TILE_PF-5*0x20+11
 	ld	hl,(HS_SCORE_PTR)
 	call	print_digits6
-	ld	hl,#0x8149
+	ld	hl,#TILE_PF-19*0x20+11
 	ld	de,#0xffe0
 	ld	(hl),#0x0a
 	add	hl,de
@@ -537,7 +537,7 @@ self_test:
 	ld	b,#0x0a
 l_337a:
 	exx
-	ld	de,#0x8000
+	ld	de,#TILE_RAM
 	ld	hl,#0x0000
 	ld	bc,#0x0400
 l_3384:
@@ -555,7 +555,7 @@ l_3384:
 	ld	a,b
 	or	c
 	jr	nz,l_3384
-	ld	de,#0x8000
+	ld	de,#TILE_RAM
 	ld	hl,#0x0000
 	ld	bc,#0x0400
 l_339f:
@@ -574,7 +574,7 @@ l_339f:
 	ld	a,b
 	or	c
 	jr	nz,l_339f
-	ld	de,#0x8000
+	ld	de,#TILE_RAM
 	ld	hl,#0x5555
 	ld	bc,#0x0400
 l_33bd:
@@ -592,7 +592,7 @@ l_33bd:
 	ld	a,b
 	or	c
 	jr	nz,l_33bd
-	ld	de,#0x8000
+	ld	de,#TILE_RAM
 	ld	hl,#0x5555
 	ld	bc,#0x0400
 l_33d8:
@@ -611,7 +611,7 @@ l_33d8:
 	ld	a,b
 	or	c
 	jr	nz,l_33d8
-	ld	de,#0x8000
+	ld	de,#TILE_RAM
 	ld	hl,#0xaaaa
 	ld	bc,#0x0400
 l_33f6:
@@ -629,7 +629,7 @@ l_33f6:
 	ld	a,b
 	or	c
 	jr	nz,l_33f6
-	ld	de,#0x8000
+	ld	de,#TILE_RAM
 	ld	hl,#0xaaaa
 	ld	bc,#0x0400
 l_3411:
@@ -651,8 +651,8 @@ l_3411:
 	exx
 	dec	b
 	jp	nz,l_337a
-	ld	sp,#0x8400
-	ld	de,#0x8400
+	ld	sp,#STACK_TEST_TILE
+	ld	de,#COLOR_RAM
 	call	ram_test_block
 	ld	de,#RAM1
 	call	ram_test_block
@@ -668,7 +668,7 @@ l_3411:
 	ld	de,#BK_PLAYS
 	ld	bc,#0x0020
 	ldir
-	ld	sp,#STACK_TEST
+	ld	sp,#STACK_TEST_RAM1
 	ld	de,#TILE_RAM
 	call	ram_test_block
 	call	test_clear_screen
@@ -753,8 +753,8 @@ l_34d0:
 l_34da:
 	ld	(WATCHDOG),a
 	exx
-	ld	hl,#0x8000
-	ld	de,#0x8001
+	ld	hl,#TILE_RAM
+	ld	de,#TILE_RAM+1
 	ld	bc,#0x0400
 	ld	(hl),#0x24
 	ldir
@@ -763,7 +763,7 @@ l_34da:
 	ldir
 	ld	(WATCHDOG),a
 	exx
-	ld	hl,#0x82e2
+	ld	hl,#TILE_PF-6*0x20+4
 	ld	(hl),#0x1b
 	ld	a,#0xe0
 	dec	h
@@ -811,7 +811,7 @@ l_3527:
 rom_fail:
 	ld	hl,#d_3b88
 	call	print_text
-	ld	de,#0x8244
+	ld	de,#TILE_PF-11*0x20+6
 	ld	hl,#ROM_TEST_CHIP
 	xor	a
 	rld
@@ -1010,7 +1010,7 @@ test_seq_step:
 	call	test_clear_screen
 	call	hide_sprites
 	ld	de,#seq_bitmap
-	ld	hl,#0x8042
+	ld	hl,#TILE_PF-27*0x20+4
 	ld	b,#0x1c
 l_36af:
 	call	bitmap_col
@@ -1030,7 +1030,7 @@ l_36be:
 	add	a,a
 	jp	nc,test_mode_loop
 	call	hide_sprites
-	ld	hl,#0x8000
+	ld	hl,#TILE_RAM
 	ld	b,#0x10
 l_36d4:
 	ld	(hl),#0x28
@@ -1060,10 +1060,10 @@ l_36f2:
 	inc	hl
 	djnz	l_36f2
 	ex	de,hl
-	ld	hl,#0x8040
+	ld	hl,#TILE_RAM+0x40
 	ld	bc,#0x0340
 	ldir
-	ld	hl,#0x8000
+	ld	hl,#TILE_RAM
 	ld	bc,#0x0040
 	ldir
 	xor	a
@@ -1109,7 +1109,7 @@ boot_exit:
 	jr	nc,boot_exit
 	ei
 	xor	a
-	ld	(0x8210),a
+	ld	(TILE_PF-13*0x20+18),a
 	jp	l_02d3
 bitmap_col:
 	call	bitmap_byte
@@ -1181,7 +1181,7 @@ l_380f:
 	ld	(RANK_DIP),a
 	ld	hl,#rank_chars
 	rst	0x10
-	ld	de,#0x822c
+	ld	de,#TILE_PF-12*0x20+14
 	ldi
 	ld	hl,#d_3ae4
 	call	print_text
@@ -1195,7 +1195,7 @@ l_380f:
 	inc	a
 	ld	(SHIPS_DIP),a
 	inc	a
-	ld	(0x82ea),a
+	ld	(TILE_PF-6*0x20+12),a
 	ld	hl,#d_3aeb
 	call	print_text
 	ld	hl,#io51xx_coin_init
@@ -1222,16 +1222,16 @@ l_385c:
 	ld	de,#IO51_SETUP+1
 	ld	bc,#0x0004
 	ldir
-	ld	de,#0x82e8
+	ld	de,#TILE_PF-6*0x20+10
 	ldi
-	ld	de,#0x8228
+	ld	de,#TILE_PF-12*0x20+10
 	ldi
-	ld	de,#0x81e8
+	ld	de,#TILE_PF-14*0x20+10
 	ldi
-	ld	de,#0x80e8
+	ld	de,#TILE_PF-22*0x20+10
 	ldi
 	ld	a,#CHR_SPACE
-	ld	(0x8208),a
+	ld	(TILE_PF-13*0x20+10),a
 	ld	hl,#d_3af3
 	call	print_text
 	call	print_text
@@ -1294,7 +1294,7 @@ test_show_bonus:
 	ld	a,(hl)
 	and	#0x7f
 	ex	de,hl
-	ld	hl,#0x81f0
+	ld	hl,#TILE_PF-14*0x20+18
 	ld	b,c
 	djnz	l_38ff
 	inc	hl
@@ -1308,7 +1308,7 @@ l_38ff:
 	ld	a,(de)
 	bit	7,a
 	jp	nz,l_3949
-	ld	hl,#0x81f4
+	ld	hl,#TILE_PF-14*0x20+22
 	call	put_2digit
 	push	de
 	ld	hl,#d_3b4d
@@ -1336,7 +1336,7 @@ test_bonus_none:
 	ld	(hl),#0xff
 l_393b:
 	ex	de,hl
-	ld	hl,#0x8332
+	ld	hl,#TILE_PF-4*0x20+20
 	ld	b,#0x16
 l_3941:
 	ld	(hl),#0x24
@@ -1345,7 +1345,7 @@ l_3941:
 	rst	0x10
 	djnz	l_3941
 l_3949:
-	ld	hl,#0x8334
+	ld	hl,#TILE_PF-4*0x20+22
 	ld	b,#0x16
 l_394e:
 	ld	(hl),#0x24
@@ -1356,8 +1356,8 @@ l_394e:
 	ex	de,hl
 	ret
 test_clear_screen:
-	ld	hl,#0x8000
-	ld	de,#0x8001
+	ld	hl,#TILE_RAM
+	ld	de,#TILE_RAM+1
 	ld	bc,#0x0400
 	ld	(hl),#0x24
 	ldir
@@ -1378,7 +1378,7 @@ l_3977:
 ;; Bookkeeping as one 18-digit nines'-complement stream (plays 3, score/10 7, time s 5, bonus 3; high digit of each field's first byte dropped, 0x99E9 frames skipped), CHR_PERIOD after digit 2 and every 4 digits. Display only; counters are stored as true counts. Trace bookkeeping.
 test_show_bookkeeping:
 	ld	hl,#BK_PLAYS
-	ld	de,#0x835e
+	ld	de,#TILE_PF-3*0x20+32
 	ld	c,#0x02
 	ld	b,#0x01
 	call	bcd_digits
@@ -1418,7 +1418,7 @@ bcd_put:
 	rst	0x20
 	ret
 test_hide_bookkeeping:
-	ld	hl,#0x835e
+	ld	hl,#TILE_PF-3*0x20+32
 	ld	b,#0x17
 	ld	de,#0xffe0
 l_39c3:
@@ -1472,7 +1472,7 @@ l_3a04:
 	inc	c
 	sub	#0x0a
 l_3a11:
-	ld	hl,#0x822e
+	ld	hl,#TILE_PF-12*0x20+16
 	ld	(hl),c
 	ld	l,#0x0e
 	ld	(hl),a
