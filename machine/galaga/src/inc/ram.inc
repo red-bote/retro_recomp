@@ -126,7 +126,7 @@ CURRP_FIGHTER_IN_PLAY   = 0x9842        ; 1 from resume_play / attract_demo2; 0 
                                         ; (l_081b); wave_entry holds at a 0x7E wave break while 0
 CURRP_ENEMIES_SAVED     = 0x9843        ; ENEMIES_LEFT at the end of a life (l_04c1); after the swap 0 = next stage,
                                         ; else build_waves + READY. 0x29 seen (ship lost during entry, unconfirmed; O24)
-CURRP_HITS              = 0x9844        ; 16-bit, results "NUMBER OF CURRP_HITS" (0x0529)
+CURRP_HITS              = 0x9844        ; 16-bit, results "NUMBER OF HITS" (0x0529)
 CURRP_SHOTS_FIRED       = 0x9846        ; 16-bit, incremented by fire_shot; results "SHOTS FIRED" (0x051d)
 CURRP_SND_TRIG          = 0x9848        ; SND_TRIG (first byte) kept across swap_player_state
 IDLEP_LIVES             = 0x9860        ; idle player's ships; 0xFF = idle player out
@@ -356,7 +356,7 @@ MOT_ACTIVE_CNT  = 0x9286        ; motion_obj counts active MOT_RECS (+19 bit 0) 
 MOT_ACTIVE      = 0x9287        ; active MOT_RECS of the previous pass (0-12): fighter_place / show_results / wave_entry
                                 ; wait for 0; timer launches held while >= MOT_ACTIVE_MAX; task_29 ORs it into PULL_ACTIVE
 MOT_LOOP        = 0x9289        ; motion_task record loop counter (12)
-STAGE_HITS      = 0x9288        ; 0 at stage_init; +1 on CPU1 l_081e kills (with CHAL_GROUP_LEFT); "NUMBER OF CURRP_HITS",
+STAGE_HITS      = 0x9288        ; 0 at stage_init; +1 on CPU1 l_081e kills (with CHAL_GROUP_LEFT); "NUMBER OF HITS",
                                 ; 0x28 = perfect (resume_play); boot_exit: 3-byte 06xx read scratch
 ENEMIES_LOW     = 0x92AA        ; 1: ENEMIES_LEFT < ENEMIES_LOW_MAX and TASKEN_CHECK_FIRE (cpu1_task_scheduler); launch reloads 2,
                                 ; SND_DIVE (mcmd_f9), mcmd_fa condition
