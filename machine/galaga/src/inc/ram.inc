@@ -122,11 +122,11 @@ CURRP_BEAM_BOSS_SLOT    = 0x9828        ; slot of the boss using the beam (beam_
 CURRP_BEAM_MOT_REC      = 0x9829        ; low byte of the beam boss motion record (MOT_RECS + n * MOT_REC_SIZE; CPU1
                                         ; mcmd_f4_aim); CPU0 writes record +13 (step duration) through it (beam_colors, fighter_captured)
 CURRP_BEAM_STEP_PERIOD  = 0x982A        ; BEAM_STEP_TIMER reload: DIFF_BEAM_PERIOD at beam start, 0x0A during pull, 3 on abort
-CURRP_BEAM_BUSY         = 0x982B        ; non-zero: no new beam dive. Set at beam dive queue (l_1c24); stays set while a
+CURRP_BEAM_BUSY         = 0x982B        ; non-zero: no new beam dive. Set at beam dive queue (lq_beam_set); stays set while a
                                         ; captured fighter is held and while CURRP_DUAL_FIGHTER; cleared at beam end without capture
                                         ; (l_22e3), l_2075 (C != 0), kill of the beam boss / code 7 object (CPU1 hit_beam_boss),
                                         ; dual fighter loss (CPU1 fighter_collision); attract sets 1 / 0 (trace beam_dive)
-CURRP_BEAM_TURN         = 0x982C        ; group launch counter at l_1c01; beam dive on every second launch
+CURRP_BEAM_TURN         = 0x982C        ; group launch counter at lq_boss; beam dive on every second launch
 CURRP_XFORM_SLOT        = 0x982D        ; transform: picked formation slot
 CURRP_XFORM_COLOR       = 0x982E        ; transform: slot color set (flash alternates with CURRP_XFORM_TYPE)
 CURRP_XFORM_TYPE        = 0x982F        ; transform: (CURRP_STAGE >> 2) mod 3 + 4
@@ -235,7 +235,7 @@ FORM_COL_POS    = 0x9800        ; 10 column positions, one byte each at stride 2
 FORM_ROW_POS    = 0x9814        ; 6 row positions: low byte, bit 8 (0x9814-0x981F)
 FORM_DISP       = 0x9900        ; 16 x [displacement from home][formation_coords byte], same offsets as FORM_COL_POS /
                                 ; FORM_ROW_POS; sway / breathe add to both pages; sway reverses at col 0 0x20 / 0xE0
-BREATHE_PAT     = 0x9920        ; 16 bytes from d_1e64 (formation_breathe); breathe_cols rotates one per column / row,
+BREATHE_PAT     = 0x9920        ; 16 bytes from breathe_pat_tab (formation_breathe); breathe_cols rotates one per column / row,
                                 ; set bit = move by 1 (trace ram99_form)
 SLIDE_STEP      = 0x99B4        ; formation_slide: bit 7 = slide in, low bits count to 0x7E
 
@@ -374,9 +374,9 @@ STAGE_HITS      = 0x9288        ; 0 at stage_init; +1 on CPU1 hit_stage_count ki
                                 ; 0x28 = perfect (resume_play); boot_exit: 3-byte 06xx read scratch
 ENEMIES_LOW     = 0x92AA        ; 1: ENEMIES_LEFT < ENEMIES_LOW_MAX and TASKEN_CHECK_FIRE (cpu1_task_scheduler); launch reloads 2,
                                 ; SND_DIVE (mcmd_f9), mcmd_fa condition
-LAUNCH_T_BOSS   = 0x92C0        ; launch countdowns, -1 every 16 frames (l_1ba8); at 0 reload from +4 and launch:
-LAUNCH_T_40     = 0x92C1        ;   beam boss choice (l_1c01) / one dive from slots 0x40-0x5E (l_1bf7) /
-LAUNCH_T_08     = 0x92C2        ;   one dive from slots 0x08-0x2E (l_1bd7)
+LAUNCH_T_BOSS   = 0x92C0        ; launch countdowns, -1 every 16 frames (lq_timers); at 0 reload from +4 and launch:
+LAUNCH_T_40     = 0x92C1        ;   beam boss choice (lq_boss) / one dive from slots 0x40-0x5E (lq_slots_40) /
+LAUNCH_T_08     = 0x92C2        ;   one dive from slots 0x08-0x2E (lq_slots_08)
 LAUNCH_R_BOSS   = 0x92C4        ; reloads from diff_tab_c1 / c2 / c3 (difficulty_update)
 LAUNCH_R_40     = 0x92C5
 LAUNCH_R_08     = 0x92C6

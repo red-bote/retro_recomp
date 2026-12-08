@@ -56,7 +56,7 @@ script 0x0444 motion
 script 0x046b motion
 script 0x0454 motion
 label 0x0454 mscr_boss_beam
-comment 0x0454 mscr_boss_beam: beam boss dive (CPU0 l_1c01): aim at player x (F4, starts beam_start), descend to y 0x48,
+comment 0x0454 mscr_boss_beam: beam boss dive (CPU0 lq_boss): aim at player x (F4, starts beam_start), descend to y 0x48,
 comment 0x0454 hover while the beam runs, return to the formation (trace beam_dive).
 script 0x0411 motion
 script 0x00f1 motion

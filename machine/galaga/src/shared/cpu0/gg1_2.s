@@ -64,14 +64,14 @@ angle_to_target:
 	ld	a,e
 	sub	l
 	ld	b,#0x00
-	jr	nc,l_101e
+	jr	nc,ang_dx_pos
 	set	0,b
 	neg
-l_101e:
+ang_dx_pos:
 	ld	c,a
 	ld	a,d
 	sub	h
-	jr	nc,l_102d
+	jr	nc,ang_dy_pos
 	ld	d,a
 	ld	a,b
 	xor	#0x01
@@ -79,7 +79,7 @@ l_101e:
 	ld	b,a
 	ld	a,d
 	neg
-l_102d:
+ang_dy_pos:
 	cp	c
 	push	af
 	rla
@@ -88,22 +88,22 @@ l_102d:
 	ccf
 	rl	b
 	pop	af
-	jr	nc,l_103b
+	jr	nc,ang_div
 	ld	d,c
 	ld	c,a
 	ld	a,d
-l_103b:
+ang_div:
 	ld	h,c
 	ld	l,#0x00
 	call	div_hl_a
 	ld	a,h
 	xor	b
 	and	#0x01
-	jr	z,l_104a
+	jr	z,ang_done
 	ld	a,l
 	cpl
 	ld	l,a
-l_104a:
+ang_done:
 	ld	h,b
 	pop	de
 	pop	bc
@@ -112,15 +112,15 @@ mul_de_a:
 	push	de			; HL = DE * A
 	ex	de,hl
 	ld	hl,#0x0000
-l_1053:
+mul_de_loop:
 	srl	a
-	jr	nc,l_1058
+	jr	nc,mul_de_shift
 	add	hl,de
-l_1058:
+mul_de_shift:
 	sla	e
 	rl	d
 	and	a
-	jr	nz,l_1053
+	jr	nz,mul_de_loop
 	pop	de
 	ret
 div_hl_a:
@@ -128,23 +128,23 @@ div_hl_a:
 	ld	c,a
 	xor	a
 	ld	b,#0x11
-l_1066:
+div_hl_loop:
 	adc	a,a
-	jr	c,l_1074
+	jr	c,div_hl_carry
 	cp	c
-	jr	c,l_106d
+	jr	c,div_hl_bit
 	sub	c
-l_106d:
+div_hl_bit:
 	ccf
-l_106e:
+div_hl_shift:
 	adc	hl,hl
-	djnz	l_1066
+	djnz	div_hl_loop
 	pop	bc
 	ret
-l_1074:
+div_hl_carry:
 	sub	c
 	scf
-	jp	l_106e
+	jp	div_hl_shift
 ;; start_motion_alt: as start_motion; flag from L bit 7.
 start_motion_alt:
 	ld	a,l
@@ -152,7 +152,7 @@ start_motion_alt:
 	inc	a
 	ex	af,af'
 	res	7,l
-	jp	l_108a
+	jp	sm_claim
 ;; start_motion: claim a free motion record and start the CPU1 motion script at DE.
 ;; In: DE = script address (CPU1 space), L = slot.
 start_motion:
@@ -162,19 +162,19 @@ start_motion:
 	and	#0x80
 	inc	a
 	ex	af,af'
-l_108a:
+sm_claim:
 	push	de
 	ld	de,#0x0014
 	ld	b,#0x0c
 	ld	ix,#MOT_RECS
-l_1094:
+sm_find:
 	bit	0,(ix+19)
-	jr	z,l_10a0
+	jr	z,sm_init
 	add	ix,de
-	djnz	l_1094
+	djnz	sm_find
 	pop	de
 	ret
-l_10a0:
+sm_init:
 	pop	de
 	ld	(ix+8),e
 	ld	(ix+9),d
@@ -201,7 +201,7 @@ l_10a0:
 	rrca
 	rr	b
 	bit	0,e
-	jr	nz,l_10dc
+	jr	nz,sm_y
 	ex	af,af'
 	ld	a,b
 	add	a,#0x50
@@ -209,17 +209,17 @@ l_10a0:
 	ld	b,a
 	ex	af,af'
 	ccf
-l_10dc:
+sm_y:
 	ld	(ix+1),b
 	rra
 	and	#0x80
 	ld	(ix+0),a
 	ld	a,c
 	bit	0,e
-	jr	z,l_10ed
+	jr	z,sm_x
 	add	a,#0x0d
 	cpl
-l_10ed:
+sm_x:
 	srl	a
 	ld	(ix+3),a
 	rra
@@ -229,9 +229,9 @@ l_10ed:
 	ld	(ix+14),#0x1e
 	ld	a,(GAMEPLAY_ON)
 	and	a
-	jr	z,l_1108
+	jr	z,sm_fire_mask
 	ld	a,(FIRE_MASK_DIFF)
-l_1108:
+sm_fire_mask:
 	ld	(ix+15),a
 	ret
 ;; Exchange active and idle player: CURRP_ <-> IDLEP_ block (0x40 bytes), OBJ_STATE with IDLEP_FORM, TASK_EN_CPU0 with IDLEP_TASKEN.
@@ -242,7 +242,7 @@ swap_player_state:
 	ld	hl,#CURRP_LIVES
 	ld	de,#IDLEP_LIVES
 	ld	b,#0x40
-l_111c:
+swap_block:
 	ld	c,(hl)
 	ld	a,(de)
 	ld	(hl),a
@@ -250,18 +250,18 @@ l_111c:
 	ld	(de),a
 	inc	l
 	inc	e
-	djnz	l_111c
+	djnz	swap_block
 	ld	hl,#OBJ_STATE
 	ld	de,#IDLEP_FORM
 	ld	b,#0x30
-l_112d:
+swap_obj_loop:
 	ld	a,(hl)
 	ld	c,a
 	ld	h,#0x8b
 	ld	a,(hl)
 	and	#0x7f
 	dec	c
-	jr	nz,l_1142
+	jr	nz,swap_obj_store
 	and	#0x78
 	ld	c,a
 	inc	l
@@ -270,13 +270,13 @@ l_112d:
 	and	#0x07
 	or	c
 	or	#0x80
-l_1142:
+swap_obj_store:
 	ex	de,hl
 	ld	c,(hl)
 	ld	(hl),a
 	ex	de,hl
 	bit	7,c
-	jr	z,l_115a
+	jr	z,swap_obj_off
 	ld	a,c
 	and	#0x78
 	add	a,#0x06
@@ -287,23 +287,23 @@ l_1142:
 	ld	(hl),a
 	dec	l
 	ld	a,#0x01
-	jr	l_1161
-l_115a:
+	jr	swap_obj_state
+swap_obj_off:
 	ld	(hl),c
 	ld	h,#0x93
 	ld	(hl),#0x00
 	ld	a,#0x80
-l_1161:
+swap_obj_state:
 	ld	h,#0x88
 	ld	(hl),a
 	inc	de
 	inc	l
 	inc	l
-	djnz	l_112d
+	djnz	swap_obj_loop
 	ld	hl,#TASK_EN_CPU0
 	ld	de,#IDLEP_TASKEN
 	ld	b,#0x20
-l_1171:
+swap_tasks:
 	ld	c,(hl)
 	ld	a,(de)
 	ld	(hl),a
@@ -311,7 +311,7 @@ l_1171:
 	ld	(de),a
 	inc	l
 	inc	e
-	djnz	l_1171
+	djnz	swap_tasks
 	xor	a
 	ld	(TASK_EN_CPU0),a
 	ret
@@ -320,14 +320,14 @@ draw_stage_badges:
 	ld	hl,#TILE_BADGES
 	ld	b,#0x12
 	.if	REVB				; galaga
-l_1184_b:
+badge_clr1_b:
 	ld	a,(hl)
 	cp	#0x4a
-	jr	nc,l_118b_b
+	jr	nc,badge_clr1_next_b
 	ld	(hl),#CHR_SPACE
-l_118b_b:
+badge_clr1_next_b:
 	inc	l
-	djnz	l_1184_b
+	djnz	badge_clr1_b
 	.else					; galagao
 	ld	a,#CHR_SPACE
 	rst	0x18
@@ -335,29 +335,29 @@ l_118b_b:
 	ld	l,#0x22
 	ld	b,#0x12
 	.if	REVB				; galaga
-l_1192_b:
+badge_clr2_b:
 	ld	a,(hl)
 	cp	#0x4a
-	jr	nc,l_1199_b
+	jr	nc,badge_clr2_next_b
 	ld	(hl),#0x24
-l_1199_b:
+badge_clr2_next_b:
 	inc	l
-	djnz	l_1192_b
+	djnz	badge_clr2_b
 	.else					; galagao
 	rst	0x18
 	.endif
 	ld	a,(CURRP_STAGE)
 	ld	b,#0x00
 	ld	hl,#TILE_BOT-28+34*0x20
-l_1194:
+badge_50s:
 	cp	#0x32
-	jr	c,l_119f
+	jr	c,badge_rest
 	sub	#0x32
 	inc	b
 	inc	l
 	inc	l
-	jr	l_1194
-l_119f:
+	jr	badge_50s
+badge_rest:
 	ex	de,hl
 	ld	l,a
 	ld	h,#0x00
@@ -367,83 +367,83 @@ l_119f:
 	push	hl
 	ex	de,hl
 	cp	#0x05
-	jr	c,l_11b1
+	jr	c,badge_col
 	sub	#0x04
-l_11b1:
+badge_col:
 	ld	c,a
 	ld	a,e
 	bit	0,a
-	jr	z,l_11b9
+	jr	z,badge_col_add
 	ld	a,#0x02
-l_11b9:
+badge_col_add:
 	add	a,c
 	rst	0x10
 	inc	b
-l_11bc:
-	djnz	l_11dc
+badge_50_loop:
+	djnz	badge_50_put
 	pop	bc
 	ld	a,c
 	call	draw_badges_n
 	ld	a,b
 	cp	#0x05
-	jr	c,l_11d0
+	jr	c,badge_1s
 	ld	d,#CHR_BADGE5_0
 	call	draw_badge_delayed
 	ld	a,b
 	sub	#0x05
-l_11d0:
+badge_1s:
 	ld	b,a
 	inc	b
-l_11d2:
-	djnz	l_11d5
+badge_1_loop:
+	djnz	badge_1_put
 	.if	REVB				; galaga
 	jp	draw_lives
 	.else					; galagao
 	ret
 	.endif
-l_11d5:
+badge_1_put:
 	ld	d,#CHR_BADGE1_0
 	call	draw_badge_delayed
-	jr	l_11d2
-l_11dc:
+	jr	badge_1_loop
+badge_50_put:
 	ld	a,#0x04
 	call	draw_badge_code
-	jr	l_11bc
+	jr	badge_50_loop
 draw_badges_n:
 	and	a
 	ret	z
 	cp	#0x04
-	jr	z,l_11f0
+	jr	z,badge_n4
 draw_badge_code:
 	rlca
 	rlca
 	add	a,#CHR_BADGE1_0
 	ld	d,a
-	jr	l_11fa
-l_11f0:
+	jr	badge_n_put
+badge_n4:
 	ld	d,#CHR_BADGE30_0
 	call	draw_badge_delayed
 	call	put_badge
 	ld	d,#CHR_BADGE10_0
-l_11fa:
+badge_n_put:
 	call	draw_badge_delayed
 	call	put_badge
 	ret
 ;; Unless AF' carry: wait 8 frames, SND_BADGE; then put_badge.
 draw_badge_delayed:
 	ex	af,af'
-	jr	c,l_1215
+	jr	c,badge_nodelay
 	ex	af,af'
 	ld	a,(FRAME_COUNT)
 	add	a,#0x08
 	ld	e,a
-l_120b:
+badge_wait:
 	ld	a,(FRAME_COUNT)
 	sub	e
-	jr	nz,l_120b
+	jr	nz,badge_wait
 	ex	af,af'
 	ld	(SND_BADGE),a
-l_1215:
+badge_nodelay:
 	ex	af,af'
 ;; Char D at HL and D+1 one row below (HL | 0x20), colors 1/2; D += 2, L -= 1 (traced: stage 1 = 0x36/0x37).
 put_badge:
@@ -457,9 +457,9 @@ put_badge:
 	and	#0x0c
 	cp	#0x08
 	ld	a,#0x01
-	jr	z,l_1228
+	jr	z,badge_color
 	inc	a
-l_1228:
+badge_color:
 	ld	(hl),a
 	res	5,l
 	ld	(hl),a
@@ -492,7 +492,7 @@ init_shot_slots:
 	ld	de,#(CS_SPR_FIGHTER<<8)|SPR_SHOT_V
 	ld	c,#0x00
 	ld	b,#0x0a
-l_1273:
+shot_slot_loop:
 	ld	(hl),e
 	ld	h,#0x93
 	ld	(hl),#0x00
@@ -504,11 +504,11 @@ l_1273:
 	inc	l
 	ld	a,b
 	cp	#0x09
-	jr	nz,l_1289
+	jr	nz,shot_slot_next
 	ld	c,#0x01
 	ld	d,#CS_SPR_ENEMY_SHOT
-l_1289:
-	djnz	l_1273
+shot_slot_next:
+	djnz	shot_slot_loop
 	ret
 ;; spawn_object: take the next 4-byte record at SPAWN_PTR ([slot][family|color][y][x]),
 ;; set sprite code (family + upright frame 6), color, position; advance SPAWN_PTR.
@@ -527,9 +527,9 @@ spawn_object:
 	ld	a,c
 	and	#0x07
 	bit	7,c
-	jr	z,l_12a6
+	jr	z,spawn_color
 	or	#0x08
-l_12a6:
+spawn_color:
 	ld	(hl),a
 	inc	de
 	dec	l
@@ -559,39 +559,39 @@ formation_init:
 	ld	hl,#FORM_DISP
 	ld	de,#formation_coords
 	ld	b,#0x10
-l_12d1:
+finit_disp:
 	ld	(hl),#0x00
 	inc	l
 	ld	a,(de)
 	inc	de
 	ld	(hl),a
 	inc	l
-	djnz	l_12d1
+	djnz	finit_disp
 	ld	hl,#FORM_COL_POS
 	ld	de,#formation_coords
 	ld	b,#0x0a
-l_12e2:
+finit_cols:
 	ld	a,(de)
 	inc	de
 	bit	0,c
-	jr	z,l_12eb
+	jr	z,finit_col_store
 	add	a,#0x0d
 	cpl
-l_12eb:
+finit_col_store:
 	ld	(hl),a
 	inc	l
 	inc	l
-	djnz	l_12e2
+	djnz	finit_cols
 	ld	b,#0x06
-l_12f2:
+finit_rows:
 	ld	a,(de)
 	.db	0xdd,0x85		; add a,ixl
 	inc	de
 	bit	0,c
-	jr	nz,l_12fd
+	jr	nz,finit_row_store
 	add	a,#0x4f
 	cpl
-l_12fd:
+finit_row_store:
 	sla	a
 	ld	(hl),a
 	inc	l
@@ -599,7 +599,7 @@ l_12fd:
 	rla
 	ld	(hl),a
 	inc	l
-	djnz	l_12f2
+	djnz	finit_rows
 	ld	a,(SCREEN_FLIPPED)
 	ld	(FORM_PHASE),a
 	ret
@@ -610,10 +610,10 @@ delay_6:
 	push	hl			; TIMER_DELAY = 3, wait for 0 (dec_timers: every 32 frames)
 	ld	hl,#TIMER_DELAY
 	ld	(hl),#0x03
-l_1325:
+delay_wait:
 	ld	a,(hl)
 	and	a
-	jr	nz,l_1325
+	jr	nz,delay_wait
 	pop	hl
 	ret
 fighter_ready:
@@ -637,10 +637,10 @@ fighter_place:
 	and	#0x01
 	ld	a,#0x29
 	ld	c,#0x01
-	jr	z,l_135a
+	jr	z,place_pos
 	add	a,#0x0e
 	dec	c
-l_135a:
+place_pos:
 	ld	(hl),#0x7a
 	inc	l
 	ld	(hl),a
@@ -678,39 +678,39 @@ draw_lives_col:
 	.if	REVB				; galaga
 	ld	c,d
 	ld	b,#0x08
-l_139d_b:
+lives_loop_b:
 	ld	a,b
 	.else					; galagao
 	ld	b,d
 	ld	a,#0x05
-l_138b:
 	.endif
+lives_loop:
 	cp	e
 	.if	REVB				; galaga
-	jr	nz,l_13a3_b
+	jr	nz,lives_check_b
 	ld	c,#0x24
-l_13a3_b:
+lives_check_b:
 	ld	a,(hl)
 	cp	#0x36
-	jr	c,l_13ac_b
+	jr	c,lives_put_b
 	cp	#0x4a
-	jr	c,l_1391
-l_13ac_b:
+	jr	c,lives_next
+lives_put_b:
 	ld	(hl),c
-l_1391:
 	.else					; galagao
-	jr	nz,l_1390
+	jr	nz,lives_put
 	ld	b,#0x24
-l_1390:
+lives_put:
 	ld	(hl),b
 	.endif
+lives_next:
 	dec	l
 	dec	l
 	.if	REVB				; galaga
-	djnz	l_139d_b
+	djnz	lives_loop_b
 	.else					; galagao
 	dec	a
-	jr	nz,l_138b
+	jr	nz,lives_loop
 	.endif
 	pop	hl
 	ret
@@ -731,30 +731,30 @@ print_message:
 	ld	h,(hl)
 	ld	l,a
 	ex	af,af'
-	jr	nc,l_13ae
+	jr	nc,pm_color
 	dec	hl
 	dec	hl
 	ld	e,(hl)
 	inc	hl
 	ld	d,(hl)
 	inc	hl
-l_13ae:
+pm_color:
 	ld	c,(hl)
 	inc	hl
 	ex	de,hl
-l_13b1:
+pm_loop:
 	ld	a,(de)
 	cp	#0x2f
-	jr	z,l_13d4
+	jr	z,pm_done
 	sub	#0x30
-	jr	nc,l_13be
+	jr	nc,pm_letter
 	ld	a,#0x24
-	jr	l_13c4
-l_13be:
+	jr	pm_put
+pm_letter:
 	cp	#0x11
-	jr	c,l_13c4
+	jr	c,pm_put
 	sub	#0x07
-l_13c4:
+pm_put:
 	ld	(hl),a
 	set	2,h
 	ld	(hl),c
@@ -763,214 +763,214 @@ l_13c4:
 	ld	a,l
 	sub	#0x20
 	ld	l,a
-	jr	nc,l_13b1
+	jr	nc,pm_loop
 	dec	h
-	jr	l_13b1
-l_13d4:
+	jr	pm_loop
+pm_done:
 	pop	de
 	ret
 msg_table:
-	.dw	d_1414
-	.dw	d_1429
-	.dw	d_1436
-	.dw	d_1441
-	.dw	d_144b
-	.dw	d_1457
-	.dw	d_1461
-	.dw	d_1476
-	.dw	d_1488
-	.dw	d_1493
-	.dw	d_14a7
-	.dw	d_14c6
-	.dw	d_14d3
-	.dw	d_14ee
-	.dw	d_14f8
-	.dw	d_1507
-	.dw	d_1514
-	.dw	d_1521
-	.dw	d_1525
-	.dw	d_153a
-	.dw	d_1545
-	.dw	d_1552
-	.dw	d_1569
-	.dw	d_1577
-	.dw	d_1590
-	.dw	d_15a7
-	.dw	d_15ad
-	.dw	d_15c1
-	.dw	d_15d5
-	.dw	d_15e7
-d_1412:
+	.dw	msgrec_push_start
+	.dw	msgrec_game_over
+	.dw	msgrec_ready
+	.dw	msgrec_player_1
+	.dw	msgrec_player_2
+	.dw	msgrec_stage
+	.dw	msgrec_challenging_stage
+	.dw	msgrec_number_of_hits
+	.dw	msgrec_bonus
+	.dw	msgrec_fighter_captured
+	.dw	msgrec_blank_line
+	.dw	msgrec_perfect
+	.dw	msgrec_special_bonus
+	.dw	msgrec_galaga
+	.dw	msgrec_score_header
+	.dw	msgrec_score_50_100
+	.dw	msgrec_score_80_160
+	.dw	msgrec_empty
+	.dw	msgrec_copyright
+	.dw	msgrec_namco_logo
+	.dw	msgrec_results
+	.dw	msgrec_shots_fired
+	.dw	msgrec_missiles
+	.dw	msgrec_number_of_hits_2
+	.dw	msgrec_hit_miss_ratio
+	.dw	msgrec_percent
+	.dw	msgrec_1st_bonus
+	.dw	msgrec_2nd_bonus
+	.dw	msgrec_and_for_every
+	.dw	msgrec_0000_pts
+msgrec_push_start_pos:
 	.dw	TILE_PF-6*0x20+13
-d_1414:
+msgrec_push_start:
 	.db	0x00
-d_1415:
+msgrec_push_start_txt:
 	.ascii	"PUSH START BUTTON/"
-d_1427:
+msgrec_game_over_pos:
 	.dw	TILE_PF-10*0x20+18
-d_1429:
+msgrec_game_over:
 	.db	0x00
-d_142a:
+msgrec_game_over_txt:
 	.ascii	"GAME OVER/"
-d_1434:
+msgrec_ready_pos:
 	.dw	TILE_PF-10*0x20+18
-d_1436:
+msgrec_ready:
 	.db	0x00
-d_1437:
+msgrec_ready_txt:
 	.ascii	"READY !/"
-d_143f:
+msgrec_player_1_pos:
 	.dw	TILE_PF-11*0x20+18
-d_1441:
+msgrec_player_1:
 	.db	0x00
-d_1442:
+msgrec_player_1_txt:
 	.ascii	"PLAYER 1/"
-d_144b:
+msgrec_player_2:
 	.db	0x00
-d_144c:
+msgrec_player_2_txt:
 	.ascii	"PLAYER 2/"
-d_1455:
+msgrec_stage_pos:
 	.dw	TILE_PF-10*0x20+18
-d_1457:
+msgrec_stage:
 	.db	0x00
-d_1458:
+msgrec_stage_txt:
 	.ascii	"STAGE /"
-d_145f:
+msgrec_challenging_stage_pos:
 	.dw	TILE_PF-5*0x20+18
-d_1461:
+msgrec_challenging_stage:
 	.db	0x00
-d_1462:
+msgrec_challenging_stage_txt:
 	.ascii	"CHALLENGING STAGE/"
-d_1474:
+msgrec_number_of_hits_pos:
 	.dw	TILE_PF-5*0x20+18
-d_1476:
+msgrec_number_of_hits:
 	.db	0x00
-d_1477:
+msgrec_number_of_hits_txt:
 	.ascii	"NUMBER OF HITS/"
-d_1486:
+msgrec_bonus_pos:
 	.dw	TILE_PF-8*0x20+21
-d_1488:
+msgrec_bonus:
 	.db	0x00
-d_1489:
+msgrec_bonus_txt:
 	.ascii	"BONUS  /"
-d_1491:
+msgrec_fighter_captured_pos:
 	.dw	TILE_PF-6*0x20+19
-d_1493:
+msgrec_fighter_captured:
 	.db	0x04
-d_1494:
+msgrec_fighter_captured_txt:
 	.ascii	"FIGHTER CAPTURED/"
-d_14a5:
+msgrec_blank_line_pos:
 	.dw	TILE_PF-0*0x20+15
-d_14a7:
+msgrec_blank_line:
 	.db	0x00
-d_14a8:
+msgrec_blank_line_txt:
 	.ascii	"                           /"
-d_14c4:
+msgrec_perfect_pos:
 	.dw	TILE_PF-10*0x20+15
-d_14c6:
+msgrec_perfect:
 	.db	0x04
-d_14c7:
+msgrec_perfect_txt:
 	.ascii	"PERFECT c/"
-d_14d1:
+msgrec_special_bonus_pos:
 	.dw	TILE_PF-2*0x20+21
-d_14d3:
+msgrec_special_bonus:
 	.db	0x05
-d_14d4:
+msgrec_special_bonus_txt:
 	.ascii	"SPECIAL BONUS 10000 PTS/"
-d_14ec:
+msgrec_galaga_pos:
 	.dw	TILE_PF-11*0x20+4
-d_14ee:
+msgrec_galaga:
 	.db	0x00
-d_14ef:
+msgrec_galaga_txt:
 	.ascii	"GALAGA/"
-d_14f6:
+msgrec_score_header_pos:
 	.dw	TILE_PF-8*0x20+7
-d_14f8:
+msgrec_score_header:
 	.db	0x00
-d_14f9:
+msgrec_score_header_txt:
 	.ascii	"]] SCORE ]]/"
-d_1505:
+msgrec_score_50_100_pos:
 	.dw	TILE_PF-12*0x20+10
-d_1507:
+msgrec_score_50_100:
 	.db	0x00
-d_1508:
+msgrec_score_50_100_txt:
 	.ascii	"50    100/"
-d_1512:
+msgrec_score_80_160_pos:
 	.dw	TILE_PF-12*0x20+12
-d_1514:
+msgrec_score_80_160:
 	.db	0x00
-d_1515:
+msgrec_score_80_160_txt:
 	.ascii	"80    160/"
-d_151f:
+msgrec_empty_pos:
 	.dw	TILE_PF-12*0x20+13
-d_1521:
+msgrec_empty:
 	.db	0x00
-d_1522:
+msgrec_empty_txt:
 	.ascii	"/"
-d_1523:
+msgrec_copyright_pos:
 	.dw	TILE_PF-6*0x20+29
-d_1525:
+msgrec_copyright:
 	.db	0x03
-d_1526:
+msgrec_copyright_txt:
 	.ascii	"e 1981 NAMCO LTDa/"
-d_1538:
+msgrec_namco_logo_pos:
 	.dw	TILE_PF-11*0x20+32
-d_153a:
+msgrec_namco_logo:
 	.db	0x04
-d_153b:
+msgrec_namco_logo_txt:
 	.ascii	"fghijkl/"
-d_1543:
+msgrec_results_pos:
 	.dw	TILE_PF-9*0x20+17
-d_1545:
+msgrec_results:
 	.db	0x04
-d_1546:
+msgrec_results_txt:
 	.ascii	"]RESULTS]/"
-d_1550:
+msgrec_shots_fired_pos:
 	.dw	TILE_PF-4*0x20+20
-d_1552:
+msgrec_shots_fired:
 	.db	0x05
-d_1553:
+msgrec_shots_fired_txt:
 	.ascii	"SHOTS FIRED          /"
-d_1569:
+msgrec_missiles:
 	.db	0x05
-d_156a:
+msgrec_missiles_txt:
 	.ascii	"  MISSILES/"
-d_1575:
+msgrec_number_of_hits_2_pos:
 	.dw	TILE_PF-4*0x20+23
-d_1577:
+msgrec_number_of_hits_2:
 	.db	0x05
-d_1578:
+msgrec_number_of_hits_2_txt:
 	.ascii	"NUMBER OF HITS       /"
-d_158e:
+msgrec_hit_miss_ratio_pos:
 	.dw	TILE_PF-4*0x20+26
-d_1590:
+msgrec_hit_miss_ratio:
 	.db	0x03
-d_1591:
+msgrec_hit_miss_ratio_txt:
 	.ascii	"HIT]MISS RATIO       /"
-d_15a7:
+msgrec_percent:
 	.db	0x03
-d_15a8:
+msgrec_percent_txt:
 	.ascii	"$`/"
-d_15ab:
+msgrec_1st_bonus_pos:
 	.dw	TILE_PF-4*0x20+17
-d_15ad:
+msgrec_1st_bonus:
 	.db	0x05
-d_15ae:
+msgrec_1st_bonus_txt:
 	.ascii	"1ST BONUS FOR   /"
-d_15bf:
+msgrec_2nd_bonus_pos:
 	.dw	TILE_PF-4*0x20+20
-d_15c1:
+msgrec_2nd_bonus:
 	.db	0x05
-d_15c2:
+msgrec_2nd_bonus_txt:
 	.ascii	"2ND BONUS FOR   /"
-d_15d3:
+msgrec_and_for_every_pos:
 	.dw	TILE_PF-4*0x20+23
-d_15d5:
+msgrec_and_for_every:
 	.db	0x05
-d_15d6:
+msgrec_and_for_every_txt:
 	.ascii	"AND FOR EVERY   /"
-d_15e7:
+msgrec_0000_pts:
 	.db	0x05
-d_15e8:
+msgrec_0000_pts_txt:
 	.ascii	"0000 PTS/"
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
@@ -1010,8 +1010,8 @@ d_15e8:
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.endif
-;; demo_step: run the attract demo control stream at DEMO_PTR. Element bits 7-5: per-frame handler (d_1713)
-;; and, on entry, init handler (d_1786): 0/1 DEMO_TARGET = (byte << 1) & 0x7E; 2 wait DEMO_COUNT x16 frames;
+;; demo_step: run the attract demo control stream at DEMO_PTR. Element bits 7-5: per-frame handler (demo_run_tab)
+;; and, on entry, init handler (demo_init_tab): 0/1 DEMO_TARGET = (byte << 1) & 0x7E; 2 wait DEMO_COUNT x16 frames;
 ;; 3 message; 4 move (bit 0: follow DEMO_TARGET x, else direction bits), DEMO_COUNT x4 frames, then fire_shot;
 ;; 5 as 4 with fire_shot every frame; 0xC0 end. The first element after a DEMO_PTR load is skipped (trace ram92_demo).
 ;; CPU0 task 3.
@@ -1022,51 +1022,51 @@ demo_step:
 	rlca
 	rlca
 	and	#0x07
-	ld	hl,#d_1713
+	ld	hl,#demo_run_tab
 	rst	0x08
 	ld	a,(hl)
 	inc	hl
 	ld	h,(hl)
 	ld	l,a
 	jp	(hl)
-d_1713:
-	.dw	l_1766
-	.dw	l_1766
-	.dw	l_171f
-	.dw	l_1766
-	.dw	l_1734
-	.dw	l_172d
-l_171f:
+demo_run_tab:
+	.dw	demo_next
+	.dw	demo_next
+	.dw	demo_wait
+	.dw	demo_next
+	.dw	demo_move
+	.dw	demo_fire_move
+demo_wait:
 	ld	a,(FRAME_COUNT)
 	and	#0x0f
 	ret	nz
 	ld	hl,#DEMO_COUNT
 	dec	(hl)
 	ret	nz
-	jp	l_1766
-l_172d:
+	jp	demo_next
+demo_fire_move:
 	call	fire_shot
 	ld	de,(DEMO_PTR)
-l_1734:
+demo_move:
 	ld	a,(de)
 	ld	hl,#CURRP_DUAL_FIGHTER
 	ld	e,(hl)
 	bit	0,a
-	jr	nz,l_1741
+	jr	nz,demo_track
 	and	#0x0a
-	jr	l_1755
-l_1741:
+	jr	demo_dir
+demo_track:
 	ld	a,(DEMO_TARGET)
 	ld	l,a
 	ld	h,#0x93
 	ld	a,(FIGHTER_POSN)
 	sub	(hl)
 	ld	a,#0x0a
-	jr	z,l_1755
+	jr	z,demo_dir
 	ld	a,#0x08
-	jr	c,l_1755
+	jr	c,demo_dir
 	ld	a,#0x02
-l_1755:
+demo_dir:
 	call	move_fighter_dir
 	ld	a,(FRAME_COUNT)
 	and	#0x03
@@ -1075,14 +1075,14 @@ l_1755:
 	dec	(hl)
 	ret	nz
 	call	fire_shot
-l_1766:
+demo_next:
 	ld	de,(DEMO_PTR)
 	ld	a,(de)
 	and	#0xc0
 	cp	#0x80
-	jr	nz,l_1772
+	jr	nz,demo_load
 	inc	de
-l_1772:
+demo_load:
 	inc	de
 	ld	a,(de)
 	ld	(DEMO_PTR),de
@@ -1090,47 +1090,47 @@ l_1772:
 	rlca
 	rlca
 	and	#0x07
-	ld	hl,#d_1786
+	ld	hl,#demo_init_tab
 	rst	0x08
 	ld	a,(hl)
 	inc	hl
 	ld	h,(hl)
 	ld	l,a
 	jp	(hl)
-d_1786:
-	.dw	l_1794
-	.dw	l_1794
-	.dw	l_17a1
-	.dw	l_17a8
-	.dw	l_17ae
-	.dw	l_17ae
-	.dw	l_179c
-l_1794:
+demo_init_tab:
+	.dw	demo_set_target
+	.dw	demo_set_target
+	.dw	demo_init_wait
+	.dw	demo_message
+	.dw	demo_init_move
+	.dw	demo_init_move
+	.dw	demo_end
+demo_set_target:
 	ld	a,(de)
 	rlca
 	and	#0x7e
 	ld	(DEMO_TARGET),a
 	ret
-l_179c:
+demo_end:
 	xor	a
 	ld	(TASKEN_DEMO),a
 	ret
-l_17a1:
+demo_init_wait:
 	ld	a,(de)
 	and	#0x1f
-l_17a4:
+demo_set_count:
 	ld	(DEMO_COUNT),a
 	ret
-l_17a8:
+demo_message:
 	ld	a,(de)
 	and	#0x1f
 	ld	c,a
 	rst	0x30
 	ret
-l_17ae:
+demo_init_move:
 	inc	de
 	ld	a,(de)
-	jr	l_17a4
+	jr	demo_set_count
 ;; task_02: when (0x9201) == 1, dispatch by (0x9203) through table 0x17c3.
 ;; GAME_MODE == MODE_ATTRACT only: attract sequencer, step ATTRACT_STEP through attract_tab (0x17c3).
 task_02:
@@ -1165,11 +1165,11 @@ attract_tab:
 attract_14:
 	ld	a,(TIMER_DELAY)
 	and	a
-	jr	z,l_17ec
+	jr	z,a14_show
 	dec	a
 	jp	z,attract_next
 	ret
-l_17ec:
+a14_show:
 	call	hs_show_table
 	ld	a,#0x0a
 	ld	(TIMER_DELAY),a
@@ -1188,14 +1188,14 @@ attract_07:
 ;; attract_demo1: step 10: DEMO_PTR = 0x181f (demo stream 1), tasks 3, 0x15, 0x25 flags set.
 attract_demo1:
 	call	fighter_place
-	ld	hl,#d_181f
+	ld	hl,#demo_stream_1
 	ld	(DEMO_PTR),hl
 	ld	a,#0x01
 	ld	(TASKEN_DEMO),a
 	ld	(TASKEN_CHECK_FIRE),a
 	ld	(TASKEN_FIGHTER_COLL),a
 	jp	attract_next
-d_181f:
+demo_stream_1:
 	.db	0x08			; target slot 0x10
 	.db	0x18			; target slot 0x30
 	.db	0x8a,0x08		; move dir 0x0a, 0x08 x4 frames, fire
@@ -1236,7 +1236,7 @@ attract_demo2:
 	ld	(TASKEN_DEMO),a
 	ld	(TASKEN_CHECK_FIRE),a
 	ld	(CURRP_STAGE_PHASE),a
-	ld	hl,#d_1887
+	ld	hl,#demo_stream_2
 	ld	(DEMO_PTR),hl
 	call	stage_init
 	call	fighter_place
@@ -1248,7 +1248,7 @@ attract_demo2:
 	ld	(MOT_ACTIVE_MAX),a
 	ld	(MOT_ACTIVE_MAX_LATE),a
 	jp	attract_next
-d_1887:
+demo_stream_2:
 	.db	0x02			; target slot 0x04
 	.db	0x8a,0x04		; move dir 0x0a, 0x04 x4 frames, fire
 	.db	0x82,0x07		; move dir 0x02, 0x07 x4 frames, fire
@@ -1274,19 +1274,19 @@ d_1887:
 attract_05:
 	ld	a,(TIMER_SCREEN)
 	and	a
-	jr	z,l_18bb
+	jr	z,a05_init
 	dec	a
 	jp	z,attract_next
 	cp	#0x05
-	jr	z,l_18c6
+	jr	z,a05_copyright
 	ret
-l_18bb:
+a05_init:
 	ld	a,#0x34
 	ld	(HIT_FLAGS+0x34),a	; slot 0x34 (boss); value 0x34 role open
 	ld	a,#0x09
 	ld	(TIMER_SCREEN),a
 	ret
-l_18c6:
+a05_copyright:
 	xor	a
 	ld	(FIGHTER_POSN),a
 	ld	c,#MSG_COPYRIGHT
@@ -1303,9 +1303,9 @@ attract_wait:
 ;; attract_spawn7: step 3: spawn_object x7.
 attract_spawn7:
 	ld	b,#0x07
-l_18db:
+spawn7_loop:
 	call	spawn_object
-	djnz	l_18db
+	djnz	spawn7_loop
 	xor	a
 	ld	(CURRP_LIVES),a
 	ld	(TASKEN_DIFFIC),a
@@ -1315,7 +1315,7 @@ l_18db:
 	ld	(LAUNCH_R_BOSS),hl
 	ld	(LAUNCH_T_40),hl
 	ld	(LAUNCH_T_BOSS),hl
-	ld	hl,#d_1928
+	ld	hl,#demo_stream_0
 	ld	(DEMO_PTR),hl
 	xor	a
 	ld	b,#0x10
@@ -1334,7 +1334,7 @@ l_18db:
 	ld	(SND_MUTE),a
 	call	init_shot_slots
 	jp	attract_next
-d_1928:
+demo_stream_0:
 	.db	0x08			; target slot 0x10
 	.db	0x1b			; target slot 0x36
 	.db	0x81,0x3d		; move track, 0x3d x4 frames, fire
@@ -1358,7 +1358,7 @@ attract_clear:
 	jr	attract_next
 ;; attract_spawn_init: step 1: SPAWN_PTR = 0x195c (10 enemy records), counters cleared.
 attract_spawn_init:
-	ld	hl,#d_195c
+	ld	hl,#attract_spawn_recs
 	ld	(SPAWN_PTR),hl
 	xor	a
 	ld	(ATTRACT_LINE),a
@@ -1366,7 +1366,7 @@ attract_spawn_init:
 	ld	a,#0x02
 	ld	(TIMER_SCREEN),a
 	jr	attract_next
-d_195c:
+attract_spawn_recs:
 	.db	0x08,SPR_BEE_0|0x03,0x44,0x3a
 	.db	0x0a,SPR_BUTTERFLY_0|0x02,0x44,0x42
 	.db	0x0c,SPR_BOSS_0,0x7c,0x50
@@ -1410,27 +1410,27 @@ attract_next:
 fighter_captured:
 	ld	a,(CAPTURE_MSG)
 	and	a
-	jr	nz,l_19d2
+	jr	nz,fc_message
 	ld	hl,#TIMER_CAPTURE
 	or	(hl)
 	.if	REVB				; galaga
-	jr	z,l_19e6_b
+	jr	z,fc_timer_end_b
 	.else					; galagao
-	jr	z,l_1a01
+	jr	z,fc_timer_end
 	.endif
 	cp	#0x04
-	jr	nz,l_19c7
+	jr	nz,fc_hold
 	dec	a
 	ld	(hl),a
 	ld	(SND_CAPTURED),a
-l_19c7:
+fc_hold:
 	ld	a,(CURRP_BEAM_MOT_REC)
 	add	a,#0x0d
 	ld	l,a
 	ld	h,#0x91
 	ld	(hl),#0x04
 	ret
-l_19d2:
+fc_message:
 	ld	c,#MSG_FIGHTER_CAPTURED
 	rst	0x30
 	ld	a,#0x06
@@ -1442,10 +1442,10 @@ l_19d2:
 	ld	(BEAM_STATE),a
 	ld	(CAPTURE_MSG),a
 	ret
-l_19e6_b:
+fc_timer_end_b:
 	ld	a,(TILE_PF-7*0x20+19)
 	cp	#0x24
-	jr	z,l_1a10
+	jr	z,fc_move
 	.else					; galagao
 	.endif
 	ld	hl,#FIGHTER_POSN
@@ -1480,15 +1480,15 @@ l_19e6_b:
 	ld	(BEAM_STATE),a
 	ld	(CAPTURE_MSG),a
 	ret
-l_1a01:
+fc_timer_end:
 	ld	a,(TILE_PF-7*0x20+19)
 	cp	#0x24
-	jr	z,l_1a10
+	jr	z,fc_move
 	.endif
 	ld	c,#0x0b
 	ld	hl,#TILE_PF-0*0x20+19
 	call	print_message_at
-l_1a10:
+fc_move:
 	ld	a,(CURRP_BEAM_BOSS_SLOT)
 	ld	l,a
 	and	#0x07
@@ -1498,7 +1498,7 @@ l_1a10:
 	ld	c,a
 	ld	a,(hl)
 	cp	#0x09
-	jr	nz,l_1a3f
+	jr	nz,fc_leave
 	ld	h,#0x93
 	ld	d,h
 	ld	a,(hl)
@@ -1507,9 +1507,9 @@ l_1a10:
 	inc	e
 	ld	a,#0x10
 	bit	0,c
-	jr	z,l_1a31
+	jr	z,fc_offset
 	neg
-l_1a31:
+fc_offset:
 	ld	b,a
 	add	a,(hl)
 	ld	(de),a
@@ -1522,24 +1522,24 @@ l_1a31:
 	xor	(hl)
 	ld	(de),a
 	ret
-l_1a3f:
+fc_leave:
 	ld	hl,#BEAM_STATE
 	ld	a,(hl)
 	and	a
-	jr	nz,l_1a4b
+	jr	nz,fc_leave_step
 	ld	d,#0x8b
 	ld	a,#0x06
 	ld	(de),a
-l_1a4b:
+fc_leave_step:
 	inc	(hl)
 	cp	#0x24
-	jr	z,l_1a6a
+	jr	z,fc_done
 	ld	b,#0x01
 	bit	0,c
-	jr	nz,l_1a58
+	jr	nz,fc_leave_y
 	dec	b
 	dec	b
-l_1a58:
+fc_leave_y:
 	ld	l,e
 	inc	l
 	ld	h,#0x93
@@ -1555,7 +1555,7 @@ l_1a58:
 	xor	#0x01
 	ld	(hl),a
 	ret
-l_1a6a:
+fc_done:
 	xor	a
 	ld	(TASKEN_CAPTURED),a
 	ld	(SND_CAPTURED),a
@@ -1571,7 +1571,7 @@ l_1a6a:
 ;; transform_task: CPU0 task 4 (enabled when wave entry is done); while ENEMIES_LEFT < XFORM_ENEMY_MAX and
 ;; CURRP_XFORM_PHASE == 0: pick an object in formation from slots 0x08-0x2e / 0x40-0x5e; CURRP_XFORM_SLOT, CURRP_XFORM_COLOR,
 ;; CURRP_XFORM_TYPE = (CURRP_STAGE >> 2) mod 3 + 4, SND_TRANSFORM = type, CURRP_XFORM_PHASE = 0xC0. Phase steps to 0: color
-;; flashes (CURRP_XFORM_COLOR / type); 0xE0 holds while fire is off; then l_1b00: new code SPR_ENEMY_A_6 + (type - 4) * 8,
+;; flashes (CURRP_XFORM_COLOR / type); 0xE0 holds while fire is off; then xf_start: new code SPR_ENEMY_A_6 + (type - 4) * 8,
 ;; XFORM_LEFT = 3, XFORM_BONUS from xform_bonus_tab, start_motion with xform_scripts; the script's F2 commands
 ;; (mcmd_f2_spawn) add 2 copies in slots 0x38-0x3E (trace transform, transform_obj).
 transform_task:
@@ -1582,24 +1582,24 @@ transform_task:
 	ret	nc
 	ld	a,(CURRP_XFORM_PHASE)
 	and	a
-	jr	nz,l_1ad5
+	jr	nz,xf_phase
 	ld	hl,#OBJ_STATE+0x07
 	ld	bc,#0x14ff
 	ld	a,#0x01
-l_1a97:
+xf_scan1:
 	inc	l
 	cpi
-	jr	z,l_1aab
-	djnz	l_1a97
+	jr	z,xf_pick
+	djnz	xf_scan1
 	ld	hl,#OBJ_STATE+0x3F
 	ld	b,#0x10
-l_1aa3:
+xf_scan2:
 	inc	l
 	cpi
-	jr	z,l_1aab
-	djnz	l_1aa3
+	jr	z,xf_pick
+	djnz	xf_scan2
 	ret
-l_1aab:
+xf_pick:
 	ld	a,#0xc0
 	ld	(CURRP_XFORM_PHASE),a
 	dec	l
@@ -1625,9 +1625,9 @@ l_1aab:
 	ld	(hl),a
 	ld	(SND_TRANSFORM),a
 	ret
-l_1ad5:
+xf_phase:
 	inc	a
-	jr	z,l_1af4
+	jr	z,xf_hold
 	ld	(CURRP_XFORM_PHASE),a
 	ex	af,af'
 	ld	hl,#CURRP_XFORM_SLOT
@@ -1635,36 +1635,36 @@ l_1ad5:
 	ld	d,#0x88
 	ld	a,(de)
 	dec	a
-	jp	nz,l_1b54
+	jp	nz,xf_off
 	ld	d,#0x8b
 	inc	l
 	ex	af,af'
 	bit	4,a
-	jr	z,l_1af0
+	jr	z,xf_color
 	inc	l
-l_1af0:
+xf_color:
 	ld	a,(hl)
 	inc	e
 	ld	(de),a
 	ret
-l_1af4:
+xf_hold:
 	ld	a,(TASKEN_CHECK_FIRE)
 	and	a
-	jr	nz,l_1b00
+	jr	nz,xf_start
 	ld	a,#0xe0
 	ld	(CURRP_XFORM_PHASE),a
 	ret
-l_1b00:
+xf_start:
 	ld	a,(CURRP_XFORM_SLOT)
 	ld	l,a
 	ld	h,#0x88
 	ld	a,(hl)
 	dec	a
-	jr	nz,l_1b54
+	jr	nz,xf_off
 	ld	h,#0x92
 	ld	a,(hl)
 	bit	7,a
-	jr	nz,l_1b54
+	jr	nz,xf_off
 	ld	a,(CURRP_XFORM_TYPE)
 	sub	#0x04
 	ld	hl,#xform_bonus_tab
@@ -1703,7 +1703,7 @@ l_1b00:
 	ld	(CURRP_XFORM_COLOR),a
 	ld	h,#0x88
 	call	start_motion
-l_1b54:
+xf_off:
 	xor	a
 	ld	(TASKEN_TRANSFORM),a
 	ret
@@ -1720,29 +1720,29 @@ xform_scripts:
 launch_queued_attacks:
 	ld	a,(GAMEPLAY_ON)
 	and	a
-	jr	z,l_1b75
+	jr	z,lq_scan
 	ld	a,(TASKEN_CHECK_FIRE)
 	ld	c,a
 	ld	a,(TASKEN_29)
 	cpl
 	and	c
 	ret	z
-l_1b75:
+lq_scan:
 	ld	b,#0x04
 	ld	hl,#ATTACK_QUEUE
-l_1b7a:
+lq_loop:
 	ld	a,(hl)
 	inc	a
-	jr	nz,l_1b8b
+	jr	nz,lq_start
 	inc	l
 	inc	l
 	inc	l
-	djnz	l_1b7a
+	djnz	lq_loop
 	ld	a,(FRAME_COUNT)
 	and	#0x0f
-	jr	z,l_1ba8
+	jr	z,lq_timers
 	ret
-l_1b8b:
+lq_start:
 	ld	(hl),#0xff
 	dec	a
 	ld	d,#0x88
@@ -1763,165 +1763,165 @@ l_1b8b:
 	ld	a,#0x01
 	ld	(SND_DIVE),a
 	ret
-l_1ba8:
+lq_timers:
 	ld	hl,#LAUNCH_T_BOSS
 	ld	b,#0x03
-l_1bad:
+lq_timer_loop:
 	dec	(hl)
-	jr	z,l_1bb4
+	jr	z,lq_timer_due
 	inc	l
-	djnz	l_1bad
+	djnz	lq_timer_loop
 	ret
-l_1bb4:
+lq_timer_due:
 	ld	a,(MOT_ACTIVE_MAX)
 	ld	c,a
 	ld	a,(MOT_ACTIVE)
 	cp	c
-	jr	c,l_1bc0
+	jr	c,lq_dispatch
 	inc	(hl)
 	ret
-l_1bc0:
+lq_dispatch:
 	set	2,l
 	ld	a,(hl)
 	res	2,l
 	ld	(hl),a
 	ld	a,b
 	dec	a
-	ld	hl,#d_1bd1
+	ld	hl,#lq_launch_tab
 	rst	0x08
 	ld	a,(hl)
 	inc	hl
 	ld	h,(hl)
 	ld	l,a
 	jp	(hl)
-d_1bd1:
-	.dw	l_1bd7
-	.dw	l_1bf7
-	.dw	l_1c01
-l_1bd7:
+lq_launch_tab:
+	.dw	lq_slots_08
+	.dw	lq_slots_40
+	.dw	lq_boss
+lq_slots_08:
 	ld	b,#0x14
 	ld	hl,#OBJ_STATE+0x08
 	ld	de,#0x034f
-l_1bdf:
+lq_scan_set:
 	ld	a,(CURRP_XFORM_SLOT)
 	ld	c,a
-l_1be3:
+lq_scan_loop:
 	ld	a,(hl)
 	dec	a
-	jr	nz,l_1beb
+	jr	nz,lq_scan_next
 	ld	a,c
 	cp	l
-	jr	nz,l_1bf0
-l_1beb:
+	jr	nz,lq_scan_start
+lq_scan_next:
 	inc	l
 	inc	l
-	djnz	l_1be3
+	djnz	lq_scan_loop
 	ret
-l_1bf0:
+lq_scan_start:
 	ld	(SND_DIVE),a
 	call	start_motion
 	ret
-l_1bf7:
+lq_slots_40:
 	ld	b,#0x10
 	ld	hl,#OBJ_STATE+0x40
 	ld	de,#0x03a9
-	jr	l_1bdf
+	jr	lq_scan_set
 ;; Beam boss choice: if CURRP_BEAM_BUSY == 0 and CURRP_BEAM_TURN (incremented here) is even, queue a boss in formation
 ;; (slots 0x30-0x36) without escorts, script CPU1 mscr_boss_beam; CURRP_BEAM_BUSY = 1, CURRP_BEAM_BOSS_SLOT = boss.
-l_1c01:
+lq_boss:
 	ld	a,(CURRP_BEAM_BUSY)
 	and	a
-	jr	nz,l_1c30
+	jr	nz,lq_escorts
 	ld	hl,#CURRP_BEAM_TURN
 	inc	(hl)
 	bit	0,(hl)
-	jr	nz,l_1c30
+	jr	nz,lq_escorts
 	.db	0xdd,0x2e,0x02		; ld ixl,#0x02
 	ld	iy,#0x0454		; CPU1 mscr_boss_beam
 	ld	de,#OBJ_STATE+0x30
 	ld	b,#0x04
-l_1c1b:
+lq_beam_find:
 	ld	a,(de)
 	dec	a
-	jr	z,l_1c24
+	jr	z,lq_beam_set
 	inc	e
 	inc	e
-	djnz	l_1c1b
+	djnz	lq_beam_find
 	ret
-l_1c24:
+lq_beam_set:
 	ld	a,#0x01
 	ld	(CURRP_BEAM_BUSY),a
 	ld	a,e
 	ld	(CURRP_BEAM_BOSS_SLOT),a
-	jp	l_1cae
-l_1c30:
+	jp	tlb_queue
+lq_escorts:
 	ld	hl,#escort_slots
 	ld	d,#0x88
 	ld	bc,#0x0600
-l_1c38:
+lq_escort_bits:
 	ld	e,(hl)
 	inc	hl
 	ld	a,(CURRP_XFORM_SLOT)
 	cp	e
-	jr	z,l_1c44
+	jr	z,lq_escort_bit
 	ld	a,(de)
 	dec	a
 	sub	#0x01
-l_1c44:
+lq_escort_bit:
 	rl	c
-	djnz	l_1c38
+	djnz	lq_escort_bits
 	.db	0xdd,0x2e,0x00		; ld ixl,#0x00
 	ld	b,#0x04
 	.db	0xdd,0x61		; ld ixh,c
-l_1c4f:
+lq_boss_pass1:
 	ld	a,c
 	and	#0x07
 	cp	#0x04
-	jr	z,l_1c5b
+	jr	z,lq_boss_next1
 	cp	#0x03
 	call	nc,try_launch_boss
-l_1c5b:
+lq_boss_next1:
 	rr	c
-	djnz	l_1c4f
+	djnz	lq_boss_pass1
 	.db	0xdd,0x2c		; inc ixl
 	.db	0xdd,0x4c		; ld c,ixh
 	ld	b,#0x04
-l_1c65:
+lq_boss_pass2:
 	ld	a,c
 	and	#0x07
 	call	nz,try_launch_boss
 	rr	c
-	djnz	l_1c65
+	djnz	lq_boss_pass2
 	.db	0xdd,0x2c		; inc ixl
 	ld	de,#OBJ_STATE+0x30
 	ld	b,#0x04
-l_1c76:
+lq_boss_any:
 	ld	a,(de)
 	dec	a
-	jr	z,l_1ca0
+	jr	z,tlb_dive
 	inc	e
 	inc	e
-	djnz	l_1c76
+	djnz	lq_boss_any
 	ld	hl,#OBJ_STATE
 	ld	b,#0x04
-l_1c83:
+lq_captive:
 	ld	a,(hl)
 	dec	a
-	jp	z,l_1d25
+	jp	z,lq_captive_start
 	inc	l
 	inc	l
-	djnz	l_1c83
+	djnz	lq_captive
 	ret
 ;; Boss slot 0x30 + 2k: if in formation (OBJ_STATE 1), drop the caller and build the attack group in ATTACK_QUEUE:
-;; boss, escorts (add_escort, escort_slots), then the captured fighter at slot boss & 7 if in formation (l_1cf2).
+;; boss, escorts (add_escort, escort_slots), then the captured fighter at slot boss & 7 if in formation (tlb_queue_end).
 ;; Side flag (bit 7) = boss slot bit 1 for the whole group; script 0x0411 if GAMEPLAY_ON, else 0x00F1.
 ;; CURRP_BOSS_KILL_SCORE of the boss from boss_score_tab by escort count (trace attack_rec).
 try_launch_boss:
 	ld	a,b
 	bit	1,a
-	jr	z,l_1c94
+	jr	z,tlb_slot
 	xor	#0x01
-l_1c94:
+tlb_slot:
 	and	#0x03
 	sla	a
 	add	a,#0x30
@@ -1930,13 +1930,13 @@ l_1c94:
 	cp	#0x01
 	ret	nz
 	pop	hl
-l_1ca0:
+tlb_dive:
 	ld	iy,#0x0411		; CPU1 mscr_boss_dive
 	ld	a,(GAMEPLAY_ON)
 	and	a
-	jr	nz,l_1cae
+	jr	nz,tlb_queue
 	ld	iy,#0x00f1		; CPU1 mscr_boss_dive_demo
-l_1cae:
+tlb_queue:
 	ld	a,e
 	rrca
 	rrca
@@ -1963,14 +1963,14 @@ l_1cae:
 	ld	(de),a
 	.db	0xdd,0x7d		; ld a,ixl
 	cp	#0x02
-	jr	z,l_1ce3
+	jr	z,tlb_captive
 	ld	de,#ATTACK_QUEUE+3
 	dec	a
-	jr	z,l_1ce0
+	jr	z,tlb_escort2
 	call	add_escort
-l_1ce0:
+tlb_escort2:
 	call	add_escort
-l_1ce3:
+tlb_captive:
 	ld	a,(ATTACK_QUEUE)
 	and	#0x07
 	ld	l,a
@@ -1980,16 +1980,16 @@ l_1ce3:
 	ret	nz
 	ld	c,l
 	ld	hl,#ATTACK_QUEUE
-l_1cf2:
+tlb_queue_end:
 	inc	l
 	inc	l
 	inc	l
 	ld	a,(hl)
 	inc	a
-	jr	nz,l_1cf2
+	jr	nz,tlb_queue_end
 	ex	af,af'
 	ld	a,c
-	jr	l_1d16
+	jr	esc_store
 ;; CURRP_BOSS_KILL_SCORE values by escort count: 2 -> 0x0D, 0x80|SPR_SCORE_1600; 1 -> 0x05, 0x80|SPR_SCORE_800;
 ;; 0 -> 0x01, 0x80|SPR_SCORE_400 (count x 100 points plus 300 from CPU1 hit_score; trace attack_rec: 1600 measured).
 boss_score_tab:
@@ -1997,12 +1997,12 @@ boss_score_tab:
 ;; Next escort bit from C; append [slot | side flag][IY script word] to ATTACK_QUEUE at DE.
 add_escort:
 	rrc	c
-	jr	c,l_1d0d
+	jr	c,esc_slot
 	dec	b
 	rrc	c
-	jr	c,l_1d0d
+	jr	c,esc_slot
 	dec	b
-l_1d0d:
+esc_slot:
 	ld	a,b
 	dec	b
 	ld	hl,#escort_slots
@@ -2010,7 +2010,7 @@ l_1d0d:
 	ex	af,af'
 	ld	a,(hl)
 	ex	de,hl
-l_1d16:
+esc_store:
 	rla
 	rrca
 	ld	(hl),a
@@ -2024,11 +2024,11 @@ l_1d16:
 	inc	l
 	ex	de,hl
 	ret
-l_1d25:
+lq_captive_start:
 	ld	de,#0x0444
 	call	start_motion
 	ret
-;; Escort candidate slots, one per bit of C (add_escort, l_1c30).
+;; Escort candidate slots, one per bit of C (add_escort, lq_escorts).
 escort_slots:
 	.db	0x4a,0x52,0x5a,0x58,0x50,0x48
 ;; formation_slide: CPU0 task 14, run at the 2-player switch (slide out, CURRP_NUM change, slide in);
@@ -2038,7 +2038,7 @@ formation_slide:
 	ld	a,(hl)
 	and	#0x7f
 	sub	#0x7e
-	jr	z,l_1d72
+	jr	z,slide_off
 	ld	c,(hl)
 	inc	(hl)
 	ld	a,(SCREEN_FLIPPED)
@@ -2046,13 +2046,13 @@ formation_slide:
 	xor	c
 	rrca
 	ld	a,#0x01
-	jr	c,l_1d4b
+	jr	c,slide_dir
 	neg
-l_1d4b:
+slide_dir:
 	ld	c,a
 	ld	hl,#FORM_ROW_POS
 	ld	b,#0x06
-l_1d51:
+slide_rows:
 	ld	a,(hl)
 	add	a,c
 	ld	(hl),a
@@ -2060,13 +2060,13 @@ l_1d51:
 	xor	c
 	inc	l
 	rlca
-	jr	nc,l_1d5e
+	jr	nc,slide_next
 	ld	a,(hl)
 	xor	#0x01
 	ld	(hl),a
-l_1d5e:
+slide_next:
 	inc	l
-	djnz	l_1d51
+	djnz	slide_rows
 	ld	a,(FRAME_COUNT)
 	and	#0xfc
 	inc	a
@@ -2076,7 +2076,7 @@ l_1d5e:
 	add	a,#0x02
 	call	object_states_part
 	ret
-l_1d72:
+slide_off:
 	ld	(TASKEN_FORMATION_SLIDE),a
 	ret
 ;; starfield_scroll: CPU0 task 18; STAR_SCROLL = 05xx SCROLL_X speed index (7 = stationary when STAR_SCROLL_ON = 0);
@@ -2088,18 +2088,18 @@ starfield_scroll:
 	ld	a,(hl)
 	inc	l
 	and	a
-	jr	z,l_1da8
+	jr	z,star_stop
 	ld	a,(hl)
 	and	a
 	ld	a,#0xfd
-	jr	nz,l_1d9b
+	jr	nz,star_sign
 	inc	l
 	ld	a,(hl)
 	inc	l
 	cp	(hl)
-	jr	z,l_1d8f
+	jr	z,star_accum
 	inc	(hl)
-l_1d8f:
+star_accum:
 	ld	a,(hl)
 	inc	l
 	add	a,(hl)
@@ -2110,17 +2110,17 @@ l_1d8f:
 	rlca
 	rlca
 	and	#0x03
-l_1d9b:
+star_sign:
 	bit	0,b
-	jr	nz,l_1da1
+	jr	nz,star_index
 	neg
-l_1da1:
+star_index:
 	dec	a
 	and	#0x07
-l_1da4:
+star_store:
 	ld	(STAR_SCROLL),a
 	ret
-l_1da8:
+star_stop:
 	xor	a
 	ld	(hl),a
 	inc	l
@@ -2129,21 +2129,21 @@ l_1da8:
 	inc	l
 	ld	(hl),a
 	ld	a,#0x07
-	jr	l_1da4
+	jr	star_store
 ;; start_explosions: CPU0 task 11; for each slot with HIT_FLAGS bit 7 set: clear it, OBJ_STATE =
 ;; OBJST_EXPLODE with counter 0x40, code 0x0a.
 start_explosions:
 	ld	hl,#HIT_FLAGS
 	ld	b,#0x30
-l_1db8:
+expl_loop:
 	bit	7,(hl)
-	jr	nz,l_1dc1
+	jr	nz,expl_start
 	inc	l
-l_1dbd:
+expl_next:
 	inc	l
-	djnz	l_1db8
+	djnz	expl_loop
 	ret
-l_1dc1:
+expl_start:
 	res	7,(hl)
 	ld	h,#0x88
 	ld	(hl),#0x04
@@ -2152,7 +2152,7 @@ l_1dc1:
 	ld	h,#0x8b
 	ld	(hl),#0x0a
 	ld	h,#0x92
-	jr	l_1dbd
+	jr	expl_next
 ;; dec_timers: CPU0 task 23; once every 32 frames (TICK32_PHASE bit 0 = 0) decrement the 4 nonzero timers
 ;; at TIMERS (trace ram92_timers).
 dec_timers:
@@ -2161,14 +2161,14 @@ dec_timers:
 	ret	nz
 	ld	hl,#TIMERS
 	ld	b,#0x04
-l_1ddd:
+timers_loop:
 	ld	a,(hl)
 	and	a
-	jr	z,l_1de2
+	jr	z,timers_next
 	dec	(hl)
-l_1de2:
+timers_next:
 	inc	l
-	djnz	l_1ddd
+	djnz	timers_loop
 	ret
 ;; formation_breathe: CPU0 task 9; every 4th frame step FORM_PHASE between 0x01 and 0x1f (bit 7 = direction);
 ;; copies a 16-byte block from 0x1e64 to BREATHE_PAT and adjusts FORM_DISP / FORM_COL_POS (breathe_cols).
@@ -2181,29 +2181,29 @@ formation_breathe:
 	ld	e,a
 	ld	d,#0xff
 	bit	7,a
-	jr	nz,l_1dfc
+	jr	nz,breathe_dec
 	inc	d
 	inc	d
 	inc	(hl)
-	jr	l_1dfd
-l_1dfc:
+	jr	breathe_bounds
+breathe_dec:
 	dec	(hl)
-l_1dfd:
+breathe_bounds:
 	cp	#0x1f
-	jr	nz,l_1e03
+	jr	nz,breathe_low
 	set	7,(hl)
-l_1e03:
+breathe_low:
 	cp	#0x81
-	jr	nz,l_1e09
+	jr	nz,breathe_set_dir
 	res	7,(hl)
-l_1e09:
+breathe_set_dir:
 	ld	c,(hl)
 	and	#0x07
 	ld	a,d
 	ld	(BREATHE_DIR),a
 	ld	a,e
-	jr	nz,l_1e23
-	ld	hl,#d_1e64
+	jr	nz,breathe_apply
+	ld	hl,#breathe_pat_tab
 	ld	a,c
 	and	#0x18
 	rst	0x08
@@ -2211,19 +2211,19 @@ l_1e09:
 	ld	de,#BREATHE_PAT
 	ld	bc,#0x0010
 	ldir
-l_1e23:
+breathe_apply:
 	ld	hl,#SCREEN_FLIPPED
 	rlca
 	xor	(hl)
 	rrca
 	ld	hl,#BREATHE_PAT
 	ld	de,#FORM_DISP
-	jr	nc,l_1e36
+	jr	nc,breathe_out
 	ld	bc,#0x01ff
-	jr	l_1e39
-l_1e36:
+	jr	breathe_call
+breathe_out:
 	ld	bc,#0xff01
-l_1e39:
+breathe_call:
 	.db	0xdd,0x2e,0x05		; ld ixl,#0x05
 	call	breathe_cols
 	ld	b,c
@@ -2231,7 +2231,7 @@ l_1e39:
 ;; For IXL columns: rotate the pattern at (HL); on a set bit move FORM_DISP / FORM_COL_POS by B.
 breathe_cols:
 	rrc	(hl)
-	jr	nc,l_1e5c
+	jr	nc,breathe_col_next
 	ld	a,(de)
 	add	a,b
 	ld	(de),a
@@ -2242,22 +2242,22 @@ breathe_cols:
 	rra
 	xor	b
 	rlca
-	jr	nc,l_1e5a
+	jr	nc,breathe_col_x
 	inc	e
 	ld	a,(de)
 	xor	#0x01
 	ld	(de),a
 	dec	e
-l_1e5a:
+breathe_col_x:
 	ld	d,#0x99
-l_1e5c:
+breathe_col_next:
 	inc	e
 	inc	e
 	inc	l
 	.db	0xdd,0x2d		; dec ixl
 	jr	nz,breathe_cols
 	ret
-d_1e64:
+breathe_pat_tab:
 	.db	0xff,0x77,0x55,0x14,0x10,0x10,0x14,0x55
 	.db	0x77,0xff,0x00,0x10,0x14,0x55,0x77,0xff
 	.db	0xff,0x77,0x55,0x51,0x10,0x10,0x51,0x55
@@ -2275,29 +2275,29 @@ move_enemy_shots:
 	ld	a,(SCREEN_FLIPPED)
 	and	a
 	ld	a,b
-	jr	z,l_1eb5
+	jr	z,es_start
 	neg
-l_1eb5:
+es_start:
 	.db	0xdd,0x67		; ld ixh,a
 	ld	l,#0x68
 	ld	de,#ESHOT_DX
 	.db	0xdd,0x2e,0x08		; ld ixl,#0x08
-l_1ebf:
+es_loop:
 	ld	h,#0x8b
 	ld	a,(hl)
 	cp	#SPR_SHOT_V
 	.if	REVB				; galaga
-	jr	nz,l_1f05_b
+	jr	nz,es_skip_b
 	.else					; galagao
-	jr	nz,l_1eff
+	jr	nz,es_skip
 	.endif
 	ld	h,#0x93
 	ld	a,(hl)
 	and	a
 	.if	REVB				; galaga
-	jr	z,l_1f05_b
+	jr	z,es_skip_b
 	.else					; galagao
-	jr	z,l_1eff
+	jr	z,es_skip
 	.endif
 	ex	de,hl
 	ld	b,(hl)
@@ -2315,9 +2315,9 @@ l_1ebf:
 	rlca
 	and	#0x07
 	bit	7,b
-	jr	z,l_1ee4
+	jr	z,es_dx
 	neg
-l_1ee4:
+es_dx:
 	ex	de,hl
 	add	a,(hl)
 	ld	(hl),a
@@ -2328,27 +2328,27 @@ l_1ee4:
 	rra
 	.db	0xdd,0xac		; xor ixh
 	rlca
-	jr	nc,l_1ef9
+	jr	nc,es_next
 	ld	h,#0x9b
 	rrc	(hl)
 	ccf
 	rl	(hl)
-l_1ef9:
+es_next:
 	inc	l
 	.db	0xdd,0x2d		; dec ixl
-	jr	nz,l_1ebf
+	jr	nz,es_loop
 	ret
 	.if	REVB				; galaga
-l_1f05_b:
+es_skip_b:
 	ld	h,#0x88
 	ld	(hl),#0x80
 	.else					; galagao
-l_1eff:
 	.endif
+es_skip:
 	inc	l
 	inc	e
 	inc	e
-	jr	l_1ef9
+	jr	es_next
 ;; check_fire: CPU0 task 21; return if input bit 4 (IO51_BUF+1 + player) is set, else fire_shot.
 check_fire:
 	ld	a,(SCREEN_FLIPPED)
@@ -2364,22 +2364,22 @@ fire_shot:
 	ld	de,#SHOT1_VEC
 	xor	a
 	cp	(hl)
-	jr	z,l_1f1e
+	jr	z,fs_slot
 	ld	l,#0x66
 	inc	e
 	cp	(hl)
 	ret	nz
-l_1f1e:
+fs_slot:
 	push	de
 	ex	de,hl
 	ld	hl,#SPR_CTRL_BUF+SLOT_FIGHTER+1
 	ld	d,h
 	inc	e
 	bit	2,(hl)
-	jr	z,l_1f2b
+	jr	z,fs_start
 	pop	de
 	ret
-l_1f2b:
+fs_start:
 	ldd
 	ld	h,#0x93
 	ld	d,h
@@ -2402,19 +2402,19 @@ l_1f2b:
 	and	#0x07
 	ld	c,#SPR_SHOT_V
 	cp	#0x05
-	jr	nc,l_1f56
+	jr	nc,fs_code
 	inc	c
 	cp	#0x02
-	jr	nc,l_1f56
+	jr	nc,fs_code
 	inc	c
 	inc	c
-l_1f56:
+fs_code:
 	ld	(hl),c
 	cp	#0x04
-	jr	c,l_1f5e
+	jr	c,fs_dir
 	cpl
 	add	a,#0x47
-l_1f5e:
+fs_dir:
 	sla	a
 	ld	c,a
 	ld	a,b
@@ -2426,9 +2426,9 @@ l_1f5e:
 	ld	a,(SCREEN_FLIPPED)
 	and	a
 	ld	a,b
-	jr	nz,l_1f71
+	jr	nz,fs_store
 	xor	#0x60
-l_1f71:
+fs_store:
 	or	c
 	pop	de
 	ld	(de),a
@@ -2454,50 +2454,50 @@ move_fighter:
 move_fighter_dir:
 	and	#0x0a
 	cp	#0x0a
-	jr	z,l_1fcf
+	jr	z,mf_stop
 	ld	hl,#SCREEN_FLIPPED
 	bit	0,(hl)
-	jr	z,l_1fa1
+	jr	z,mf_step
 	xor	#0x0a
-l_1fa1:
+mf_step:
 	ld	hl,#FIGHTER_STEP_ALT
 	ld	b,a
 	ld	c,#0x01
 	ld	a,(hl)
 	xor	#0x01
 	ld	(hl),a
-	jr	nz,l_1fae
+	jr	nz,mf_move
 	inc	c
-l_1fae:
+mf_move:
 	ld	hl,#FIGHTER_POSN
 	ld	a,(hl)
 	and	a
 	ret	z
 	bit	1,b
-	jr	nz,l_1fc7
+	jr	nz,mf_dec
 	ld	a,(hl)
 	cp	#0xd1
-	jr	c,l_1fc0
+	jr	c,mf_inc
 	bit	0,e
 	ret	nz
-l_1fc0:
+mf_inc:
 	cp	#0xe1
 	ret	nc
 	add	a,c
 	ld	(hl),a
-	jr	l_1fd4
-l_1fc7:
+	jr	mf_dual
+mf_dec:
 	ld	a,(hl)
 	cp	#0x12
 	ret	c
 	sub	c
 	ld	(hl),a
-	jr	l_1fd4
-l_1fcf:
+	jr	mf_dual
+mf_stop:
 	xor	a
 	ld	(FIGHTER_STEP_ALT),a
 	ret
-l_1fd4:
+mf_dual:
 	bit	0,e
 	ret	z
 	add	a,#0x0f

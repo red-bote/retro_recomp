@@ -8,7 +8,17 @@ byte 0x3ffe 0x3ffe
 eol  0x3ffe unreferenced (ret opcode)
 # D41 batch 13: rev. B only store in fighter_captured (no galagao counterpart).
 addr  0x19db SPR_CODE_BUF+SLOT_FIGHTER+1
-# D41 batch 14: rev. B l_19e6_b reads the cell at 0x19e6 (galagao 0x1a01 has no aligned counterpart).
+# D41 batch 14: rev. B fc_timer_end_b reads the cell at 0x19e6 (galagao 0x1a01 has no aligned counterpart).
 txy   0x19e6
 # P4 label pass (D47): rev. B only unreferenced ret byte before the checksum
 label 0x3ffe unused_ret
+# P4 label pass (D47): gg1_2.s rev. B only labels
+label 0x1184 badge_clr1_b
+label 0x118b badge_clr1_next_b
+label 0x1192 badge_clr2_b
+label 0x1199 badge_clr2_next_b
+label 0x139d lives_loop_b
+label 0x13a3 lives_check_b
+label 0x13ac lives_put_b
+label 0x19e6 fc_timer_end_b
+label 0x1f05 es_skip_b

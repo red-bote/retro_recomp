@@ -228,7 +228,7 @@ comment 0x1cfd CURRP_BOSS_KILL_SCORE values by escort count: 2 -> 0x0D, 0x80|SPR
 comment 0x1cfd 0 -> 0x01, 0x80|SPR_SCORE_400 (count x 100 points plus 300 from CPU1 hit_score; trace attack_rec: 1600 measured).
 byte  0x1d2c 0x1d31
 label 0x1d2c escort_slots
-comment 0x1d2c Escort candidate slots, one per bit of C (add_escort, l_1c30).
+comment 0x1d2c Escort candidate slots, one per bit of C (add_escort, lq_escorts).
 # 4 x 16-byte blocks copied to BREATHE_PAT, index (x & 0x18) via rst 0x08 (0x1e13)
 byte  0x1e64 0x1ea3
 # Angle routine: same code as CPU1 0x0e5b (relocated call); no caller found in CPU0
@@ -379,8 +379,8 @@ comment 0x139a print_message: draw message C (msg_table, msg.inc) as ASCII until
 comment 0x139a In: C = message 1-30; AF' carry set (rst 0x30): address before the record, clear (print_message_at): DE.
 ref   0x139d msg_table-2         # ld hl,#: rst 0x08 adds 2*C, entry 1 = msg_table
 label 0x1700 demo_step
-comment 0x1700 demo_step: run the attract demo control stream at DEMO_PTR. Element bits 7-5: per-frame handler (d_1713)
-comment 0x1700 and, on entry, init handler (d_1786): 0/1 DEMO_TARGET = (byte << 1) & 0x7E; 2 wait DEMO_COUNT x16 frames;
+comment 0x1700 demo_step: run the attract demo control stream at DEMO_PTR. Element bits 7-5: per-frame handler (demo_run_tab)
+comment 0x1700 and, on entry, init handler (demo_init_tab): 0/1 DEMO_TARGET = (byte << 1) & 0x7E; 2 wait DEMO_COUNT x16 frames;
 comment 0x1700 3 message; 4 move (bit 0: follow DEMO_TARGET x, else direction bits), DEMO_COUNT x4 frames, then fire_shot;
 comment 0x1700 5 as 4 with fire_shot every frame; 0xC0 end. The first element after a DEMO_PTR load is skipped (trace ram92_demo).
 label 0x1ea4 move_enemy_shots
@@ -589,7 +589,7 @@ label 0x1a80 transform_task
 comment 0x1a80 transform_task: CPU0 task 4 (enabled when wave entry is done); while ENEMIES_LEFT < XFORM_ENEMY_MAX and
 comment 0x1a80 CURRP_XFORM_PHASE == 0: pick an object in formation from slots 0x08-0x2e / 0x40-0x5e; CURRP_XFORM_SLOT, CURRP_XFORM_COLOR,
 comment 0x1a80 CURRP_XFORM_TYPE = (CURRP_STAGE >> 2) mod 3 + 4, SND_TRANSFORM = type, CURRP_XFORM_PHASE = 0xC0. Phase steps to 0: color
-comment 0x1a80 flashes (CURRP_XFORM_COLOR / type); 0xE0 holds while fire is off; then l_1b00: new code SPR_ENEMY_A_6 + (type - 4) * 8,
+comment 0x1a80 flashes (CURRP_XFORM_COLOR / type); 0xE0 holds while fire is off; then xf_start: new code SPR_ENEMY_A_6 + (type - 4) * 8,
 comment 0x1a80 XFORM_LEFT = 3, XFORM_BONUS from xform_bonus_tab, start_motion with xform_scripts; the script's F2 commands
 comment 0x1a80 (mcmd_f2_spawn) add 2 copies in slots 0x38-0x3E (trace transform, transform_obj).
 label 0x2a90 formation_sway
@@ -773,7 +773,7 @@ label 0x08ad diff_lookup_timer
 # ---- remaining CPU0 call targets (user-accepted 2026-12-03; trace trace/cpu0_rest, INPUTS=play) ----
 label 0x1c8d try_launch_boss
 comment 0x1c8d Boss slot 0x30 + 2k: if in formation (OBJ_STATE 1), drop the caller and build the attack group in ATTACK_QUEUE:
-comment 0x1c8d boss, escorts (add_escort, escort_slots), then the captured fighter at slot boss & 7 if in formation (l_1cf2).
+comment 0x1c8d boss, escorts (add_escort, escort_slots), then the captured fighter at slot boss & 7 if in formation (tlb_queue_end).
 comment 0x1c8d Side flag (bit 7) = boss slot bit 1 for the whole group; script 0x0411 if GAMEPLAY_ON, else 0x00F1.
 comment 0x1c8d CURRP_BOSS_KILL_SCORE of the boss from boss_score_tab by escort count (trace attack_rec).
 label 0x1d03 add_escort
@@ -1150,3 +1150,259 @@ label 0x2cef diff_rows_b
 label 0x2d71 diff_rows_c
 label 0x2df3 diff_rows_d
 ref   0x229a beam_layout-6       # ld hl,#: rst 0x08 adds 2*(3*row), row 1 = beam_layout
+
+# P4 label pass (SPEC.md D47, option A): gg1_2.s
+label 0x101e ang_dx_pos
+label 0x102d ang_dy_pos
+label 0x103b ang_div
+label 0x104a ang_done
+label 0x1053 mul_de_loop
+label 0x1058 mul_de_shift
+label 0x1066 div_hl_loop
+label 0x106d div_hl_bit
+label 0x106e div_hl_shift
+label 0x1074 div_hl_carry
+label 0x108a sm_claim
+label 0x1094 sm_find
+label 0x10a0 sm_init
+label 0x10dc sm_y
+label 0x10ed sm_x
+label 0x1108 sm_fire_mask
+label 0x111c swap_block
+label 0x112d swap_obj_loop
+label 0x1142 swap_obj_store
+label 0x115a swap_obj_off
+label 0x1161 swap_obj_state
+label 0x1171 swap_tasks
+label 0x1194 badge_50s
+label 0x119f badge_rest
+label 0x11b1 badge_col
+label 0x11b9 badge_col_add
+label 0x11bc badge_50_loop
+label 0x11d0 badge_1s
+label 0x11d2 badge_1_loop
+label 0x11d5 badge_1_put
+label 0x11dc badge_50_put
+label 0x11f0 badge_n4
+label 0x11fa badge_n_put
+label 0x120b badge_wait
+label 0x1215 badge_nodelay
+label 0x1228 badge_color
+label 0x1273 shot_slot_loop
+label 0x1289 shot_slot_next
+label 0x12a6 spawn_color
+label 0x12d1 finit_disp
+label 0x12e2 finit_cols
+label 0x12eb finit_col_store
+label 0x12f2 finit_rows
+label 0x12fd finit_row_store
+label 0x1325 delay_wait
+label 0x135a place_pos
+label 0x138b lives_loop
+label 0x1390 lives_put
+label 0x1391 lives_next
+label 0x13ae pm_color
+label 0x13b1 pm_loop
+label 0x13be pm_letter
+label 0x13c4 pm_put
+label 0x13d4 pm_done
+label 0x1412 msgrec_push_start_pos
+label 0x1414 msgrec_push_start
+label 0x1415 msgrec_push_start_txt
+label 0x1427 msgrec_game_over_pos
+label 0x1429 msgrec_game_over
+label 0x142a msgrec_game_over_txt
+label 0x1434 msgrec_ready_pos
+label 0x1436 msgrec_ready
+label 0x1437 msgrec_ready_txt
+label 0x143f msgrec_player_1_pos
+label 0x1441 msgrec_player_1
+label 0x1442 msgrec_player_1_txt
+label 0x144b msgrec_player_2
+label 0x144c msgrec_player_2_txt
+label 0x1455 msgrec_stage_pos
+label 0x1457 msgrec_stage
+label 0x1458 msgrec_stage_txt
+label 0x145f msgrec_challenging_stage_pos
+label 0x1461 msgrec_challenging_stage
+label 0x1462 msgrec_challenging_stage_txt
+label 0x1474 msgrec_number_of_hits_pos
+label 0x1476 msgrec_number_of_hits
+label 0x1477 msgrec_number_of_hits_txt
+label 0x1486 msgrec_bonus_pos
+label 0x1488 msgrec_bonus
+label 0x1489 msgrec_bonus_txt
+label 0x1491 msgrec_fighter_captured_pos
+label 0x1493 msgrec_fighter_captured
+label 0x1494 msgrec_fighter_captured_txt
+label 0x14a5 msgrec_blank_line_pos
+label 0x14a7 msgrec_blank_line
+label 0x14a8 msgrec_blank_line_txt
+label 0x14c4 msgrec_perfect_pos
+label 0x14c6 msgrec_perfect
+label 0x14c7 msgrec_perfect_txt
+label 0x14d1 msgrec_special_bonus_pos
+label 0x14d3 msgrec_special_bonus
+label 0x14d4 msgrec_special_bonus_txt
+label 0x14ec msgrec_galaga_pos
+label 0x14ee msgrec_galaga
+label 0x14ef msgrec_galaga_txt
+label 0x14f6 msgrec_score_header_pos
+label 0x14f8 msgrec_score_header
+label 0x14f9 msgrec_score_header_txt
+label 0x1505 msgrec_score_50_100_pos
+label 0x1507 msgrec_score_50_100
+label 0x1508 msgrec_score_50_100_txt
+label 0x1512 msgrec_score_80_160_pos
+label 0x1514 msgrec_score_80_160
+label 0x1515 msgrec_score_80_160_txt
+label 0x151f msgrec_empty_pos
+label 0x1521 msgrec_empty
+label 0x1522 msgrec_empty_txt
+label 0x1523 msgrec_copyright_pos
+label 0x1525 msgrec_copyright
+label 0x1526 msgrec_copyright_txt
+label 0x1538 msgrec_namco_logo_pos
+label 0x153a msgrec_namco_logo
+label 0x153b msgrec_namco_logo_txt
+label 0x1543 msgrec_results_pos
+label 0x1545 msgrec_results
+label 0x1546 msgrec_results_txt
+label 0x1550 msgrec_shots_fired_pos
+label 0x1552 msgrec_shots_fired
+label 0x1553 msgrec_shots_fired_txt
+label 0x1569 msgrec_missiles
+label 0x156a msgrec_missiles_txt
+label 0x1575 msgrec_number_of_hits_2_pos
+label 0x1577 msgrec_number_of_hits_2
+label 0x1578 msgrec_number_of_hits_2_txt
+label 0x158e msgrec_hit_miss_ratio_pos
+label 0x1590 msgrec_hit_miss_ratio
+label 0x1591 msgrec_hit_miss_ratio_txt
+label 0x15a7 msgrec_percent
+label 0x15a8 msgrec_percent_txt
+label 0x15ab msgrec_1st_bonus_pos
+label 0x15ad msgrec_1st_bonus
+label 0x15ae msgrec_1st_bonus_txt
+label 0x15bf msgrec_2nd_bonus_pos
+label 0x15c1 msgrec_2nd_bonus
+label 0x15c2 msgrec_2nd_bonus_txt
+label 0x15d3 msgrec_and_for_every_pos
+label 0x15d5 msgrec_and_for_every
+label 0x15d6 msgrec_and_for_every_txt
+label 0x15e7 msgrec_0000_pts
+label 0x15e8 msgrec_0000_pts_txt
+label 0x1713 demo_run_tab
+label 0x171f demo_wait
+label 0x172d demo_fire_move
+label 0x1734 demo_move
+label 0x1741 demo_track
+label 0x1755 demo_dir
+label 0x1766 demo_next
+label 0x1772 demo_load
+label 0x1786 demo_init_tab
+label 0x1794 demo_set_target
+label 0x179c demo_end
+label 0x17a1 demo_init_wait
+label 0x17a4 demo_set_count
+label 0x17a8 demo_message
+label 0x17ae demo_init_move
+label 0x17ec a14_show
+label 0x181f demo_stream_1
+label 0x1887 demo_stream_2
+label 0x18bb a05_init
+label 0x18c6 a05_copyright
+label 0x18db spawn7_loop
+label 0x1928 demo_stream_0
+label 0x195c attract_spawn_recs
+label 0x19c7 fc_hold
+label 0x19d2 fc_message
+label 0x1a01 fc_timer_end
+label 0x1a10 fc_move
+label 0x1a31 fc_offset
+label 0x1a3f fc_leave
+label 0x1a4b fc_leave_step
+label 0x1a58 fc_leave_y
+label 0x1a6a fc_done
+label 0x1a97 xf_scan1
+label 0x1aa3 xf_scan2
+label 0x1aab xf_pick
+label 0x1ad5 xf_phase
+label 0x1af0 xf_color
+label 0x1af4 xf_hold
+label 0x1b00 xf_start
+label 0x1b54 xf_off
+label 0x1b75 lq_scan
+label 0x1b7a lq_loop
+label 0x1b8b lq_start
+label 0x1ba8 lq_timers
+label 0x1bad lq_timer_loop
+label 0x1bb4 lq_timer_due
+label 0x1bc0 lq_dispatch
+label 0x1bd1 lq_launch_tab
+label 0x1bd7 lq_slots_08
+label 0x1bdf lq_scan_set
+label 0x1be3 lq_scan_loop
+label 0x1beb lq_scan_next
+label 0x1bf0 lq_scan_start
+label 0x1bf7 lq_slots_40
+label 0x1c01 lq_boss
+label 0x1c1b lq_beam_find
+label 0x1c24 lq_beam_set
+label 0x1c30 lq_escorts
+label 0x1c38 lq_escort_bits
+label 0x1c44 lq_escort_bit
+label 0x1c4f lq_boss_pass1
+label 0x1c5b lq_boss_next1
+label 0x1c65 lq_boss_pass2
+label 0x1c76 lq_boss_any
+label 0x1c83 lq_captive
+label 0x1c94 tlb_slot
+label 0x1ca0 tlb_dive
+label 0x1cae tlb_queue
+label 0x1ce0 tlb_escort2
+label 0x1ce3 tlb_captive
+label 0x1cf2 tlb_queue_end
+label 0x1d0d esc_slot
+label 0x1d16 esc_store
+label 0x1d25 lq_captive_start
+label 0x1d4b slide_dir
+label 0x1d51 slide_rows
+label 0x1d5e slide_next
+label 0x1d72 slide_off
+label 0x1d8f star_accum
+label 0x1d9b star_sign
+label 0x1da1 star_index
+label 0x1da4 star_store
+label 0x1da8 star_stop
+label 0x1db8 expl_loop
+label 0x1dbd expl_next
+label 0x1dc1 expl_start
+label 0x1ddd timers_loop
+label 0x1de2 timers_next
+label 0x1dfc breathe_dec
+label 0x1dfd breathe_bounds
+label 0x1e03 breathe_low
+label 0x1e09 breathe_set_dir
+label 0x1e23 breathe_apply
+label 0x1e36 breathe_out
+label 0x1e39 breathe_call
+label 0x1e5a breathe_col_x
+label 0x1e5c breathe_col_next
+label 0x1e64 breathe_pat_tab
+label 0x1eb5 es_start
+label 0x1ebf es_loop
+label 0x1ee4 es_dx
+label 0x1ef9 es_next
+label 0x1eff es_skip
+label 0x1f1e fs_slot
+label 0x1f2b fs_start
+label 0x1f56 fs_code
+label 0x1f5e fs_dir
+label 0x1f71 fs_store
+label 0x1fa1 mf_step
+label 0x1fae mf_move
+label 0x1fc0 mf_inc
+label 0x1fc7 mf_dec
+label 0x1fcf mf_stop
+label 0x1fd4 mf_dual

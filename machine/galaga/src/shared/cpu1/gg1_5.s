@@ -487,7 +487,7 @@ mscr_captured_dive:
 	.db	0x12,0x01,0x20		; step speed/heading/duration
 	.db	0x12,0xfe,0x78		; step speed/heading/duration
 	.db	0xff			; end
-;; mscr_boss_beam: beam boss dive (CPU0 l_1c01): aim at player x (F4, starts beam_start), descend to y 0x48,
+;; mscr_boss_beam: beam boss dive (CPU0 lq_boss): aim at player x (F4, starts beam_start), descend to y 0x48,
 ;; hover while the beam runs, return to the formation (trace beam_dive).
 mscr_boss_beam:
 	.db	0x12,0x18,0x14		; step speed/heading/duration
