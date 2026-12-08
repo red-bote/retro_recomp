@@ -76,6 +76,7 @@ class Hints:
         self.sym16, self.recspec = {}, {}
         self.addr = {}             # hint 'addr': 16-bit operand name override
         self.txy = set()           # hint 'txy': tile RAM operand as coordinate expression (machine tile_xy)
+        self.txy_ranges = []       # hint 'txy <a> <end>': data words in range (SPEC D43)
         self.refs = {}             # hint 'ref': operand as ROM label +/- offset (SPEC D33)
         self.scripts = []          # (entry, kind) for hint 'script'
         if not os.path.exists(path):
@@ -139,7 +140,11 @@ class Hints:
                 elif d == "txy":
                     if TILE_XY is None:
                         raise ValueError("txy: machine.py defines no tile_xy")
-                    self.txy.add(int(f[1], 0))
+                    rest = f[2].split() if len(f) > 2 else []
+                    if rest:
+                        self.txy_ranges.append((int(f[1], 0), int(rest[0], 0)))
+                    else:
+                        self.txy.add(int(f[1], 0))
                 elif d == "addr":
                     # NAME[+TERM...], TERM = number or equate (slot offsets, SPEC D31)
                     expr = f[2].split()[0]
@@ -490,7 +495,7 @@ class Cpu:
                 if kind in ("ptr", "jtab") and v in self.labels and self.rom[v]:
                     sv = self.labels[v]
                 else:
-                    sv = "0x%04x" % v
+                    sv = self.data_word(a, v)
                 W(self.out("\t.dw\t%s" % sv, a, self.hints.eol.get(a, "")))
                 a += 2
                 continue
@@ -601,7 +606,7 @@ class Cpu:
             out, p = [], a
             for t, sheet, mask in fields:
                 if t == "w":
-                    out.append(("w", "0x%04x" % (self.mem[p] | (self.mem[p + 1] << 8))))
+                    out.append(("w", self.data_word(p, self.mem[p] | (self.mem[p + 1] << 8))))
                     p += 2
                     continue
                 v = self.mem[p]
@@ -625,13 +630,38 @@ class Cpu:
             a = p
         return a
 
+    def tile_expr(self, v, what):
+        """tile_xy(v) checked against v; None outside tile RAM (SPEC D43)."""
+        expr = TILE_XY(v) if TILE_XY else None
+        if expr is None:
+            return None
+        t = eval(re.sub(r"(?<![0-9A-Za-z_])[A-Za-z_]\w*", lambda mm: str(EQU[mm.group(0)]), expr),
+                 {"__builtins__": {}})
+        if t != v:
+            sys.exit("%s: %s = 0x%04x, value 0x%04x" % (what, expr, t, v))
+        return expr
+
+    def data_word(self, a, v):
+        """Text of a data word at a with value v: hint 'addr', 'txy' range, else hex (SPEC D43)."""
+        if a in self.hints.addr:
+            expr = self.hints.addr[a]
+            t = sum(EQU[x] if x in EQU else int(x, 0) for x in expr.split("+"))
+            if t != v:
+                sys.exit("addr 0x%04x %s: 0x%04x, data word 0x%04x" % (a, expr, t, v))
+            return expr
+        if any(s <= a <= e for s, e in self.hints.txy_ranges):
+            expr = self.tile_expr(v, "txy data 0x%04x" % a)
+            if expr is not None:
+                return expr
+        return "0x%04x" % v
+
     def emit_str(self, W, a, end):
         """String record (hint 'str'); returns next address."""
         fmt = self.strfmt[a]
         n = self.mem[a + 2]
         hdr = 3 if fmt == "plain" else 4
         dst = self.mem[a] | (self.mem[a + 1] << 8)
-        W(self.out("\t.dw\t0x%04x" % dst, a, "tilemap address"))
+        W(self.out("\t.dw\t%s" % (self.tile_expr(dst, "str 0x%04x" % a) or "0x%04x" % dst), a, "tilemap address"))
         if fmt == "plain":
             W(self.out("\t.db\t%d" % n, a + 2, "length"))
         else:
@@ -666,11 +696,8 @@ class Cpu:
                 sys.exit("ref 0x%04x %s: value 0x%04x not an operand of this instruction"
                          % (ins.addr, expr, t))
         if ins.addr in self.hints.txy:
-            expr = TILE_XY(v)
+            expr = self.tile_expr(v, "txy 0x%04x" % ins.addr)
             if expr is not None:
-                t = eval(re.sub(r"(?<![0-9A-Za-z_])[A-Za-z_]\w*", lambda mm: str(EQU[mm.group(0)]), expr), {"__builtins__": {}})
-                if t != v:
-                    sys.exit("txy 0x%04x: %s = 0x%04x, operand 0x%04x" % (ins.addr, expr, t, v))
                 return expr
             if not any(isinstance(o, Ref) and TILE_XY(o.value) for o in ins.ops):
                 sys.exit("txy 0x%04x: no tile RAM operand" % ins.addr)

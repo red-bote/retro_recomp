@@ -243,11 +243,11 @@ l_3191:
 	djnz	l_3191
 	ret
 hs_row_vram:
-	.dw	0x8774
-	.dw	0x8776
-	.dw	0x8778
-	.dw	0x877a
-	.dw	0x877c
+	.dw	TILE_PF-2*0x20+22+0x400
+	.dw	TILE_PF-2*0x20+24+0x400
+	.dw	TILE_PF-2*0x20+26+0x400
+	.dw	TILE_PF-2*0x20+28+0x400
+	.dw	TILE_PF-2*0x20+30+0x400
 hs_rank_tab:
 	.db	0x0c,0x09,0x06,0x03,0x00
 hs_insert_tab:
@@ -293,11 +293,11 @@ hs_store_score:
 	lddr
 	ret
 hs_entry_ptrs:
-	.dw	0x8a25
-	.dw	0x8a2b
-	.dw	0x8a31
-	.dw	0x8a37
-	.dw	0x8a3d
+	.dw	HS_SCORES+0x05
+	.dw	HS_SCORES+0x0B
+	.dw	HS_SCORES+0x11
+	.dw	HS_SCORES+0x17
+	.dw	HS_SCORES+0x1D
 ;; Compare 6 digits at (HS_SCORE_PTR) with the entry ending at DE; NC: not higher.
 hs_score_cmp:
 	ld	hl,(HS_SCORE_PTR)
@@ -398,41 +398,41 @@ l_3277:
 	jr	nz,l_3277
 	ret
 d_327f:
-	.dw	0x8324			; tilemap address
+	.dw	TILE_PF-4*0x20+6	; tilemap address
 	.db	21,0x04			; length, color set
 	.db	CHR_E,CHR_N,CHR_T,CHR_E,CHR_R,CHR_SPACE,CHR_Y,CHR_O	; "ENTER YOUR INITIALS !"
 	.db	CHR_U,CHR_R,CHR_SPACE,CHR_I,CHR_N,CHR_I,CHR_T,CHR_I
 	.db	CHR_A,CHR_L,CHR_S,CHR_SPACE,CHR_EXCLAIM
 d_3298:
-	.dw	0x82e7			; tilemap address
+	.dw	TILE_PF-6*0x20+9	; tilemap address
 	.db	16			; length
 	.db	CHR_S,CHR_C,CHR_O,CHR_R,CHR_E,CHR_SPACE,CHR_SPACE,CHR_SPACE	; "SCORE       NAME"
 	.db	CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_N,CHR_A,CHR_M,CHR_E
 d_32ab:
-	.dw	0x8250			; tilemap address
+	.dw	TILE_PF-11*0x20+18	; tilemap address
 	.db	5,0x04			; length, color set
 	.db	CHR_T,CHR_O,CHR_P,CHR_SPACE,CHR_5			; "TOP 5"
 d_32b4:
-	.dw	0x8292			; tilemap address
+	.dw	TILE_PF-9*0x20+20	; tilemap address
 	.db	14			; length
 	.db	CHR_S,CHR_C,CHR_O,CHR_R,CHR_E,CHR_SPACE,CHR_SPACE,CHR_SPACE	; "SCORE     NAME"
 	.db	CHR_SPACE,CHR_SPACE,CHR_N,CHR_A,CHR_M,CHR_E
 hs_display_tab:
-	.dw	0x8354
+	.dw	TILE_PF-3*0x20+22
 	.db	0x1c,0x1d
-	.dw	0x8a25,0x8a3e
-	.dw	0x8356
+	.dw	HS_SCORES+0x05,HS_INITIALS
+	.dw	TILE_PF-3*0x20+24
 	.db	0x17,0x0d
-	.dw	0x8a2b,0x8a41
-	.dw	0x8358
+	.dw	HS_SCORES+0x0B,HS_INITIALS+0x03
+	.dw	TILE_PF-3*0x20+26
 	.db	0x1b,0x0d
-	.dw	0x8a31,0x8a44
-	.dw	0x835a
+	.dw	HS_SCORES+0x11,HS_INITIALS+0x06
+	.dw	TILE_PF-3*0x20+28
 	.db	0x1d,0x11
-	.dw	0x8a37,0x8a47
-	.dw	0x835c
+	.dw	HS_SCORES+0x17,HS_INITIALS+0x09
+	.dw	TILE_PF-3*0x20+30
 	.db	0x1d,0x11
-	.dw	0x8a3d,0x8a4a
+	.dw	HS_SCORES+0x1D,HS_INITIALS+0x0C
 ;; Returns while timer 0x92AE runs; on timeout or credit change (IO51_BUF) drops the caller and finishes the entry.
 hs_entry_abort_check:
 	ld	a,(IO51_BUF)
@@ -509,13 +509,13 @@ l_3340:
 	ex	de,hl
 	ret
 d_3345:
-	.dw	0x8325			; tilemap address
+	.dw	TILE_PF-4*0x20+7	; tilemap address
 	.db	19,0x02			; length, color set
 	.db	CHR_T,CHR_H,CHR_E,CHR_SPACE,CHR_G,CHR_A,CHR_L,CHR_A	; "THE GALACTIC HEROES"
 	.db	CHR_C,CHR_T,CHR_I,CHR_C,CHR_SPACE,CHR_H,CHR_E,CHR_R
 	.db	CHR_O,CHR_E,CHR_S
 d_335c:
-	.dw	0x82cc			; tilemap address
+	.dw	TILE_PF-7*0x20+14	; tilemap address
 	.db	12,0x04			; length, color set
 	.db	CHR_DASH,CHR_DASH,CHR_SPACE,CHR_B,CHR_E,CHR_S,CHR_T,CHR_SPACE	; "-- BEST 5 --"
 	.db	CHR_5,CHR_SPACE,CHR_DASH,CHR_DASH
@@ -1507,7 +1507,7 @@ l_3a41:
 	djnz	l_3a41
 	ret
 d_3a47:
-	.dw	0x82ee			; tilemap address
+	.dw	TILE_PF-6*0x20+16	; tilemap address
 	.db	5			; length
 	.db	CHR_S,CHR_O,CHR_U,CHR_N,CHR_D				; "SOUND"
 sound_trig_tab:
@@ -1541,19 +1541,19 @@ cabinet_text_ptrs:
 	.dw	d_3ad0
 	.dw	d_3ada
 d_3ad0:
-	.dw	0x82e6			; tilemap address
+	.dw	TILE_PF-6*0x20+8	; tilemap address
 	.db	7			; length
 	.db	CHR_U,CHR_P,CHR_R,CHR_I,CHR_G,CHR_H,CHR_T		; "UPRIGHT"
 d_3ada:
-	.dw	0x82e6			; tilemap address
+	.dw	TILE_PF-6*0x20+8	; tilemap address
 	.db	7			; length
 	.db	CHR_T,CHR_A,CHR_B,CHR_L,CHR_E,CHR_SPACE,CHR_SPACE	; "TABLE  "
 d_3ae4:
-	.dw	0x82ec			; tilemap address
+	.dw	TILE_PF-6*0x20+14	; tilemap address
 	.db	4			; length
 	.db	CHR_R,CHR_A,CHR_N,CHR_K					; "RANK"
 d_3aeb:
-	.dw	0x82aa			; tilemap address
+	.dw	TILE_PF-8*0x20+12	; tilemap address
 	.if	REVB				; galaga
 	.db	8			; length
 	.db	CHR_F,CHR_I,CHR_G,CHR_H,CHR_T,CHR_E,CHR_R,CHR_S		; "FIGHTERS"
@@ -1562,15 +1562,15 @@ d_3aeb:
 	.db	CHR_S,CHR_H,CHR_I,CHR_P,CHR_S				; "SHIPS"
 	.endif
 d_3af3:
-	.dw	0x82c8			; tilemap address
+	.dw	TILE_PF-7*0x20+10	; tilemap address
 	.db	5			; length
 	.db	CHR_SPACE,CHR_C,CHR_O,CHR_I,CHR_N			; " COIN"
 d_3afb:
-	.dw	0x81a8			; tilemap address
+	.dw	TILE_PF-16*0x20+10	; tilemap address
 	.db	6			; length
 	.db	CHR_C,CHR_R,CHR_E,CHR_D,CHR_I,CHR_T			; "CREDIT"
 d_3b04:
-	.dw	0x82e8			; tilemap address
+	.dw	TILE_PF-6*0x20+10	; tilemap address
 	.db	18			; length
 	.db	CHR_F,CHR_R,CHR_E,CHR_E,CHR_SPACE,CHR_P,CHR_L,CHR_A	; "FREE PLAY         "
 	.db	CHR_Y,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE
@@ -1581,34 +1581,34 @@ bonus_text_ptrs:
 	.dw	d_3b1e
 	.dw	d_3b36
 d_3b1e:
-	.dw	0x8330			; tilemap address
+	.dw	TILE_PF-4*0x20+18	; tilemap address
 	.db	10			; length
 	.db	CHR_1,CHR_S,CHR_T,CHR_SPACE,CHR_B,CHR_O,CHR_N,CHR_U	; "1ST BONUS "
 	.db	CHR_S,CHR_SPACE
 d_3b2b:
-	.dw	0x81b0			; tilemap address
+	.dw	TILE_PF-16*0x20+18	; tilemap address
 	.db	8			; length
 	.db	CHR_0,CHR_0,CHR_0,CHR_0,CHR_SPACE,CHR_P,CHR_T,CHR_S	; "0000 PTS"
 d_3b36:
-	.dw	0x8332			; tilemap address
+	.dw	TILE_PF-4*0x20+20	; tilemap address
 	.db	9			; length
 	.db	CHR_2,CHR_N,CHR_D,CHR_SPACE,CHR_B,CHR_O,CHR_N,CHR_U	; "2ND BONUS"
 	.db	CHR_S
 d_3b42:
-	.dw	0x81b2			; tilemap address
+	.dw	TILE_PF-16*0x20+20	; tilemap address
 	.db	8			; length
 	.db	CHR_0,CHR_0,CHR_0,CHR_0,CHR_SPACE,CHR_P,CHR_T,CHR_S	; "0000 PTS"
 d_3b4d:
-	.dw	0x8334			; tilemap address
+	.dw	TILE_PF-4*0x20+22	; tilemap address
 	.db	9			; length
 	.db	CHR_A,CHR_N,CHR_D,CHR_SPACE,CHR_E,CHR_V,CHR_E,CHR_R	; "AND EVERY"
 	.db	CHR_Y
 d_3b59:
-	.dw	0x81b4			; tilemap address
+	.dw	TILE_PF-16*0x20+22	; tilemap address
 	.db	8			; length
 	.db	CHR_0,CHR_0,CHR_0,CHR_0,CHR_SPACE,CHR_P,CHR_T,CHR_S	; "0000 PTS"
 d_3b64:
-	.dw	0x8330			; tilemap address
+	.dw	TILE_PF-4*0x20+18	; tilemap address
 	.db	22			; length
 	.db	CHR_B,CHR_O,CHR_N,CHR_U,CHR_S,CHR_SPACE,CHR_N,CHR_O	; "BONUS NOTHING         "
 	.db	CHR_T,CHR_H,CHR_I,CHR_N,CHR_G,CHR_SPACE,CHR_SPACE,CHR_SPACE
@@ -1616,11 +1616,11 @@ d_3b64:
 d_3b7d:
 	.db	CHR_SPACE		; unused padding
 d_3b7e:
-	.dw	0x82e2			; tilemap address
+	.dw	TILE_PF-6*0x20+4	; tilemap address
 	.db	7			; length
 	.db	CHR_R,CHR_A,CHR_M,CHR_SPACE,CHR_SPACE,CHR_O,CHR_K	; "RAM  OK"
 d_3b88:
-	.dw	0x82e4			; tilemap address
+	.dw	TILE_PF-6*0x20+6	; tilemap address
 	.db	7			; length
 	.db	CHR_R,CHR_O,CHR_M,CHR_SPACE,CHR_SPACE,CHR_O,CHR_K	; "ROM  OK"
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)

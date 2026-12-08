@@ -801,25 +801,25 @@ msg_table:
 	.dw	d_15d5
 	.dw	d_15e7
 d_1412:
-	.dw	0x82eb
+	.dw	TILE_PF-6*0x20+13
 d_1414:
 	.db	0x00
 d_1415:
 	.ascii	"PUSH START BUTTON/"
 d_1427:
-	.dw	0x8270
+	.dw	TILE_PF-10*0x20+18
 d_1429:
 	.db	0x00
 d_142a:
 	.ascii	"GAME OVER/"
 d_1434:
-	.dw	0x8270
+	.dw	TILE_PF-10*0x20+18
 d_1436:
 	.db	0x00
 d_1437:
 	.ascii	"READY !/"
 d_143f:
-	.dw	0x8250
+	.dw	TILE_PF-11*0x20+18
 d_1441:
 	.db	0x00
 d_1442:
@@ -829,103 +829,103 @@ d_144b:
 d_144c:
 	.ascii	"PLAYER 2/"
 d_1455:
-	.dw	0x8270
+	.dw	TILE_PF-10*0x20+18
 d_1457:
 	.db	0x00
 d_1458:
 	.ascii	"STAGE /"
 d_145f:
-	.dw	0x8310
+	.dw	TILE_PF-5*0x20+18
 d_1461:
 	.db	0x00
 d_1462:
 	.ascii	"CHALLENGING STAGE/"
 d_1474:
-	.dw	0x8310
+	.dw	TILE_PF-5*0x20+18
 d_1476:
 	.db	0x00
 d_1477:
 	.ascii	"NUMBER OF HITS/"
 d_1486:
-	.dw	0x82b3
+	.dw	TILE_PF-8*0x20+21
 d_1488:
 	.db	0x00
 d_1489:
 	.ascii	"BONUS  /"
 d_1491:
-	.dw	0x82f1
+	.dw	TILE_PF-6*0x20+19
 d_1493:
 	.db	0x04
 d_1494:
 	.ascii	"FIGHTER CAPTURED/"
 d_14a5:
-	.dw	0x83ad
+	.dw	TILE_PF-0*0x20+15
 d_14a7:
 	.db	0x00
 d_14a8:
 	.ascii	"                           /"
 d_14c4:
-	.dw	0x826d
+	.dw	TILE_PF-10*0x20+15
 d_14c6:
 	.db	0x04
 d_14c7:
 	.ascii	"PERFECT c/"
 d_14d1:
-	.dw	0x8373
+	.dw	TILE_PF-2*0x20+21
 d_14d3:
 	.db	0x05
 d_14d4:
 	.ascii	"SPECIAL BONUS 10000 PTS/"
 d_14ec:
-	.dw	0x8242
+	.dw	TILE_PF-11*0x20+4
 d_14ee:
 	.db	0x00
 d_14ef:
 	.ascii	"GALAGA/"
 d_14f6:
-	.dw	0x82a5
+	.dw	TILE_PF-8*0x20+7
 d_14f8:
 	.db	0x00
 d_14f9:
 	.ascii	"]] SCORE ]]/"
 d_1505:
-	.dw	0x8228
+	.dw	TILE_PF-12*0x20+10
 d_1507:
 	.db	0x00
 d_1508:
 	.ascii	"50    100/"
 d_1512:
-	.dw	0x822a
+	.dw	TILE_PF-12*0x20+12
 d_1514:
 	.db	0x00
 d_1515:
 	.ascii	"80    160/"
 d_151f:
-	.dw	0x822b
+	.dw	TILE_PF-12*0x20+13
 d_1521:
 	.db	0x00
 d_1522:
 	.ascii	"/"
 d_1523:
-	.dw	0x82fb
+	.dw	TILE_PF-6*0x20+29
 d_1525:
 	.db	0x03
 d_1526:
 	.ascii	"e 1981 NAMCO LTDa/"
 d_1538:
-	.dw	0x825e
+	.dw	TILE_PF-11*0x20+32
 d_153a:
 	.db	0x04
 d_153b:
 	.ascii	"fghijkl/"
 d_1543:
-	.dw	0x828f
+	.dw	TILE_PF-9*0x20+17
 d_1545:
 	.db	0x04
 d_1546:
 	.ascii	"]RESULTS]/"
 d_1550:
-	.dw	0x8332
+	.dw	TILE_PF-4*0x20+20
 d_1552:
 	.db	0x05
 d_1553:
@@ -935,13 +935,13 @@ d_1569:
 d_156a:
 	.ascii	"  MISSILES/"
 d_1575:
-	.dw	0x8335
+	.dw	TILE_PF-4*0x20+23
 d_1577:
 	.db	0x05
 d_1578:
 	.ascii	"NUMBER OF HITS       /"
 d_158e:
-	.dw	0x8338
+	.dw	TILE_PF-4*0x20+26
 d_1590:
 	.db	0x03
 d_1591:
@@ -951,19 +951,19 @@ d_15a7:
 d_15a8:
 	.ascii	"$`/"
 d_15ab:
-	.dw	0x832f
+	.dw	TILE_PF-4*0x20+17
 d_15ad:
 	.db	0x05
 d_15ae:
 	.ascii	"1ST BONUS FOR   /"
 d_15bf:
-	.dw	0x8332
+	.dw	TILE_PF-4*0x20+20
 d_15c1:
 	.db	0x05
 d_15c2:
 	.ascii	"2ND BONUS FOR   /"
 d_15d3:
-	.dw	0x8335
+	.dw	TILE_PF-4*0x20+23
 d_15d5:
 	.db	0x05
 d_15d6:

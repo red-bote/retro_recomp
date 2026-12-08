@@ -13,6 +13,7 @@ label 0x003b jp_hl         # call target: indirect call via HL
 # 0x3180: (0x8a11)-1 indexes 5 tilemap RAM pointers
 word  0x3197 0x31a0
 label 0x3197 hs_row_vram
+txy   0x3197 0x31a0      # color RAM of the 5 high score rows (SPEC D43)
 # 0x304d: (0x8a11)-1 indexes 5 handlers, dispatched via 0x3118
 jtab  0x31a6 0x31af
 # 0x37fe: table of 2 data pointers
@@ -115,6 +116,7 @@ label 0x07fb score_digit_tab
 # With carry (rst 0x30) the tilemap address is the word before the record.
 ptr   0x13d6 0x1411
 label 0x13d6 msg_table
+txy   0x1412 0x15f0      # message positions (rst 0x30 records; SPEC D43)
 word  0x1412 0x1413
 byte  0x1414 0x1414
 ascii 0x1415 0x1426      # msg 1
@@ -277,9 +279,25 @@ byte  0x31a1 0x31a5
 label 0x31a1 hs_rank_tab
 word  0x31ed 0x31f6
 label 0x31ed hs_entry_ptrs
+addr  0x31ed HS_SCORES+0x05
+addr  0x31ef HS_SCORES+0x0B
+addr  0x31f1 HS_SCORES+0x11
+addr  0x31f3 HS_SCORES+0x17
+addr  0x31f5 HS_SCORES+0x1D
 # High score table display: 5 records [tilemap addr][2 bytes][RAM addr][RAM addr] (0x3236)
 rec   0x32c5 0x32ec w,b,b,w,w
 label 0x32c5 hs_display_tab
+txy   0x32c5 0x32ec      # field 1: row tile address (SPEC D43)
+addr  0x32c9 HS_SCORES+0x05
+addr  0x32cb HS_INITIALS
+addr  0x32d1 HS_SCORES+0x0B
+addr  0x32d3 HS_INITIALS+0x03
+addr  0x32d9 HS_SCORES+0x11
+addr  0x32db HS_INITIALS+0x06
+addr  0x32e1 HS_SCORES+0x17
+addr  0x32e3 HS_INITIALS+0x09
+addr  0x32e9 HS_SCORES+0x1D
+addr  0x32eb HS_INITIALS+0x0C
 # 06xx command data, ldir/ldi to 0x7000 (0x35cd: 4 bytes, 0x35f0: 12 bytes)
 byte  0x35a5 0x35a8
 label 0x35a5 io06xx_cmd_a
