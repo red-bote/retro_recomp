@@ -31,6 +31,15 @@ export MAME=$HOME/src/mame0242/galaga   # or MAME=... per make call, or in local
 
 Prerequisites: `gcc-10 g++-10 libsdl2-dev libsdl2-ttf-dev libfontconfig-dev libpulse-dev`. No Qt (`USE_QTDEBUG=0`). MAME run from a source directory may leave `history/` (plugin cache) in the working directory; delete it. Check with `make && make SET=galaga` (13/13 OK each). Resume point for P4: `machine/galaga/SPEC.md` O24 and section 8 (change log).
 
+Known environments (record each verified environment; tool paths go in its `local.mk`, not here):
+
+| Environment | OS | MAME | ASxxxx | Python | Verified |
+|---|---|---|---|---|---|
+| VirtualBox VM `xubuntu-VirtualBox` | Ubuntu 22.04.5 | package `mame` 0.242+dfsg.1-1, `/usr/games/mame` (default `MAME=mame`, no `local.mk`) | V05.40 prebuilt, `/usr/local/bin` | 3.10.12 | 2026-12-08: `make`, `make SET=galaga` 13/13 OK; `mamecheck`, `mameverify`, `trace`, `tracecov` OK |
+| Ubuntu 20.04 machine | Ubuntu 20.04 | source build 0.242, `~/src/mame0242/galaga` (package 0.220 rejected) | V05.40 (unconfirmed 2026-12-08), `/usr/local/bin` | 3.8.10 | 2026-12-04: `make`, `make gen`, `make trace` |
+
+Trace check: a watch log with a frame gate (`after N` in the `.watch` file) is empty when `SECS` ends before frame N; use `make tracecov` (fetch coverage, never empty when the Lua taps work) to tell this apart from a MAME Lua API mismatch.
+
 ## Work item routine (P4 / D41 RAM map pass)
 
 1. `make ramrefs RANGE="<lo> <hi>"` for the region; group addresses into batches.
