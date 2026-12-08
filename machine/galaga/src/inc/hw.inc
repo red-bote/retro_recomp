@@ -8,6 +8,10 @@ DSW_BASE        = 0x6800
 
 ;; Namco WSG sound registers (write)
 WSG_BASE        = 0x6800
+WSG_WAVE0       = 0x6805        ; voice 0 waveform (offset 0x05 + 5*voice; MAME namco.cpp pacman_sound_w)
+WSG_WAVE1       = 0x680A        ; voice 1 waveform
+WSG_WAVE2       = 0x680F        ; voice 2 waveform
+WSG_FREQ0       = 0x6810        ; 0x6810-0x681F: frequency nibbles and volume, voices 0-2 (copy SND_WSG_REGS)
 
 ;; Misc latch LS259 at 3C (write, D0)
 LATCH_IRQ1      = 0x6820        ; CPU0 IRQ enable/acknowledge

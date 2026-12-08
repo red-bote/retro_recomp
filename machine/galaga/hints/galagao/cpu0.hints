@@ -910,3 +910,5 @@ addr  0x395b TILE_RAM+1
 txy   0x3980
 txy   0x39bb
 txy   0x3a11
+# DSW read at offset 5 (WSG_WAVE0 shares the address, write only; D47 batch)
+addr  0x0226 DSW_BASE+5

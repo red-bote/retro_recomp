@@ -16,23 +16,23 @@ RESET:
 	ld	sp,#STACK_CPU2
 	jp	cpu2_init
 	.db	0xff,0xff		; unused (0xFF)
-l_0008:
+rst_add_2a:
 	add	a,a
-	jr	nc,l_0010
+	jr	nc,rst_add_a
 	inc	h
-	jr	l_0010
+	jr	rst_add_a
 	.db	0xff,0xff		; unused (0xFF)
-l_0010:
+rst_add_a:
 	add	a,l
 	ld	l,a
 	ret	nc
 	inc	h
 	ret
 	.db	0xff,0xff,0xff		; unused (0xFF)
-l_0018:
+rst_fill:
 	ld	(hl),a
 	inc	hl
-	djnz	l_0018
+	djnz	rst_fill
 	ret
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
@@ -82,32 +82,32 @@ cpu2_init:
 	ld	a,#0x01
 	ld	(LATCH_NMION),a
 	ld	de,#CPU2_ROM_STATUS
-l_007b:
+init_wait_start:
 	ld	a,(de)
 	and	a
-	jr	nz,l_007b
+	jr	nz,init_wait_start
 	ld	h,a
 	ld	l,a
 	ld	bc,#0x0010
-l_0084:
+init_sum_loop:
 	add	a,(hl)
 	inc	hl
-	djnz	l_0084
+	djnz	init_sum_loop
 	dec	c
-	jr	nz,l_0084
+	jr	nz,init_sum_loop
 	cp	#0xff
-	jr	z,l_0091
+	jr	z,init_report
 	.if	REVB				; galaga
 	ld	a,#0x21
 	.else					; galagao
 	ld	a,#0x11
 	.endif
-l_0091:
+init_report:
 	ld	(de),a
-l_0092:
+init_wait_ack:
 	ld	a,(de)
 	and	a
-	jr	nz,l_0092
+	jr	nz,init_wait_ack
 	xor	a
 	ld	(LATCH_NMION),a
 	ld	hl,#SND_TICK
@@ -130,49 +130,49 @@ sound_update:
 	ldir
 	ld	a,(SND_MUTE)
 	and	a
-	jp	nz,l_033d
+	jp	nz,upd_mute
 	ld	a,(SND_COIN_ADD)
 	and	a
-	jr	z,l_00d3
+	jr	z,upd_sweep
 	ld	hl,#SND_COIN
 	add	a,(hl)
 	ld	(hl),a
 	xor	a
 	ld	(SND_COIN_ADD),a
-l_00d3:
+upd_sweep:
 	ld	a,(SND_TRIG)
 	and	a
-	jr	z,l_0148
+	jr	z,chk_dive
 	ld	a,(BREATHE_DIR)
 	ld	hl,#SND_SWEEP_SEL
 	cp	(hl)
-	jr	z,l_0102
+	jr	z,sweep_tick
 	ld	(SND_SWEEP_SEL),a
 	inc	a
-	jr	z,l_00f4
+	jr	z,sweep_set_b
 	ld	hl,#sweep_a
 	ld	(SND_SWEEP_PTR),hl
 	xor	a
 	ld	(SND_TICK),a
-	jr	l_00fd
-l_00f4:
+	jr	sweep_set_step
+sweep_set_b:
 	ld	hl,#sweep_b
 	ld	(SND_SWEEP_PTR),hl
 	ld	(SND_TICK),a
-l_00fd:
+sweep_set_step:
 	ld	(SND_SWEEP_STEP),a
-	jr	l_0114
-l_0102:
+	jr	sweep_load
+sweep_tick:
 	ld	hl,#SND_TICK
 	inc	(hl)
 	ld	a,(hl)
 	cp	#0x22
-	jr	nz,l_0129
+	jr	nz,sweep_apply
 	ld	(hl),#0x00
 	ld	a,(SND_SWEEP_STEP)
 	inc	a
 	ld	(SND_SWEEP_STEP),a
-l_0114:
+sweep_load:
 	ld	hl,(SND_SWEEP_PTR)
 	rst	0x08
 	ld	e,(hl)
@@ -185,7 +185,7 @@ l_0114:
 	inc	hl
 	ld	d,(hl)
 	ld	(SND_SWEEP_FREQ),de
-l_0129:
+sweep_apply:
 	ld	hl,(SND_SWEEP_FREQ)
 	ld	de,(SND_SWEEP_DELTA)
 	add	hl,de
@@ -201,107 +201,107 @@ l_0129:
 	ld	(SND_V0_VOL),a
 	xor	a
 	ld	(SND_WAVEFORM),a
-l_0148:
+chk_dive:
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x13
 	ld	a,(SND_DIVE)
 	and	a
-	jr	z,l_015c
+	jr	z,cont_dive
 	xor	a
 	ld	(SND_DIVE),a
 	call	sound_play_b
-	jr	l_0165
-l_015c:
+	jr	chk_shot
+cont_dive:
 	ld	a,(SND_ACTIVE+0x13)
 	and	a
-	jr	z,l_0165
+	jr	z,chk_shot
 	call	sound_play_c
-l_0165:
+chk_shot:
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x0f
 	ld	a,(SND_SHOT)
 	and	a
-	jr	z,l_0179
+	jr	z,cont_shot
 	xor	a
 	ld	(SND_SHOT),a
 	call	sound_play_b
-	jr	l_0182
-l_0179:
+	jr	chk_bee_kill
+cont_shot:
 	ld	a,(SND_ACTIVE+0x0F)
 	and	a
-	jr	z,l_0182
+	jr	z,chk_bee_kill
 	call	sound_play_c
-l_0182:
+chk_bee_kill:
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x03
 	ld	a,(SND_BEE_KILL)
 	and	a
-	jr	z,l_0196
+	jr	z,cont_bee_kill
 	xor	a
 	ld	(SND_BEE_KILL),a
 	call	sound_play_b
-	jr	l_019f
-l_0196:
+	jr	chk_butterfly_kill
+cont_bee_kill:
 	ld	a,(SND_ACTIVE+0x03)
 	and	a
-	jr	z,l_019f
+	jr	z,chk_butterfly_kill
 	call	sound_play_c
-l_019f:
+chk_butterfly_kill:
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x02
 	ld	a,(SND_BUTTERFLY_KILL)
 	and	a
-	jr	z,l_01b3
+	jr	z,cont_butterfly_kill
 	xor	a
 	ld	(SND_BUTTERFLY_KILL),a
 	call	sound_play_b
-	jr	l_01bc
-l_01b3:
+	jr	chk_boss_hit
+cont_butterfly_kill:
 	ld	a,(SND_ACTIVE+0x02)
 	and	a
-	jr	z,l_01bc
+	jr	z,chk_boss_hit
 	call	sound_play_c
-l_01bc:
+chk_boss_hit:
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x04
 	ld	a,(SND_BOSS_HIT)
 	and	a
-	jr	z,l_01d0
+	jr	z,cont_boss_hit
 	xor	a
 	ld	(SND_BOSS_HIT),a
 	call	sound_play_b
-	jr	l_01d9
-l_01d0:
+	jr	chk_boss_kill
+cont_boss_hit:
 	ld	a,(SND_ACTIVE+0x04)
 	and	a
-	jr	z,l_01d9
+	jr	z,chk_boss_kill
 	call	sound_play_c
-l_01d9:
+chk_boss_kill:
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x01
 	ld	a,(SND_BOSS_KILL)
 	and	a
-	jr	z,l_01ed
+	jr	z,cont_boss_kill
 	xor	a
 	ld	(SND_BOSS_KILL),a
 	call	sound_play_b
-	jr	l_01f6
-l_01ed:
+	jr	chk_transform
+cont_boss_kill:
 	ld	a,(SND_ACTIVE+0x01)
 	and	a
-	jr	z,l_01f6
+	jr	z,chk_transform
 	call	sound_play_c
-l_01f6:
+chk_transform:
 	ld	a,(SND_TRANSFORM)
 	and	a
-	jr	z,l_0204
+	jr	z,chk_beam
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x12
 	call	sound_play_d
-l_0204:
+chk_beam:
 	ld	a,(SND_BEAM)
 	and	a
-	jr	z,l_0236
+	jr	z,beam_off
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x05
 	call	sound_play_a
@@ -309,27 +309,27 @@ l_0204:
 	inc	(hl)
 	ld	a,(SND_BEAM_DIV)
 	cp	#0x06
-	jr	c,l_022e
+	jr	c,beam_vol_out
 	ld	(hl),#0x00
 	ld	a,(SND_BEAM_VOL)
 	cp	#0x04
-	jr	c,l_0229
+	jr	c,beam_vol_wrap
 	dec	a
-	jr	l_022b
-l_0229:
+	jr	beam_vol_set
+beam_vol_wrap:
 	ld	a,#0x0c
-l_022b:
+beam_vol_set:
 	ld	(SND_BEAM_VOL),a
-l_022e:
+beam_vol_out:
 	ld	a,(SND_BEAM_VOL)
 	ld	(SND_V2_VOL),a
-	jr	l_0239
-l_0236:
+	jr	chk_beam_pull
+beam_off:
 	ld	(SND_ACTIVE+0x05),a
-l_0239:
+chk_beam_pull:
 	ld	a,(SND_BEAM_PULL)
 	and	a
-	jr	z,l_0263
+	jr	z,beam_pull_off
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x06
 	call	sound_play_a
@@ -337,144 +337,144 @@ l_0239:
 	inc	(hl)
 	ld	a,(hl)
 	cp	#0x1c
-	jr	nz,l_025b
+	jr	nz,pull_wave_out
 	xor	a
 	ld	(SND_PULL_DIV),a
 	ld	a,(SND_PULL_WAVE)
 	inc	a
 	ld	(SND_PULL_WAVE),a
-l_025b:
+pull_wave_out:
 	ld	a,(SND_PULL_WAVE)
 	.if	REVB				; galaga
 	ld	(SND_WAVEFORM),a	; voice 0 waveform (galagao: SND_WAVEFORM+2, voice 2)
 	.else					; galagao
 	ld	(SND_WAVEFORM+2),a	; voice 2 waveform (rev. B: SND_WAVEFORM, voice 0)
 	.endif
-	jr	l_0266
-l_0263:
+	jr	chk_captured
+beam_pull_off:
 	ld	(SND_ACTIVE+0x06),a
-l_0266:
+chk_captured:
 	ld	a,(SND_CAPTURED)
 	and	a
-	jr	z,l_0276
+	jr	z,captured_off
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x09
 	call	sound_play_a
-	jr	l_0279
-l_0276:
+	jr	chk_captive_kill
+captured_off:
 	ld	(SND_ACTIVE+0x09),a
-l_0279:
+chk_captive_kill:
 	ld	a,(SND_CAPTIVE_KILL)
 	and	a
-	jr	z,l_0287
+	jr	z,chk_rescue
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x07
 	call	sound_play_d
 	.if	REVB				; galaga
-	jp	l_032d
+	jp	chk_coin
 	.else					; galagao
 	.endif
-l_0287:
+chk_rescue:
 	ld	a,(SND_RESCUE)
 	and	a
-	jr	z,l_0297
+	jr	z,rescue_off
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x11
 	call	sound_play_a
-	jr	l_029a
-l_0297:
+	jr	chk_chal_start
+rescue_off:
 	ld	(SND_ACTIVE+0x11),a
-l_029a:
+chk_chal_start:
 	ld	a,(SND_CHAL_START)
 	and	a
-	jr	z,l_02a8
+	jr	z,chk_chal_result
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x0d
 	call	sound_play_d
-l_02a8:
+chk_chal_result:
 	ld	a,(SND_CHAL_RESULT)
 	and	a
 	.if	REVB				; galaga
-	jr	z,l_02c6
+	jr	z,chk_chal_perfect
 	.else					; galagao
-	jr	z,l_02b6
+	jr	z,chal_result_vol
 	.endif
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x0e
 	call	sound_play_d
 	.if	REVB				; galaga
 	.else					; galagao
-l_02b6:
+chal_result_vol:
 	ld	a,(SND_CHAL_RESULT)
 	and	a
-	jr	z,l_02c6
+	jr	z,chk_chal_perfect
 	.endif
 	ld	a,#0x09
 	ld	(SND_V1_VOL),a
 	ld	a,#0x06
 	ld	(SND_V2_VOL),a
-l_02c6:
+chk_chal_perfect:
 	ld	a,(SND_CHAL_PERFECT)
 	and	a
-	jr	z,l_02d4
+	jr	z,chk_badge
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x14
 	call	sound_play_d
-l_02d4:
+chk_badge:
 	ld	a,(SND_BADGE)
 	and	a
-	jr	z,l_02e2
+	jr	z,chk_extra_ship
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x15
 	call	sound_play_d
-l_02e2:
+chk_extra_ship:
 	ld	a,(SND_EXTRA_SHIP)
 	and	a
-	jr	z,l_02f0
+	jr	z,chk_game_start
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x0a
 	call	sound_play_d
-l_02f0:
+chk_game_start:
 	ld	a,(SND_GAME_START)
 	and	a
-	jr	z,l_02fe
+	jr	z,chk_hiscore
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x0b
 	call	sound_play_d
-l_02fe:
+chk_hiscore:
 	ld	a,(SND_HISCORE)
 	and	a
-	jr	z,l_030e
+	jr	z,hiscore_off
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x10
 	call	sound_play_a
-	jr	l_0311
-l_030e:
+	jr	chk_top_score
+hiscore_off:
 	ld	(SND_ACTIVE+0x10),a
-l_0311:
+chk_top_score:
 	ld	a,(SND_TOP_SCORE)
 	and	a
-	jr	z,l_031f
+	jr	z,chk_top_score_2
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x0c
 	call	sound_play_d
-l_031f:
+chk_top_score_2:
 	ld	a,(SND_TOP_SCORE_2)
 	and	a
-	jr	z,l_032d
+	jr	z,chk_coin
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x16
 	call	sound_play_d
-l_032d:
+chk_coin:
 	ld	a,(SND_COIN)
 	and	a
-	jr	z,l_033b
+	jr	z,upd_done
 	ld	hl,#SND_INDEX
 	ld	(hl),#0x08
 	call	sound_play_d
-l_033b:
-	jr	l_0357
-l_033d:
+upd_done:
+	jr	wsg_out
+upd_mute:
 	ld	hl,#SND_TRIG
 	ld	(hl),#0x00
 	ld	de,#SND_BOSS_KILL
@@ -485,17 +485,17 @@ l_033d:
 	ld	de,#SND_ACTIVE+1
 	ld	bc,#0x0016
 	ldir
-l_0357:
+wsg_out:
 	ld	hl,#SND_WSG_REGS
-	ld	de,#0x6810
+	ld	de,#WSG_FREQ0
 	ld	bc,#0x0010
 	ldir
 	ld	a,(SND_WAVEFORM)
-	ld	(0x6805),a
+	ld	(WSG_WAVE0),a
 	ld	a,(SND_WAVEFORM+1)
-	ld	(0x680a),a
+	ld	(WSG_WAVE1),a
 	ld	a,(SND_WAVEFORM+2)
-	ld	(0x680f),a
+	ld	(WSG_WAVE2),a
 	ret
 ;; sound_play_a..d: copy sound_table[SND_INDEX] to SND_ENTRY ([first stream][SND_NSTREAMS][SND_VOICE];
 ;; sound 0x0E: 1 or 2 streams by SND_POS of streams 0x1C/0x1D), then stream_step per stream. SND_ACTIVE+index
@@ -512,30 +512,30 @@ sound_play_a:
 	ldir
 	ld	a,(SND_INDEX)
 	cp	#0x0e
-	jr	nz,l_03a6
+	jr	nz,play_a_start
 	ld	a,(SND_POS+0x1C)
 	and	a
-	jr	z,l_03a1
+	jr	z,play_a_one
 	dec	a
-	jr	z,l_039d
+	jr	z,play_a_two
 	ld	a,(SND_POS+0x1D)
 	and	a
-	jr	nz,l_03a6
-l_039d:
+	jr	nz,play_a_start
+play_a_two:
 	ld	a,#0x02
-	jr	l_03a3
-l_03a1:
+	jr	play_a_setn
+play_a_one:
 	ld	a,#0x01
-l_03a3:
+play_a_setn:
 	ld	(SND_NSTREAMS),a
-l_03a6:
+play_a_start:
 	ld	hl,#SND_ACTIVE
 	ld	a,(SND_INDEX)
 	add	a,l
 	ld	l,a
 	ld	a,(hl)
 	and	a
-	jr	nz,l_03cd
+	jr	nz,play_a_loop
 	inc	(hl)
 	ld	hl,#SND_NSTREAMS
 	ld	b,(hl)
@@ -553,17 +553,17 @@ l_03a6:
 	ld	l,a
 	xor	a
 	rst	0x18
-l_03cd:
+play_a_loop:
 	call	stream_step
 	ld	hl,#SND_NSTREAMS
 	dec	(hl)
-	jr	z,l_03e0
+	jr	z,play_a_done
 	ld	hl,#SND_ENTRY
 	inc	(hl)
 	ld	hl,#SND_VOICE
 	inc	(hl)
-	jr	l_03cd
-l_03e0:
+	jr	play_a_loop
+play_a_done:
 	ld	a,(SND_STREAM_END)
 	and	a
 	ret	z
@@ -592,23 +592,23 @@ sound_play_b:
 	ldir
 	ld	a,(SND_INDEX)
 	cp	#0x0e
-	jr	nz,l_042e
+	jr	nz,play_b_start
 	ld	a,(SND_POS+0x1C)
 	and	a
-	jr	z,l_0429
+	jr	z,play_b_one
 	dec	a
-	jr	z,l_0425
+	jr	z,play_b_two
 	ld	a,(SND_POS+0x1D)
 	and	a
-	jr	nz,l_042e
-l_0425:
+	jr	nz,play_b_start
+play_b_two:
 	ld	a,#0x02
-	jr	l_042b
-l_0429:
+	jr	play_b_setn
+play_b_one:
 	ld	a,#0x01
-l_042b:
+play_b_setn:
 	ld	(SND_NSTREAMS),a
-l_042e:
+play_b_start:
 	ld	hl,#SND_NSTREAMS
 	ld	b,(hl)
 	ld	c,b
@@ -625,7 +625,7 @@ l_042e:
 	ld	l,a
 	xor	a
 	rst	0x18
-	jr	l_047b
+	jr	play_c_loop
 sound_play_c:
 	ld	hl,#SND_INDEX
 	ld	a,(hl)
@@ -638,33 +638,33 @@ sound_play_c:
 	ldir
 	ld	a,(SND_INDEX)
 	cp	#0x0e
-	jr	nz,l_047b
+	jr	nz,play_c_loop
 	ld	a,(SND_POS+0x1C)
 	and	a
-	jr	z,l_0476
+	jr	z,play_c_one
 	dec	a
-	jr	z,l_0472
+	jr	z,play_c_two
 	ld	a,(SND_POS+0x1D)
 	and	a
-	jr	nz,l_047b
-l_0472:
+	jr	nz,play_c_loop
+play_c_two:
 	ld	a,#0x02
-	jr	l_0478
-l_0476:
+	jr	play_c_setn
+play_c_one:
 	ld	a,#0x01
-l_0478:
+play_c_setn:
 	ld	(SND_NSTREAMS),a
-l_047b:
+play_c_loop:
 	call	stream_step
 	ld	hl,#SND_NSTREAMS
 	dec	(hl)
-	jr	z,l_048e
+	jr	z,play_c_done
 	ld	hl,#SND_ENTRY
 	inc	(hl)
 	ld	hl,#SND_VOICE
 	inc	(hl)
-	jr	l_047b
-l_048e:
+	jr	play_c_loop
+play_c_done:
 	ld	a,(SND_STREAM_END)
 	and	a
 	ret	z
@@ -688,30 +688,30 @@ sound_play_d:
 	ldir
 	ld	a,(SND_INDEX)
 	cp	#0x0e
-	jr	nz,l_04d3
+	jr	nz,play_d_start
 	ld	a,(SND_POS+0x1C)
 	and	a
-	jr	z,l_04ce
+	jr	z,play_d_one
 	dec	a
-	jr	z,l_04ca
+	jr	z,play_d_two
 	ld	a,(SND_POS+0x1D)
 	and	a
-	jr	nz,l_04d3
-l_04ca:
+	jr	nz,play_d_start
+play_d_two:
 	ld	a,#0x02
-	jr	l_04d0
-l_04ce:
+	jr	play_d_setn
+play_d_one:
 	ld	a,#0x01
-l_04d0:
+play_d_setn:
 	ld	(SND_NSTREAMS),a
-l_04d3:
+play_d_start:
 	ld	hl,#SND_ACTIVE
 	ld	a,(SND_INDEX)
 	add	a,l
 	ld	l,a
 	ld	a,(hl)
 	and	a
-	jr	nz,l_04fa
+	jr	nz,play_d_loop
 	inc	(hl)
 	ld	hl,#SND_NSTREAMS
 	ld	b,(hl)
@@ -729,17 +729,17 @@ l_04d3:
 	ld	l,a
 	xor	a
 	rst	0x18
-l_04fa:
+play_d_loop:
 	call	stream_step
 	ld	hl,#SND_NSTREAMS
 	dec	(hl)
-	jr	z,l_050d
+	jr	z,play_d_done
 	ld	hl,#SND_ENTRY
 	inc	(hl)
 	ld	hl,#SND_VOICE
 	inc	(hl)
-	jr	l_04fa
-l_050d:
+	jr	play_d_loop
+play_d_done:
 	ld	a,(SND_STREAM_END)
 	and	a
 	ret	z
@@ -756,37 +756,37 @@ l_050d:
 	ld	l,a
 	ld	a,(SND_INDEX)
 	cp	#0x08
-	jr	z,l_053a
+	jr	z,coin_repeat
 	cp	#0x0c
-	jr	z,l_053c
+	jr	z,top_score_end
 	cp	#0x14
-	jr	z,l_0548
+	jr	z,perfect_end
 	.if	REVB				; galaga
 	cp	#0x07
-	jr	z,l_0563_b
+	jr	z,captive_kill_end
 	.else					; galagao
 	.endif
 	ld	(hl),#0x00
 	ret
-l_053a:
+coin_repeat:
 	dec	(hl)
 	ret
-l_053c:
+top_score_end:
 	dec	(hl)
-	jr	z,l_0542
+	jr	z,top_score_part2
 	bit	0,(hl)
 	ret	z
-l_0542:
+top_score_part2:
 	ld	a,#0x01
 	ld	(SND_TOP_SCORE_2),a
 	ret
-l_0548:
+perfect_end:
 	ld	(hl),#0x00
 	ld	hl,#SND_DIVE
 	ld	(hl),#0x01
 	.if	REVB				; galaga
 	ret
-l_0563_b:
+captive_kill_end:
 	ld	(hl),#0x00
 	ld	hl,#SND_TRIG
 	xor	a
@@ -856,26 +856,26 @@ stream_step:
 	rrca
 	rrca
 	and	#0x0f
-	jr	z,l_059f
-l_0598:
+	jr	z,ss_freq_voice
+ss_shift:
 	srl	b
 	rr	c
 	dec	a
-	jr	nz,l_0598
-l_059f:
+	jr	nz,ss_shift
+ss_freq_voice:
 	ld	a,(SND_VOICE)
 	and	a
-	jr	z,l_05b2
+	jr	z,ss_freq_v0
 	dec	a
-	jr	z,l_05ad
+	jr	z,ss_freq_v1
 	ld	hl,#SND_V2_FREQ
-	jr	l_05b5
-l_05ad:
+	jr	ss_freq_store
+ss_freq_v1:
 	ld	hl,#SND_V1_FREQ
-	jr	l_05b5
-l_05b2:
+	jr	ss_freq_store
+ss_freq_v0:
 	ld	hl,#SND_V0_FREQ
-l_05b5:
+ss_freq_store:
 	ld	(hl),c
 	ld	a,(hl)
 	rrca
@@ -895,49 +895,49 @@ l_05b5:
 	ld	(hl),a
 	ld	a,(SND_VOICE)
 	and	a
-	jr	z,l_05d9
+	jr	z,ss_vol_v0
 	dec	a
-	jr	z,l_05d4
+	jr	z,ss_vol_v1
 	ld	de,#SND_V2_VOL
-	jr	l_05dc
-l_05d4:
+	jr	ss_vol_ptr
+ss_vol_v1:
 	ld	de,#SND_V1_VOL
-	jr	l_05dc
-l_05d9:
+	jr	ss_vol_ptr
+ss_vol_v0:
 	ld	de,#SND_V0_VOL
-l_05dc:
+ss_vol_ptr:
 	ld	hl,(SND_NOTE_PTR)
 	ld	a,(hl)
 	sub	#0x0c
-	jr	z,l_0628
+	jr	z,ss_silent
 	ld	a,(SND_STREAM_HDR)
 	and	a
-	jr	z,l_060d
+	jr	z,ss_hold
 	dec	a
-	jr	z,l_05fd
+	jr	z,ss_rise
 	ld	hl,#SND_TICK
 	ld	a,(SND_ENTRY)
 	add	a,l
 	ld	l,a
 	ld	a,(hl)
 	cp	#0x06
-	jr	nc,l_060d
+	jr	nc,ss_hold
 	cpl
-	jr	l_062d
-l_05fd:
+	jr	ss_vol_store
+ss_rise:
 	ld	hl,#SND_TICK
 	ld	a,(SND_ENTRY)
 	add	a,l
 	ld	l,a
 	ld	a,(hl)
 	cp	#0x06
-	jr	nc,l_060d
+	jr	nc,ss_hold
 	add	a,a
-	jr	l_062d
-l_060d:
+	jr	ss_vol_store
+ss_hold:
 	ld	a,(SND_STREAM_HDR+1)
 	and	a
-	jr	z,l_062b
+	jr	z,ss_full
 	ld	b,a
 	ld	hl,#SND_TICK
 	ld	a,(SND_ENTRY)
@@ -945,17 +945,17 @@ l_060d:
 	ld	l,a
 	ld	a,(hl)
 	sub	b
-	jr	c,l_062b
+	jr	c,ss_full
 	sub	#0x0a
-	jr	nc,l_0628
+	jr	nc,ss_silent
 	neg
-	jr	l_062d
-l_0628:
+	jr	ss_vol_store
+ss_silent:
 	xor	a
-	jr	l_062d
-l_062b:
+	jr	ss_vol_store
+ss_full:
 	ld	a,#0x0a
-l_062d:
+ss_vol_store:
 	ld	(de),a
 	ld	hl,#SND_WAVEFORM
 	ld	a,(SND_VOICE)
@@ -973,14 +973,14 @@ l_062d:
 	ld	d,#0x00
 	ld	hl,#0x0000
 	ld	b,#0x08
-l_064e:
+ss_mul:
 	srl	a
-	jr	nc,l_0653
+	jr	nc,ss_mul_next
 	add	hl,de
-l_0653:
+ss_mul_next:
 	sla	e
 	rl	d
-	djnz	l_064e
+	djnz	ss_mul
 	ld	b,l
 	ld	hl,#SND_TICK
 	ld	a,(SND_ENTRY)
@@ -1014,17 +1014,17 @@ sound_reset:
 voice_off:
 	ld	a,(SND_VOICE)
 	and	a
-	jr	z,l_069e
+	jr	z,voff_v0
 	dec	a
-	jr	z,l_0699
+	jr	z,voff_v1
 	ld	hl,#SND_V2_VOL
-	jr	l_06a1
-l_0699:
+	jr	voff_store
+voff_v1:
 	ld	hl,#SND_V1_VOL
-	jr	l_06a1
-l_069e:
+	jr	voff_store
+voff_v0:
 	ld	hl,#SND_V0_VOL
-l_06a1:
+voff_store:
 	ld	(hl),#0x00
 	ld	a,#0x01
 	ld	(SND_STREAM_END),a
@@ -1102,60 +1102,60 @@ sound_table:
 	.db	0x28,0x01,0x00
 	.db	0x29,0x03,0x00
 stream_table:
-	.dw	d_07bd
-	.dw	d_0814
-	.dw	d_07f2
-	.dw	d_07be
-	.dw	d_085e
-	.dw	d_0878
-	.dw	d_088c
-	.dw	d_09d2
-	.dw	d_09e2
-	.dw	d_09f2
-	.dw	d_099c
-	.dw	d_09ae
-	.dw	d_09c0
-	.dw	d_0a02
-	.dw	d_0a46
-	.dw	d_0a8a
-	.dw	d_0ab6
-	.dw	d_0afa
-	.dw	d_0b3e
-	.dw	d_08a0
-	.dw	d_08ec
-	.dw	d_0936
-	.dw	d_0c5c
-	.dw	d_0cea
-	.dw	d_0d38
-	.dw	d_0966
-	.dw	d_0978
-	.dw	d_098a
-	.dw	d_08a0
-	.dw	d_08a0
-	.dw	d_08a0
-	.dw	d_0c08
-	.dw	d_0b6a
-	.dw	d_0ba0
-	.dw	d_0bd6
-	.dw	d_0bf4
-	.dw	d_0c08
-	.dw	d_0d6c
-	.dw	d_0de0
-	.dw	d_0e5c
-	.dw	d_0d5e
-	.dw	d_0ce0
-	.dw	d_0d2e
-	.dw	d_0d54
-	.dw	d_0e9e
-	.dw	d_0eda
-	.dw	d_0f16
+	.dw	stream_none
+	.dw	stream_boss_kill
+	.dw	stream_butterfly_kill
+	.dw	stream_bee_kill
+	.dw	stream_boss_hit
+	.dw	stream_beam
+	.dw	stream_beam_pull
+	.dw	stream_extra_ship_0
+	.dw	stream_extra_ship_1
+	.dw	stream_extra_ship_2
+	.dw	stream_coin_0
+	.dw	stream_coin_1
+	.dw	stream_coin_2
+	.dw	stream_captured_0
+	.dw	stream_captured_1
+	.dw	stream_captured_2
+	.dw	stream_rescue_0
+	.dw	stream_rescue_1
+	.dw	stream_rescue_2
+	.dw	stream_game_start_0
+	.dw	stream_game_start_1
+	.dw	stream_game_start_2
+	.dw	stream_top_score_0
+	.dw	stream_top_score_1
+	.dw	stream_top_score_2
+	.dw	stream_chal_start_0
+	.dw	stream_chal_start_1
+	.dw	stream_chal_start_2
+	.dw	stream_game_start_0
+	.dw	stream_game_start_0
+	.dw	stream_game_start_0
+	.dw	stream_shot
+	.dw	stream_captive_kill_0
+	.dw	stream_captive_kill_1
+	.dw	stream_captive_kill_2
+	.dw	stream_transform
+	.dw	stream_shot
+	.dw	stream_chal_perfect_0
+	.dw	stream_chal_perfect_1
+	.dw	stream_chal_perfect_2
+	.dw	stream_badge
+	.dw	stream_top_score_2_0
+	.dw	stream_top_score_2_1
+	.dw	stream_top_score_2_2
+	.dw	stream_hiscore_0
+	.dw	stream_hiscore_1
+	.dw	stream_hiscore_2
 sound_tempo:
 	.db	0x04,0x02,0x02,0x02,0x02,0x04,0x04,0x0a
 	.db	0x07,0x0c,0x0b,0x04,0x0a,0x0d,0x04,0x01
 	.db	0x04,0x0c,0x02,0x06,0x05,0x02,0x0a
-d_07bd:
+stream_none:
 	.db	0xff
-d_07be:
+stream_bee_kill:
 	.db	0x00,0x00,0x06		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x71,0x01		; note 1 shr 7 dur 1
 	.db	0x72,0x01		; note 2 shr 7 dur 1
@@ -1182,7 +1182,7 @@ d_07be:
 	.db	0x84,0x01		; note 4 shr 8 dur 1
 	.db	0x83,0x01		; note 3 shr 8 dur 1
 	.db	0xff			; end
-d_07f2:
+stream_butterfly_kill:
 	.db	0x00,0x00,0x04		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x88,0x01		; note 8 shr 8 dur 1
 	.db	0x8a,0x01		; note 10 shr 8 dur 1
@@ -1200,7 +1200,7 @@ d_07f2:
 	.db	0x70,0x01		; note 0 shr 7 dur 1
 	.db	0x8b,0x01		; note 11 shr 8 dur 1
 	.db	0xff			; end
-d_0814:
+stream_boss_kill:
 	.db	0x00,0x00,0x07		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x89,0x01		; note 9 shr 8 dur 1
 	.db	0x8a,0x01		; note 10 shr 8 dur 1
@@ -1238,7 +1238,7 @@ d_0814:
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0x79,0x01		; note 9 shr 7 dur 1
 	.db	0xff			; end
-d_085e:
+stream_boss_hit:
 	.db	0x00,0x00,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x71,0x01		; note 1 shr 7 dur 1
 	.db	0x72,0x01		; note 2 shr 7 dur 1
@@ -1252,7 +1252,7 @@ d_085e:
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0x79,0x01		; note 9 shr 7 dur 1
 	.db	0xff			; end
-d_0878:
+stream_beam:
 	.db	0x00,0x00,0x04		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x61,0x01		; note 1 shr 6 dur 1
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
@@ -1263,7 +1263,7 @@ d_0878:
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0x75,0x01		; note 5 shr 7 dur 1
 	.db	0xff			; end
-d_088c:
+stream_beam_pull:
 	.db	0x00,0x00,0x00		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x76,0x01		; note 6 shr 7 dur 1
 	.db	0x79,0x01		; note 9 shr 7 dur 1
@@ -1274,7 +1274,8 @@ d_088c:
 	.db	0x60,0x01		; note 0 shr 6 dur 1
 	.db	0x79,0x01		; note 9 shr 7 dur 1
 	.db	0xff			; end
-d_08a0:
+;; Also streams 0x1C-0x1E of sound 0x0E (SND_CHAL_RESULT).
+stream_game_start_0:
 	.db	0x00,0x00,0x07		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x81,0x08		; note 1 shr 8 dur 8
 	.db	0x81,0x01		; note 1 shr 8 dur 1
@@ -1313,7 +1314,7 @@ d_08a0:
 	.db	0x88,0x04		; note 8 shr 8 dur 4
 	.db	0x0c,0x10		; rest dur 16
 	.db	0xff			; end
-d_08ec:
+stream_game_start_1:
 	.db	0x00,0x00,0x06		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x8a,0x09		; note 10 shr 8 dur 9
 	.db	0x81,0x03		; note 1 shr 8 dur 3
@@ -1351,7 +1352,7 @@ d_08ec:
 	.db	0x83,0x04		; note 3 shr 8 dur 4
 	.db	0x0c,0x10		; rest dur 16
 	.db	0xff			; end
-d_0936:
+stream_game_start_2:
 	.db	0x00,0x00,0x07		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x81,0x0c		; note 1 shr 8 dur 12
 	.db	0x83,0x09		; note 3 shr 8 dur 9
@@ -1376,7 +1377,7 @@ d_0936:
 	.db	0x8a,0x03		; note 10 shr 8 dur 3
 	.db	0x0c,0x10		; rest dur 16
 	.db	0xff			; end
-d_0966:
+stream_chal_start_0:
 	.db	0x02,0x00,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x78,0x02		; note 8 shr 7 dur 2
 	.db	0x0c,0x01		; rest dur 1
@@ -1386,7 +1387,7 @@ d_0966:
 	.db	0x61,0x03		; note 1 shr 6 dur 3
 	.db	0x0c,0x03		; rest dur 3
 	.db	0xff			; end
-d_0978:
+stream_chal_start_1:
 	.db	0x02,0x00,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x73,0x02		; note 3 shr 7 dur 2
 	.db	0x0c,0x01		; rest dur 1
@@ -1396,7 +1397,7 @@ d_0978:
 	.db	0x78,0x03		; note 8 shr 7 dur 3
 	.db	0x0c,0x02		; rest dur 2
 	.db	0xff			; end
-d_098a:
+stream_chal_start_2:
 	.db	0x02,0x00,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x70,0x02		; note 0 shr 7 dur 2
 	.db	0x0c,0x01		; rest dur 1
@@ -1406,7 +1407,7 @@ d_098a:
 	.db	0x75,0x03		; note 5 shr 7 dur 3
 	.db	0x0c,0x02		; rest dur 2
 	.db	0xff			; end
-d_099c:
+stream_coin_0:
 	.db	0x01,0x00,0x04		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
@@ -1416,7 +1417,7 @@ d_099c:
 	.db	0x63,0x01		; note 3 shr 6 dur 1
 	.db	0x65,0x03		; note 5 shr 6 dur 3
 	.db	0xff			; end
-d_09ae:
+stream_coin_1:
 	.db	0x01,0x00,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x73,0x01		; note 3 shr 7 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
@@ -1426,7 +1427,7 @@ d_09ae:
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
 	.db	0x60,0x03		; note 0 shr 6 dur 3
 	.db	0xff			; end
-d_09c0:
+stream_coin_2:
 	.db	0x01,0x00,0x07		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x8a,0x01		; note 10 shr 8 dur 1
 	.db	0x73,0x01		; note 3 shr 7 dur 1
@@ -1436,7 +1437,7 @@ d_09c0:
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0x7a,0x03		; note 10 shr 7 dur 3
 	.db	0xff			; end
-d_09d2:
+stream_extra_ship_0:
 	.db	0x01,0x06,0x04		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
@@ -1445,7 +1446,7 @@ d_09d2:
 	.db	0x65,0x01		; note 5 shr 6 dur 1
 	.db	0x68,0x03		; note 8 shr 6 dur 3
 	.db	0xff			; end
-d_09e2:
+stream_extra_ship_1:
 	.db	0x01,0x06,0x04		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0x75,0x01		; note 5 shr 7 dur 1
@@ -1454,7 +1455,7 @@ d_09e2:
 	.db	0x61,0x01		; note 1 shr 6 dur 1
 	.db	0x65,0x03		; note 5 shr 6 dur 3
 	.db	0xff			; end
-d_09f2:
+stream_extra_ship_2:
 	.db	0x01,0x06,0x04		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x75,0x01		; note 5 shr 7 dur 1
 	.db	0x71,0x01		; note 1 shr 7 dur 1
@@ -1463,7 +1464,7 @@ d_09f2:
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
 	.db	0x60,0x03		; note 0 shr 6 dur 3
 	.db	0xff			; end
-d_0a02:
+stream_captured_0:
 	.db	0x02,0x04,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
 	.db	0x76,0x01		; note 6 shr 7 dur 1
@@ -1498,7 +1499,7 @@ d_0a02:
 	.db	0x70,0x01		; note 0 shr 7 dur 1
 	.db	0x72,0x01		; note 2 shr 7 dur 1
 	.db	0xff			; end
-d_0a46:
+stream_captured_1:
 	.db	0x02,0x04,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x76,0x01		; note 6 shr 7 dur 1
 	.db	0x73,0x01		; note 3 shr 7 dur 1
@@ -1533,7 +1534,7 @@ d_0a46:
 	.db	0x86,0x01		; note 6 shr 8 dur 1
 	.db	0x85,0x01		; note 5 shr 8 dur 1
 	.db	0xff			; end
-d_0a8a:
+stream_captured_2:
 	.db	0x02,0x10,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x93,0x02		; note 3 shr 9 dur 2
 	.db	0x9a,0x02		; note 10 shr 9 dur 2
@@ -1556,7 +1557,7 @@ d_0a8a:
 	.db	0x93,0x01		; note 3 shr 9 dur 1
 	.db	0x95,0x01		; note 5 shr 9 dur 1
 	.db	0xff			; end
-d_0ab6:
+stream_rescue_0:
 	.db	0x02,0x04,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
 	.db	0x77,0x01		; note 7 shr 7 dur 1
@@ -1591,7 +1592,7 @@ d_0ab6:
 	.db	0x70,0x01		; note 0 shr 7 dur 1
 	.db	0x72,0x01		; note 2 shr 7 dur 1
 	.db	0xff			; end
-d_0afa:
+stream_rescue_1:
 	.db	0x02,0x04,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x77,0x01		; note 7 shr 7 dur 1
 	.db	0x73,0x01		; note 3 shr 7 dur 1
@@ -1626,7 +1627,7 @@ d_0afa:
 	.db	0x87,0x01		; note 7 shr 8 dur 1
 	.db	0x85,0x01		; note 5 shr 8 dur 1
 	.db	0xff			; end
-d_0b3e:
+stream_rescue_2:
 	.db	0x02,0x10,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x93,0x02		; note 3 shr 9 dur 2
 	.db	0x9a,0x02		; note 10 shr 9 dur 2
@@ -1649,7 +1650,7 @@ d_0b3e:
 	.db	0x93,0x01		; note 3 shr 9 dur 1
 	.db	0x95,0x01		; note 5 shr 9 dur 1
 	.db	0xff			; end
-d_0b6a:
+stream_captive_kill_0:
 	.db	0x02,0x04,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
 	.db	0x76,0x01		; note 6 shr 7 dur 1
@@ -1677,7 +1678,7 @@ d_0b6a:
 	.db	0x72,0x01		; note 2 shr 7 dur 1
 	.db	0x73,0x04		; note 3 shr 7 dur 4
 	.db	0xff			; end
-d_0ba0:
+stream_captive_kill_1:
 	.db	0x02,0x04,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x76,0x01		; note 6 shr 7 dur 1
 	.db	0x73,0x01		; note 3 shr 7 dur 1
@@ -1705,7 +1706,7 @@ d_0ba0:
 	.db	0x88,0x01		; note 8 shr 8 dur 1
 	.db	0x8a,0x04		; note 10 shr 8 dur 4
 	.db	0xff			; end
-d_0bd6:
+stream_captive_kill_2:
 	.db	0x02,0x10,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x73,0x02		; note 3 shr 7 dur 2
 	.db	0x75,0x02		; note 5 shr 7 dur 2
@@ -1721,7 +1722,7 @@ d_0bd6:
 	.db	0x86,0x02		; note 6 shr 8 dur 2
 	.db	0x83,0x04		; note 3 shr 8 dur 4
 	.db	0xff			; end
-d_0bf4:
+stream_transform:
 	.db	0x00,0x00,0x04		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x71,0x04		; note 1 shr 7 dur 4
 	.db	0x73,0x04		; note 3 shr 7 dur 4
@@ -1732,7 +1733,8 @@ d_0bf4:
 	.db	0x76,0x04		; note 6 shr 7 dur 4
 	.db	0x78,0x04		; note 8 shr 7 dur 4
 	.db	0xff			; end
-d_0c08:
+;; Also stream 0x24 of sound 0x13 (SND_DIVE).
+stream_shot:
 	.db	0x00,0x00,0x06		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x56,0x01		; note 6 shr 5 dur 1
 	.db	0x55,0x01		; note 5 shr 5 dur 1
@@ -1775,7 +1777,7 @@ d_0c08:
 	.db	0x84,0x01		; note 4 shr 8 dur 1
 	.db	0x83,0x01		; note 3 shr 8 dur 1
 	.db	0xff			; end
-d_0c5c:
+stream_top_score_0:
 	.db	0x02,0x04,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x60,0x01		; note 0 shr 6 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
@@ -1842,13 +1844,13 @@ d_0c5c:
 	.db	0x75,0x01		; note 5 shr 7 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0xff			; end
-d_0ce0:
+stream_top_score_2_0:
 	.db	0x02,0x02,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x60,0x01		; note 0 shr 6 dur 1
 	.db	0x60,0x01		; note 0 shr 6 dur 1
 	.db	0x60,0x01		; note 0 shr 6 dur 1
 	.db	0xff			; end
-d_0cea:
+stream_top_score_1:
 	.db	0x02,0x04,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x61,0x02		; note 1 shr 6 dur 2
 	.db	0x78,0x02		; note 8 shr 7 dur 2
@@ -1883,13 +1885,13 @@ d_0cea:
 	.db	0x76,0x02		; note 6 shr 7 dur 2
 	.db	0x73,0x02		; note 3 shr 7 dur 2
 	.db	0xff			; end
-d_0d2e:
+stream_top_score_2_1:
 	.db	0x02,0x02,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0xff			; end
-d_0d38:
+stream_top_score_2:
 	.db	0x02,0x10,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x85,0x06		; note 5 shr 8 dur 6
 	.db	0x85,0x06		; note 5 shr 8 dur 6
@@ -1904,13 +1906,13 @@ d_0d38:
 	.db	0x86,0x04		; note 6 shr 8 dur 4
 	.db	0x86,0x04		; note 6 shr 8 dur 4
 	.db	0xff			; end
-d_0d54:
+stream_top_score_2_2:
 	.db	0x02,0x04,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x81,0x01		; note 1 shr 8 dur 1
 	.db	0x81,0x01		; note 1 shr 8 dur 1
 	.db	0x81,0x01		; note 1 shr 8 dur 1
 	.db	0xff			; end
-d_0d5e:
+stream_badge:
 	.db	0x02,0x00,0x07		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x65,0x01		; note 5 shr 6 dur 1
 	.db	0x0c,0x01		; rest dur 1
@@ -1918,7 +1920,7 @@ d_0d5e:
 	.db	0x0c,0x01		; rest dur 1
 	.db	0x63,0x01		; note 3 shr 6 dur 1
 	.db	0xff			; end
-d_0d6c:
+stream_chal_perfect_0:
 	.db	0x02,0x00,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x7a,0x05		; note 10 shr 7 dur 5
 	.db	0x0c,0x01		; rest dur 1
@@ -1977,7 +1979,7 @@ d_0d6c:
 	.db	0x63,0x03		; note 3 shr 6 dur 3
 	.db	0x0c,0x01		; rest dur 1
 	.db	0xff			; end
-d_0de0:
+stream_chal_perfect_1:
 	.db	0x02,0x00,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x86,0x02		; note 6 shr 8 dur 2
 	.db	0x8a,0x02		; note 10 shr 8 dur 2
@@ -2040,7 +2042,7 @@ d_0de0:
 	.db	0x73,0x02		; note 3 shr 7 dur 2
 	.db	0x8b,0x02		; note 11 shr 8 dur 2
 	.db	0xff			; end
-d_0e5c:
+stream_chal_perfect_2:
 	.db	0x00,0x00,0x02		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x86,0x08		; note 6 shr 8 dur 8
 	.db	0x81,0x08		; note 1 shr 8 dur 8
@@ -2074,7 +2076,7 @@ d_0e5c:
 	.db	0x76,0x04		; note 6 shr 7 dur 4
 	.db	0x8b,0x04		; note 11 shr 8 dur 4
 	.db	0xff			; end
-d_0e9e:
+stream_hiscore_0:
 	.db	0x00,0x0c,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x75,0x0c		; note 5 shr 7 dur 12
 	.db	0x71,0x0c		; note 1 shr 7 dur 12
@@ -2105,7 +2107,7 @@ d_0e9e:
 	.db	0x89,0x04		; note 9 shr 8 dur 4
 	.db	0x76,0x04		; note 6 shr 7 dur 4
 	.db	0xff			; end
-d_0eda:
+stream_hiscore_1:
 	.db	0x00,0x0c,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x71,0x0c		; note 1 shr 7 dur 12
 	.db	0x8a,0x0c		; note 10 shr 8 dur 12
@@ -2136,7 +2138,7 @@ d_0eda:
 	.db	0x89,0x04		; note 9 shr 8 dur 4
 	.db	0x82,0x04		; note 2 shr 8 dur 4
 	.db	0xff			; end
-d_0f16:
+stream_hiscore_2:
 	.db	0x00,0x00,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
 	.db	0x75,0x18		; note 5 shr 7 dur 24
 	.db	0x75,0x18		; note 5 shr 7 dur 24

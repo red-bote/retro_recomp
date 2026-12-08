@@ -914,6 +914,8 @@ addr  0x3965 TILE_RAM+1
 txy   0x398a
 txy   0x39c5
 txy   0x3a1b
+# DSW read at offset 5 (WSG_WAVE0 shares the address, write only; D47 batch)
+addr  0x0226 DSW_BASE+5
 
 # ---- hints/galaga/cpu0.extra.hints ----
 # Hand-ported hints for galaga rev. B (SPEC.md O12).

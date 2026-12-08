@@ -315,7 +315,7 @@ l_0220:
 	ld	(hl),e
 	inc	l
 	djnz	l_0220
-	ld	a,(0x6805)
+	ld	a,(DSW_BASE+5)
 	bit	1,a
 	ret	nz
 	ld	c,#0x0b

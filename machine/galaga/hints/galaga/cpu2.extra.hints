@@ -11,3 +11,5 @@ eol   0x006e return from nested NMI
 # overrides the ported addr / eol hints for this instruction.
 addr  0x0270 SND_WAVEFORM
 eol   0x0270 voice 0 waveform (galagao: SND_WAVEFORM+2, voice 2)
+# P4 label pass (D47): rev. B only end action of sound 0x07 (SND_CAPTIVE_KILL)
+label 0x0563 captive_kill_end
