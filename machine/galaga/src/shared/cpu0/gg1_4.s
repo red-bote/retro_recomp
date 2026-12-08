@@ -22,9 +22,9 @@ hs_entry:
 	ld	hl,#TILE_P1_SCORE+5
 	ld	a,(CURRP_NUM)
 	and	a
-	jr	z,l_300c
+	jr	z,hs_ptr_set
 	ld	hl,#TILE_P2_SCORE+5
-l_300c:
+hs_ptr_set:
 	ld	(HS_SCORE_PTR),hl
 	ld	de,#HS_SCORES+0x1D
 	call	hs_score_cmp
@@ -32,26 +32,26 @@ l_300c:
 	ld	de,#HS_SCORES+0x17
 	call	hs_score_cmp
 	ld	a,#0x05
-	jr	nc,l_3047
+	jr	nc,hs_rank_sound
 	ld	de,#HS_SCORES+0x11
 	call	hs_score_cmp
 	ld	a,#0x04
-	jr	nc,l_3047
+	jr	nc,hs_rank_sound
 	ld	de,#HS_SCORES+0x0B
 	call	hs_score_cmp
 	ld	a,#0x03
-	jr	nc,l_3047
+	jr	nc,hs_rank_sound
 	ld	de,#HS_SCORES+0x05
 	call	hs_score_cmp
 	ld	a,#0x02
-	jr	nc,l_3047
+	jr	nc,hs_rank_sound
 	ld	a,#0xff
 	ld	(SND_TOP_SCORE),a
 	ld	a,#0x01
-	jr	l_304a
-l_3047:
+	jr	hs_rank_set
+hs_rank_sound:
 	ld	(SND_HISCORE),a
-l_304a:
+hs_rank_set:
 	ld	(HS_RANK),a
 	ld	hl,#hs_insert_tab
 	dec	a
@@ -65,21 +65,21 @@ l_304a:
 	ld	hl,#HS_INITIALS+0x0B
 	ld	de,#HS_INITIALS+0x0E
 	and	a
-	jr	z,l_306c
+	jr	z,hs_initials_clear
 	ld	c,a
 	ld	b,#0x00
 	lddr
-l_306c:
+hs_initials_clear:
 	ld	b,#0x03
 	ld	a,#0x24
 	ld	(HS_INITIAL_PTR),hl
-l_3073:
+hs_initials_fill:
 	inc	l
 	ld	(hl),a
-	djnz	l_3073
+	djnz	hs_initials_fill
 	ld	a,#0x49
 	ld	(HS_CURSOR),a
-	ld	hl,#d_327f
+	ld	hl,#str_enter_initials
 	call	print_text_color
 	call	print_text
 	call	print_text_color
@@ -97,13 +97,13 @@ l_3073:
 	call	hs_row_color
 	ld	a,#0x04
 	ld	(TIMER_SCREEN),a
-l_30aa:
+hs_wait_screen:
 	ld	a,(TIMER_SCREEN)
 	and	a
-	jr	nz,l_30aa
+	jr	nz,hs_wait_screen
 	ld	a,#0x28
 	ld	(TIMER_SCREEN),a
-l_30b5:
+hs_entry_redraw:
 	call	hs_print_table
 	call	hs_row_color
 	ld	a,(FRAME_COUNT)
@@ -119,9 +119,9 @@ hs_entry_loop:
 	ld	hl,#IO51_BUF+1
 	ld	a,(SCREEN_FLIPPED)
 	and	a
-	jr	z,l_30d8
+	jr	z,hs_read_joy
 	inc	hl
-l_30d8:
+hs_read_joy:
 	bit	4,(hl)
 	jp	z,hs_initial_accept
 	ld	a,(hl)
@@ -129,11 +129,11 @@ l_30d8:
 	ld	hl,#HS_JOY_LAST
 	ld	de,#HS_REPEAT
 	cp	(hl)
-	jr	z,l_30ed
+	jr	z,hs_repeat
 	ld	(hl),a
 	ld	a,#0xfd
 	ld	(de),a
-l_30ed:
+hs_repeat:
 	ld	a,(de)
 	inc	a
 	ld	(de),a
@@ -215,15 +215,15 @@ hs_initial_accept:
 	ld	a,(hl)
 	sub	#0x20
 	ld	(hl),a
-	jp	nc,l_30b5
+	jp	nc,hs_entry_redraw
 	call	hs_print_table
 	call	hs_row_color
 	ld	a,#0x4c
 	ld	(FRAME_COUNT),a
-l_3179:
+hs_done_wait:
 	ld	a,(FRAME_COUNT)
 	and	a
-	jr	nz,l_3179
+	jr	nz,hs_done_wait
 	ret
 ;; Color 0x05 on the 22 tiles of the new entry's row (rank HS_RANK).
 hs_row_color:
@@ -237,10 +237,10 @@ hs_row_color:
 	ld	l,a
 	ld	b,#0x16
 	ld	de,#0xffe0
-l_3191:
+hs_row_color_loop:
 	ld	(hl),#0x05
 	add	hl,de
-	djnz	l_3191
+	djnz	hs_row_color_loop
 	ret
 hs_row_vram:
 	.dw	TILE_PF-2*0x20+22+0x400
@@ -259,13 +259,13 @@ hs_insert_tab:
 ;; Rank-dependent insert: lddr moves the lower entries down (rank 1: 4 entries .. rank 4: 1).
 hs_shift_4:
 	ld	a,#0x12
-	jr	l_31ba
+	jr	hs_shift_n
 hs_shift_3:
 	ld	a,#0x0c
-	jr	l_31ba
+	jr	hs_shift_n
 hs_shift_2:
 	ld	a,#0x06
-l_31ba:
+hs_shift_n:
 	ld	hl,#HS_SCORES+0x17
 	ld	de,#HS_SCORES+0x1D
 	ld	bc,#0x0006
@@ -302,35 +302,35 @@ hs_entry_ptrs:
 hs_score_cmp:
 	ld	hl,(HS_SCORE_PTR)
 	ld	b,#0x06
-l_31fc:
+hs_cmp_loop:
 	ld	a,(de)
 	cp	#0x24
-	jr	z,l_320e
+	jr	z,hs_cmp_blank
 	ld	a,(hl)
 	cp	#0x24
 	ret	z
 	ld	a,(de)
-l_3206:
+hs_cmp_digit:
 	cp	(hl)
 	ret	nz
-l_3208:
+hs_cmp_next:
 	dec	l
 	dec	e
-	djnz	l_31fc
+	djnz	hs_cmp_loop
 	xor	a
 	ret
-l_320e:
+hs_cmp_blank:
 	cp	(hl)
-	jr	z,l_3208
+	jr	z,hs_cmp_next
 	xor	a
-	jr	l_3206
+	jr	hs_cmp_digit
 ;; Attract: THE GALACTIC HEROES, -- BEST 5 --, then hs_print_table.
 hs_show_table:
-	ld	hl,#d_3345
+	ld	hl,#str_galactic_heroes
 	call	print_text_color
 	call	print_text_color
 hs_print_table:
-	ld	hl,#d_32b4
+	ld	hl,#str_table_header
 	call	print_text
 	ld	b,#0x01
 	call	hs_print_row
@@ -367,9 +367,9 @@ hs_print_row:
 	ld	a,e
 	sub	#0xc0
 	ld	e,a
-	jr	nc,l_3260
+	jr	nc,hs_row_initials
 	dec	d
-l_3260:
+hs_row_initials:
 	pop	hl
 	ld	a,(hl)
 	inc	hl
@@ -389,30 +389,30 @@ next_col:
 	ret
 print_digits6:
 	ld	c,#0x06
-l_3277:
+digits6_loop:
 	ld	a,(hl)
 	ld	(de),a
 	dec	hl
 	rst	0x20
 	dec	c
-	jr	nz,l_3277
+	jr	nz,digits6_loop
 	ret
-d_327f:
+str_enter_initials:
 	.dw	TILE_PF-4*0x20+6	; tilemap address
 	.db	21,0x04			; length, color set
 	.db	CHR_E,CHR_N,CHR_T,CHR_E,CHR_R,CHR_SPACE,CHR_Y,CHR_O	; "ENTER YOUR INITIALS !"
 	.db	CHR_U,CHR_R,CHR_SPACE,CHR_I,CHR_N,CHR_I,CHR_T,CHR_I
 	.db	CHR_A,CHR_L,CHR_S,CHR_SPACE,CHR_EXCLAIM
-d_3298:
+str_entry_header:
 	.dw	TILE_PF-6*0x20+9	; tilemap address
 	.db	16			; length
 	.db	CHR_S,CHR_C,CHR_O,CHR_R,CHR_E,CHR_SPACE,CHR_SPACE,CHR_SPACE	; "SCORE       NAME"
 	.db	CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_N,CHR_A,CHR_M,CHR_E
-d_32ab:
+str_top5:
 	.dw	TILE_PF-11*0x20+18	; tilemap address
 	.db	5,0x04			; length, color set
 	.db	CHR_T,CHR_O,CHR_P,CHR_SPACE,CHR_5			; "TOP 5"
-d_32b4:
+str_table_header:
 	.dw	TILE_PF-9*0x20+20	; tilemap address
 	.db	14			; length
 	.db	CHR_S,CHR_C,CHR_O,CHR_R,CHR_E,CHR_SPACE,CHR_SPACE,CHR_SPACE	; "SCORE     NAME"
@@ -437,33 +437,33 @@ hs_display_tab:
 hs_entry_abort_check:
 	ld	a,(IO51_BUF)
 	cp	#0xa0
-	jr	z,l_32fb
+	jr	z,hs_abort_timer
 	ld	b,a
 	ld	a,(CREDITS)
 	cp	b
-	jr	c,l_3300
-l_32fb:
+	jr	c,hs_abort
+hs_abort_timer:
 	ld	a,(TIMER_SCREEN)
 	and	a
 	ret	nz
-l_3300:
+hs_abort:
 	pop	hl
 	ld	h,#0x81
 	ld	a,(HS_CURSOR)
 	ld	l,a
 	ld	de,(HS_INITIAL_PTR)
 	inc	de
-l_330c:
+hs_abort_copy:
 	ldi
 	ld	a,#0xdf
 	dec	h
 	add	a,l
-	jr	nc,l_3315
+	jr	nc,hs_abort_next
 	inc	h
-l_3315:
+hs_abort_next:
 	ld	l,a
 	bit	0,h
-	jr	nz,l_330c
+	jr	nz,hs_abort_copy
 	ret
 ;; print_text: draw string record [addr lo][addr hi][len] chars. In: HL = record.
 print_text:
@@ -473,12 +473,12 @@ print_text:
 	inc	hl
 	ld	b,(hl)
 	inc	hl
-l_3321:
+text_loop:
 	ld	a,(hl)
 	ld	(de),a
 	inc	hl
 	rst	0x20
-	djnz	l_3321
+	djnz	text_loop
 	ret
 ;; print_text_color: as print_text with a color byte after len ([addr][len][color] chars).
 print_text_color:
@@ -491,7 +491,7 @@ print_text_color:
 	ld	c,(hl)
 	inc	hl
 	ex	de,hl
-l_3331:
+text_color_loop:
 	ld	a,(de)
 	ld	(hl),a
 	set	2,h
@@ -501,20 +501,20 @@ l_3331:
 	ld	a,#0xe0
 	dec	h
 	add	a,l
-	jr	nc,l_3340
+	jr	nc,text_color_next
 	inc	h
-l_3340:
+text_color_next:
 	ld	l,a
-	djnz	l_3331
+	djnz	text_color_loop
 	ex	de,hl
 	ret
-d_3345:
+str_galactic_heroes:
 	.dw	TILE_PF-4*0x20+7	; tilemap address
 	.db	19,0x02			; length, color set
 	.db	CHR_T,CHR_H,CHR_E,CHR_SPACE,CHR_G,CHR_A,CHR_L,CHR_A	; "THE GALACTIC HEROES"
 	.db	CHR_C,CHR_T,CHR_I,CHR_C,CHR_SPACE,CHR_H,CHR_E,CHR_R
 	.db	CHR_O,CHR_E,CHR_S
-d_335c:
+str_best5:
 	.dw	TILE_PF-7*0x20+14	; tilemap address
 	.db	12,0x04			; length, color set
 	.db	CHR_DASH,CHR_DASH,CHR_SPACE,CHR_B,CHR_E,CHR_S,CHR_T,CHR_SPACE	; "-- BEST 5 --"
@@ -535,12 +535,12 @@ self_test:
 	di
 	ld	(WATCHDOG),a
 	ld	b,#0x0a
-l_337a:
+st_pass:
 	exx
 	ld	de,#TILE_RAM
 	ld	hl,#0x0000
 	ld	bc,#0x0400
-l_3384:
+st_wr_seed0:
 	ld	a,l
 	xor	h
 	cpl
@@ -554,11 +554,11 @@ l_3384:
 	dec	bc
 	ld	a,b
 	or	c
-	jr	nz,l_3384
+	jr	nz,st_wr_seed0
 	ld	de,#TILE_RAM
 	ld	hl,#0x0000
 	ld	bc,#0x0400
-l_339f:
+st_rd_seed0:
 	ld	a,l
 	xor	h
 	cpl
@@ -573,11 +573,11 @@ l_339f:
 	dec	bc
 	ld	a,b
 	or	c
-	jr	nz,l_339f
+	jr	nz,st_rd_seed0
 	ld	de,#TILE_RAM
 	ld	hl,#0x5555
 	ld	bc,#0x0400
-l_33bd:
+st_wr_seed5:
 	ld	a,l
 	xor	h
 	cpl
@@ -591,11 +591,11 @@ l_33bd:
 	dec	bc
 	ld	a,b
 	or	c
-	jr	nz,l_33bd
+	jr	nz,st_wr_seed5
 	ld	de,#TILE_RAM
 	ld	hl,#0x5555
 	ld	bc,#0x0400
-l_33d8:
+st_rd_seed5:
 	ld	a,l
 	xor	h
 	cpl
@@ -610,11 +610,11 @@ l_33d8:
 	dec	bc
 	ld	a,b
 	or	c
-	jr	nz,l_33d8
+	jr	nz,st_rd_seed5
 	ld	de,#TILE_RAM
 	ld	hl,#0xaaaa
 	ld	bc,#0x0400
-l_33f6:
+st_wr_seeda:
 	ld	a,l
 	xor	h
 	cpl
@@ -628,11 +628,11 @@ l_33f6:
 	dec	bc
 	ld	a,b
 	or	c
-	jr	nz,l_33f6
+	jr	nz,st_wr_seeda
 	ld	de,#TILE_RAM
 	ld	hl,#0xaaaa
 	ld	bc,#0x0400
-l_3411:
+st_rd_seeda:
 	ld	a,l
 	xor	h
 	cpl
@@ -647,10 +647,10 @@ l_3411:
 	dec	bc
 	ld	a,b
 	or	c
-	jr	nz,l_3411
+	jr	nz,st_rd_seeda
 	exx
 	dec	b
-	jp	nz,l_337a
+	jp	nz,st_pass
 	ld	sp,#STACK_TEST_TILE
 	ld	de,#COLOR_RAM
 	call	ram_test_block
@@ -672,7 +672,7 @@ l_3411:
 	ld	de,#TILE_RAM
 	call	ram_test_block
 	call	test_clear_screen
-	ld	hl,#d_3b7e
+	ld	hl,#str_ram_ok
 	call	print_text
 	ld	(WATCHDOG),a
 	call	clear_snd_trig
@@ -683,17 +683,17 @@ l_3411:
 ram_test_block:
 	ld	b,#0x1e
 	ld	hl,#0x0000
-l_3484:
+ram_block_loop:
 	push	bc
 	call	ram_test_1k
 	pop	bc
-	djnz	l_3484
+	djnz	ram_block_loop
 	ret
 ram_test_1k:
 	push	de
 	push	hl
 	ld	bc,#0x0400
-l_3491:
+ram_1k_write:
 	ld	a,l
 	xor	h
 	cpl
@@ -707,12 +707,12 @@ l_3491:
 	dec	bc
 	ld	a,b
 	or	c
-	jr	nz,l_3491
+	jr	nz,ram_1k_write
 	pop	hl
 	pop	de
 	push	de
 	ld	bc,#0x0400
-l_34a9:
+ram_1k_verify:
 	ld	a,l
 	xor	h
 	cpl
@@ -727,7 +727,7 @@ l_34a9:
 	dec	bc
 	ld	a,b
 	or	c
-	jr	nz,l_34a9
+	jr	nz,ram_1k_verify
 	pop	de
 	ret
 ram_fail:
@@ -737,20 +737,20 @@ ram_fail:
 	rra
 	and	#0x07
 	cp	#0x04
-	jr	c,l_34cb
+	jr	c,ram_fail_adj4
 	dec	a
-l_34cb:
+ram_fail_adj4:
 	cp	#0x05
-	jr	c,l_34d0
+	jr	c,ram_fail_adj5
 	dec	a
-l_34d0:
+ram_fail_adj5:
 	ld	e,a
 	ld	a,b
 	ld	d,#0x15
 	and	#0x0f
-	jr	nz,l_34da
+	jr	nz,ram_fail_show
 	ld	d,#0x11
-l_34da:
+ram_fail_show:
 	ld	(WATCHDOG),a
 	exx
 	ld	hl,#TILE_RAM
@@ -783,10 +783,10 @@ l_34da:
 	ld	(hl),d
 	ld	hl,#SPRITE_POSN
 	ld	b,#0x80
-l_3516:
+ram_fail_spr_off:
 	ld	(hl),#0xf1
 	inc	hl
-	djnz	l_3516
+	djnz	ram_fail_spr_off
 ram_fail_halt:
 	ld	(WATCHDOG),a
 	jp	ram_fail_halt
@@ -797,19 +797,19 @@ rom_sum_4k:
 	ld	d,#0x10
 	xor	a
 	ld	b,a
-l_3527:
+rom_sum_loop:
 	add	a,(hl)
 	ld	(WATCHDOG),a
 	inc	hl
-	djnz	l_3527
+	djnz	rom_sum_loop
 	dec	d
-	jr	nz,l_3527
+	jr	nz,rom_sum_loop
 	ex	de,hl
 	pop	hl
 	cp	c
 	ret	z
 rom_fail:
-	ld	hl,#d_3b88
+	ld	hl,#str_rom_ok
 	call	print_text
 	ld	de,#TILE_PF-11*0x20+6
 	ld	hl,#ROM_TEST_CHIP
@@ -848,21 +848,21 @@ rom_test:
 	ld	c,#0x00
 	call	rom_sum_4k
 	ld	(hl),#0xff
-l_357f:
+rom_wait_cpu1:
 	ld	a,(MOT_RECS)
 	ld	(WATCHDOG),a
 	and	a
-	jr	z,l_357f
+	jr	z,rom_wait_cpu1
 	inc	a
-	jr	z,l_3592
+	jr	z,rom_wait_cpu2
 	dec	a
 	ld	(ROM_TEST_CHIP),a
 	jp	rom_fail
-l_3592:
+rom_wait_cpu2:
 	ld	a,(CPU2_ROM_STATUS)
 	ld	(WATCHDOG),a
 	and	a
-	jr	z,l_3592
+	jr	z,rom_wait_cpu2
 	inc	a
 	jr	z,boot_io_init
 	dec	a
@@ -875,15 +875,15 @@ io06xx_cmd_b:
 	.db	0x03,0xdf,0x10,0x20
 ;; Every boot: ROM OK, DIP display, 06xx/51xx setup, IRQ on; then test_mode_loop.
 boot_io_init:
-	ld	hl,#d_3b88
+	ld	hl,#str_rom_ok
 	call	print_text
 	call	test_show_dips
 	ld	hl,#MOT_RECS
 	ld	b,#0x03
-l_35c3:
+boot_clear_recs:
 	ld	(hl),#0x00
 	inc	hl
-	djnz	l_35c3
+	djnz	boot_clear_recs
 	ld	a,#0x20
 	ld	(TASK_EN_CPU0),a
 	ld	hl,#io06xx_cmd_a
@@ -897,10 +897,10 @@ l_35c3:
 	xor	a
 	ld	(WATCHDOG),a
 	ld	(FRAME_COUNT),a
-l_35e9:
+boot_wait_2:
 	ld	a,(FRAME_COUNT)
 	cp	#0x02
-	jr	nz,l_35e9
+	jr	nz,boot_wait_2
 	ld	hl,#io06xx_cmd_b
 	ld	de,#IO_06XX_DATA
 	ld	bc,#0x000c
@@ -918,18 +918,18 @@ l_35e9:
 	call	test_sound_show
 	xor	a
 	ld	(FRAME_COUNT),a
-l_3619:
+boot_wait_8:
 	ld	a,(FRAME_COUNT)
 	and	#0x08
-	jr	z,l_3619
+	jr	z,boot_wait_8
 ;; Per frame while the service switch is on; first frame with IO51_BUF bit 7 set -> boot_crosshatch.
 test_mode_loop:
 	ld	a,(FRAME_COUNT)
 	ld	c,a
-l_3624:
+test_wait_frame:
 	ld	a,(FRAME_COUNT)
 	cp	c
-	jr	z,l_3624
+	jr	z,test_wait_frame
 	ld	hl,#TEST_IN_HIST+6
 	ld	de,#TEST_IN_HIST+7
 	ld	bc,#0x0007
@@ -964,28 +964,28 @@ l_3624:
 	ld	l,a
 	ld	h,b
 	ld	b,#0x10
-l_3659:
+test_input_loop:
 	add	hl,hl
 	call	c,test_input_bit
-	djnz	l_3659
+	djnz	test_input_loop
 	call	test_show_dips
 	ld	hl,(TEST_TIMER)
 	ld	a,h
 	or	l
-	jr	z,l_3672
+	jr	z,test_timer_done
 	dec	hl
 	ld	(TEST_TIMER),hl
 	ld	a,h
 	or	l
 	call	z,test_hide_bookkeeping
-l_3672:
+test_timer_done:
 	ld	a,(TEST_IN_HIST)
 	rra
-	jr	nc,l_367f
+	jr	nc,test_seq_check
 	xor	a
 	ld	(TEST_SEQ_POS),a
 	jp	test_mode_loop
-l_367f:
+test_seq_check:
 	ld	a,(TEST_IN_HIST+7)
 	and	#0x0f
 	jp	z,test_mode_loop
@@ -1012,53 +1012,53 @@ test_seq_step:
 	ld	de,#seq_bitmap
 	ld	hl,#TILE_PF-27*0x20+4
 	ld	b,#0x1c
-l_36af:
+seq_draw_loop:
 	call	bitmap_col
-	djnz	l_36af
-l_36b4:
+	djnz	seq_draw_loop
+seq_wait_service:
 	ld	a,(IO51_BUF)
 	add	a,a
-	jr	nc,l_36b4
+	jr	nc,seq_wait_service
 boot_crosshatch:
 	xor	a
 	ld	(FRAME_COUNT),a
-l_36be:
+xhatch_wait:
 	ld	a,(FRAME_COUNT)
 	cp	#0x08
-	jr	c,l_36be
+	jr	c,xhatch_wait
 	ld	a,(IO51_BUF)
 	add	a,a
 	jp	nc,test_mode_loop
 	call	hide_sprites
 	ld	hl,#TILE_RAM
 	ld	b,#0x10
-l_36d4:
+xhatch_row_a:
 	ld	(hl),#0x28
 	inc	hl
 	ld	(hl),#0x27
 	inc	hl
-	djnz	l_36d4
+	djnz	xhatch_row_a
 	ld	b,#0x10
-l_36de:
+xhatch_row_b:
 	ld	(hl),#0x2d
 	inc	hl
 	ld	(hl),#0x2b
 	inc	hl
-	djnz	l_36de
+	djnz	xhatch_row_b
 	ld	b,#0x10
-l_36e8:
+xhatch_row_c:
 	ld	(hl),#0x28
 	inc	hl
 	ld	(hl),#0x2d
 	inc	hl
-	djnz	l_36e8
+	djnz	xhatch_row_c
 	ld	b,#0x10
-l_36f2:
+xhatch_row_d:
 	ld	(hl),#0x27
 	inc	hl
 	ld	(hl),#0x2b
 	inc	hl
-	djnz	l_36f2
+	djnz	xhatch_row_d
 	ex	de,hl
 	ld	hl,#TILE_RAM+0x40
 	ld	bc,#0x0340
@@ -1068,22 +1068,22 @@ l_36f2:
 	ldir
 	xor	a
 	ld	(FRAME_COUNT),a
-l_370f:
+xhatch_wait_frame:
 	ld	a,(FRAME_COUNT)
 	add	a,a
-	jr	nc,l_370f
-l_3715:
+	jr	nc,xhatch_wait_frame
+xhatch_wait_service:
 	ld	a,(IO51_BUF)
 	add	a,a
-	jr	nc,l_3715
+	jr	nc,xhatch_wait_service
 	di
 	call	io06xx_wait
 	ld	a,#0xfe
 	ld	(FRAME_COUNT),a
-l_3724:
+xhatch_wait_wrap:
 	ld	a,(FRAME_COUNT)
 	and	a
-	jr	nz,l_3724
+	jr	nz,xhatch_wait_wrap
 	ld	(WATCHDOG),a
 ;; 51xx coinage setup (8 bytes from 0x9280, cmd 0xE1), read back 3 bytes, then game (l_02d3).
 boot_exit:
@@ -1120,14 +1120,14 @@ bitmap_col:
 bitmap_byte:
 	ld	a,(de)
 	ld	c,#0x08
-l_3777:
+bitmap_bit:
 	add	a,a
-	jr	nc,l_377b
+	jr	nc,bitmap_next
 	inc	(hl)
-l_377b:
+bitmap_next:
 	inc	hl
 	dec	c
-	jr	nz,l_3777
+	jr	nz,bitmap_bit
 	inc	de
 	inc	hl
 	ret
@@ -1164,9 +1164,9 @@ test_show_dips:
 	ld	a,(IO51_BUF)
 	ld	c,#0x00
 	and	#0x0c
-	jr	nz,l_380f
+	jr	nz,dips_flip
 	inc	c
-l_380f:
+dips_flip:
 	ld	a,c
 	ld	(FLIP_SCREEN),a
 	ld	hl,#DSW_BASE
@@ -1183,7 +1183,7 @@ l_380f:
 	rst	0x10
 	ld	de,#TILE_PF-12*0x20+14
 	ldi
-	ld	hl,#d_3ae4
+	ld	hl,#str_rank
 	call	print_text
 	ld	hl,#0x6806
 	ld	a,(hl)
@@ -1196,7 +1196,7 @@ l_380f:
 	ld	(SHIPS_DIP),a
 	inc	a
 	ld	(TILE_PF-6*0x20+12),a
-	ld	hl,#d_3aeb
+	ld	hl,#str_ships
 	call	print_text
 	ld	hl,#io51xx_coin_init
 	ld	de,#IO51_SETUP
@@ -1205,14 +1205,14 @@ l_380f:
 	ld	hl,#DSW_BASE
 	ld	b,#0x03
 	xor	a
-l_385c:
+dips_coin_bits:
 	ld	c,(hl)
 	rr	c
 	adc	a,a
 	inc	hl
-	djnz	l_385c
+	djnz	dips_coin_bits
 	and	#0x07
-	jr	z,l_389b
+	jr	z,dips_free_play
 	dec	a
 	add	a,a
 	add	a,a
@@ -1232,29 +1232,29 @@ l_385c:
 	ldi
 	ld	a,#CHR_SPACE
 	ld	(TILE_PF-13*0x20+10),a
-	ld	hl,#d_3af3
+	ld	hl,#str_coin
 	call	print_text
 	call	print_text
-	jr	l_38ab
-l_389b:
+	jr	dips_bonus
+dips_free_play:
 	ld	hl,#IO51_SETUP+1
 	ld	b,#0x04
-l_38a0:
+dips_free_clear:
 	ld	(hl),#0x00
 	inc	hl
-	djnz	l_38a0
-	ld	hl,#d_3b04
+	djnz	dips_free_clear
+	ld	hl,#str_free_play
 	call	print_text
-l_38ab:
+dips_bonus:
 	ld	hl,#0x6803
 	ld	b,#0x03
 	xor	a
-l_38b1:
+dips_bonus_bits:
 	ld	c,(hl)
 	rr	c
 	adc	a,a
 	inc	hl
-	djnz	l_38b1
+	djnz	dips_bonus_bits
 	and	#0x07
 	jp	z,test_bonus_none
 	ld	c,a
@@ -1276,7 +1276,7 @@ l_38b1:
 test_show_bonus:
 	ld	a,(hl)
 	inc	a
-	jp	z,l_393b
+	jp	z,bonus_clear_2nd
 	ld	a,c
 	add	a,a
 	push	hl
@@ -1296,10 +1296,10 @@ test_show_bonus:
 	ex	de,hl
 	ld	hl,#TILE_PF-14*0x20+18
 	ld	b,c
-	djnz	l_38ff
+	djnz	bonus_put_first
 	inc	hl
 	inc	hl
-l_38ff:
+bonus_put_first:
 	call	put_2digit
 	ex	de,hl
 	dec	c
@@ -1307,11 +1307,11 @@ l_38ff:
 	ex	de,hl
 	ld	a,(de)
 	bit	7,a
-	jp	nz,l_3949
+	jp	nz,bonus_clear_every
 	ld	hl,#TILE_PF-14*0x20+22
 	call	put_2digit
 	push	de
-	ld	hl,#d_3b4d
+	ld	hl,#str_every
 	call	print_text
 	call	print_text
 	pop	hl
@@ -1319,40 +1319,40 @@ l_38ff:
 put_2digit:
 	cp	#0x0a
 	ld	b,#0x24
-	jr	c,l_3928
+	jr	c,put_2digit_lo
 	ld	b,#0x01
 	sub	#0x0a
-l_3928:
+put_2digit_lo:
 	ld	(hl),b
 	res	5,l
 	ld	(hl),a
 	ret
 test_bonus_none:
-	ld	hl,#d_3b64
+	ld	hl,#str_bonus_nothing
 	call	print_text
 	ld	hl,#BONUS_FIRST
 	ld	(hl),#0xff
 	inc	hl
 	ld	(hl),#0xff
-l_393b:
+bonus_clear_2nd:
 	ex	de,hl
 	ld	hl,#TILE_PF-4*0x20+20
 	ld	b,#0x16
-l_3941:
+bonus_clear_2nd_loop:
 	ld	(hl),#0x24
 	ld	a,#0xe0
 	dec	h
 	rst	0x10
-	djnz	l_3941
-l_3949:
+	djnz	bonus_clear_2nd_loop
+bonus_clear_every:
 	ld	hl,#TILE_PF-4*0x20+22
 	ld	b,#0x16
-l_394e:
+bonus_clear_every_loop:
 	ld	(hl),#0x24
 	ld	a,#0xe0
 	dec	h
 	rst	0x10
-	djnz	l_394e
+	djnz	bonus_clear_every_loop
 	ex	de,hl
 	ret
 test_clear_screen:
@@ -1370,10 +1370,10 @@ test_clear_screen:
 hide_sprites:
 	ld	hl,#SPRITE_POSN
 	ld	b,#0x80
-l_3977:
+hide_spr_loop:
 	ld	(hl),#0xf1
 	inc	hl
-	djnz	l_3977
+	djnz	hide_spr_loop
 	ret
 ;; Bookkeeping as one 18-digit nines'-complement stream (plays 3, score/10 7, time s 5, bonus 3; high digit of each field's first byte dropped, 0x99E9 frames skipped), CHR_PERIOD after digit 2 and every 4 digits. Display only; counters are stored as true counts. Trace bookkeeping.
 test_show_bookkeeping:
@@ -1390,9 +1390,9 @@ test_show_bookkeeping:
 	ld	b,#0x01
 bcd_digits:
 	call	bcd_lo
-l_399a:
+bcd_loop:
 	call	bcd_pair
-	djnz	l_399a
+	djnz	bcd_loop
 	ret
 bcd_pair:
 	ld	a,#0x99
@@ -1421,10 +1421,10 @@ test_hide_bookkeeping:
 	ld	hl,#TILE_PF-3*0x20+32
 	ld	b,#0x17
 	ld	de,#0xffe0
-l_39c3:
+bk_hide_loop:
 	ld	(hl),#0x24
 	add	hl,de
-	djnz	l_39c3
+	djnz	bk_hide_loop
 	ret
 test_bookkeeping_on:
 	push	hl
@@ -1441,42 +1441,42 @@ test_input_bit:
 	cp	#0x0f
 	jr	z,test_bookkeeping_on
 	cp	#0x02
-	jr	z,l_39f5
+	jr	z,snd_inc
 	cp	#0x04
 	jr	nz,test_sound_play
 	ld	a,(TEST_SOUND)
 	sub	#0x01
-	jr	nc,l_39ed
+	jr	nc,snd_dec_store
 	ld	a,#0x11
-l_39ed:
+snd_dec_store:
 	ld	(TEST_SOUND),a
-	jr	l_39fc
+	jr	snd_show
 test_sound_show:
 	push	bc
-	jr	l_39fc
-l_39f5:
+	jr	snd_show
+snd_inc:
 	ld	a,(TEST_SOUND)
 	inc	a
 	ld	(TEST_SOUND),a
-l_39fc:
+snd_show:
 	ld	a,(TEST_SOUND)
 	cp	#0x12
-	jr	c,l_3a04
+	jr	c,snd_show_store
 	xor	a
-l_3a04:
+snd_show_store:
 	ld	(TEST_SOUND),a
 	push	hl
 	ld	c,#0x00
 	cp	#0x0a
-	jr	c,l_3a11
+	jr	c,snd_show_digits
 	inc	c
 	sub	#0x0a
-l_3a11:
+snd_show_digits:
 	ld	hl,#TILE_PF-12*0x20+16
 	ld	(hl),c
 	ld	l,#0x0e
 	ld	(hl),a
-	ld	hl,#d_3a47
+	ld	hl,#str_sound
 	call	print_text
 	pop	hl
 	pop	bc
@@ -1484,9 +1484,9 @@ l_3a11:
 test_sound_play:
 	ld	a,(TEST_SOUND)
 	cp	#0x12
-	jr	c,l_3a29
+	jr	c,snd_play_store
 	xor	a
-l_3a29:
+snd_play_store:
 	ld	(TEST_SOUND),a
 	ex	de,hl
 	call	clear_snd_trig
@@ -1501,12 +1501,12 @@ l_3a29:
 clear_snd_trig:
 	ld	hl,#SND_TRIG
 	ld	b,#0x40
-l_3a41:
+trig_clear_loop:
 	ld	(hl),#0x00
 	inc	hl
-	djnz	l_3a41
+	djnz	trig_clear_loop
 	ret
-d_3a47:
+str_sound:
 	.dw	TILE_PF-6*0x20+16	; tilemap address
 	.db	5			; length
 	.db	CHR_S,CHR_O,CHR_U,CHR_N,CHR_D				; "SOUND"
@@ -1538,21 +1538,21 @@ bonus_tab:
 io51xx_coin_init:
 	.db	0x01,0x01,0x01,0x01,0x01,0x02,0x03,0x00
 cabinet_text_ptrs:
-	.dw	d_3ad0
-	.dw	d_3ada
-d_3ad0:
+	.dw	str_upright
+	.dw	str_table
+str_upright:
 	.dw	TILE_PF-6*0x20+8	; tilemap address
 	.db	7			; length
 	.db	CHR_U,CHR_P,CHR_R,CHR_I,CHR_G,CHR_H,CHR_T		; "UPRIGHT"
-d_3ada:
+str_table:
 	.dw	TILE_PF-6*0x20+8	; tilemap address
 	.db	7			; length
 	.db	CHR_T,CHR_A,CHR_B,CHR_L,CHR_E,CHR_SPACE,CHR_SPACE	; "TABLE  "
-d_3ae4:
+str_rank:
 	.dw	TILE_PF-6*0x20+14	; tilemap address
 	.db	4			; length
 	.db	CHR_R,CHR_A,CHR_N,CHR_K					; "RANK"
-d_3aeb:
+str_ships:
 	.dw	TILE_PF-8*0x20+12	; tilemap address
 	.if	REVB				; galaga
 	.db	8			; length
@@ -1561,65 +1561,65 @@ d_3aeb:
 	.db	5			; length
 	.db	CHR_S,CHR_H,CHR_I,CHR_P,CHR_S				; "SHIPS"
 	.endif
-d_3af3:
+str_coin:
 	.dw	TILE_PF-7*0x20+10	; tilemap address
 	.db	5			; length
 	.db	CHR_SPACE,CHR_C,CHR_O,CHR_I,CHR_N			; " COIN"
-d_3afb:
+str_credit:
 	.dw	TILE_PF-16*0x20+10	; tilemap address
 	.db	6			; length
 	.db	CHR_C,CHR_R,CHR_E,CHR_D,CHR_I,CHR_T			; "CREDIT"
-d_3b04:
+str_free_play:
 	.dw	TILE_PF-6*0x20+10	; tilemap address
 	.db	18			; length
 	.db	CHR_F,CHR_R,CHR_E,CHR_E,CHR_SPACE,CHR_P,CHR_L,CHR_A	; "FREE PLAY         "
 	.db	CHR_Y,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE
 	.db	CHR_SPACE,CHR_SPACE
-d_3b19:
+str_pad_1:
 	.db	CHR_SPACE		; unused padding
 bonus_text_ptrs:
-	.dw	d_3b1e
-	.dw	d_3b36
-d_3b1e:
+	.dw	str_bonus1
+	.dw	str_bonus2
+str_bonus1:
 	.dw	TILE_PF-4*0x20+18	; tilemap address
 	.db	10			; length
 	.db	CHR_1,CHR_S,CHR_T,CHR_SPACE,CHR_B,CHR_O,CHR_N,CHR_U	; "1ST BONUS "
 	.db	CHR_S,CHR_SPACE
-d_3b2b:
+str_bonus1_pts:
 	.dw	TILE_PF-16*0x20+18	; tilemap address
 	.db	8			; length
 	.db	CHR_0,CHR_0,CHR_0,CHR_0,CHR_SPACE,CHR_P,CHR_T,CHR_S	; "0000 PTS"
-d_3b36:
+str_bonus2:
 	.dw	TILE_PF-4*0x20+20	; tilemap address
 	.db	9			; length
 	.db	CHR_2,CHR_N,CHR_D,CHR_SPACE,CHR_B,CHR_O,CHR_N,CHR_U	; "2ND BONUS"
 	.db	CHR_S
-d_3b42:
+str_bonus2_pts:
 	.dw	TILE_PF-16*0x20+20	; tilemap address
 	.db	8			; length
 	.db	CHR_0,CHR_0,CHR_0,CHR_0,CHR_SPACE,CHR_P,CHR_T,CHR_S	; "0000 PTS"
-d_3b4d:
+str_every:
 	.dw	TILE_PF-4*0x20+22	; tilemap address
 	.db	9			; length
 	.db	CHR_A,CHR_N,CHR_D,CHR_SPACE,CHR_E,CHR_V,CHR_E,CHR_R	; "AND EVERY"
 	.db	CHR_Y
-d_3b59:
+str_every_pts:
 	.dw	TILE_PF-16*0x20+22	; tilemap address
 	.db	8			; length
 	.db	CHR_0,CHR_0,CHR_0,CHR_0,CHR_SPACE,CHR_P,CHR_T,CHR_S	; "0000 PTS"
-d_3b64:
+str_bonus_nothing:
 	.dw	TILE_PF-4*0x20+18	; tilemap address
 	.db	22			; length
 	.db	CHR_B,CHR_O,CHR_N,CHR_U,CHR_S,CHR_SPACE,CHR_N,CHR_O	; "BONUS NOTHING         "
 	.db	CHR_T,CHR_H,CHR_I,CHR_N,CHR_G,CHR_SPACE,CHR_SPACE,CHR_SPACE
 	.db	CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE
-d_3b7d:
+str_pad_2:
 	.db	CHR_SPACE		; unused padding
-d_3b7e:
+str_ram_ok:
 	.dw	TILE_PF-6*0x20+4	; tilemap address
 	.db	7			; length
 	.db	CHR_R,CHR_A,CHR_M,CHR_SPACE,CHR_SPACE,CHR_O,CHR_K	; "RAM  OK"
-d_3b88:
+str_rom_ok:
 	.dw	TILE_PF-6*0x20+6	; tilemap address
 	.db	7			; length
 	.db	CHR_R,CHR_O,CHR_M,CHR_SPACE,CHR_SPACE,CHR_O,CHR_K	; "ROM  OK"
@@ -1764,7 +1764,7 @@ d_3b88:
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
 	.if	REVB				; galaga
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
-d_3ffe_b:
+unused_ret:
 	.db	0xc9			; unreferenced (ret opcode)
 	.db	0xd9			; checksum
 	.else					; galagao

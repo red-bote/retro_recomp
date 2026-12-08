@@ -78,6 +78,7 @@ class Hints:
         self.txy = set()           # hint 'txy': tile RAM operand as coordinate expression (machine tile_xy)
         self.txy_ranges = []       # hint 'txy <a> <end>': data words in range (SPEC D43)
         self.refs = {}             # hint 'ref': operand as ROM label +/- offset (SPEC D33)
+        self.num = set()           # hint 'num': 16-bit immediate kept numeric (galaga SPEC D47)
         self.scripts = []          # (entry, kind) for hint 'script'
         if not os.path.exists(path):
             return
@@ -156,6 +157,8 @@ class Hints:
                         if re.match(r"^[A-Za-z_]", t) and t not in EQU:
                             raise ValueError("equate %s not in EQUATE_FILES" % t)
                     self.addr[int(f[1], 0)] = expr
+                elif d == "num":
+                    self.num.add(int(f[1], 0))
                 elif d == "ref":
                     mt = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)(?:([+-])(0x[0-9A-Fa-f]+|[0-9]+))?$", f[2].split()[0])
                     if not mt:
@@ -415,7 +418,7 @@ class Cpu:
         for a, ins in self.insn.items():
             m = self.module_of(a)
             for o in ins.ops:
-                if isinstance(o, Ref):
+                if isinstance(o, Ref) and not (o.kind == "imm16" and a in self.hints.num):
                     s = self.sym(o, a)
                     if s and self.rom[o.value] and self.module_of(o.value) != m:
                         refs[m].add(o.value)
@@ -688,6 +691,11 @@ class Cpu:
         return la[0], la[0] + off, expr
 
     def _symfor(self, ins, v):
+        if ins.addr in self.hints.num:
+            if not any(isinstance(o, Ref) and o.kind == "imm16" for o in ins.ops):
+                sys.exit("num 0x%04x: instruction has no 16-bit immediate" % ins.addr)
+            if any(isinstance(o, Ref) and o.kind == "imm16" and o.value == v for o in ins.ops):
+                return None
         if ins.addr in self.hints.refs:
             _, t, expr = self.ref_target(ins.addr)
             if t == v:

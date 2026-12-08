@@ -917,6 +917,118 @@ txy   0x3a1b
 # DSW read at offset 5 (WSG_WAVE0 shares the address, write only; D47 batch)
 addr  0x0226 DSW_BASE+5
 
+# P4 label pass (SPEC.md D47, option A): gg1_4.s
+label 0x300c hs_ptr_set
+label 0x3047 hs_rank_sound
+label 0x304a hs_rank_set
+label 0x306c hs_initials_clear
+label 0x3073 hs_initials_fill
+label 0x30aa hs_wait_screen
+label 0x30b5 hs_entry_redraw
+label 0x30d8 hs_read_joy
+label 0x30ed hs_repeat
+label 0x3179 hs_done_wait
+label 0x3191 hs_row_color_loop
+label 0x31ba hs_shift_n
+label 0x31fc hs_cmp_loop
+label 0x3206 hs_cmp_digit
+label 0x3208 hs_cmp_next
+label 0x320e hs_cmp_blank
+label 0x3260 hs_row_initials
+label 0x3277 digits6_loop
+label 0x327f str_enter_initials
+label 0x3298 str_entry_header
+label 0x32ab str_top5
+label 0x32b4 str_table_header
+label 0x32fb hs_abort_timer
+label 0x3300 hs_abort
+label 0x330c hs_abort_copy
+label 0x3315 hs_abort_next
+label 0x3321 text_loop
+label 0x3331 text_color_loop
+label 0x3340 text_color_next
+label 0x3345 str_galactic_heroes
+label 0x335c str_best5
+label 0x3384 st_pass
+label 0x338e st_wr_seed0
+label 0x33a9 st_rd_seed0
+label 0x33c7 st_wr_seed5
+label 0x33e2 st_rd_seed5
+label 0x3400 st_wr_seeda
+label 0x341b st_rd_seeda
+label 0x348e ram_block_loop
+label 0x349b ram_1k_write
+label 0x34b3 ram_1k_verify
+label 0x34d5 ram_fail_adj4
+label 0x34da ram_fail_adj5
+label 0x34e4 ram_fail_show
+label 0x3520 ram_fail_spr_off
+label 0x3531 rom_sum_loop
+label 0x3589 rom_wait_cpu1
+label 0x359c rom_wait_cpu2
+label 0x35cd boot_clear_recs
+label 0x35f3 boot_wait_2
+label 0x3623 boot_wait_8
+label 0x362e test_wait_frame
+label 0x3663 test_input_loop
+label 0x367c test_timer_done
+label 0x3689 test_seq_check
+label 0x36b9 seq_draw_loop
+label 0x36be seq_wait_service
+label 0x36c8 xhatch_wait
+label 0x36de xhatch_row_a
+label 0x36e8 xhatch_row_b
+label 0x36f2 xhatch_row_c
+label 0x36fc xhatch_row_d
+label 0x3719 xhatch_wait_frame
+label 0x371f xhatch_wait_service
+label 0x372e xhatch_wait_wrap
+label 0x3781 bitmap_bit
+label 0x3785 bitmap_next
+label 0x3819 dips_flip
+label 0x3866 dips_coin_bits
+label 0x38a5 dips_free_play
+label 0x38aa dips_free_clear
+label 0x38b5 dips_bonus
+label 0x38bb dips_bonus_bits
+label 0x3909 bonus_put_first
+label 0x3932 put_2digit_lo
+label 0x3945 bonus_clear_2nd
+label 0x394b bonus_clear_2nd_loop
+label 0x3953 bonus_clear_every
+label 0x3958 bonus_clear_every_loop
+label 0x3981 hide_spr_loop
+label 0x39a4 bcd_loop
+label 0x39cd bk_hide_loop
+label 0x39f7 snd_dec_store
+label 0x39ff snd_inc
+label 0x3a06 snd_show
+label 0x3a0e snd_show_store
+label 0x3a1b snd_show_digits
+label 0x3a33 snd_play_store
+label 0x3a4b trig_clear_loop
+label 0x3a51 str_sound
+label 0x3ada str_upright
+label 0x3ae4 str_table
+label 0x3aee str_rank
+label 0x3af5 str_ships
+label 0x3b00 str_coin
+label 0x3b08 str_credit
+label 0x3b11 str_free_play
+label 0x3b26 str_pad_1
+label 0x3b2b str_bonus1
+label 0x3b38 str_bonus1_pts
+label 0x3b43 str_bonus2
+label 0x3b4f str_bonus2_pts
+label 0x3b5a str_every
+label 0x3b66 str_every_pts
+label 0x3b71 str_bonus_nothing
+label 0x3b8a str_pad_2
+label 0x3b8b str_ram_ok
+label 0x3b95 str_rom_ok
+# slot-code pair D=0x36 / E=0x24 for set_slot_codes (normal stages), not an address (D47 num)
+num   0x28cd
+
 # ---- hints/galaga/cpu0.extra.hints ----
 # Hand-ported hints for galaga rev. B (SPEC.md O12).
 # galagao 0x1184 'ld a,#CHR_SPACE; rst 0x18' became a loop that clears only
@@ -930,3 +1042,5 @@ eol  0x3ffe unreferenced (ret opcode)
 addr  0x19db SPR_CODE_BUF+SLOT_FIGHTER+1
 # D41 batch 14: rev. B l_19e6_b reads the cell at 0x19e6 (galagao 0x1a01 has no aligned counterpart).
 txy   0x19e6
+# P4 label pass (D47): rev. B only unreferenced ret byte before the checksum
+label 0x3ffe unused_ret

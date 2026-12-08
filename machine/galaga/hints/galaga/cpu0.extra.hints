@@ -10,3 +10,5 @@ eol  0x3ffe unreferenced (ret opcode)
 addr  0x19db SPR_CODE_BUF+SLOT_FIGHTER+1
 # D41 batch 14: rev. B l_19e6_b reads the cell at 0x19e6 (galagao 0x1a01 has no aligned counterpart).
 txy   0x19e6
+# P4 label pass (D47): rev. B only unreferenced ret byte before the checksum
+label 0x3ffe unused_ret
