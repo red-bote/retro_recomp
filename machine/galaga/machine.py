@@ -84,6 +84,38 @@ SETS = {
     },
 }
 
+# Known-good SHA1 per zip member name (SPEC.md D46), from MAME
+# src/mame/namco/galaga.cpp ROM_START(galaga) / ROM_START(galagao). romset.py
+# checks every member read from a zip and every ref/ file against this table.
+ROM_SHA1 = {
+    # galagao
+    "gg1-1.3p": "6907773db7c002ecde5e41853603d53387c5c7cd",
+    "gg1-2.3m": "666975aed5ce84f09794c54b550d64d95ab311f0",
+    "gg1-3.2m": "481f443aea3ed3504ec2f3a6bfcf3cd47e2f8f81",
+    "gg1-4.2l": "366cb0dbd31b787e64f88d182108b670d03b393e",
+    "gg1-5.3f": "d29b68d6aab3217fa2106b3507b9273ff3f927bf",
+    "gg1-7.2c": "d6cb439de0718826d1a0363c9d77de8740b18ecf",
+    "gg1-9.4l": "62f1279a784ab2f8218c4137c7accda00e6a3490",
+    "gg1-11.4d": "e697c180178cabd1d32483c5d8889a40633f7857",
+    "gg1-10.4f": "c340ed8c25e0979629a9a1730edc762bd72d0cff",
+    # galaga (rev. B)
+    "gg1_1b.3p": "ca7f5da42d4e76fd89bb0b35198a23c01462fbfe",
+    "gg1_2b.3m": "ab202aa259c3d332ef13dfb8fc8580ce2a5a253d",
+    "gg1_3.2m": "481f443aea3ed3504ec2f3a6bfcf3cd47e2f8f81",
+    "gg1_4b.2l": "ddb8b121903646c320939c7d13f4aa4ebb130378",
+    "gg1_5b.3f": "e957a581463caac27bc37ca2e2a90f27e4f62b6f",
+    "gg1_7b.2c": "44c1a04fba3c7c826ff484185cb881b4b22e6657",
+    "gg1_9.4l": "62f1279a784ab2f8218c4137c7accda00e6a3490",
+    "gg1_11.4d": "e697c180178cabd1d32483c5d8889a40633f7857",
+    "gg1_10.4f": "c340ed8c25e0979629a9a1730edc762bd72d0cff",
+    # PROMs (both sets)
+    "prom-5.5n": "1a6dea13b4af155d9cb5b999a75d4f1eb9c71346",
+    "prom-4.2n": "0281de86c236c88739297ff712e0a4f5c8bf8ab9",
+    "prom-3.1c": "cdd4bc1013f5c11984fdc4fd10e2d2e27120c1e5",
+    "prom-1.1d": "085ada18c498fdb18ecedef0ea8fe9217edb7b46",
+    "prom-2.5c": "0c4d0bee858b97632411c440bea6948a74759746",
+}
+
 
 def chips(setname, cpu=None):
     return [c for c in SETS[setname]["chips"] if cpu is None or c[0] == cpu]

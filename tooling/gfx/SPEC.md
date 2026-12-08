@@ -71,7 +71,7 @@ Implementation (G1):
 | `tooling/gfx/png.py` | indexed PNG writer and reader (X9) |
 | `tooling/gfx/resnet.py` | port of `compute_resistor_weights` / `combine_weights` (X8) |
 | `tooling/common/machine_loader.py` | moved from `tooling/z80/` (X13) |
-| `tooling/common/romset.py` | zip lookup (name, then CRC), `extract`, `read_ref`, `verify`, `stage` (X13) |
+| `tooling/common/romset.py` | zip lookup (name, then CRC), `extract`, `read_ref`, `verify`, `stage` (X13); known-good SHA1 check `check_sha1` against optional `machine.py` `ROM_SHA1` (galaga SPEC D46) |
 
 ## 4. Commands
 

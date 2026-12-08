@@ -3,6 +3,8 @@
 Machine object `m` is the module returned by machine_loader.load().
 Set entries in m.SETS carry "zip" and optional "parent_zip"; members are
 looked up in the set zip first, then the parent zip (MAME clone semantics).
+Optional m.ROM_SHA1 {member name: sha1}: every member read from a zip and
+every ref/ file is checked against it (galaga SPEC D46).
 """
 import hashlib, os, sys, zipfile
 
@@ -15,6 +17,19 @@ def zip_paths(m, setname):
             sys.exit("ROM zip not found: %s\nset ROMDIR (environment, make ROMDIR=<dir>, "
                      "or local.mk at the repository root; see local.mk.example)" % p)
     return paths
+
+
+def check_sha1(m, name, data, where):
+    """Known-good SHA1 check (m.ROM_SHA1); no-op for machines without the table."""
+    table = getattr(m, "ROM_SHA1", None)
+    if table is None:
+        return
+    if name not in table:
+        sys.exit("%s: %s has no known-good SHA1 in machine.py ROM_SHA1" % (where, name))
+    h = hashlib.sha1(data).hexdigest()
+    if h != table[name]:
+        sys.exit("%s: %s SHA1 %s, expected %s (machine.py ROM_SHA1); bad or different ROM dump"
+                 % (where, name, h, table[name]))
 
 
 def read_members(m, setname, names, crcs=None):
@@ -37,6 +52,8 @@ def read_members(m, setname, names, crcs=None):
     missing = sorted(want - set(out))
     if missing:
         sys.exit("missing in %s: %s" % (zip_paths(m, setname), missing))
+    for n, d in out.items():
+        check_sha1(m, n, d, "ROM set %s" % setname)
     return out
 
 
@@ -60,7 +77,9 @@ def read_ref(m, setname, name, crc=None):
     if not os.path.exists(p):
         extract(m, setname, [name], {name: crc} if crc is not None else None)
     with open(p, "rb") as f:
-        return f.read()
+        d = f.read()
+    check_sha1(m, name, d, p)
+    return d
 
 
 def verify(m, setname, dirpath, items):
