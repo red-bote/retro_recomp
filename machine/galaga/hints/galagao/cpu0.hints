@@ -225,7 +225,7 @@ comment 0x1b5f xform_scripts: CPU1 motion script of the transformed enemy by typ
 byte  0x1cfd 0x1d02
 label 0x1cfd boss_score_tab
 comment 0x1cfd CURRP_BOSS_KILL_SCORE values by escort count: 2 -> 0x0D, 0x80|SPR_SCORE_1600; 1 -> 0x05, 0x80|SPR_SCORE_800;
-comment 0x1cfd 0 -> 0x01, 0x80|SPR_SCORE_400 (count x 100 points plus 300 from CPU1 l_0808; trace attack_rec: 1600 measured).
+comment 0x1cfd 0 -> 0x01, 0x80|SPR_SCORE_400 (count x 100 points plus 300 from CPU1 hit_score; trace attack_rec: 1600 measured).
 byte  0x1d2c 0x1d31
 label 0x1d2c escort_slots
 comment 0x1d2c Escort candidate slots, one per bit of C (add_escort, l_1c30).

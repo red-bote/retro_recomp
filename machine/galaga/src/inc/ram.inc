@@ -117,14 +117,14 @@ CURRP_ENTRY_DONE        = 0x9824        ; 0 at stage_init; 1 when the entry stre
                                         ; (l_2a29); formation_sway then stops at FORM_DISP 0 and enables TASKEN_BREATHE
 CURRP_STAGE_PHASE       = 0x9825        ; (CURRP_STAGE + 1) & 3; 0 = challenging stage
 CURRP_WAVE_NUM          = 0x9826        ; incremented at each 0x7E wave break
-CURRP_DUAL_FIGHTER      = 0x9827        ; 1 after rescue (l_2075 / l_208f); 0 when a fighter of the pair is lost (CPU1 l_064f)
+CURRP_DUAL_FIGHTER      = 0x9827        ; 1 after rescue (l_2075 / l_208f); 0 when a fighter of the pair is lost (CPU1 explode_at)
 CURRP_BEAM_BOSS_SLOT    = 0x9828        ; slot of the boss using the beam (beam_start)
 CURRP_BEAM_MOT_REC      = 0x9829        ; low byte of the beam boss motion record (MOT_RECS + n * MOT_REC_SIZE; CPU1
                                         ; mcmd_f4_aim); CPU0 writes record +13 (step duration) through it (beam_colors, fighter_captured)
 CURRP_BEAM_STEP_PERIOD  = 0x982A        ; BEAM_STEP_TIMER reload: DIFF_BEAM_PERIOD at beam start, 0x0A during pull, 3 on abort
 CURRP_BEAM_BUSY         = 0x982B        ; non-zero: no new beam dive. Set at beam dive queue (l_1c24); stays set while a
                                         ; captured fighter is held and while CURRP_DUAL_FIGHTER; cleared at beam end without capture
-                                        ; (l_22e3), l_2075 (C != 0), kill of the beam boss / code 7 object (CPU1 l_07df),
+                                        ; (l_22e3), l_2075 (C != 0), kill of the beam boss / code 7 object (CPU1 hit_beam_boss),
                                         ; dual fighter loss (CPU1 fighter_collision); attract sets 1 / 0 (trace beam_dive)
 CURRP_BEAM_TURN         = 0x982C        ; group launch counter at l_1c01; beam dive on every second launch
 CURRP_XFORM_SLOT        = 0x982D        ; transform: picked formation slot
@@ -338,9 +338,9 @@ CHAL_BONUS      = 0x9284        ; 2 bytes from chal_bonus_tab: [100-point count]
 CHAL_GROUP_LEFT = 0x92A8        ; in-flight kills left in the current challenging group (8 at each wave break; bonus at 0)
 FIRE_MASK_DIFF  = 0x92C8        ; enemy fire mask from diff_tab_c0 by ENEMIES_LEFT; motion record +15 while GAMEPLAY_ON
 
-;; Enemy transform (transform_task, CPU0 task 4; CPU1 l_08b6; trace transform)
+;; Enemy transform (transform_task, CPU0 task 4; CPU1 hit_xform_count; trace transform)
 XFORM_LEFT      = 0x99B0        ; kills left (3); bonus at 0; also decremented by kills of extra entering enemies
-                                ; in slots 0x38-0x3E (CPU1 l_0852); results screen scratch (0x0AA5)
+                                ; in slots 0x38-0x3E (CPU1 hit_xform_check); results screen scratch (0x0AA5)
 XFORM_BONUS     = 0x99B1        ; 2 bytes from xform_bonus_tab: [100-point count][0x80 | score sprite]
 XFORM_ENEMY_MAX = 0x99CA        ; pick only while ENEMIES_LEFT is below (load_diff_params)
 
@@ -358,7 +358,7 @@ ATTRACT_LINE    = 0x9205        ; attract score table line 1-5 (attract_spawn); 
 ;; Formation / fighter / shot state (RAM map pass D41 batch 4; trace ram92_fighter with play)
 FORM_PHASE      = 0x920F        ; formation_sway: direction (0 = +1, else -1; 1 at column 0x20, 0 at 0xE0, cleared at
                                 ; sway end); formation_breathe: step 0x01-0x1F, bit 7 = direction; init SCREEN_FLIPPED
-FIGHTER_INTACT  = 0x9217        ; fighter_collision copies TASKEN_MOVE_FIGHTER; 0 at main fighter loss (l_0639);
+FIGHTER_INTACT  = 0x9217        ; fighter_collision copies TASKEN_MOVE_FIGHTER; 0 at main fighter loss (CPU1 coll_fighter_lost);
                                 ; fighter_explode sets FIGHTER_LOST only when 0 (dual partner loss keeps it)
 FIGHTER_STEP_ALT = 0x92A3       ; move_fighter_dir: toggles bit 0 each call, step 1 / 2 (1.5 px/frame); 0 without input
 SHOT1_VEC       = 0x92A4        ; SLOT_SHOT1 vector (fire_shot, move_shot): bits 0-2 step, bit 7 axis swap (other axis
@@ -370,7 +370,7 @@ MOT_ACTIVE_CNT  = 0x9286        ; motion_obj counts active MOT_RECS (+19 bit 0) 
 MOT_ACTIVE      = 0x9287        ; active MOT_RECS of the previous pass (0-12): fighter_place / show_results / wave_entry
                                 ; wait for 0; timer launches held while >= MOT_ACTIVE_MAX; task_29 ORs it into PULL_ACTIVE
 MOT_LOOP        = 0x9289        ; motion_task record loop counter (12)
-STAGE_HITS      = 0x9288        ; 0 at stage_init; +1 on CPU1 l_081e kills (with CHAL_GROUP_LEFT); "NUMBER OF HITS",
+STAGE_HITS      = 0x9288        ; 0 at stage_init; +1 on CPU1 hit_stage_count kills (with CHAL_GROUP_LEFT); "NUMBER OF HITS",
                                 ; 0x28 = perfect (resume_play); boot_exit: 3-byte 06xx read scratch
 ENEMIES_LOW     = 0x92AA        ; 1: ENEMIES_LEFT < ENEMIES_LOW_MAX and TASKEN_CHECK_FIRE (cpu1_task_scheduler); launch reloads 2,
                                 ; SND_DIVE (mcmd_f9), mcmd_fa condition
@@ -384,6 +384,6 @@ LAUNCH_R_08     = 0x92C6
 ;; Enemy count, enemy shot steps, 51xx setup (RAM map pass D41 batch 6; trace ram92_rest with play)
 ENEMIES_CNT     = 0x92A6        ; object_states_part count accumulator; l_2596 moves it to ENEMIES_LEFT and clears it
 ESHOT_DX        = 0x92B0        ; 8 x 2 bytes, enemy shot slots 0x68-0x76 at (slot + 8) & 0x0F: [x step, bit 7 =
-                                ; direction][accumulator]; CPU1 l_0de2 at shot spawn, CPU0 move_enemy_shots
+                                ; direction][accumulator]; CPU1 fire_rate_store at shot spawn, CPU0 move_enemy_shots
 IO51_SETUP      = 0x9280        ; boot only, 8 bytes: io51xx_coin_init with +1..+4 from coinage_tab (0 free play),
                                 ; sent by boot_exit (06xx cmd 0xE1); +8..+10 3-byte readback (overlaps SPAWN_PTR ..)

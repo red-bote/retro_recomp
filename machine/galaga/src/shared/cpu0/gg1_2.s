@@ -1991,7 +1991,7 @@ l_1cf2:
 	ld	a,c
 	jr	l_1d16
 ;; CURRP_BOSS_KILL_SCORE values by escort count: 2 -> 0x0D, 0x80|SPR_SCORE_1600; 1 -> 0x05, 0x80|SPR_SCORE_800;
-;; 0 -> 0x01, 0x80|SPR_SCORE_400 (count x 100 points plus 300 from CPU1 l_0808; trace attack_rec: 1600 measured).
+;; 0 -> 0x01, 0x80|SPR_SCORE_400 (count x 100 points plus 300 from CPU1 hit_score; trace attack_rec: 1600 measured).
 boss_score_tab:
 	.db	0x0d,0xba,0x05,0xb7,0x01,0xb5
 ;; Next escort bit from C; append [slot | side flag][IY script word] to ATTACK_QUEUE at DE.

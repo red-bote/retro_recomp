@@ -14,15 +14,15 @@
 
 RESET:
 	ld	sp,#STACK_CPU1
-	jp	l_057c
+	jp	cpu1_init
 	.db	0xff,0xff		; unused (0xFF)
-l_0008:
+rst08_add_2a:
 	add	a,a
-	jr	nc,l_0010
+	jr	nc,rst10_add_a
 	inc	h
-	jp	l_0010
+	jp	rst10_add_a
 	.db	0xff			; unused (0xFF)
-l_0010:
+rst10_add_a:
 	add	a,l
 	ld	l,a
 	ret	nc
@@ -34,14 +34,14 @@ rst18_fill:
 	inc	hl
 	djnz	rst18_fill
 	ret
-d_001d:
+mscr_wave_0:
 	.db	0x23,0x06,0x16		; step speed/heading/duration
 	.db	0x23,0x00,0x19		; step speed/heading/duration
 	.db	0xf7			; goto if slot & 0x38 == 0x38
-	.dw	d_004b
+	.dw	mscr_wave_0_extra
 	.db	0x23,0xf0,0x02		; step speed/heading/duration
 	.db	0xf0			; goto if MCMD_F0_FLAG
-	.dw	d_005e
+	.dw	mscr_wave_0_f0
 	.db	0x23,0xf0,0x24		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x23,0x00,0xff		; step speed/heading/duration
@@ -60,78 +60,78 @@ task_table:
 	.dw	fighter_collision
 	.dw	task_null
 	.dw	keypad_monitor
-d_004b:
+mscr_wave_0_extra:
 	.db	0x23,0xf0,0x26		; step speed/heading/duration
 	.db	0x23,0x14,0x13		; step speed/heading/duration
 	.db	0xfe,0x0d,0x0b,0x0a,0x08,0x06,0x04,0x03,0x01	; dur by player (8-byte table)
 	.db	0x23,0xff,0xff		; step speed/heading/duration
 	.db	0xff			; end
-d_005e:
+mscr_wave_0_f0:
 	.db	0x44,0xe4,0x18		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x44,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
 nmi_stub:
 	ret
-d_0067:
+mscr_wave_1:
 	.db	0x23,0x08,0x08		; step speed/heading/duration
 	.db	0x23,0x03,0x1b		; step speed/heading/duration
 	.db	0x23,0x08,0x0f		; step speed/heading/duration
 	.db	0x23,0x16,0x15		; step speed/heading/duration
 	.db	0xf7			; goto if slot & 0x38 == 0x38
-	.dw	d_0084
+	.dw	mscr_wave_1_extra
 	.db	0x23,0x16,0x03		; step speed/heading/duration
 	.db	0xf0			; goto if MCMD_F0_FLAG
-	.dw	d_0097
+	.dw	mscr_wave_1_f0
 	.db	0x23,0x16,0x19		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x23,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-d_0084:
+mscr_wave_1_extra:
 	.db	0x23,0x16,0x01		; step speed/heading/duration
 	.db	0xfe,0x0d,0x0c,0x0a,0x08,0x06,0x04,0x03,0x01	; dur by player (8-byte table)
 	.db	0x23,0xfc,0x30		; step speed/heading/duration
 	.db	0x23,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-d_0097:
+mscr_wave_1_f0:
 	.db	0x44,0x27,0x0e		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x44,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-d_009f:
+mscr_wave_2:
 	.db	0x33,0x06,0x18		; step speed/heading/duration
 	.db	0x23,0x00,0x18		; step speed/heading/duration
 	.db	0xf7			; goto if slot & 0x38 == 0x38
-	.dw	d_00b6
+	.dw	mscr_wave_2_extra
 	.db	0x23,0xf0,0x08		; step speed/heading/duration
 	.db	0xf0			; goto if MCMD_F0_FLAG
-	.dw	d_00cc
+	.dw	mscr_wave_2_f0
 	.db	0x23,0xf0,0x20		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x23,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-d_00b6:
+mscr_wave_2_extra:
 	.db	0x23,0xf0,0x20		; step speed/heading/duration
 	.db	0x23,0x10,0x0d		; step speed/heading/duration
 	.db	0xfe,0x1a,0x18,0x15,0x10,0x0c,0x08,0x05,0x03	; dur by player (8-byte table)
 	.db	0x23,0xfe,0x30		; step speed/heading/duration
 	.db	0x23,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-d_00cc:
+mscr_wave_2_f0:
 	.db	0x33,0xe0,0x10		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x44,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-d_00d4:
+mscr_wave_3:
 	.db	0x23,0x03,0x18		; step speed/heading/duration
 	.db	0x33,0x04,0x10		; step speed/heading/duration
 	.db	0x23,0x08,0x0a		; step speed/heading/duration
 	.db	0x44,0x16,0x12		; step speed/heading/duration
 	.db	0xf7			; goto if slot & 0x38 == 0x38
-	.dw	d_0160
+	.dw	mscr_wave_3_extra
 	.db	0x44,0x16,0x03		; step speed/heading/duration
 	.db	0xf0			; goto if MCMD_F0_FLAG
-	.dw	d_0173
+	.dw	mscr_wave_3_f0
 	.db	0x44,0x16,0x1d		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x23,0x00,0xff		; step speed/heading/duration
@@ -155,73 +155,73 @@ formation_map:
 	.db	0x18,0x04,0x18,0x0e,0x1a,0x04,0x1a,0x0e
 	.db	0x18,0x06,0x18,0x0c,0x1a,0x06,0x1a,0x0c
 	.db	0x18,0x08,0x18,0x0a,0x1a,0x08,0x1a,0x0a
-d_0160:
+mscr_wave_3_extra:
 	.db	0x44,0x16,0x06		; step speed/heading/duration
 	.db	0xfe,0x0c,0x0b,0x0a,0x08,0x06,0x04,0x02,0x01	; dur by player (8-byte table)
 	.db	0x23,0xfe,0x30		; step speed/heading/duration
 	.db	0x23,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-d_0173:
+mscr_wave_3_f0:
 	.db	0x66,0x20,0x14		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x44,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-d_017b:
+mscr_wave_4:
 	.db	0x23,0x06,0x18		; step speed/heading/duration
 	.db	0x23,0x00,0x18		; step speed/heading/duration
 	.db	0xf7			; goto if slot & 0x38 == 0x38
-	.dw	d_0192
+	.dw	mscr_wave_4_extra
 	.db	0x44,0xf0,0x08		; step speed/heading/duration
 	.db	0xf0			; goto if MCMD_F0_FLAG
-	.dw	d_01a8
+	.dw	mscr_wave_4_f0
 	.db	0x44,0xf0,0x20		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x23,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-d_0192:
+mscr_wave_4_extra:
 	.db	0x44,0xf0,0x26		; step speed/heading/duration
 	.db	0x23,0x10,0x0b		; step speed/heading/duration
 	.db	0xfe,0x22,0x20,0x1e,0x1b,0x18,0x15,0x12,0x10	; dur by player (8-byte table)
 	.db	0x23,0xfe,0x30		; step speed/heading/duration
 	.db	0x23,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-d_01a8:
+mscr_wave_4_f0:
 	.db	0x66,0xe0,0x10		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x44,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-d_01b0:
+mscr_wave_5:
 	.db	0x23,0x03,0x20		; step speed/heading/duration
 	.db	0x23,0x08,0x0f		; step speed/heading/duration
 	.db	0x23,0x16,0x12		; step speed/heading/duration
 	.db	0xf7			; goto if slot & 0x38 == 0x38
-	.dw	d_01ca
+	.dw	mscr_wave_5_extra
 	.db	0x23,0x16,0x03		; step speed/heading/duration
 	.db	0xf0			; goto if MCMD_F0_FLAG
-	.dw	d_01e0
+	.dw	mscr_wave_5_f0
 	.db	0x23,0x16,0x1d		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x23,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-d_01ca:
+mscr_wave_5_extra:
 	.db	0x23,0x16,0x01		; step speed/heading/duration
 	.db	0xfe,0x0d,0x0c,0x0b,0x09,0x07,0x05,0x03,0x02	; dur by player (8-byte table)
 	.db	0x23,0x02,0x20		; step speed/heading/duration
 	.db	0x23,0xfc,0x12		; step speed/heading/duration
 	.db	0x23,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-d_01e0:
+mscr_wave_5_f0:
 	.db	0x44,0x20,0x14		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x44,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-d_01e8:
+mscr_chal0_1:
 	.db	0x23,0x00,0x10		; step speed/heading/duration
 	.db	0x23,0x01,0x40		; step speed/heading/duration
 	.db	0x22,0x0c,0x37		; step speed/heading/duration
 	.db	0x23,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-d_01f5:
+mscr_chal0_2:
 	.db	0x23,0x02,0x3a		; step speed/heading/duration
 	.db	0x23,0x10,0x09		; step speed/heading/duration
 	.db	0x23,0x00,0x18		; step speed/heading/duration
@@ -230,21 +230,21 @@ d_01f5:
 	.db	0x23,0x20,0x0d		; step speed/heading/duration
 	.db	0x23,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-d_020b:
+mscr_chal1_1:
 	.db	0x23,0x00,0x10		; step speed/heading/duration
 	.db	0x23,0x01,0x30		; step speed/heading/duration
 	.db	0x00,0x40,0x08		; step speed/heading/duration
 	.db	0x23,0xff,0x30		; step speed/heading/duration
 	.db	0x23,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-d_021b:
+mscr_chal1_2:
 	.db	0x23,0x00,0x30		; step speed/heading/duration
 	.db	0x23,0x05,0x80		; step speed/heading/duration
 	.db	0x23,0x05,0x4c		; step speed/heading/duration
 	.db	0x23,0x04,0x01		; step speed/heading/duration
 	.db	0x23,0x00,0x50		; step speed/heading/duration
 	.db	0xff			; end
-d_022b:
+mscr_chal2_1:
 	.db	0x23,0x00,0x28		; step speed/heading/duration
 	.db	0x23,0x06,0x1d		; step speed/heading/duration
 	.db	0x23,0x00,0x11		; step speed/heading/duration
@@ -253,7 +253,7 @@ d_022b:
 	.db	0x23,0xfa,0x1d		; step speed/heading/duration
 	.db	0x23,0x00,0x50		; step speed/heading/duration
 	.db	0xff			; end
-d_0241:
+mscr_chal2_2:
 	.db	0x23,0x00,0x21		; step speed/heading/duration
 	.db	0x00,0x20,0x10		; step speed/heading/duration
 	.db	0x23,0xf8,0x20		; step speed/heading/duration
@@ -264,7 +264,7 @@ d_0241:
 	.db	0x00,0x20,0x08		; step speed/heading/duration
 	.db	0x23,0x00,0x42		; step speed/heading/duration
 	.db	0xff			; end
-d_025d:
+mscr_chal3_1:
 	.db	0x23,0x00,0x08		; step speed/heading/duration
 	.db	0x00,0x20,0x08		; step speed/heading/duration
 	.db	0x23,0xf0,0x20		; step speed/heading/duration
@@ -275,7 +275,7 @@ d_025d:
 	.db	0x00,0x20,0x08		; step speed/heading/duration
 	.db	0x23,0x00,0x30		; step speed/heading/duration
 	.db	0xff			; end
-d_0279:
+mscr_chal3_2:
 	.db	0x23,0x10,0x0c		; step speed/heading/duration
 	.db	0x23,0x00,0x20		; step speed/heading/duration
 	.db	0x23,0xe8,0x10		; step speed/heading/duration
@@ -289,7 +289,7 @@ d_0279:
 	.db	0x23,0xe8,0x0e		; step speed/heading/duration
 	.db	0x23,0x02,0x30		; step speed/heading/duration
 	.db	0xff			; end
-d_029e:
+mscr_chal4_1:
 	.db	0x23,0xf1,0x08		; step speed/heading/duration
 	.db	0x23,0x00,0x10		; step speed/heading/duration
 	.db	0x23,0x05,0x3c		; step speed/heading/duration
@@ -300,7 +300,7 @@ d_029e:
 	.db	0x00,0xfc,0x14		; step speed/heading/duration
 	.db	0x23,0x02,0x4a		; step speed/heading/duration
 	.db	0xff			; end
-d_02ba:
+mscr_chal4_2:
 	.db	0x23,0x04,0x20		; step speed/heading/duration
 	.db	0x23,0x00,0x16		; step speed/heading/duration
 	.db	0x23,0xf0,0x30		; step speed/heading/duration
@@ -312,7 +312,7 @@ d_02ba:
 	.db	0x23,0x04,0x20		; step speed/heading/duration
 	.db	0x23,0x00,0x10		; step speed/heading/duration
 	.db	0xff			; end
-d_02d9:
+mscr_chal5_1:
 	.db	0x23,0x00,0x15		; step speed/heading/duration
 	.db	0x00,0x20,0x08		; step speed/heading/duration
 	.db	0x23,0x00,0x11		; step speed/heading/duration
@@ -325,7 +325,7 @@ d_02d9:
 	.db	0x00,0x20,0x08		; step speed/heading/duration
 	.db	0x23,0x00,0x30		; step speed/heading/duration
 	.db	0xff			; end
-d_02fb:
+mscr_chal5_2:
 	.db	0x23,0x02,0x0e		; step speed/heading/duration
 	.db	0x23,0x00,0x34		; step speed/heading/duration
 	.db	0x23,0x12,0x19		; step speed/heading/duration
@@ -338,7 +338,7 @@ d_02fb:
 	.db	0x23,0x1b,0x08		; step speed/heading/duration
 	.db	0x23,0x00,0x10		; step speed/heading/duration
 	.db	0xff			; end
-d_031d:
+mscr_chal6_1:
 	.db	0x23,0x00,0x0d		; step speed/heading/duration
 	.db	0x00,0xc0,0x04		; step speed/heading/duration
 	.db	0x23,0x00,0x21		; step speed/heading/duration
@@ -347,7 +347,7 @@ d_031d:
 	.db	0x00,0xc0,0x06		; step speed/heading/duration
 	.db	0x23,0x00,0x73		; step speed/heading/duration
 	.db	0xff			; end
-d_0333:
+mscr_chal6_2:
 	.db	0x23,0x08,0x20		; step speed/heading/duration
 	.db	0x23,0x00,0x16		; step speed/heading/duration
 	.db	0x23,0xe0,0x0c		; step speed/heading/duration
@@ -358,32 +358,32 @@ d_0333:
 	.db	0x23,0x00,0x16		; step speed/heading/duration
 	.db	0x23,0x08,0x20		; step speed/heading/duration
 	.db	0xff			; end
-d_034f:
+mscr_dive_08:
 	.db	0x12,0x18,0x1e		; step speed/heading/duration
-d_0352:
+mscr_dive_08_loop:
 	.db	0x12,0x00,0x34		; step speed/heading/duration
 	.db	0x12,0xfb,0x26		; step speed/heading/duration
-d_0358:
+mscr_dive_08_descend:
 	.db	0x12,0x00,0x02		; step speed/heading/duration
 	.db	0xfc,0x2e		; until y
 	.db	0x12,0xfa,0x3c		; step speed/heading/duration
 	.db	0xfa			; goto if ((TASKEN_29 - 1) & ENEMIES_LOW) == 0
-	.dw	d_039e
-d_0363:
+	.dw	mscr_dive_08_formation
+mscr_dive_08_exit:
 	.db	0x12,0xf8,0x10		; step speed/heading/duration
 	.db	0x12,0xfa,0x5c		; step speed/heading/duration
 	.db	0x12,0x00,0x23		; step speed/heading/duration
-d_036c:
+mscr_dive_08_reenter:
 	.db	0xf8			; y = top (0x9C)
 	.db	0xf9			; x = formation column
 	.db	0xef			; goto if MCMD_EF_FLAG
-	.dw	d_037c
+	.dw	mscr_dive_08_ef
 	.db	0xf6,0xab		; heading, fire reload
 	.db	0x12,0x01,0x28		; step speed/heading/duration
 	.db	0x12,0x0a,0x18		; step speed/heading/duration
 	.db	0xfd			; goto
-	.dw	d_0352
-d_037c:
+	.dw	mscr_dive_08_loop
+mscr_dive_08_ef:
 	.db	0xf6,0xb0		; heading, fire reload
 	.db	0x23,0x08,0x1e		; step speed/heading/duration
 	.db	0x23,0x00,0x19		; step speed/heading/duration
@@ -392,21 +392,21 @@ d_037c:
 	.db	0xfc,0x30		; until y
 	.db	0x23,0xf7,0x26		; step speed/heading/duration
 	.db	0xfa			; goto if ((TASKEN_29 - 1) & ENEMIES_LOW) == 0
-	.dw	d_039e
+	.dw	mscr_dive_08_formation
 	.db	0x23,0xf0,0x0a		; step speed/heading/duration
 	.db	0x23,0xf5,0x31		; step speed/heading/duration
 	.db	0x23,0x00,0x10		; step speed/heading/duration
 	.db	0xfd			; goto
-	.dw	d_036c
-d_039e:
+	.dw	mscr_dive_08_reenter
+mscr_dive_08_formation:
 	.db	0x12,0xf8,0x10		; step speed/heading/duration
 	.db	0x12,0x00,0x40		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x12,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-d_03a9:
+mscr_dive_40:
 	.db	0x12,0x18,0x1d		; step speed/heading/duration
-d_03ac:
+mscr_dive_40_loop:
 	.db	0x12,0x00,0x28		; step speed/heading/duration
 	.db	0x12,0xfa,0x02		; step speed/heading/duration
 	.db	0xf3,0x3f,0x3b,0x36,0x32,0x28,0x26,0x24,0x22	; dur by dx (8-byte table)
@@ -416,16 +416,16 @@ d_03ac:
 	.db	0xf8			; y = top (0x9C)
 	.db	0xf9			; x = formation column
 	.db	0xfa			; goto if ((TASKEN_29 - 1) & ENEMIES_LOW) == 0
-	.dw	d_040c
+	.dw	mscr_dive_formation
 	.db	0xef			; goto if MCMD_EF_FLAG
-	.dw	d_03d7
-d_03cc:
+	.dw	mscr_dive_40_ef
+mscr_dive_40_redive:
 	.db	0xf6,0xb0		; heading, fire reload
 	.db	0x12,0x01,0x28		; step speed/heading/duration
 	.db	0x12,0x0a,0x15		; step speed/heading/duration
 	.db	0xfd			; goto
-	.dw	d_03ac
-d_03d7:
+	.dw	mscr_dive_40_loop
+mscr_dive_40_ef:
 	.db	0xf6,0xc0		; heading, fire reload
 	.db	0x23,0x08,0x10		; step speed/heading/duration
 	.db	0x23,0x00,0x23		; step speed/heading/duration
@@ -434,7 +434,7 @@ d_03d7:
 	.db	0xf8			; y = top (0x9C)
 	.db	0xf9			; x = formation column
 	.db	0xfa			; goto if ((TASKEN_29 - 1) & ENEMIES_LOW) == 0
-	.dw	d_040c
+	.dw	mscr_dive_formation
 	.db	0xf6,0xb0		; heading, fire reload
 	.db	0x23,0x08,0x20		; step speed/heading/duration
 	.db	0x23,0x00,0x08		; step speed/heading/duration
@@ -446,32 +446,32 @@ d_03d7:
 	.db	0xf8			; y = top (0x9C)
 	.db	0xf9			; x = formation column
 	.db	0xfd			; goto
-	.dw	d_03cc
-d_040c:
+	.dw	mscr_dive_40_redive
+mscr_dive_formation:
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x12,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
 ;; mscr_boss_dive: boss attack group script while GAMEPLAY_ON (CPU0 try_launch_boss; trace flag_920b, demo 2).
 mscr_boss_dive:
 	.db	0x12,0x18,0x14		; step speed/heading/duration
-d_0414:
+mscr_boss_dive_loop:
 	.db	0x12,0x03,0x2a		; step speed/heading/duration
 	.db	0x12,0x10,0x40		; step speed/heading/duration
 	.db	0x12,0x01,0x20		; step speed/heading/duration
 	.db	0x12,0xfe,0x71		; step speed/heading/duration
-d_0420:
+mscr_boss_dive_reenter:
 	.db	0xf9			; x = formation column
 	.db	0xf1			; y = formation row + 0x20
 	.db	0xfa			; goto if ((TASKEN_29 - 1) & ENEMIES_LOW) == 0
-	.dw	d_040c
-d_0425:
+	.dw	mscr_dive_formation
+mscr_boss_dive_redive:
 	.db	0xef			; goto if MCMD_EF_FLAG
-	.dw	d_0430
+	.dw	mscr_boss_dive_ef
 	.db	0xf6,0xab		; heading, fire reload
 	.db	0x12,0x02,0x20		; step speed/heading/duration
 	.db	0xfd			; goto
-	.dw	d_0414
-d_0430:
+	.dw	mscr_boss_dive_loop
+mscr_boss_dive_ef:
 	.db	0xf6,0xb0		; heading, fire reload
 	.db	0x23,0x04,0x1a		; step speed/heading/duration
 	.db	0x23,0x03,0x1d		; step speed/heading/duration
@@ -479,8 +479,8 @@ d_0430:
 	.db	0x23,0x03,0x10		; step speed/heading/duration
 	.db	0x23,0xfd,0x48		; step speed/heading/duration
 	.db	0xfd			; goto
-	.dw	d_0420
-d_0444:
+	.dw	mscr_boss_dive_reenter
+mscr_captured_dive:
 	.db	0x12,0x18,0x14		; step speed/heading/duration
 	.db	0x12,0x03,0x2a		; step speed/heading/duration
 	.db	0x12,0x10,0x40		; step speed/heading/duration
@@ -499,22 +499,22 @@ mscr_boss_beam:
 	.db	0xf8			; y = top (0x9C)
 	.db	0xf9			; x = formation column
 	.db	0xfa			; goto if ((TASKEN_29 - 1) & ENEMIES_LOW) == 0
-	.dw	d_040c
+	.dw	mscr_dive_formation
 	.db	0xfd			; goto
-	.dw	d_0425
-d_046b:
+	.dw	mscr_boss_dive_redive
+mscr_boss_capture_return:
 	.db	0x12,0x18,0x14		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x12,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-d_0473:
+mscr_xform_5:
 	.db	0x12,0x18,0x1e		; step speed/heading/duration
 	.db	0x12,0x00,0x08		; step speed/heading/duration
 	.db	0xf2			; spawn child with script
-	.dw	d_0499
+	.dw	mscr_xform_5_child
 	.db	0x00,0x00,0x0a		; step speed/heading/duration
 	.db	0xf2			; spawn child with script
-	.dw	d_0499
+	.dw	mscr_xform_5_child
 	.db	0x00,0x00,0x0a		; step speed/heading/duration
 	.db	0x12,0x00,0x2c		; step speed/heading/duration
 	.db	0x12,0xfb,0x26		; step speed/heading/duration
@@ -522,10 +522,10 @@ d_0473:
 	.db	0xfc,0x2e		; until y
 	.db	0x12,0xfa,0x3c		; step speed/heading/duration
 	.db	0xfa			; goto if ((TASKEN_29 - 1) & ENEMIES_LOW) == 0
-	.dw	d_039e
+	.dw	mscr_dive_08_formation
 	.db	0xfd			; goto
-	.dw	d_0363
-d_0499:
+	.dw	mscr_dive_08_exit
+mscr_xform_5_child:
 	.db	0x12,0x00,0x2c		; step speed/heading/duration
 	.db	0x12,0xfb,0x26		; step speed/heading/duration
 	.db	0x12,0x00,0x02		; step speed/heading/duration
@@ -533,29 +533,29 @@ d_0499:
 	.db	0x12,0xfa,0x18		; step speed/heading/duration
 	.db	0x12,0x00,0x10		; step speed/heading/duration
 	.db	0xff			; end
-d_04ab:
+mscr_xform_6:
 	.db	0x12,0x18,0x13		; step speed/heading/duration
 	.db	0xf2			; spawn child with script
-	.dw	d_04c6
+	.dw	mscr_xform_6_child1
 	.db	0x00,0x00,0x08		; step speed/heading/duration
 	.db	0xf2			; spawn child with script
-	.dw	d_04cf
+	.dw	mscr_xform_6_child2
 	.db	0x00,0x00,0x08		; step speed/heading/duration
 	.db	0x12,0x18,0x0b		; step speed/heading/duration
 	.db	0x12,0x00,0x34		; step speed/heading/duration
 	.db	0x12,0xfb,0x26		; step speed/heading/duration
 	.db	0xfd			; goto
-	.dw	d_0358
-d_04c6:
+	.dw	mscr_dive_08_descend
+mscr_xform_6_child1:
 	.db	0x12,0x00,0x10		; step speed/heading/duration
 	.db	0x12,0x18,0x0b		; step speed/heading/duration
 	.db	0xfd			; goto
-	.dw	d_04d8
-d_04cf:
+	.dw	mscr_xform_6_child_tail
+mscr_xform_6_child2:
 	.db	0x12,0x00,0x08		; step speed/heading/duration
 	.db	0x12,0x18,0x0b		; step speed/heading/duration
 	.db	0x12,0x00,0x06		; step speed/heading/duration
-d_04d8:
+mscr_xform_6_child_tail:
 	.db	0x12,0x00,0x22		; step speed/heading/duration
 	.db	0x12,0xfb,0x26		; step speed/heading/duration
 	.db	0x12,0x00,0x02		; step speed/heading/duration
@@ -563,19 +563,19 @@ d_04d8:
 	.db	0x12,0xfa,0x18		; step speed/heading/duration
 	.db	0x12,0x00,0x20		; step speed/heading/duration
 	.db	0xff			; end
-d_04ea:
+mscr_xform_4:
 	.db	0x12,0x18,0x1e		; step speed/heading/duration
 	.db	0x12,0x00,0x14		; step speed/heading/duration
 	.db	0xf2			; spawn child with script
-	.dw	d_0502
+	.dw	mscr_xform_4_child
 	.db	0x12,0x00,0x08		; step speed/heading/duration
 	.db	0xf2			; spawn child with script
-	.dw	d_0502
+	.dw	mscr_xform_4_child
 	.db	0x12,0x00,0x18		; step speed/heading/duration
 	.db	0x12,0xfb,0x26		; step speed/heading/duration
 	.db	0xfd			; goto
-	.dw	d_0358
-d_0502:
+	.dw	mscr_dive_08_descend
+mscr_xform_4_child:
 	.db	0x12,0xe2,0x01		; step speed/heading/duration
 	.db	0xf3,0x08,0x07,0x06,0x05,0x04,0x03,0x02,0x01	; dur by dx (8-byte table)
 	.db	0xf5			; state flying
@@ -588,23 +588,23 @@ cpu1_task_scheduler:
 	ld	(LATCH_IRQ2),a
 	ld	a,(0x6804)
 	and	#0x02
-	jp	z,l_0575
+	jp	z,sched_exit
 	ld	a,(FRAME_COUNT)
 	inc	a
 	ld	(FRAME_COUNT),a
 	ld	hl,(TICK32_COUNT)
 	and	#0x1f
 	dec	a
-	jr	z,l_0536
+	jr	z,sched_phase_inc
 	inc	a
-	jr	nz,l_0537
+	jr	nz,sched_tick_store
 	ld	a,h
 	or	#0x01
 	ld	h,a
 	inc	l
-l_0536:
+sched_phase_inc:
 	inc	h
-l_0537:
+sched_tick_store:
 	ld	(TICK32_COUNT),hl
 	ld	a,(ENEMIES_LOW_MAX)
 	ld	e,a
@@ -616,17 +616,17 @@ l_0537:
 	and	#0x01
 	ld	(ENEMIES_LOW),a
 	ld	c,#0x00
-l_054f:
+sched_find_task:
 	ld	hl,#TASK_EN_CPU1
 	ld	a,c
 	add	a,l
 	ld	l,a
 	ld	a,(hl)
 	and	a
-	jr	nz,l_055c
+	jr	nz,sched_run_task
 	inc	c
-	jr	l_054f
-l_055c:
+	jr	sched_find_task
+sched_run_task:
 	ld	b,a
 	ld	hl,#task_table
 	ld	a,c
@@ -644,36 +644,36 @@ l_055c:
 	add	a,c
 	ld	c,a
 	and	#0xf8
-	jr	z,l_054f
-l_0575:
+	jr	z,sched_find_task
+sched_exit:
 	ld	a,#0x01
 	ld	(LATCH_IRQ2),a
 	ei
 	ret
-l_057c:
+cpu1_init:
 	ld	de,#MOT_RECS
-l_057f:
+init_wait_start:
 	ld	a,(de)
 	and	a
-	jr	nz,l_057f
+	jr	nz,init_wait_start
 	ld	h,a
 	ld	l,a
 	ld	bc,#0x0010
-l_0588:
+init_sum_loop:
 	add	a,(hl)
 	inc	hl
-	djnz	l_0588
+	djnz	init_sum_loop
 	dec	c
-	jr	nz,l_0588
+	jr	nz,init_sum_loop
 	cp	#0xff
-	jr	z,l_0595
+	jr	z,init_report
 	ld	a,#0x11
-l_0595:
+init_report:
 	ld	(de),a
-l_0596:
+init_wait_ack:
 	ld	a,(de)
 	and	a
-	jr	nz,l_0596
+	jr	nz,init_wait_ack
 	im	1
 	xor	a
 	ld	(MON_CURSOR),a
@@ -684,9 +684,9 @@ l_0596:
 	ld	a,#0x01
 	ld	(LATCH_IRQ2),a
 	ei
-l_05b1:
+idle:
 	ld	sp,#STACK_CPU1
-	jp	l_05b1
+	jp	idle
 task_enable_init:
 	.db	0x01,0x01,0x00,0x01,0x01,0x00,0x0a
 ;; task_null: empty task (tasks 0, 3, 6).
@@ -712,10 +712,10 @@ copy_sprites_lo:
 	ldir
 	xor	a
 	ld	(SPR_COPY_BUSY1),a
-l_05e7:
+copy_wait_cpu0:
 	ld	a,(SPR_COPY_BUSY0)
 	dec	a
-	jr	z,l_05e7
+	jr	z,copy_wait_cpu0
 	ret
 ;; fighter_collision: CPU1 task 5; while move_fighter is enabled, hit test of the fighter (slot 0x62) and
 ;; the dual fighter (slot 0x60) against enemies and enemy shots; on a hit fighter_explode (trace cpu1_rest).
@@ -726,19 +726,19 @@ fighter_collision:
 	ld	(FIGHTER_INTACT),a
 	ld	a,(CURRP_DUAL_FIGHTER)
 	and	a
-	jr	z,l_0613
+	jr	z,coll_fighter
 	ld	hl,#SPR_POSN_BUF+SLOT_FIGHTER2
 	ld	a,(hl)
 	and	a
-	jr	z,l_0613
+	jr	z,coll_fighter
 	call	fighter_hit_check
 	ld	a,(FIGHTER_HIT)
 	and	a
-	jr	z,l_0613
+	jr	z,coll_fighter
 	call	fighter_explode
 	xor	a
 	ld	(CURRP_BEAM_BUSY),a
-l_0613:
+coll_fighter:
 	ld	hl,#FIGHTER_POSN
 	ld	a,(hl)
 	and	a
@@ -749,15 +749,15 @@ l_0613:
 	ret	z
 	ld	a,(CURRP_DUAL_FIGHTER)
 	and	a
-	jr	z,l_0639
+	jr	z,coll_fighter_lost
 	xor	a
 	ld	(CURRP_BEAM_BUSY),a
 	ld	a,(SPR_POSN_BUF+SLOT_FIGHTER2)
 	ld	(FIGHTER_POSN),a
 	ld	a,(SPRITE_POSN+SLOT_FIGHTER)
 	ld	hl,#SPRITE_POSN+SLOT_FIGHTER2
-	jr	l_064f
-l_0639:
+	jr	explode_at
+coll_fighter_lost:
 	xor	a
 	ld	(TASKEN_MOVE_FIGHTER),a
 	ld	(TASKEN_CHECK_FIRE),a
@@ -770,7 +770,7 @@ fighter_explode:
 	ld	h,#0x93
 	set	7,l
 	ld	a,(hl)
-l_064f:
+explode_at:
 	sub	#0x08
 	res	7,l
 	ld	(hl),a
@@ -822,14 +822,14 @@ fighter_hit_check:
 	ld	e,l
 	ld	a,(TASKEN_WAVE_ENTRY)
 	and	a
-	jr	z,l_06a8
+	jr	z,hitchk_all
 	ld	l,#0x38
 	ld	b,#0x04
-	jr	l_06ac
-l_06a8:
+	jr	hitchk_scan
+hitchk_all:
 	ld	l,#0x00
 	ld	b,#0x30
-l_06ac:
+hitchk_scan:
 	call	fighter_hit_scan
 	ld	l,#0x68
 	ld	b,#0x08
@@ -842,19 +842,19 @@ fighter_hit_scan:
 	ld	h,#0x88
 	or	(hl)
 	rlca
-	jr	c,l_06f0
+	jr	c,fhs_next
 	ld	a,(hl)
 	and	#0xfe
 	cp	#0x04
-	jr	z,l_06f0
+	jr	z,fhs_next
 	ld	h,#0x93
 	ld	a,(hl)
 	and	a
-	jr	z,l_06f0
+	jr	z,fhs_next
 	.db	0xdd,0x95		; sub ixl
 	sub	#0x07
 	add	a,#0x0d
-	jr	nc,l_06f0
+	jr	nc,fhs_next
 	inc	l
 	ld	a,(hl)
 	ld	h,#0x9b
@@ -865,13 +865,13 @@ fighter_hit_scan:
 	.db	0xdd,0x94		; sub ixh
 	sub	#0x04
 	add	a,#0x07
-	jr	nc,l_06f0
+	jr	nc,fhs_next
 	ld	a,#0x01
 	ld	(FIGHTER_HIT),a
 	or	a
 	ex	af,af'
-	jp	l_07c2
-l_06f0:
+	jp	obj_hit
+fhs_next:
 	inc	l
 	inc	l
 	djnz	fighter_hit_scan
@@ -894,24 +894,24 @@ move_shot:
 	ex	af,af'
 	ld	a,#0x06
 	bit	7,b
-	jr	z,l_0713
+	jr	z,shot_axis0_sign
 	ex	af,af'
-l_0713:
+shot_axis0_sign:
 	bit	6,b
-	jr	z,l_0719
+	jr	z,shot_axis0_add
 	neg
-l_0719:
+shot_axis0_add:
 	add	a,(hl)
 	ld	(hl),a
 	cp	#0xf0
-	jr	nc,l_0763
+	jr	nc,shot_clear
 	.db	0xdd,0x6f		; ld ixl,a
 	inc	l
 	ex	af,af'
 	bit	5,b
-	jr	z,l_0729
+	jr	z,shot_axis1_add
 	neg
-l_0729:
+shot_axis1_add:
 	ld	c,a
 	add	a,(hl)
 	ld	(hl),a
@@ -919,11 +919,11 @@ l_0729:
 	xor	c
 	ld	h,#0x9b
 	rlca
-	jr	nc,l_0738
+	jr	nc,shot_pos9
 	rrc	(hl)
 	ccf
 	rl	(hl)
-l_0738:
+shot_pos9:
 	ld	c,(hl)
 	ld	h,#0x93
 	ld	a,(hl)
@@ -931,26 +931,26 @@ l_0738:
 	rra
 	.db	0xdd,0x67		; ld ixh,a
 	cp	#0x14
-	jr	c,l_0760
+	jr	c,shot_clear_pos
 	cp	#0x9c
-	jr	nc,l_0760
+	jr	nc,shot_clear_pos
 	ld	e,l
 	ld	a,(TASKEN_29)
 	and	a
-	jr	z,l_0757
+	jr	z,shot_scan_all
 	ld	hl,#SPR_POSN_BUF+0x08
 	ld	b,#0x2c
-	jr	l_075c
-l_0757:
+	jr	shot_scan
+shot_scan_all:
 	ld	hl,#SPR_POSN_BUF
 	ld	b,#0x30
-l_075c:
+shot_scan:
 	call	shot_hit_scan
 	ret
-l_0760:
+shot_clear_pos:
 	dec	l
 	ld	h,#0x93
-l_0763:
+shot_clear:
 	ld	(hl),#0x00
 	ld	h,#0x9b
 	ld	(hl),#0x00
@@ -962,12 +962,12 @@ shot_hit_scan:
 	ld	h,#0x88
 	or	(hl)
 	rlca
-	jr	c,l_07b4
+	jr	c,shs_next
 	ld	a,(hl)
 	ld	c,a
 	and	#0xfe
 	cp	#0x04
-	jr	z,l_07b4
+	jr	z,shs_next
 	inc	l
 	ld	h,#0x9b
 	ld	d,(hl)
@@ -979,7 +979,7 @@ shot_hit_scan:
 	.db	0xdd,0x94		; sub ixh
 	sub	#0x03
 	add	a,#0x06
-	jr	nc,l_07b4
+	jr	nc,shs_next
 	ld	a,c
 	dec	a
 	and	#0xfe
@@ -987,33 +987,33 @@ shot_hit_scan:
 	ld	a,(CURRP_DUAL_FIGHTER)
 	and	a
 	ld	a,(hl)
-	jr	nz,l_07a4
+	jr	nz,shs_dual
 	.db	0xdd,0x95		; sub ixl
 	sub	#0x06
 	add	a,#0x0b
-	jr	c,l_07b9
-	jr	l_07b4
-l_07a4:
+	jr	c,shot_hit
+	jr	shs_next
+shs_dual:
 	.db	0xdd,0x95		; sub ixl
 	sub	#0x14
 	add	a,#0x0b
-	jr	c,l_07b9
+	jr	c,shot_hit
 	add	a,#0x04
-	jr	c,l_07b4
+	jr	c,shs_next
 	add	a,#0x0b
-	jr	c,l_07b9
-l_07b4:
+	jr	c,shot_hit
+shs_next:
 	inc	l
 	inc	l
 	djnz	shot_hit_scan
 	ret
-l_07b9:
+shot_hit:
 	ld	a,l
 	ld	hl,(CURRP_HITS)
 	inc	hl
 	ld	(CURRP_HITS),hl
 	ld	l,a
-l_07c2:
+obj_hit:
 	ld	d,#0x93
 	xor	a
 	ld	(de),a
@@ -1024,59 +1024,59 @@ l_07c2:
 	ld	a,(hl)
 	ld	c,a
 	and	a
-	jp	z,l_08ca
+	jp	z,hit_boss_first
 	dec	l
 	cp	#0x0b
-	jr	z,l_0815
+	jr	z,hit_remove
 	ex	af,af'
-	jr	nz,l_081e
+	jr	nz,hit_stage_count
 	ex	af,af'
-l_07db:
+hit_explode:
 	ld	h,#0x92
 	ld	(hl),#0x81
-l_07df:
+hit_beam_boss:
 	ld	a,(CURRP_BEAM_BOSS_SLOT)
 	sub	l
-	jr	nz,l_07ec
+	jr	nz,hit_sound
 	ld	(CURRP_BEAM_BUSY),a
 	inc	a
 	ld	(CURRP_BEAM_BOSS_SLOT),a
-l_07ec:
+hit_sound:
 	push	hl
 	ld	a,c
 	cp	#0x07
-	jr	nz,l_07f5
+	jr	nz,hit_sound_color
 	dec	a
-	jr	l_07f8
-l_07f5:
+	jr	hit_sound_set
+hit_sound_color:
 	dec	a
 	and	#0x03
-l_07f8:
+hit_sound_set:
 	ld	hl,#SND_BOSS_KILL
 	rst	0x10
 	ld	(hl),#0x01
 	ld	a,c
 	cp	#0x07
-	jr	nz,l_0808
+	jr	nz,hit_score
 	ld	hl,#CURRP_BEAM_BUSY
 	ld	(hl),#0x00
-l_0808:
+hit_score:
 	ld	hl,#SCORE_PENDING
 	rst	0x10
 	inc	(hl)
 	ex	af,af'
-	jr	z,l_0811
+	jr	z,hit_done
 	inc	(hl)
-l_0811:
+hit_done:
 	pop	hl
-	jp	l_07b4
-l_0815:
+	jp	shs_next
+hit_remove:
 	ld	h,#0x93
 	ld	(hl),#0x00
 	ld	h,#0x88
 	ld	(hl),#0x80
 	ret
-l_081e:
+hit_stage_count:
 	ld	h,#0x88
 	push	hl
 	ex	af,af'
@@ -1091,7 +1091,7 @@ l_081e:
 	ld	hl,#CHAL_GROUP_LEFT
 	dec	(hl)
 	pop	hl
-	jr	nz,l_0849
+	jr	nz,hit_group_open
 	ld	h,#0x92
 	ld	a,(CHAL_BONUS+1)	; group complete (CHAL_GROUP_LEFT 0): hit flag = 0x80 | score sprite
 	ld	(hl),a
@@ -1100,26 +1100,26 @@ l_081e:
 	ld	a,(SCORE_PENDING+15)
 	add	a,h
 	ld	(SCORE_PENDING+15),a
-	jr	l_07df
-l_0849:
+	jr	hit_beam_boss
+hit_group_open:
 	ld	a,c
 	cp	#0x07
-	jr	nz,l_0852
+	jr	nz,hit_xform_check
 	ld	d,#0xb8
-	jr	l_08b0
+	jr	hit_set_flag
 ;; Kills of CURRP_XFORM_SLOT or of slots 0x38-0x3F (transform copies; also wave_entry extra enemies) count toward
-;; XFORM_LEFT (l_08b6); at 0 XFORM_BONUS is paid (traced: 1000, SPR_SCORE_1000, with an XFORM_LEFT poke).
-l_0852:
+;; XFORM_LEFT (hit_xform_count); at 0 XFORM_BONUS is paid (traced: 1000, SPR_SCORE_1000, with an XFORM_LEFT poke).
+hit_xform_check:
 	ld	a,(CURRP_XFORM_SLOT)
 	cp	l
-	jp	z,l_08b6
+	jp	z,hit_xform_count
 	ld	a,l
 	and	#0x38
 	cp	#0x38
-	jp	z,l_08b6
+	jp	z,hit_xform_count
 	ld	a,c
 	cp	#0x01
-	jp	nz,l_07db
+	jp	nz,hit_explode
 	push	de
 	ld	a,l
 	and	#0x07
@@ -1127,7 +1127,7 @@ l_0852:
 	ld	d,#0x88
 	ld	a,(de)
 	cp	#0x09
-	jr	nz,l_0899
+	jr	nz,hit_boss_score
 	push	hl
 	ex	de,hl
 	inc	l
@@ -1151,7 +1151,7 @@ l_0852:
 	ld	(PULL_ACTIVE),a
 	ld	(SND_RESCUE),a
 	pop	hl
-l_0899:
+hit_boss_score:
 	pop	de
 	push	hl
 	ld	a,#0x06
@@ -1163,32 +1163,32 @@ l_0899:
 	ld	a,(hl)
 	inc	l
 	ld	d,(hl)
-l_08aa:
+hit_add_100s:
 	ld	hl,#SCORE_PENDING+15
 	add	a,(hl)
 	ld	(hl),a
 	pop	hl
-l_08b0:
+hit_set_flag:
 	ld	h,#0x92
 	ld	(hl),d
-	jp	l_07df
-l_08b6:
+	jp	hit_beam_boss
+hit_xform_count:
 	push	hl
 	ld	hl,#XFORM_LEFT
 	dec	(hl)
 	pop	hl
-	jp	nz,l_07db
+	jp	nz,hit_explode
 	ld	a,(XFORM_BONUS+1)
 	ld	d,a
 	ld	a,(XFORM_BONUS)
 	push	hl
-	jp	l_08aa
-l_08ca:
+	jp	hit_add_100s
+hit_boss_first:
 	inc	a
 	ld	(hl),a
 	ld	(SND_BOSS_HIT),a
 	dec	l
-	jp	l_07b4
+	jp	shs_next
 ;; motion_task: run the motion interpreter for the 12 records at MOT_RECS.
 ;; CPU1 task 2.
 motion_task:
@@ -1265,22 +1265,22 @@ mcmd_f5_flying:
 mcmd_ef_goto_if:
 	ld	a,(MCMD_EF_FLAG)
 	and	a
-	jp	l_0959
+	jp	mcmd_goto_if_test
 mcmd_f0_goto_if:
 	ld	a,(MCMD_F0_FLAG)
 	and	a
-l_0959:
-	jr	z,l_0963
+mcmd_goto_if_test:
+	jr	z,mcmd_goto_skip
 	inc	hl
 	ld	a,(hl)
 	inc	hl
 	ld	h,(hl)
 	ld	l,a
-	jp	l_0b8c
-l_0963:
+	jp	mcmd_end_step_ptr
+mcmd_goto_skip:
 	inc	hl
 	inc	hl
-	jp	l_0b8b
+	jp	mcmd_end_step
 ;; F1: vertical = formation row coordinate (FORM_DISP+1 via ROM 0x0100 + slot) + 0x20; ends the step (traced: 0xA2/0xAA, then descends).
 mcmd_f1_y_form:
 	ld	e,(ix+16)
@@ -1292,21 +1292,21 @@ mcmd_f1_y_form:
 	ld	a,(de)
 	add	a,#0x20
 	ld	(ix+1),a
-	jp	l_0b8b
+	jp	mcmd_end_step
 mcmd_f2_spawn:
 	push	hl
 	ld	e,(ix+16)
 	ld	hl,#OBJ_STATE+0x38
 	ld	b,#0x04
-l_0984:
+spawn_find_slot:
 	ld	a,(hl)
 	rlca
-	jr	c,l_098f
+	jr	c,spawn_copy_code
 	inc	l
 	inc	l
-	djnz	l_0984
-	jp	l_09fa
-l_098f:
+	djnz	spawn_find_slot
+	jp	spawn_fail
+spawn_copy_code:
 	ld	h,#0x8b
 	ld	d,h
 	ld	a,(de)
@@ -1321,14 +1321,14 @@ l_098f:
 	ld	hl,#MOT_RECS+0xEF	; record 11 +19 flags; scan down by MOT_REC_SIZE for a free record
 	ld	de,#0xffec
 	ld	b,#0x0c
-l_09a3:
+spawn_find_rec:
 	ld	a,(hl)
 	and	#0x01
-	jr	z,l_09ae
+	jr	z,spawn_init_rec
 	add	hl,de
-	djnz	l_09a3
-	jp	l_09fa
-l_09ae:
+	djnz	spawn_find_rec
+	jp	spawn_fail
+spawn_init_rec:
 	add	hl,de
 	inc	hl
 	ld	a,(ix+0)
@@ -1369,7 +1369,7 @@ l_09ae:
 	ld	(de),a
 	inc	hl
 	jp	motion_fetch
-l_09fa:
+spawn_fail:
 	pop	hl
 	inc	hl
 	inc	hl
@@ -1383,33 +1383,33 @@ mcmd_f3_dur_by_dx:
 	ld	c,a
 	ld	a,(FIGHTER_POSN)
 	cp	#0x1e
-	jr	nc,l_0a10
+	jr	nc,f3_clamp_hi
 	ld	a,#0x1e
-l_0a10:
+f3_clamp_hi:
 	cp	#0xd1
-	jr	c,l_0a16
+	jr	c,f3_flip
 	ld	a,#0xd1
-l_0a16:
+f3_flip:
 	bit	0,c
-	jr	z,l_0a1e
+	jr	z,f3_dx
 	add	a,#0x0e
 	neg
-l_0a1e:
+f3_dx:
 	srl	a
 	sub	(ix+3)
 	rra
 	bit	7,(ix+19)
-	jr	z,l_0a2c
+	jr	z,f3_bias
 	neg
-l_0a2c:
+f3_bias:
 	add	a,#0x18
-	jp	p,l_0a32
+	jp	p,f3_clamp
 	xor	a
-l_0a32:
+f3_clamp:
 	cp	#0x30
-	jr	c,l_0a38
+	jr	c,f3_lookup
 	ld	a,#0x2f
-l_0a38:
+f3_lookup:
 	ld	h,a
 	ld	a,#0x06
 	call	div_hl_a
@@ -1434,18 +1434,18 @@ mcmd_f4_aim:
 	and	#0xf8
 	inc	a
 	cp	#0x29
-	jr	nc,l_0a66
+	jr	nc,f4_clamp_hi
 	ld	a,#0x29
-l_0a66:
+f4_clamp_hi:
 	cp	#0xca
-	jr	c,l_0a6c
+	jr	c,f4_flip
 	ld	a,#0xc9
-l_0a6c:
+f4_flip:
 	bit	0,c
-	jr	z,l_0a73
+	jr	z,f4_set
 	add	a,#0x0d
 	cpl
-l_0a73:
+f4_set:
 	ld	(BEAM_COL),a
 	srl	a
 	ld	e,a
@@ -1489,14 +1489,14 @@ mcmd_fb_formation:
 	ld	(ix+18),c
 	ld	a,(SCREEN_FLIPPED)
 	and	a
-	jr	z,l_0acd
+	jr	z,fb_offset
 	ld	a,b
 	neg
 	ld	b,a
 	ld	a,c
 	neg
 	ld	c,a
-l_0acd:
+fb_offset:
 	ld	l,(ix+0)
 	ld	h,(ix+1)
 	ld	d,c
@@ -1542,13 +1542,13 @@ mcmd_fe_dur_by_player:
 	ld	a,(SPRITE_POSN+SLOT_FIGHTER)
 	inc	a
 	dec	a
-	jr	nz,l_0b2a
+	jr	nz,fe_side
 	ld	a,#0x80
-l_0b2a:
-	jr	c,l_0b30
+fe_side:
+	jr	c,fe_lookup
 	neg
 	add	a,#0xf2
-l_0b30:
+fe_lookup:
 	add	a,#0x0e
 	ld	h,a
 	ld	a,#0x1e
@@ -1590,23 +1590,23 @@ mcmd_f9_x_form:
 	ld	d,#0x98
 	ld	a,(de)
 	bit	0,c
-	jr	z,l_0b76
+	jr	z,f9_set
 	add	a,#0x0e
 	neg
-l_0b76:
+f9_set:
 	srl	a
 	ld	(ix+3),a
 	ld	a,(ENEMIES_LOW)
 	and	a
-	jp	z,l_0b8b
+	jp	z,mcmd_end_step
 	ld	(SND_DIVE),a
-	jr	l_0b8b
+	jr	mcmd_end_step
 ;; F8: vertical = 0x9C (top, re-entry after leaving the screen; traced); ends the step.
 mcmd_f8_y_top:
 	ld	(ix+1),#0x9c
-l_0b8b:
+mcmd_end_step:
 	inc	hl
-l_0b8c:
+mcmd_end_step_ptr:
 	ld	(ix+8),l
 	ld	(ix+9),h
 	inc	(ix+13)
@@ -1615,7 +1615,7 @@ mcmd_f7_goto_if_slot:
 	ld	a,(ix+16)
 	and	#0x38
 	cp	#0x38
-l_0b9f:
+mcmd_goto_if_z:
 	jp	z,mcmd_fd_goto
 	inc	hl
 	inc	hl
@@ -1626,10 +1626,10 @@ mcmd_f6_heading:
 	inc	hl
 	ld	a,(hl)
 	bit	7,(ix+19)
-	jr	z,l_0bb4
+	jr	z,f6_set
 	add	a,#0x80
 	neg
-l_0bb4:
+f6_set:
 	ld	c,#0x00
 	sla	a
 	rl	c
@@ -1640,14 +1640,14 @@ l_0bb4:
 	ld	(ix+14),#0x1e
 	ld	a,(FIRE_MASK_DIFF)
 	ld	(ix+15),a
-	jp	l_0b8b
+	jp	mcmd_end_step
 mcmd_fa_goto_if:
 	ld	a,(ENEMIES_LOW)
 	ld	c,a
 	ld	a,(TASKEN_29)
 	dec	a
 	and	c
-	jr	l_0b9f
+	jr	mcmd_goto_if_z
 ;; motion_step: 3-byte step [speed hi:lo nibbles][heading delta][duration].
 motion_step:
 	ld	c,a
@@ -1664,9 +1664,9 @@ motion_step:
 	ld	a,(hl)
 	inc	hl
 	bit	7,(ix+19)
-	jr	z,l_0bf7
+	jr	z,step_store_delta
 	neg
-l_0bf7:
+step_store_delta:
 	ld	(ix+12),a
 	ld	a,(hl)
 	inc	hl
@@ -1676,36 +1676,36 @@ motion_save_ptr:
 	ld	(ix+9),h
 motion_move:
 	bit	6,(ix+19)
-	jr	z,l_0c2d
+	jr	z,mv_until_v
 	ld	a,(ix+1)
 	sub	(ix+6)
-	jr	z,l_0c1b
-	jp	p,l_0c18
+	jr	z,home_dh
+	jp	p,home_dv_abs
 	neg
-l_0c18:
+home_dv_abs:
 	dec	a
-	jr	nz,l_0c2d
-l_0c1b:
+	jr	nz,mv_until_v
+home_dh:
 	ld	a,(ix+3)
 	sub	(ix+7)
-	jp	z,l_0e08
-	jp	p,l_0c29
+	jp	z,mv_arrived
+	jp	p,home_dh_abs
 	neg
-l_0c29:
+home_dh_abs:
 	dec	a
-	jp	z,l_0e08
-l_0c2d:
+	jp	z,mv_arrived
+mv_until_v:
 	bit	5,(ix+19)
-	jr	z,l_0c46
+	jr	z,mv_heading
 	ld	a,(ix+1)
 	sub	(ix+6)
-	jr	z,l_0c3e
+	jr	z,mv_until_v_hit
 	inc	a
-	jr	nz,l_0c46
-l_0c3e:
+	jr	nz,mv_heading
+mv_until_v_hit:
 	ld	(ix+13),#0x01
 	res	5,(ix+19)
-l_0c46:
+mv_heading:
 	ld	b,(ix+12)
 	ld	a,(ix+4)
 	ld	e,a
@@ -1714,27 +1714,27 @@ l_0c46:
 	ld	d,(ix+5)
 	ld	l,#0x01
 	bit	7,b
-	jr	z,l_0c5c
+	jr	z,mv_heading_carry
 	ld	l,#0xff
-l_0c5c:
+mv_heading_carry:
 	rra
 	xor	b
 	ld	a,d
-	jp	p,l_0c63
+	jp	p,mv_heading_store
 	add	a,l
-l_0c63:
+mv_heading_store:
 	ld	(ix+5),a
 	ld	a,e
 	ld	c,d
 	bit	0,c
-	jr	z,l_0c6d
+	jr	z,mv_dir_frame
 	cpl
-l_0c6d:
+mv_dir_frame:
 	add	a,#0x15
-	jr	nc,l_0c75
+	jr	nc,mv_dir_calc
 	ld	b,#0x06
-	jr	l_0c81
-l_0c75:
+	jr	mv_set_code
+mv_dir_calc:
 	srl	a
 	ld	b,a
 	srl	b
@@ -1744,7 +1744,7 @@ l_0c75:
 	rlca
 	and	#0x07
 	ld	b,a
-l_0c81:
+mv_set_code:
 	ld	h,#0x8b
 	ld	l,(ix+16)
 	ld	a,(hl)
@@ -1762,14 +1762,14 @@ l_0c81:
 	ld	(hl),a
 	ld	a,(FRAME_COUNT)
 	and	#0x01
-	jr	z,l_0ca4
+	jr	z,mv_speed_even
 	ld	a,(ix+10)
-	jr	l_0ca7
-l_0ca4:
+	jr	mv_speed
+mv_speed_even:
 	ld	a,(ix+11)
-l_0ca7:
+mv_speed:
 	and	a
-	jp	z,l_0d03
+	jp	z,mv_to_sprite
 	push	hl
 	push	ix
 	pop	hl
@@ -1782,23 +1782,23 @@ l_0ca7:
 	push	de
 	xor	d
 	rrca
-	jr	c,l_0cbf
+	jr	c,mv_axis
 	inc	l
 	inc	l
-l_0cbf:
+mv_axis:
 	inc	d
 	bit	2,d
 	ld	a,b
-	jr	z,l_0cc7
+	jr	z,mv_major_sign
 	neg
-l_0cc7:
+mv_major_sign:
 	ld	c,a
 	sra	c
-	jr	nc,l_0cd0
+	jr	nc,mv_major_add
 	ld	a,(hl)
 	add	a,#0x80
 	ld	(hl),a
-l_0cd0:
+mv_major_add:
 	inc	l
 	ld	a,(hl)
 	adc	a,c
@@ -1810,11 +1810,11 @@ l_0cd0:
 	ld	e,a
 	pop	hl
 	srl	l
-	jr	nc,l_0ce3
+	jr	nc,mv_minor
 	ld	a,l
 	xor	#0x7f
 	ld	l,a
-l_0ce3:
+mv_minor:
 	ld	a,b
 	ld	b,h
 	ld	h,#0x00
@@ -1823,13 +1823,13 @@ l_0ce3:
 	xor	#0x02
 	dec	a
 	bit	2,a
-	jr	z,l_0cfa
+	jr	z,mv_minor_add
 	ld	b,h
 	ld	c,l
 	ld	hl,#0x0000
 	and	a
 	sbc	hl,bc
-l_0cfa:
+mv_minor_add:
 	ex	de,hl
 	ld	a,e
 	add	a,(hl)
@@ -1839,7 +1839,7 @@ l_0cfa:
 	adc	a,(hl)
 	ld	(hl),a
 	pop	hl
-l_0d03:
+mv_to_sprite:
 	ld	a,(SCREEN_FLIPPED)
 	ld	c,a
 	ld	h,#0x93
@@ -1849,14 +1849,14 @@ l_0d03:
 	ld	a,d
 	rla
 	bit	0,c
-	jr	z,l_0d1a
+	jr	z,mv_spr_h_form
 	add	a,#0x0d
 	cpl
-l_0d1a:
+mv_spr_h_form:
 	bit	6,(ix+19)
-	jr	z,l_0d23
+	jr	z,mv_spr_v
 	add	a,(ix+17)
-l_0d23:
+mv_spr_v:
 	ld	(hl),a
 	inc	l
 	ld	b,(ix+1)
@@ -1865,25 +1865,25 @@ l_0d23:
 	rl	e
 	ld	a,b
 	bit	0,c
-	jr	nz,l_0d38
+	jr	nz,mv_spr_v_flip
 	add	a,#0x4f
 	cpl
 	dec	e
-l_0d38:
+mv_spr_v_flip:
 	rr	e
 	rla
 	rl	e
 	bit	6,(ix+19)
-	jr	z,l_0d50
+	jr	z,mv_spr_v_store
 	add	a,(ix+18)
 	ld	d,a
 	rra
 	xor	(ix+18)
 	rlca
 	ld	a,d
-	jr	nc,l_0d50
+	jr	nc,mv_spr_v_store
 	inc	e
-l_0d50:
+mv_spr_v_store:
 	ld	(hl),a
 	ld	h,#0x9b
 	rrc	(hl)
@@ -1892,28 +1892,28 @@ l_0d50:
 	dec	(ix+14)
 	jp	nz,motion_next_obj
 	srl	(ix+15)
-	jp	nc,l_0df5
+	jp	nc,fire_reload
 	ld	a,(ix+1)
 	cp	#0x4c
-	jp	c,l_0df5
+	jp	c,fire_reload
 	ld	a,(TASKEN_CHECK_FIRE)
 	and	a
-	jp	z,l_0df5
+	jp	z,fire_reload
 	ld	a,(TIMER_CAPTURE)
 	and	a
-	jp	nz,l_0df5
+	jp	nz,fire_reload
 	ex	de,hl
 	ld	hl,#OBJ_STATE+SLOT_ESHOT0
 	ld	b,#0x08
-l_0d82:
+fire_find_slot:
 	ld	a,(hl)
 	cp	#0x80
-	jr	z,l_0d8d
+	jr	z,fire_shot
 	inc	l
 	inc	l
-	djnz	l_0d82
-	jr	l_0df5
-l_0d8d:
+	djnz	fire_find_slot
+	jr	fire_reload
+fire_shot:
 	ld	(hl),#OBJST_SHOT
 	.if	REVB				; galaga
 	ld	h,#0x9b
@@ -1943,20 +1943,20 @@ l_0d8d:
 	ld	a,(FIGHTER_POSN)
 	sub	c
 	push	af
-	jr	nc,l_0db1
+	jr	nc,fire_dh_abs
 	neg
-l_0db1:
+fire_dh_abs:
 	ld	h,a
 	ld	a,(SCREEN_FLIPPED)
 	and	a
 	ld	a,#0x95
-	jr	z,l_0dbc
+	jr	z,fire_dv
 	ld	a,#0x1c
-l_0dbc:
+fire_dv:
 	sub	b
-	jr	nc,l_0dc1
+	jr	nc,fire_ratio
 	neg
-l_0dc1:
+fire_ratio:
 	call	div_hl_a
 	ld	b,h
 	ld	c,l
@@ -1971,13 +1971,13 @@ l_0dc1:
 	rr	l
 	ld	a,h
 	and	a
-	jr	nz,l_0de0
+	jr	nz,fire_rate_max
 	ld	a,l
 	cp	#0x60
-	jr	c,l_0de2
-l_0de0:
+	jr	c,fire_rate_store
+fire_rate_max:
 	ld	a,#0x60
-l_0de2:
+fire_rate_store:
 	ld	b,a
 	pop	af
 	rr	b
@@ -1991,7 +1991,7 @@ l_0de2:
 	ld	(hl),b
 	inc	hl
 	ld	(hl),#0x00
-l_0df5:
+fire_reload:
 	ld	a,(WAVE_FIRE_INTERVAL)
 	ld	(ix+14),a
 motion_next_obj:
@@ -2001,7 +2001,7 @@ motion_next_obj:
 	ld	de,#0x0014
 	add	ix,de
 	jp	motion_obj
-l_0e08:
+mv_arrived:
 	xor	a
 	res	0,(ix+19)
 	ld	(ix+0),a
@@ -2016,7 +2016,7 @@ l_0e08:
 	inc	a
 	and	#0x07
 	cp	#0x05
-	jr	c,l_0e3a
+	jr	c,mv_arrived_pos
 	ld	a,(CURRP_XFORM_COLOR)
 	ld	c,a
 	and	#0xf8
@@ -2029,12 +2029,12 @@ l_0e08:
 	dec	l
 	ld	a,#0x01
 	ld	(CURRP_XFORM_SLOT),a
-l_0e3a:
+mv_arrived_pos:
 	ld	a,(ix+6)
 	ld	(ix+1),a
 	ld	a,(ix+7)
 	ld	(ix+3),a
-	jp	l_0d03
+	jp	mv_to_sprite
 mcmd_ff_end:
 	ld	h,#0x88
 	ld	l,(ix+16)
@@ -2049,14 +2049,14 @@ angle_to_target:
 	ld	a,e
 	sub	l
 	ld	b,#0x00
-	jr	nc,l_0e67
+	jr	nc,atan_dv
 	set	0,b
 	neg
-l_0e67:
+atan_dv:
 	ld	c,a
 	ld	a,d
 	sub	h
-	jr	nc,l_0e76
+	jr	nc,atan_order
 	ld	d,a
 	ld	a,b
 	xor	#0x01
@@ -2064,7 +2064,7 @@ l_0e67:
 	ld	b,a
 	ld	a,d
 	neg
-l_0e76:
+atan_order:
 	cp	c
 	push	af
 	rla
@@ -2073,22 +2073,22 @@ l_0e76:
 	ccf
 	rl	b
 	pop	af
-	jr	nc,l_0e84
+	jr	nc,atan_div
 	ld	d,c
 	ld	c,a
 	ld	a,d
-l_0e84:
+atan_div:
 	ld	h,c
 	ld	l,#0x00
 	call	div_hl_a
 	ld	a,h
 	xor	b
 	and	#0x01
-	jr	z,l_0e93
+	jr	z,atan_done
 	ld	a,l
 	cpl
 	ld	l,a
-l_0e93:
+atan_done:
 	ld	h,b
 	pop	de
 	pop	bc
@@ -2097,15 +2097,15 @@ mul_de_a:
 	push	de			; HL = DE * A
 	ex	de,hl
 	ld	hl,#0x0000
-l_0e9c:
+mul_loop:
 	srl	a
-	jr	nc,l_0ea1
+	jr	nc,mul_next
 	add	hl,de
-l_0ea1:
+mul_next:
 	sla	e
 	rl	d
 	and	a
-	jr	nz,l_0e9c
+	jr	nz,mul_loop
 	pop	de
 	ret
 div_hl_a:
@@ -2113,23 +2113,23 @@ div_hl_a:
 	ld	c,a
 	xor	a
 	ld	b,#0x11
-l_0eaf:
+div_loop:
 	adc	a,a
-	jr	c,l_0ebd
+	jr	c,div_carry
 	cp	c
-	jr	c,l_0eb6
+	jr	c,div_bit
 	sub	c
-l_0eb6:
+div_bit:
 	ccf
-l_0eb7:
+div_shift:
 	adc	hl,hl
-	djnz	l_0eaf
+	djnz	div_loop
 	pop	bc
 	ret
-l_0ebd:
+div_carry:
 	sub	c
 	scf
-	jp	l_0eb7
+	jp	div_shift
 	.if	REVB				; galaga
 	.db	0xff,0xff,0xff,0xff	; unused (0xFF)
 	.else					; galagao
@@ -2155,9 +2155,9 @@ keypad_monitor:
 	ld	a,(hl)
 	xor	c
 	bit	4,a
-	jr	nz,l_0ede
+	jr	nz,mon_present
 	rst	0x00
-l_0ede:
+mon_present:
 	ld	de,#MON_KEYS+0x13
 	ld	hl,#MON_KEYS+0x12
 	ld	bc,#0x0013
@@ -2165,7 +2165,7 @@ l_0ede:
 	ld	ix,#keypad_rows
 	ld	e,#0xe0
 	ld	bc,#0x0504
-l_0ef2:
+mon_read_rows:
 	ld	a,(ix+0)
 	inc	ix
 	ld	l,a
@@ -2176,10 +2176,10 @@ l_0ef2:
 	ld	e,a
 	ld	a,(hl)
 	ld	(de),a
-	djnz	l_0ef2
+	djnz	mon_read_rows
 	ld	b,#0x05
 	ld	hl,#MON_KEYS
-l_0f07:
+mon_find_key:
 	ld	a,(hl)
 	inc	l
 	or	(hl)
@@ -2190,21 +2190,21 @@ l_0f07:
 	and	(hl)
 	inc	l
 	and	#0x0f
-	jr	nz,l_0f18
-	djnz	l_0f07
-	jr	l_0f58
-l_0f18:
+	jr	nz,mon_key
+	djnz	mon_find_key
+	jr	mon_load_data
+mon_key:
 	dec	b
-	jr	z,l_0f6a
+	jr	z,mon_command
 	dec	b
 	sla	b
 	sla	b
-l_0f20:
+mon_key_bit:
 	rrca
-	jr	c,l_0f26
+	jr	c,mon_digit
 	inc	b
-	jr	l_0f20
-l_0f26:
+	jr	mon_key_bit
+mon_digit:
 	ld	a,(MON_CURSOR)
 	srl	a
 	ld	e,a
@@ -2214,101 +2214,101 @@ l_0f26:
 	ld	h,#0x89
 	ld	a,(hl)
 	bit	0,c
-	jr	z,l_0f3c
+	jr	z,mon_digit_merge
 	rlca
 	rlca
 	rlca
 	rlca
-l_0f3c:
+mon_digit_merge:
 	and	#0xf0
 	or	b
 	bit	0,c
-	jr	z,l_0f47
+	jr	z,mon_digit_store
 	rlca
 	rlca
 	rlca
 	rlca
-l_0f47:
+mon_digit_store:
 	ld	(hl),a
 	ld	a,(MON_CURSOR)
 	and	a
-	jr	nz,l_0f50
+	jr	nz,mon_digit_next
 	ld	a,#0x02
-l_0f50:
+mon_digit_next:
 	dec	a
 	ld	(MON_CURSOR),a
 	ld	a,e
 	and	a
-	jr	z,l_0f61
-l_0f58:
+	jr	z,mon_write_data
+mon_load_data:
 	ld	hl,(MON_ADDR)
 	ld	a,(hl)
 	ld	(MON_DATA),a
-	jr	l_0fa3
-l_0f61:
+	jr	mon_display
+mon_write_data:
 	ld	hl,(MON_ADDR)
 	ld	a,(MON_DATA)
 	ld	(hl),a
-	jr	l_0fa3
-l_0f6a:
+	jr	mon_display
+mon_command:
 	ld	c,a
 	ld	hl,#MON_CURSOR
 	bit	0,c
-	jr	nz,l_0f9f
+	jr	nz,mon_cursor_home
 	ld	a,(hl)
 	srl	a
-	jr	z,l_0f8a
+	jr	z,mon_addr_step
 	bit	3,c
-	jr	nz,l_0f87
+	jr	nz,mon_cursor_dec
 	ld	a,(hl)
 	cp	#0x05
-	jr	nc,l_0f83
+	jr	nc,mon_cursor_max
 	inc	(hl)
-	jr	l_0f58
-l_0f83:
+	jr	mon_load_data
+mon_cursor_max:
 	ld	(hl),#0x05
-	jr	l_0f58
-l_0f87:
+	jr	mon_load_data
+mon_cursor_dec:
 	dec	(hl)
-	jr	l_0f58
-l_0f8a:
+	jr	mon_load_data
+mon_addr_step:
 	ld	hl,(MON_ADDR)
 	bit	3,c
-	jr	nz,l_0f94
+	jr	nz,mon_addr_inc
 	dec	hl
-	jr	l_0f95
-l_0f94:
+	jr	mon_addr_store
+mon_addr_inc:
 	inc	hl
-l_0f95:
+mon_addr_store:
 	ld	(MON_ADDR),hl
 	ld	a,#0x01
 	ld	(MON_CURSOR),a
-	jr	l_0f58
-l_0f9f:
+	jr	mon_load_data
+mon_cursor_home:
 	ld	(hl),#0x05
-	jr	l_0f58
-l_0fa3:
+	jr	mon_load_data
+mon_display:
 	ld	hl,#TILE_TOP-19+0*0x20
 	ld	de,#MON_DATA
 	ld	b,#0x03
-l_0fab:
+mon_disp_loop:
 	ld	a,(de)
 	inc	e
 	call	put_byte_digits
-	djnz	l_0fab
+	djnz	mon_disp_loop
 	ld	hl,#TILE_TOP-19+0*0x20+0x400
 	ld	a,(MON_CURSOR)
 	ld	b,#0x06
-l_0fba:
+mon_mark_loop:
 	and	a
 	ld	c,a
-	jr	z,l_0fc0
+	jr	z,mon_mark_store
 	ld	c,#0x01
-l_0fc0:
+mon_mark_store:
 	ld	(hl),c
 	inc	l
 	dec	a
-	djnz	l_0fba
+	djnz	mon_mark_loop
 	ret
 put_byte_digits:
 	ld	c,a			; low nibble, then high nibble, to consecutive tiles
@@ -2326,7 +2326,7 @@ put_byte_digits:
 	ret
 keypad_rows:
 	.db	0xfd,0xfb,0xf7,0xef,0xfe
-d_0fda:
+mscr_chal7_1:
 	.db	0x23,0x00,0x1b		; step speed/heading/duration
 	.db	0x23,0xf0,0x40		; step speed/heading/duration
 	.db	0x23,0x00,0x09		; step speed/heading/duration
@@ -2335,7 +2335,7 @@ d_0fda:
 	.db	0x23,0x10,0x40		; step speed/heading/duration
 	.db	0x23,0x04,0x30		; step speed/heading/duration
 	.db	0xff			; end
-d_0ff0:
+mscr_chal7_2:
 	.db	0x23,0x02,0x35		; step speed/heading/duration
 	.db	0x23,0x08,0x10		; step speed/heading/duration
 	.db	0x23,0x10,0x3c		; step speed/heading/duration

@@ -122,9 +122,9 @@ addr  0x0667 SND_STREAM_HDR+2
 eol   0x0270 voice 2 waveform (rev. B: SND_WAVEFORM, voice 0)
 
 # P4 label pass (SPEC.md D47, option A: every auto label named; routine prefix where ambiguous)
-label 0x0008 rst_add_2a
-label 0x0010 rst_add_a
-label 0x0018 rst_fill
+label 0x0008 rst08_add_2a
+label 0x0010 rst10_add_a
+label 0x0018 rst18_fill
 label 0x008d init_wait_start
 label 0x0096 init_sum_loop
 label 0x00a3 init_report
