@@ -37,7 +37,7 @@ Known environments (record each verified environment; tool paths go in its `loca
 |---|---|---|---|---|---|
 | VirtualBox VM `xubuntu-VirtualBox` (22.04) | Ubuntu 22.04.5 | package `mame` 0.242+dfsg.1-1, `/usr/games/mame` (default `MAME=mame`, no `local.mk`) | V05.40 prebuilt, `/usr/local/bin` | 3.10.12 | 2026-12-08: `make`, `make SET=galaga` 13/13 OK; `mamecheck`, `mameverify`, `trace`, `tracecov` OK |
 | Ubuntu 20.04 machine | Ubuntu 20.04 | source build 0.242, `~/src/mame0242/galaga` (package 0.220 rejected) | V05.40 (unconfirmed 2026-12-08), `/usr/local/bin` | 3.8.10 | 2026-12-04: `make`, `make gen`, `make trace` |
-| VirtualBox VM `xubuntu-VirtualBox` (26.04) | Ubuntu 26.04.1 | package `mame` 0.285+dfsg1-1, `/usr/games/mame` (default `MAME=mame`) | V06.10 source build, `/usr/local/bin` | 3.14.4 | 2026-12-08: `make selftest` 754/0; `make`, `make SET=galaga` 13/13 OK; `mamecheck` (untested warning), `mameverify` both sets, `trace` (`tasks`, non-empty), `tracecov` OK; `local.mk` sets `ROMDIR` only; V05.40 source build also 13/13 OK (D45) |
+| VirtualBox VM `xubuntu-VirtualBox` (26.04) | Ubuntu 26.04.1 | package `mame` 0.285+dfsg1-1, `/usr/games/mame` (default `MAME=mame`) | V06.10 source build, `/usr/local/bin` | 3.14.4 | 2026-12-08: `make selftest` 754/0; `make`, `make SET=galaga` 13/13 OK; `mamecheck`, `mameverify` both sets, `trace` (`tasks`, non-empty), `tracecov` OK; `local.mk` sets `ROMDIR` only; V05.40 source build also 13/13 OK (D45) |
 
 Trace check: a watch log with a frame gate (`after N` in the `.watch` file) is empty when `SECS` ends before frame N; use `make tracecov` (fetch coverage, never empty when the Lua taps work) to tell this apart from a MAME Lua API mismatch.
 
