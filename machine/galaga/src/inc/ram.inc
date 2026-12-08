@@ -114,7 +114,7 @@ CURRP_LIVES             = 0x9820        ; remaining ships (from SHIPS_DIP; lose_
 CURRP_STAGE             = 0x9821        ; stage number (next_stage increments)
 CURRP_WAVE_PTR          = 0x9822        ; entry stream pointer read by wave_entry (task 8)
 CURRP_ENTRY_DONE        = 0x9824        ; 0 at stage_init; 1 when the entry stream ended (0x7F) and MOT_ACTIVE is 0
-                                        ; (l_2a29); formation_sway then stops at FORM_DISP 0 and enables TASKEN_BREATHE
+                                        ; (we_end); formation_sway then stops at FORM_DISP 0 and enables TASKEN_BREATHE
 CURRP_STAGE_PHASE       = 0x9825        ; (CURRP_STAGE + 1) & 3; 0 = challenging stage
 CURRP_WAVE_NUM          = 0x9826        ; incremented at each 0x7E wave break
 CURRP_DUAL_FIGHTER      = 0x9827        ; 1 after rescue (l_2075 / l_208f); 0 when a fighter of the pair is lost (CPU1 explode_at)

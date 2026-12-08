@@ -35,79 +35,79 @@ task_29:
 	ld	h,#0x88
 	ld	a,(hl)
 	and	a
-	jp	nz,l_20bf
+	jp	nz,t29_off
 	ld	a,(BEAM_STATE)
 	and	a
-	jp	z,l_20c7
+	jp	z,t29_start
 	dec	a
-	jp	z,l_20d1
+	jp	z,t29_rotate
 	ld	h,#0x93
 	ld	a,(hl)
 	cp	#0x80
-	jr	z,l_2026
-	jp	p,l_2023
+	jr	z,t29_y_step
+	jp	p,t29_x_dec
 	inc	(hl)
-	jr	l_205e
-l_2023:
+	jr	t29_fighter
+t29_x_dec:
 	dec	(hl)
-	jr	l_205e
-l_2026:
+	jr	t29_fighter
+t29_y_step:
 	inc	l
 	ld	a,(SCREEN_FLIPPED)
 	and	a
-	jr	nz,l_204c
+	jr	nz,t29_y_flipped
 	ld	a,(hl)
 	cp	#0x29
-	jr	nz,l_2041
+	jr	nz,t29_y_inc
 	ld	h,#0x9b
 	ld	a,(hl)
 	ld	h,#0x93
 	dec	a
-	jr	nz,l_2041
-l_203a:
+	jr	nz,t29_y_inc
+t29_state3:
 	ld	a,#0x03
 	ld	(BEAM_STATE),a
-	jr	l_205e
-l_2041:
+	jr	t29_fighter
+t29_y_inc:
 	inc	(hl)
-	jr	nz,l_205e
-l_2044:
+	jr	nz,t29_fighter
+t29_y_wrap:
 	ld	h,#0x9b
 	ld	a,(hl)
 	xor	#0x01
 	ld	(hl),a
-	jr	l_205e
-l_204c:
+	jr	t29_fighter
+t29_y_flipped:
 	ld	a,(hl)
 	cp	#0x37
-	jr	nz,l_2059
+	jr	nz,t29_y_dec
 	ld	h,#0x9b
 	ld	a,(hl)
 	ld	h,#0x93
 	and	a
-	jr	z,l_203a
-l_2059:
+	jr	z,t29_state3
+t29_y_dec:
 	dec	(hl)
 	ld	a,(hl)
 	inc	a
-	jr	z,l_2044
-l_205e:
+	jr	z,t29_y_wrap
+t29_fighter:
 	ld	hl,#SPR_CODE_BUF+SLOT_FIGHTER
 	ld	a,(hl)
 	sub	#SPR_FIGHTER_6
 	ld	c,a
 	ld	h,#0x93
-	jr	nz,l_2075
+	jr	nz,t29_release_check
 	ld	a,(hl)
 	cp	#0x71
-	jr	z,l_2075
-	jp	p,l_2073
+	jr	z,t29_release_check
+	jp	p,t29_fighter_x_dec
 	inc	(hl)
 	ret
-l_2073:
+t29_fighter_x_dec:
 	dec	(hl)
 	ret
-l_2075:
+t29_release_check:
 	ld	a,(BEAM_STATE)
 	cp	#0x03
 	ret	nz
@@ -117,16 +117,16 @@ l_2075:
 	inc	l
 	dec	c
 	inc	c
-	jr	z,l_208f
+	jr	z,t29_dual
 	ld	de,#FIGHTER_POSN+1
 	xor	a
 	ld	(CURRP_BEAM_BUSY),a
-	jr	l_2097
-l_208f:
+	jr	t29_copy_pos
+t29_dual:
 	ld	a,#0x01
 	ld	(CURRP_DUAL_FIGHTER),a
 	ld	de,#SPR_POSN_BUF+SLOT_FIGHTER2+1
-l_2097:
+t29_copy_pos:
 	ld	a,(hl)
 	ld	(de),a
 	ld	h,#0x9b
@@ -150,18 +150,18 @@ l_2097:
 	ld	(TASKEN_CHECK_FIRE),a
 	ld	(TASKEN_FIGHTER_COLL),a
 	ld	(STAR_SCROLL_ON),a
-l_20bf:
+t29_off:
 	xor	a
 	ld	(TASKEN_29),a
 	ld	(SND_RESCUE),a
 	ret
-l_20c7:
+t29_start:
 	inc	a
 	ld	(BEAM_STATE),a
 	ld	a,#0x02
 	ld	(TIMER_CAPTURE),a
 	ret
-l_20d1:
+t29_rotate:
 	ld	h,#0x9b
 	ld	a,(TIMER_CAPTURE)
 	ld	e,a
@@ -183,10 +183,10 @@ pull_fighter:
 	ld	hl,#SPR_CTRL_BUF+SLOT_FIGHTER
 	call	rotate_step
 	bit	0,b
-	jr	nz,l_2151
+	jr	nz,pull_upright
 	ld	a,(BEAM_STATE)
 	bit	7,a
-	jr	nz,l_215d
+	jr	nz,pull_return
 	ld	a,(PULL_ACTIVE)
 	and	a
 	ret	z
@@ -196,73 +196,73 @@ pull_fighter:
 	ld	d,h
 	ld	a,(de)
 	cp	(hl)
-	jr	z,l_211a
-	jp	p,l_2119
+	jr	z,pull_y
+	jp	p,pull_x_inc
 	dec	(hl)
-	jr	l_211a
-l_2119:
+	jr	pull_y
+pull_x_inc:
 	inc	(hl)
-l_211a:
+pull_y:
 	inc	l
 	ld	a,(SCREEN_FLIPPED)
 	and	a
-	jr	z,l_212c
+	jr	z,pull_y_dec
 	inc	(hl)
 	ld	a,(hl)
 	cp	#0x7a
-	jr	z,l_214c
+	jr	z,pull_fire_off
 	cp	#0x80
-	jr	z,l_2141
+	jr	z,pull_done
 	ret
-l_212c:
+pull_y_dec:
 	dec	(hl)
 	ld	a,(hl)
 	inc	a
-	jr	nz,l_2139
+	jr	nz,pull_y_check
 	ld	h,#0x9b
 	ld	a,(hl)
 	xor	#0x01
 	ld	(hl),a
 	ld	h,#0x93
-l_2139:
+pull_y_check:
 	ld	a,(hl)
 	cp	#0xe6
-	jr	z,l_214c
+	jr	z,pull_fire_off
 	cp	#0xe0
 	ret	nz
-l_2141:
+pull_done:
 	xor	a
 	ld	(PULL_ACTIVE),a
 	inc	a
 	ld	a,#0x07
 	ld	(SPR_CODE_BUF+SLOT_FIGHTER+1),a
 	ret
-l_214c:
+pull_fire_off:
 	xor	a
 	ld	(TASKEN_CHECK_FIRE),a
 	ret
-l_2151:
+pull_upright:
 	ld	a,(TASKEN_CHECK_FIRE)
 	and	a
-	jr	nz,l_215d
+	jr	nz,pull_return
 	inc	a
 	ld	(FIGHTER_CAUGHT),a
-	jr	l_217f
-l_215d:
+	jr	pull_off
+pull_return:
 	ld	h,#0x93
 	inc	l
 	ld	a,(SCREEN_FLIPPED)
 	and	a
-	jr	z,l_216d
+	jr	z,pull_return_inc
 	ld	a,(hl)
 	cp	#0x37
-	jr	z,l_217d
+	jr	z,pull_return_end
 	dec	(hl)
 	ret
-l_216d:
+pull_return_inc:
 	ld	a,(hl)
 	cp	#0x29
-	jr	z,l_217d
+	jr	z,pull_return_end
 	inc	(hl)
 	ret	nz
 	ld	h,#0x9b
@@ -271,10 +271,10 @@ l_216d:
 	ld	(hl),a
 	ld	h,#0x93
 	ret
-l_217d:
+pull_return_end:
 	dec	b
 	ret	nz
-l_217f:
+pull_off:
 	xor	a
 	ld	(TASKEN_PULL),a
 	inc	a
@@ -292,41 +292,41 @@ rotate_step:
 	ld	a,(hl)
 	and	#0x07
 	cp	#0x06
-	jr	nz,l_21a7
+	jr	nz,rot_step
 	dec	c
 	inc	c
-	jr	nz,l_21a7
+	jr	nz,rot_step
 	ex	af,af'
 	ld	a,(PULL_ACTIVE)
 	and	a
-	jr	nz,l_21a6
+	jr	nz,rot_restore
 	inc	b
 	ret
-l_21a6:
+rot_restore:
 	ex	af,af'
-l_21a7:
+rot_step:
 	bit	0,c
-	jr	nz,l_21b2
+	jr	nz,rot_dec
 	cp	#0x06
-	jr	z,l_21b8
+	jr	z,rot_next_dir
 	inc	(hl)
-	jr	l_21c0
-l_21b2:
+	jr	rot_flip
+rot_dec:
 	and	a
-	jr	z,l_21b8
+	jr	z,rot_next_dir
 	dec	(hl)
-	jr	l_21c0
-l_21b8:
+	jr	rot_flip
+rot_next_dir:
 	dec	c
-	jp	p,l_21a7
+	jp	p,rot_step
 	ld	c,#0x03
-	jr	l_21a7
-l_21c0:
+	jr	rot_step
+rot_flip:
 	ld	a,c
 	bit	1,a
-	jr	z,l_21c7
+	jr	z,rot_store
 	xor	#0x01
-l_21c7:
+rot_store:
 	ld	h,#0x9b
 	ld	(hl),a
 	ret
@@ -338,7 +338,7 @@ beam_start:
 	ld	d,#0x88
 	ld	a,(de)
 	cp	#0x09
-	jr	nz,l_221a
+	jr	nz,beam_start_cancel
 	inc	l
 	ld	a,(hl)
 	.db	0xdd,0x6f		; ld ixl,a
@@ -348,9 +348,9 @@ beam_start:
 	ret	nz
 	ld	a,#0x0c
 	bit	0,(ix+5)
-	jr	z,l_21ec
+	jr	z,beam_start_delta
 	neg
-l_21ec:
+beam_start_delta:
 	ld	(ix+12),a
 	ld	a,(ix+5)
 	rrca
@@ -371,7 +371,7 @@ l_21ec:
 	ld	(BEAM_STEP_TIMER),a
 	ld	(PULL_ACTIVE),a
 	ret
-l_221a:
+beam_start_cancel:
 	xor	a
 	ld	(TASKEN_BEAM_START),a
 	ld	(CURRP_BEAM_BUSY),a
@@ -382,7 +382,7 @@ beam_colors:
 	ld	a,(FRAME_COUNT)
 	ld	c,a
 	and	#0x03
-	jr	nz,l_2257
+	jr	nz,beam_state_check
 	ld	a,(BEAM_COL)
 	neg
 	sub	#0x18
@@ -398,40 +398,40 @@ beam_colors:
 	rrca
 	rrca
 	and	#0x03
-	jr	nz,l_2246
+	jr	nz,beam_color_set
 	inc	a
-l_2246:
+beam_color_set:
 	add	a,#0x17
 	ld	de,#0x0016
 	ld	c,#0x06
-l_224d:
+beam_row:
 	ld	b,#0x0a
-l_224f:
+beam_col_loop:
 	ld	(hl),a
 	inc	l
-	djnz	l_224f
+	djnz	beam_col_loop
 	add	hl,de
 	dec	c
-	jr	nz,l_224d
-l_2257:
+	jr	nz,beam_row
+beam_state_check:
 	ld	hl,#BEAM_STATE
 	bit	7,(hl)
-	jr	nz,l_226a
+	jr	nz,beam_step
 	ld	a,(CURRP_BEAM_BOSS_SLOT)
 	ld	e,a
 	ld	d,#0x88
 	ld	a,(de)
 	cp	#0x09
-	jp	nz,l_2327
-l_226a:
+	jp	nz,beam_abort
+beam_step:
 	ld	hl,#BEAM_STEP_TIMER
 	dec	(hl)
-	jp	nz,l_233d
+	jp	nz,beam_hold_check
 	ld	a,(CURRP_BEAM_STEP_PERIOD)
 	ld	(hl),a
 	ld	hl,#BEAM_STATE
 	bit	7,(hl)
-	jr	nz,l_22ab
+	jr	nz,beam_retract
 	ld	(SND_BEAM),a
 	ld	a,(CURRP_BEAM_MOT_REC)
 	add	a,#0x0d
@@ -443,61 +443,61 @@ l_226a:
 	ld	a,(hl)
 	and	#0x0f
 	cp	#0x0b
-	jr	z,l_22d2
+	jr	z,beam_full
 	bit	6,(hl)
-	jr	nz,l_22c1
+	jr	nz,beam_erase_mirror
 	push	af
 	ld	c,a
 	rlca
 	add	a,c
-	ld	hl,#0x239b
+	ld	hl,#beam_layout-6
 	rst	0x08
 	pop	af
 	call	beam_tile_addr
 	ld	b,#0x06
-l_22a4:
+beam_draw_loop:
 	ld	a,(hl)
 	ld	(de),a
 	inc	hl
 	rst	0x20
-	djnz	l_22a4
+	djnz	beam_draw_loop
 	ret
-l_22ab:
+beam_retract:
 	inc	(hl)
 	ld	a,(hl)
 	and	#0x0f
 	cp	#0x0b
-	jr	nz,l_22c5
+	jr	nz,beam_erase
 	xor	a
 	ld	(TASKEN_BEAM_COLORS),a
 	ld	(SND_BEAM),a
 	ld	(SND_BEAM_PULL),a
 	ld	(CURRP_BEAM_BUSY),a
 	ret
-l_22c1:
+beam_erase_mirror:
 	neg
 	add	a,#0x0b
-l_22c5:
+beam_erase:
 	call	beam_tile_addr
 	ld	b,#0x06
 	ld	c,#0x24
-l_22cc:
+beam_erase_loop:
 	ld	a,c
 	ld	(de),a
 	rst	0x20
-	djnz	l_22cc
+	djnz	beam_erase_loop
 	ret
-l_22d2:
+beam_full:
 	bit	6,(hl)
-	jr	z,l_231c
+	jr	z,beam_hold
 	ld	a,(FIGHTER_CAUGHT)
 	and	a
-	jr	z,l_22e3
+	jr	z,beam_end
 	bit	5,(hl)
-	jr	nz,l_22e3
+	jr	nz,beam_end
 	ld	(hl),#0x68
 	ret
-l_22e3:
+beam_end:
 	xor	a
 	ld	(TASKEN_BEAM_COLORS),a
 	ld	(SND_BEAM),a
@@ -505,7 +505,7 @@ l_22e3:
 	ld	a,(FIGHTER_CAUGHT)
 	and	a
 	ld	a,(CURRP_BEAM_MOT_REC)
-	jr	nz,l_2305
+	jr	nz,beam_captured
 	add	a,#0x0d
 	ld	e,a
 	ld	d,#0x91
@@ -515,7 +515,7 @@ l_22e3:
 	ld	(CURRP_BEAM_BOSS_SLOT),a
 	ld	(de),a
 	ret
-l_2305:
+beam_captured:
 	add	a,#0x08
 	ld	l,a
 	ld	h,#0x91
@@ -529,13 +529,13 @@ l_2305:
 	ld	(TASKEN_CAPTURED),a
 	ld	(CAPTURE_MSG),a
 	ret
-l_231c:
+beam_hold:
 	ld	a,#0x40
 	ld	(BEAM_STEP_TIMER),a
 	ld	a,#0x40
 	ld	(BEAM_STATE),a
 	ret
-l_2327:
+beam_abort:
 	ld	a,#0x03
 	ld	(CURRP_BEAM_STEP_PERIOD),a
 	ld	(hl),#0x80
@@ -546,7 +546,7 @@ l_2327:
 	ld	(BEAM_STEP_TIMER),a
 	ld	(TASKEN_MOVE_FIGHTER),a
 	ret
-l_233d:
+beam_hold_check:
 	ld	a,(BEAM_STATE)
 	cp	#0x40
 	ret	nz
@@ -554,10 +554,10 @@ l_233d:
 	ld	c,a
 	ld	a,(FIGHTER_POSN)
 	bit	0,c
-	jr	z,l_2352
+	jr	z,beam_hit_test
 	add	a,#0x0e
 	neg
-l_2352:
+beam_hit_test:
 	ld	b,a
 	ld	a,(BEAM_COL)
 	sub	b
@@ -566,14 +566,14 @@ l_2352:
 	ret	nc
 	ld	a,(GAME_MODE)
 	dec	a
-	jr	z,l_236d
+	jr	z,beam_pull_start
 	ld	a,(TASKEN_MOVE_FIGHTER)
 	ld	c,a
 	ld	a,(FIGHTER_LOST)
 	xor	#0x01
 	and	c
 	ret	z
-l_236d:
+beam_pull_start:
 	xor	a
 	ld	(TASKEN_MOVE_FIGHTER),a
 	ld	(SND_BEAM),a
@@ -617,13 +617,13 @@ object_states:
 ;; Entry with A = slot group selector (formation_slide: 2 of 4 groups).
 object_states_part:
 	bit	0,a
-	jp	z,l_2596
+	jp	z,obj_count_swap
 	and	#0x02
 	ld	e,a
 	ld	a,(ENEMIES_CNT)
 	.db	0xdd,0x6f		; ld ixl,a
 	ld	b,#0x20
-l_23ef:
+obj_loop:
 	ld	d,#0x88
 	ld	a,(de)
 	sla	a
@@ -646,16 +646,16 @@ obj_state_tab:
 	.dw	obj_entering
 	.dw	obj_big_explode
 	.dw	obj_to_formation
-l_2413:
+obj_next_dec:
 	dec	e
-l_2414:
+obj_count:
 	.db	0xdd,0x2c		; inc ixl
 ;; obj_next: state 0 / loop tail: next slot (stride 4 bytes; other half on alternate frames).
 obj_next:
 	ld	a,#0x04
 	add	a,e
 	ld	e,a
-	djnz	l_23ef
+	djnz	obj_loop
 	.db	0xdd,0x7d		; ld a,ixl
 	ld	(ENEMIES_CNT),a
 	ret
@@ -681,7 +681,7 @@ obj_to_formation:
 	ld	(hl),a
 	inc	l
 	ld	(hl),c
-	jp	l_2413
+	jp	obj_next_dec
 ;; obj_big_explode: state 8; every 4th tick code += 4 (SPR_FIGHTER_EXPL_0..2), then remove.
 obj_big_explode:
 	ld	h,#0x8b
@@ -689,7 +689,7 @@ obj_big_explode:
 	inc	e
 	ld	a,(de)
 	dec	a
-	jr	z,l_2451
+	jr	z,obj_big_remove
 	ld	(de),a
 	dec	e
 	and	#0x03
@@ -698,7 +698,7 @@ obj_big_explode:
 	add	a,#0x04
 	ld	(hl),a
 	jp	obj_next
-l_2451:
+obj_big_remove:
 	ld	h,#0x93
 	xor	a
 	ld	(hl),a
@@ -715,25 +715,25 @@ obj_turn_upright:
 	ld	a,(hl)
 	and	#0x01
 	ld	h,#0x8b
-	jr	nz,l_2473
+	jr	nz,obj_turn_flipped
 	ld	a,(hl)
 	and	#0x07
 	cp	#0x06
-	jr	z,l_2483
+	jr	z,obj_turn_done
 	inc	(hl)
 	jr	obj_formation_pos
-l_2473:
+obj_turn_flipped:
 	ld	a,(hl)
 	and	#0x07
-	jr	nz,l_2480
+	jr	nz,obj_turn_dec
 	ld	h,#0x9b
 	res	0,(hl)
 	ld	h,#0x8b
 	jr	obj_formation_pos
-l_2480:
+obj_turn_dec:
 	dec	(hl)
 	jr	obj_formation_pos
-l_2483:
+obj_turn_done:
 	ld	a,#OBJST_FORMATION
 	ld	(de),a
 	jr	obj_formation_pos
@@ -748,7 +748,7 @@ obj_formation:
 	rl	(hl)
 	ld	a,(GAMEPLAY_ON)
 	and	a
-	jp	z,l_2414
+	jp	z,obj_count
 ;; obj_formation_pos: sprite position of a formation slot from formation_map offsets (L = map index):
 ;; column -> SPR_POSN_BUF+0, row -> SPR_POSN_BUF+1 and SPR_CTRL_BUF+1 (bit 8).
 obj_formation_pos:
@@ -768,7 +768,7 @@ obj_formation_pos:
 	inc	l
 	ld	a,(hl)
 	ld	(de),a
-	jp	l_2413
+	jp	obj_next_dec
 ;; obj_explode: state 4; explosion frames up to SPR_EXPL_4 (0x45), then a score sprite
 ;; (codes 0x37-0x3a, color 0x0d/0x0e) with OBJST_SCORE and timer 0x13, or removal.
 obj_explode:
@@ -776,16 +776,16 @@ obj_explode:
 	inc	e
 	ld	a,(de)
 	cp	#0x45
-	jr	z,l_24e6
+	jr	z,obj_expl_end
 	inc	a
 	ld	(de),a
 	dec	e
 	cp	#0x45
-	jr	nz,l_24c2
+	jr	nz,obj_expl_check
 	add	a,#0x03
-l_24c2:
+obj_expl_check:
 	cp	#0x44
-	jr	nz,l_24e0
+	jr	nz,obj_expl_store
 	ld	h,#0x93
 	ex	af,af'
 	ld	a,(hl)
@@ -795,26 +795,26 @@ l_24c2:
 	ld	a,(hl)
 	sub	#0x08
 	ld	(hl),a
-	jr	nc,l_24da
+	jr	nc,obj_expl_color
 	ld	h,#0x9b
 	ld	a,(hl)
 	xor	#0x01
 	ld	(hl),a
-l_24da:
+obj_expl_color:
 	dec	l
 	ld	h,#0x9b
 	ld	(hl),#0x0c
 	ex	af,af'
-l_24e0:
+obj_expl_store:
 	ld	h,#0x8b
 	ld	(hl),a
 	jp	obj_next
-l_24e6:
+obj_expl_end:
 	dec	e
 	ld	h,#0x92
 	ld	a,(hl)
 	cp	#0x01
-	jr	nz,l_24fd
+	jr	nz,obj_score_code
 	ld	h,#0x93
 	ld	(hl),#0x00
 	ld	h,#0x9b
@@ -822,39 +822,39 @@ l_24e6:
 	ld	h,#0x88
 	ld	(hl),#0x80
 	jp	obj_next
-l_24fd:
+obj_score_code:
 	ld	h,#0x8b
 	ld	(hl),a
 	cp	#0x37
-	jr	c,l_250e
+	jr	c,obj_score_pos
 	ld	c,#0x0d
 	inc	l
 	cp	#0x3a
-	jr	c,l_250c
+	jr	c,obj_score_color
 	inc	c
-l_250c:
+obj_score_color:
 	ld	(hl),c
 	dec	l
-l_250e:
+obj_score_pos:
 	ld	h,#0x93
 	ld	c,#0x08
 	cp	#0x3b
-	jr	nc,l_251c
+	jr	nc,obj_score_y
 	ld	c,#0x00
 	ld	a,(hl)
 	add	a,#0x08
 	ld	(hl),a
-l_251c:
+obj_score_y:
 	inc	l
 	ld	a,(hl)
 	add	a,#0x08
 	ld	(hl),a
 	ld	h,#0x9b
-	jr	nc,l_2529
+	jr	nc,obj_score_set
 	ld	a,(hl)
 	xor	#0x01
 	ld	(hl),a
-l_2529:
+obj_score_set:
 	dec	l
 	ld	(hl),c
 	ld	h,#0x88
@@ -886,7 +886,7 @@ obj_bounds:
 	set	7,l
 	ld	a,(hl)
 	cp	#0xf4
-	jr	nc,l_2571
+	jr	nc,obj_out
 	inc	l
 	ld	c,(hl)
 	ld	h,#0x9b
@@ -896,25 +896,25 @@ obj_bounds:
 	ld	a,c
 	rra
 	cp	#0x0b
-	jr	c,l_2571
+	jr	c,obj_out
 	cp	#0xa5
-	jr	nc,l_2571
+	jr	nc,obj_out
 	ld	a,(de)
 	cp	#0x06
-	jp	nz,l_2414
+	jp	nz,obj_count
 	jp	obj_next
-l_2571:
+obj_out:
 	res	7,l
 	ld	a,(de)
 	cp	#0x03
-	jr	z,l_2582
-l_2578:
+	jr	z,obj_free_mot
+obj_remove:
 	ld	a,#OBJST_INACTIVE
 	ld	(de),a
 	ld	h,#0x93
 	ld	(hl),#0x00
 	jp	obj_next
-l_2582:
+obj_free_mot:
 	inc	e
 	ld	a,(de)
 	dec	e
@@ -923,13 +923,13 @@ l_2582:
 	ld	h,#0x91
 	ld	(hl),#0x00
 	ld	l,e
-	jp	l_2578
+	jp	obj_remove
 ;; obj_entering: state 7 (set by wave_entry): -> OBJST_FLYING.
 obj_entering:
 	ld	a,#OBJST_FLYING
 	ld	(de),a
-	jp	l_2414
-l_2596:
+	jp	obj_count
+obj_count_swap:
 	bit	1,a
 	ret	z
 	ld	hl,#ENEMIES_CNT
@@ -948,16 +948,16 @@ build_waves:
 	ld	(WAVE_SLOT_PTR),hl
 	ld	a,(CURRP_STAGE)
 	ld	c,a
-l_25ac:
+bw_stage_wrap:
 	cp	#0x17
-	jr	c,l_25b4
+	jr	c,bw_stage
 	sub	#0x04
-	jr	l_25ac
-l_25b4:
+	jr	bw_stage_wrap
+bw_stage:
 	ld	b,a
 	inc	a
 	and	#0x03
-	jr	z,l_25d3
+	jr	z,bw_chal
 	ld	a,(RANK_DIP)
 	ld	l,#0x11
 	call	mul_de_a
@@ -970,15 +970,15 @@ l_25b4:
 	srl	b
 	sub	b
 	dec	a
-	jr	l_25e0
-l_25d3:
+	jr	bw_def
+bw_chal:
 	ld	hl,#wave_idx_chal_tab
 	ld	a,c
 	srl	a
 	srl	a
 	and	#0x07
 	ld	de,#wave_def_chal
-l_25e0:
+bw_def:
 	rst	0x10
 	ld	a,(hl)
 	ex	de,hl
@@ -993,11 +993,11 @@ l_25e0:
 	ld	a,#0x7e
 	ld	(de),a
 	inc	e
-l_25f5:
+bw_wave_loop:
 	ld	a,(hl)
 	inc	hl
 	cp	#0xff
-	jp	z,l_2681
+	jp	z,bw_carry
 	ld	c,a
 	push	de
 	push	hl
@@ -1007,56 +1007,56 @@ l_25f5:
 	rst	0x18
 	ld	a,c
 	and	#0x0f
-	jr	z,l_2636
+	jr	z,bw_slots
 	ld	b,a
 	srl	a
 	add	a,#0x04
 	ld	e,a
-l_2612:
+bw_rnd_loop:
 	call	rnd_r_frame
 	ld	l,a
 	ld	h,#0x00
 	ld	a,e
 	call	div_hl_a
 	bit	0,b
-	jr	z,l_2622
+	jr	z,bw_rnd_slot
 	set	3,a
-l_2622:
+bw_rnd_slot:
 	ld	h,#0x91
 	ld	l,a
 	ld	a,(hl)
 	inc	a
-	jr	nz,l_2612
+	jr	nz,bw_rnd_loop
 	ld	a,b
 	rlca
 	rlc	c
-	jr	nc,l_2631
+	jr	nc,bw_rnd_store
 	or	#0x40
-l_2631:
+bw_rnd_store:
 	or	#0x38
 	ld	(hl),a
-	djnz	l_2612
-l_2636:
+	djnz	bw_rnd_loop
+bw_slots:
 	ld	hl,#MOT_RECS
 	ld	de,(WAVE_SLOT_PTR)
 	ld	b,#0x08
-l_263f:
+bw_slot_find:
 	ld	a,(hl)
 	cp	#0xff
-	jr	z,l_2647
+	jr	z,bw_slot_store
 	inc	hl
-	jr	l_263f
-l_2647:
+	jr	bw_slot_find
+bw_slot_store:
 	ld	a,(de)
 	ld	(hl),a
 	inc	de
 	inc	hl
 	ld	a,b
 	cp	#0x05
-	jr	nz,l_2652
+	jr	nz,bw_slot_next
 	ld	l,#0x08
-l_2652:
-	djnz	l_263f
+bw_slot_next:
+	djnz	bw_slot_find
 	ld	(WAVE_SLOT_PTR),de
 	pop	hl
 	pop	de
@@ -1066,12 +1066,12 @@ l_2652:
 	inc	hl
 	push	hl
 	ld	hl,#MOT_RECS
-l_2662:
+bw_emit_loop:
 	ld	a,b
 	ld	(de),a
 	ld	a,(hl)
 	cp	#0xff
-	jr	z,l_2679
+	jr	z,bw_wave_end
 	inc	e
 	ld	(de),a
 	inc	e
@@ -1084,26 +1084,26 @@ l_2662:
 	inc	e
 	res	3,l
 	inc	hl
-	jr	l_2662
-l_2679:
+	jr	bw_emit_loop
+bw_wave_end:
 	ld	a,#0x7e
 	ld	(de),a
 	inc	e
 	pop	hl
-	jp	l_25f5
+	jp	bw_wave_loop
 ;; Captured fighter carry-over (code only): if CURRP_BEAM_BUSY and not CURRP_DUAL_FIGHTER on a normal stage, append a wave
 ;; entry for slot 0x04 (code 0x87) so the held fighter enters with the next stage.
-l_2681:
+bw_carry:
 	dec	e
 	ld	a,(CURRP_BEAM_BUSY)
 	ld	b,a
 	ld	a,(CURRP_DUAL_FIGHTER)
 	dec	a
 	and	b
-	jr	z,l_26a4
+	jr	z,bw_done
 	ld	a,(CURRP_STAGE_PHASE)
 	and	a
-	jr	z,l_26a4
+	jr	z,bw_done
 	ld	h,d
 	ld	a,e
 	sub	#0x04
@@ -1116,7 +1116,7 @@ l_2681:
 	inc	e
 	ld	a,#0x87
 	ld	(SPR_CODE_BUF+0x04),a
-l_26a4:
+bw_done:
 	ld	a,#0x7f
 	ld	(de),a
 	ret
@@ -1171,7 +1171,7 @@ stage_setup:
 	ld	iy,#entry_fire_bits
 	ld	a,(CURRP_STAGE_PHASE)
 	and	a
-	jr	nz,l_28cd
+	jr	nz,setup_normal
 	ld	a,(CURRP_STAGE)
 	rrca
 	rrca
@@ -1180,9 +1180,9 @@ stage_setup:
 	ld	b,a
 	and	#0x1c
 	ld	a,b
-	jr	z,l_28b5
+	jr	z,setup_chal_bonus
 	ld	a,#0x03
-l_28b5:
+setup_chal_bonus:
 	and	#0x03
 	ld	hl,#chal_bonus_tab
 	rst	0x08
@@ -1195,10 +1195,10 @@ l_28b5:
 	rst	0x10
 	ld	d,(hl)
 	ld	e,d
-	jr	l_28d0
-l_28cd:
+	jr	setup_codes
+setup_normal:
 	ld	de,#0x3624
-l_28d0:
+setup_codes:
 	ld	hl,#SPR_CODE_BUF+0x08
 	.db	0xdd,0x2e,0x01		; ld ixl,#0x01
 	ld	b,#0x14
@@ -1213,11 +1213,11 @@ l_28d0:
 ;; [bit 7 fires during entry][bits 6-3 sprite base][bits 2-0 color set] (trace slot_codes, stage9).
 set_slot_codes:
 	.db	0xdd,0x2d		; dec ixl
-	jr	nz,l_28f5
+	jr	nz,slot_code_bit
 	ld	c,(iy+0)
 	inc	iy
 	.db	0xdd,0x2e,0x08		; ld ixl,#0x08
-l_28f5:
+slot_code_bit:
 	rlc	c
 	.db	0xdd,0x7c		; ld a,ixh
 	rra
@@ -1247,66 +1247,66 @@ wave_entry:
 	ld	hl,(CURRP_WAVE_PTR)
 	ld	a,(hl)
 	cp	#0x7f
-	jp	z,l_2a29
+	jp	z,we_end
 	cp	#0x7e
-	jr	nz,l_2953
+	jr	nz,we_entry
 	ld	a,(CURRP_FIGHTER_IN_PLAY)
 	and	a
 	ret	z
 	ld	a,(MOT_ACTIVE)
 	and	a
-	jr	nz,l_294d
+	jr	nz,we_busy
 	ld	a,(CURRP_STAGE_PHASE)
 	ld	b,a
 	and	a
-	jr	nz,l_2944
+	jr	nz,we_next_wave
 	ld	a,(TIMERS)
 	cp	#0x01
-	jr	nz,l_2942
+	jr	nz,we_timer
 	ld	a,#0x08
 	ld	(CHAL_GROUP_LEFT),a
 	ret
-l_2942:
+we_timer:
 	and	a
 	ret	nz
-l_2944:
+we_next_wave:
 	inc	hl
 	ld	(CURRP_WAVE_PTR),hl
 	ld	hl,#CURRP_WAVE_NUM
 	inc	(hl)
 	ret
-l_294d:
+we_busy:
 	ld	a,#0x02
 	ld	(TIMERS),a
 	ret
-l_2953:
+we_entry:
 	ld	c,a
 	bit	7,a
-	jr	nz,l_295e
+	jr	nz,we_claim
 	ld	a,(FRAME_COUNT)
 	and	#0x07
 	ret	nz
-l_295e:
+we_claim:
 	sla	c
 	ld	b,#0x0c
 	ld	de,#0x0014
 	ld	ix,#MOT_RECS
-l_2969:
+we_find_rec:
 	bit	0,(ix+19)
-	jr	z,l_2974
+	jr	z,we_slot
 	add	ix,de
-	djnz	l_2969
+	djnz	we_find_rec
 	ret
-l_2974:
+we_slot:
 	inc	hl
 	ld	a,(hl)
 	ld	b,a
 	and	#0x78
 	cp	#0x78
 	ld	a,b
-	jr	nz,l_2980
+	jr	nz,we_slot_store
 	res	6,a
-l_2980:
+we_slot_store:
 	ld	(ix+16),a
 	inc	hl
 	ld	(CURRP_WAVE_PTR),hl
@@ -1319,7 +1319,7 @@ l_2980:
 	ld	h,#0x93
 	and	#0x38
 	cp	#0x38
-	jr	z,l_29b3
+	jr	z,we_extra
 	dec	l
 	ld	h,#0x8b
 	ld	a,(hl)
@@ -1332,35 +1332,35 @@ l_2980:
 	bit	7,d
 	ld	(hl),a
 	ld	a,#0x00
-	jr	z,l_29ae
+	jr	z,we_fire_mask
 	ld	a,(WAVE_FIRE_MASK)
-l_29ae:
+we_fire_mask:
 	ld	(ix+15),a
-	jr	l_29d1
-l_29b3:
+	jr	we_script
+we_extra:
 	ld	de,#0x0210
 	bit	6,b
-	jr	nz,l_29c7
+	jr	nz,we_extra_code
 	ld	de,#0x0318
 	ld	a,(CURRP_WAVE_NUM)
 	cp	#0x02
-	jr	nz,l_29c7
+	jr	nz,we_extra_code
 	ld	de,#0x0008
-l_29c7:
+we_extra_code:
 	ld	h,#0x8b
 	ld	(hl),d
 	dec	l
 	ld	(hl),e
 	inc	l
 	ld	(ix+15),#0x00
-l_29d1:
+we_script:
 	ld	d,c
 	res	7,c
 	ld	b,#0x08
 	bit	1,c
-	jr	z,l_29dc
+	jr	z,we_fire_count
 	ld	b,#0x44
-l_29dc:
+we_fire_count:
 	ld	(ix+14),b
 	ld	b,#0x00
 	ld	hl,#motion_start_tab
@@ -1382,11 +1382,11 @@ l_29dc:
 	ld	hl,#start_pos_tab
 	rst	0x10
 	bit	7,d
-	jr	z,l_2a05
+	jr	z,we_start_pos
 	inc	hl
 	inc	hl
 	inc	hl
-l_2a05:
+we_start_pos:
 	ld	a,(hl)
 	inc	hl
 	ld	(ix+1),a
@@ -1406,7 +1406,7 @@ l_2a05:
 	and	#0x81
 	ld	(ix+19),a
 	ret
-l_2a29:
+we_end:
 	ld	a,(MOT_ACTIVE)
 	and	a
 	ret	nz
@@ -1459,17 +1459,17 @@ formation_sway:
 	ld	b,a
 	ld	a,(TASKEN_WAVE_ENTRY)
 	or	b
-	jr	z,l_2ae9
+	jr	z,sway_off
 	ld	a,(FORM_PHASE)
 	and	a
 	ld	c,#0x01
-	jr	z,l_2aab
+	jr	z,sway_shift
 	dec	c
 	dec	c
-l_2aab:
+sway_shift:
 	ld	l,#0x00
 	ld	b,#0x0a
-l_2aaf:
+sway_loop:
 	ld	h,#0x99
 	ld	a,(hl)
 	add	a,c
@@ -1480,25 +1480,25 @@ l_2aaf:
 	ld	(hl),a
 	inc	l
 	inc	l
-	djnz	l_2aaf
+	djnz	sway_loop
 	ld	a,(CURRP_ENTRY_DONE)
 	and	a
 	ld	a,(FORM_DISP)
-	jr	z,l_2ac9
+	jr	z,sway_bounds
 	and	a
-	jr	z,l_2ada
-l_2ac9:
+	jr	z,sway_stop
+sway_bounds:
 	cp	#0x20
-	jr	nz,l_2ad3
+	jr	nz,sway_left
 	ld	a,#0x01
 	ld	(FORM_PHASE),a
 	ret
-l_2ad3:
+sway_left:
 	sub	#0xe0
 	ret	nz
 	ld	(FORM_PHASE),a
 	ret
-l_2ada:
+sway_stop:
 	xor	a
 	ld	(FORM_PHASE),a
 	ld	(TASKEN_SWAY),a
@@ -1506,7 +1506,7 @@ l_2ada:
 	ld	(SND_TRIG),a
 	ld	(TASKEN_BREATHE),a
 	ret
-l_2ae9:
+sway_off:
 	ld	(TASKEN_SWAY),a
 	ret
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)
@@ -1547,12 +1547,12 @@ l_2ae9:
 ;; diff_rows_tab row by CURRP_STAGE (above 26: cycles by 4) and RANK_DIP; 10 nibbles to DIFF_PARAMS; XFORM_ENEMY_MAX 0 / 0x0A by CURRP_STAGE.
 load_diff_params:
 	ld	a,(CURRP_STAGE)
-l_2c03:
+diff_stage_wrap:
 	cp	#0x1b
-	jr	c,l_2c0b
+	jr	c,diff_row
 	sub	#0x04
-	jr	l_2c03
-l_2c0b:
+	jr	diff_stage_wrap
+diff_row:
 	dec	a
 	ld	l,a
 	rlca
@@ -1570,7 +1570,7 @@ l_2c0b:
 	rst	0x10
 	ld	de,#DIFF_PARAMS
 	ld	b,#0x05
-l_2c23:
+diff_nibble_loop:
 	ld	a,(hl)
 	ld	c,a
 	rlca
@@ -1585,27 +1585,27 @@ l_2c23:
 	ld	(de),a
 	inc	e
 	inc	hl
-	djnz	l_2c23
+	djnz	diff_nibble_loop
 	ld	a,(CURRP_STAGE)
 	cp	#0x03
-	jr	nc,l_2c3f
+	jr	nc,diff_xform_max
 	xor	a
-	jr	l_2c46
-l_2c3f:
+	jr	diff_xform_store
+diff_xform_max:
 	or	#0xfc
 	inc	a
-	jr	z,l_2c46
+	jr	z,diff_xform_store
 	ld	a,#0x0a
-l_2c46:
+diff_xform_store:
 	ld	(de),a
 	ld	bc,#0x0216
 	ld	(LAUNCH_T_40),bc
 	ld	(LAUNCH_T_BOSS),bc
 	ld	a,(CURRP_STAGE)
 	cp	#0x10
-	jr	c,l_2c5b
+	jr	c,diff_star_ramp
 	ld	a,#0x10
-l_2c5b:
+diff_star_ramp:
 	rlca
 	rlca
 	and	#0x70
@@ -1613,11 +1613,11 @@ l_2c5b:
 	ld	(STAR_RAMP_MAX),a
 	ret
 diff_rows_tab:
-	.dw	d_2cef
-	.dw	d_2d71
-	.dw	d_2df3
-	.dw	d_2c6d
-d_2c6d:
+	.dw	diff_rows_b
+	.dw	diff_rows_c
+	.dw	diff_rows_d
+	.dw	diff_rows_a
+diff_rows_a:
 	.db	0x00,0x00,0x22,0xc6,0x00,0x00,0x11,0x23
 	.db	0xc7,0x00,0x00,0x00,0x00,0xc0,0x00,0x11
 	.db	0x12,0x23,0x97,0x00,0x11,0x23,0x23,0x98
@@ -1635,7 +1635,7 @@ d_2c6d:
 	.db	0x00,0x30,0x00,0x62,0x89,0x57,0x3c,0x11
 	.db	0x62,0x99,0x57,0x3c,0x11,0x62,0x99,0x57
 	.db	0x3c,0x11
-d_2cef:
+diff_rows_b:
 	.db	0x00,0x00,0x12,0xc6,0x00,0x00,0x11,0x22
 	.db	0xc6,0x00,0x00,0x00,0x00,0xc0,0x00,0x11
 	.db	0x12,0x23,0x97,0x00,0x11,0x12,0x23,0x97
@@ -1653,7 +1653,7 @@ d_2cef:
 	.db	0x00,0x30,0x00,0x52,0x88,0x56,0x3c,0x11
 	.db	0x62,0x99,0x57,0x3c,0x11,0x62,0x99,0x57
 	.db	0x3c,0x11
-d_2d71:
+diff_rows_c:
 	.db	0x00,0x00,0x23,0xc6,0x00,0x10,0x11,0x23
 	.db	0x97,0x00,0x00,0x00,0x00,0xc0,0x00,0x11
 	.db	0x12,0x33,0x98,0x00,0x21,0x23,0x34,0x68
@@ -1671,7 +1671,7 @@ d_2d71:
 	.db	0x00,0x30,0x00,0x72,0x99,0x57,0x3e,0x11
 	.db	0x72,0x99,0x68,0x3e,0x11,0x72,0x99,0x68
 	.db	0x3e,0x11
-d_2df3:
+diff_rows_d:
 	.db	0x00,0x00,0x23,0xc6,0x00,0x10,0x11,0x23
 	.db	0x97,0x00,0x00,0x00,0x00,0xc0,0x00,0x11
 	.db	0x12,0x34,0x98,0x00,0x21,0x23,0x34,0x68
