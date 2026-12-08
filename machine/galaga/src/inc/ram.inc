@@ -12,7 +12,7 @@ SPR_CTRL_BUF    = 0x9B00        ; +0 flip/size flags, +1 x msb; copied to SPRITE
 
 ;; Fixed slots (offsets into the per-slot arrays)
 SLOT_FIGHTER    = 0x62          ; player fighter
-SLOT_FIGHTER2   = 0x60          ; second fighter of the dual fighter (rescue l_2097; kept at FIGHTER_POSN + 0x0F)
+SLOT_FIGHTER2   = 0x60          ; second fighter of the dual fighter (rescue t29_copy_pos; kept at FIGHTER_POSN + 0x0F)
 SLOT_SHOT1      = 0x64          ; player shots
 SLOT_SHOT2      = 0x66
 SLOT_ESHOT0     = 0x68          ; enemy shots 0x68-0x76
@@ -22,13 +22,13 @@ SLOT_ESHOT0     = 0x68          ; enemy shots 0x68-0x76
 TILE_P1_SCORE   = 0x83F8        ; x 5 y 1: player 1 score ones digit (init_scores, hs_entry +5)
 TILE_P2_SCORE   = 0x83E3        ; x 26 y 1: player 2 score ones digit
 TILE_HI_SCORE   = 0x83ED        ; x 16 y 1: high score ones digit (draw_score_header; update_score +5)
-TILE_1UP        = 0x83D9        ; x 4 y 0: 1UP text (draw_player_up, blink l_0967)
+TILE_1UP        = 0x83D9        ; x 4 y 0: 1UP text (draw_player_up, blink dpu_copy)
 TILE_2UP        = 0x83C4        ; x 25 y 0: 2UP text
 TILE_LIVES      = 0x801D        ; x 0 y 34: reserve ships (draw_lives)
 TILE_BADGES     = 0x8002        ; x 27 y 34: stage badges, rows 34-35 (draw_stage_badges, put_badge)
 TILE_CREDIT     = 0x803C        ; x 1 y 35: credit display (coin_credit_task)
 
-FIGHTER_POSN    = 0x9362        ; fighter position byte moved by the controls (l_1f85)
+FIGHTER_POSN    = 0x9362        ; fighter position byte moved by the controls (move_fighter)
 
 ;; Task schedulers (IRQ): nonzero byte n enables task n
 TASK_EN_CPU0    = 0x9000        ; 32 tasks, table task_table (CPU0 0x0096)
@@ -41,7 +41,7 @@ MOT_RECS        = 0x9100        ; +8/+9 script ptr, +10/+11 speed, +12 heading d
 MOT_REC_SIZE    = 20
 
 ;; Stream pointers
-SPAWN_PTR       = 0x9280        ; next spawn record for spawn_object (l_128c)
+SPAWN_PTR       = 0x9280        ; next spawn record for spawn_object (spawn_object)
 DEMO_PTR        = 0x9282        ; attract demo control stream (0x1700)
 
 ;; Sprite RAM copy handshake (copy_sprites_lo CPU1 / copy_sprites_hi CPU0)
@@ -117,14 +117,14 @@ CURRP_ENTRY_DONE        = 0x9824        ; 0 at stage_init; 1 when the entry stre
                                         ; (we_end); formation_sway then stops at FORM_DISP 0 and enables TASKEN_BREATHE
 CURRP_STAGE_PHASE       = 0x9825        ; (CURRP_STAGE + 1) & 3; 0 = challenging stage
 CURRP_WAVE_NUM          = 0x9826        ; incremented at each 0x7E wave break
-CURRP_DUAL_FIGHTER      = 0x9827        ; 1 after rescue (l_2075 / l_208f); 0 when a fighter of the pair is lost (CPU1 explode_at)
+CURRP_DUAL_FIGHTER      = 0x9827        ; 1 after rescue (t29_release_check / t29_dual); 0 when a fighter of the pair is lost (CPU1 explode_at)
 CURRP_BEAM_BOSS_SLOT    = 0x9828        ; slot of the boss using the beam (beam_start)
 CURRP_BEAM_MOT_REC      = 0x9829        ; low byte of the beam boss motion record (MOT_RECS + n * MOT_REC_SIZE; CPU1
                                         ; mcmd_f4_aim); CPU0 writes record +13 (step duration) through it (beam_colors, fighter_captured)
 CURRP_BEAM_STEP_PERIOD  = 0x982A        ; BEAM_STEP_TIMER reload: DIFF_BEAM_PERIOD at beam start, 0x0A during pull, 3 on abort
 CURRP_BEAM_BUSY         = 0x982B        ; non-zero: no new beam dive. Set at beam dive queue (lq_beam_set); stays set while a
                                         ; captured fighter is held and while CURRP_DUAL_FIGHTER; cleared at beam end without capture
-                                        ; (l_22e3), l_2075 (C != 0), kill of the beam boss / code 7 object (CPU1 hit_beam_boss),
+                                        ; (beam_end), t29_release_check (C != 0), kill of the beam boss / code 7 object (CPU1 hit_beam_boss),
                                         ; dual fighter loss (CPU1 fighter_collision); attract sets 1 / 0 (trace beam_dive)
 CURRP_BEAM_TURN         = 0x982C        ; group launch counter at lq_boss; beam dive on every second launch
 CURRP_XFORM_SLOT        = 0x982D        ; transform: picked formation slot
@@ -137,8 +137,8 @@ CURRP_TIMER_SCREEN      = 0x983F        ; TIMER_SCREEN kept across swap_player_s
 CURRP_NUM               = 0x9840        ; 0 = player 1, 1 = player 2 (MSG_PLAYER_1 + CURRP_NUM)
 CURRP_XFORM_PHASE       = 0x9841        ; transform: 0xC0 -> 0 flash; 0xE0 hold while fire is off; 0 idle
 CURRP_FIGHTER_IN_PLAY   = 0x9842        ; 1 from resume_play / attract_demo2; 0 at stage_init and on FIGHTER_LOST
-                                        ; (l_081b); wave_entry holds at a 0x7E wave break while 0
-CURRP_ENEMIES_SAVED     = 0x9843        ; ENEMIES_LEFT at the end of a life (l_04c1); after the swap 0 = next stage,
+                                        ; (rc_fighter_lost); wave_entry holds at a 0x7E wave break while 0
+CURRP_ENEMIES_SAVED     = 0x9843        ; ENEMIES_LEFT at the end of a life (re_timer); after the swap 0 = next stage,
                                         ; else build_waves + READY. 0x29 seen (ship lost during entry, unconfirmed; O24)
 CURRP_HITS              = 0x9844        ; 16-bit, results "NUMBER OF HITS" (0x0529)
 CURRP_SHOTS_FIRED       = 0x9846        ; 16-bit, incremented by fire_shot; results "SHOTS FIRED" (0x051d)
@@ -225,8 +225,8 @@ FIGHTER_LOST    = 0x9213        ; 1: fighter destroyed (CPU1 0x067d) or captured
 ;; Starfield (05xx; task 18 starfield_scroll, trace SPEC.md O13)
 STAR_SCROLL_ON  = 0x99B9        ; 0: starfield stationary; set at stage start, cleared at game start / by CPU1
 STAR_SCROLL     = 0x99BE        ; SCROLL_X speed index 0-7, written to STAR_CTRL bits 0-2 by the CPU0 IRQ (7 = stationary)
-STAR_REVERSE    = 0x99BA        ; nonzero during fighter capture (l_236d .. l_2305): stars 3 px/frame reverse
-STAR_RAMP_MAX   = 0x99BB        ; ramp limit (0x40 at stage start, l_2c5b)
+STAR_REVERSE    = 0x99BA        ; nonzero during fighter capture (beam_pull_start .. beam_captured): stars 3 px/frame reverse
+STAR_RAMP_MAX   = 0x99BB        ; ramp limit (0x40 at stage start, diff_star_ramp)
 STAR_RAMP       = 0x99BC        ; ramp value, +1 per frame up to STAR_RAMP_MAX
 STAR_PHASE      = 0x99BD        ; 6-bit phase; speed = bits 6-7 of STAR_RAMP + STAR_PHASE
 
@@ -258,7 +258,7 @@ TEST_SOUND      = 0x9270        ; selected sound number 0-17
 TEST_SEQ_POS    = 0x9271        ; position in input_seq
 TEST_TIMER      = 0x9272        ; word: countdown for the bookkeeping display (not initialised at boot)
 
-;; Bookkeeping since power-on (cleared at reset l_02c4, kept across the RAM test; shown in
+;; Bookkeeping since power-on (cleared at reset cold_start, kept across the RAM test; shown in
 ;; service mode by test_show_bookkeeping; SPEC.md O16, trace gg1_1_misc). All BCD, high byte first.
 BK_PLAYS        = 0x99E0        ; word: games played (+1 per 1-player game, +2 per 2-player game)
 BK_SCORE        = 0x99E2        ; 4 bytes: total score / 10 (add_score_total at game over)
@@ -348,7 +348,7 @@ XFORM_ENEMY_MAX = 0x99CA        ; pick only while ENEMIES_LEFT is below (load_di
 FIGHTER_CAUGHT  = 0x920D        ; 1: current beam caught the fighter (pull_fighter); 0 at beam start; beam end selects capture
 PULL_ACTIVE     = 0x928D        ; non-zero: pull_fighter / rotate_step move the ship (beam start, CPU1 rescue, task_29)
 BEAM_STEP_TIMER = 0x928C        ; frames to the next BEAM_STATE step (beam_colors); 0x40 = hold at full length
-CAPTURE_MSG     = 0x928E        ; 1 at capture end (l_2305); fighter_captured prints the message and clears it
+CAPTURE_MSG     = 0x928E        ; 1 at capture end (beam_captured); fighter_captured prints the message and clears it
 
 ;; Attract / demo state (RAM map pass D41 batch 3; trace ram92_demo)
 DEMO_COUNT      = 0x9207        ; wait / move counter of the current demo element (demo_step)
@@ -382,7 +382,7 @@ LAUNCH_R_40     = 0x92C5
 LAUNCH_R_08     = 0x92C6
 
 ;; Enemy count, enemy shot steps, 51xx setup (RAM map pass D41 batch 6; trace ram92_rest with play)
-ENEMIES_CNT     = 0x92A6        ; object_states_part count accumulator; l_2596 moves it to ENEMIES_LEFT and clears it
+ENEMIES_CNT     = 0x92A6        ; object_states_part count accumulator; obj_count_swap moves it to ENEMIES_LEFT and clears it
 ESHOT_DX        = 0x92B0        ; 8 x 2 bytes, enemy shot slots 0x68-0x76 at (slot + 8) & 0x0F: [x step, bit 7 =
                                 ; direction][accumulator]; CPU1 fire_rate_store at shot spawn, CPU0 move_enemy_shots
 IO51_SETUP      = 0x9280        ; boot only, 8 bytes: io51xx_coin_init with +1..+4 from coinage_tab (0 free play),

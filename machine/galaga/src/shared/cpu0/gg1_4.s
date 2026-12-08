@@ -10,7 +10,7 @@
 	.include	"../../inc/gfx.inc"
 
 	.globl	rst10_add_hl_a
-	.globl	l_02d3
+	.globl	game_init
 	.globl	hs_entry
 	.globl	hs_show_table
 	.globl	self_test
@@ -519,7 +519,7 @@ str_best5:
 	.db	12,0x04			; length, color set
 	.db	CHR_DASH,CHR_DASH,CHR_SPACE,CHR_B,CHR_E,CHR_S,CHR_T,CHR_SPACE	; "-- BEST 5 --"
 	.db	CHR_5,CHR_SPACE,CHR_DASH,CHR_DASH
-;; self_test: reset entry (l_02c4) and coin_credit_task on 51xx value 0xBB (service switch change, traced).
+;; self_test: reset entry (cold_start) and coin_credit_task on 51xx value 0xBB (service switch change, traced).
 self_test:
 	xor	a
 	ld	(LATCH_RESET),a
@@ -1085,7 +1085,7 @@ xhatch_wait_wrap:
 	and	a
 	jr	nz,xhatch_wait_wrap
 	ld	(WATCHDOG),a
-;; 51xx coinage setup (8 bytes from 0x9280, cmd 0xE1), read back 3 bytes, then game (l_02d3).
+;; 51xx coinage setup (8 bytes from 0x9280, cmd 0xE1), read back 3 bytes, then game (game_init).
 boot_exit:
 	ld	hl,#IO51_SETUP
 	ld	de,#IO_06XX_DATA
@@ -1110,7 +1110,7 @@ boot_exit:
 	ei
 	xor	a
 	ld	(TILE_PF-13*0x20+18),a
-	jp	l_02d3
+	jp	game_init
 bitmap_col:
 	call	bitmap_byte
 	call	bitmap_byte

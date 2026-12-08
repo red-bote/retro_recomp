@@ -24,7 +24,7 @@ label 0x0066 nmi_stub
 byte  0x0100 0x015f
 label 0x0100 formation_map
 
-# Motion script entries (SPEC.md 6a, D24). Started by CPU0 l_1079/l_1083 (DE).
+# Motion script entries (SPEC.md 6a, D24). Started by CPU0 start_motion_alt/start_motion (DE).
 # CPU0 table 0x2a3c (motion_start_tab, 24 packed entries):
 script 0x001d motion
 script 0x0067 motion

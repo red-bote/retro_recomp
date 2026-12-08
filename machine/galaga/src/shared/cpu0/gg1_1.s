@@ -13,7 +13,7 @@
 	.globl	clear_sprite_bufs
 	.globl	clear_screen
 	.globl	stage_init
-	.globl	l_02d3
+	.globl	game_init
 	.globl	mul_de_a
 	.globl	div_hl_a
 	.globl	swap_player_state
@@ -58,7 +58,7 @@
 RESET:
 	ld	a,#0x10
 	ld	(IO_06XX_CTRL),a
-	jp	l_02c4
+	jp	cold_start
 ;; rst 0x08: HL += 2*A.
 rst08_add_hl_2a:
 	add	a,a
@@ -127,13 +127,13 @@ clear_sprite_bufs:
 NMI:
 	exx
 	ldi
-	jp	pe,l_008f
+	jp	pe,nmi_done
 	push	af
 	ld	hl,#IO_06XX_CTRL
 	ld	(hl),#0x10
 	ld	a,(EXPL54_REQ)
 	and	a
-	jr	z,l_008e
+	jr	z,nmi_pop
 	xor	a
 	ld	(EXPL54_REQ),a
 	ld	hl,#io06xx_nmi_data
@@ -144,9 +144,9 @@ NMI:
 	ld	(IO_06XX_CTRL),a
 	pop	af
 	retn
-l_008e:
+nmi_pop:
 	pop	af
-l_008f:
+nmi_done:
 	exx
 	retn
 io06xx_nmi_data:
@@ -184,18 +184,18 @@ task_table:
 	.dw	task_29
 	.dw	task_null
 	.dw	coin_credit_task
-;; High score digits (hiscore_init) to 0x83ED; reversed text HIGH SCORE / 1UP (d_00eb) to 0x83CB.
+;; High score digits (hiscore_init) to 0x83ED; reversed text HIGH SCORE / 1UP (header_text_rev) to 0x83CB.
 draw_score_header:
 	ld	de,#TILE_HI_SCORE
 	ld	hl,#hiscore_init
 	ld	bc,#0x0005
 	ldir
 	ld	e,#0xcb
-	ld	hl,#d_00eb
+	ld	hl,#header_text_rev
 	ld	c,#0x11
 	ldir
 	ret
-d_00eb:
+header_text_rev:
 	.db	CHR_E,CHR_R,CHR_O,CHR_C,CHR_S,CHR_SPACE,CHR_H,CHR_G
 	.db	CHR_I,CHR_H,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_P,CHR_U
 	.db	CHR_1
@@ -241,7 +241,7 @@ next_stage:
 	inc	a
 	and	#0x03
 	ld	(CURRP_STAGE_PHASE),a
-	jr	z,l_01a2
+	jr	z,ns_chal
 	ld	c,#MSG_STAGE
 	rst	0x30
 	ex	de,hl
@@ -250,14 +250,14 @@ next_stage:
 	ld	h,#0x00
 	call	print_number
 	xor	a
-	jr	l_01ac
-l_01a2:
+	jr	ns_common
+ns_chal:
 	ld	c,#MSG_CHALLENGING_STAGE
 	rst	0x30
 	ld	a,#0x01
 	ld	(SND_CHAL_START),a
 	ld	a,#0x08
-l_01ac:
+ns_common:
 	ld	(CHAL_GROUP_LEFT),a
 	ld	a,#0x03
 	ld	(TIMER_SCREEN),a
@@ -266,10 +266,10 @@ l_01ac:
 	and	a
 	ex	af,af'
 	call	draw_stage_badges
-l_01bf:
+ns_wait:
 	ld	a,(TIMER_SCREEN)
 	and	a
-	jr	nz,l_01bf
+	jr	nz,ns_wait
 ;; Stage start: timer 0x92AE = 0x78, stage_setup, build_waves, formation_init, clear hit flags and attack tasks.
 stage_init:
 	ld	a,#0x78
@@ -283,11 +283,11 @@ stage_init:
 	xor	a
 	ld	b,#0x30
 	ld	hl,#HIT_FLAGS
-l_01df:
+si_clear_hits:
 	ld	(hl),a
 	inc	l
 	inc	l
-	djnz	l_01df
+	djnz	si_clear_hits
 	ld	(TASKEN_BREATHE),a
 	ld	(TASKEN_LAUNCH),a
 	ld	(TASKEN_TRANSFORM),a
@@ -309,12 +309,12 @@ l_01df:
 	ld	hl,#CURRP_BOSS_KILL_SCORE	; CURRP_BOSS_KILL_SCORE: 4 bosses x 0x01, 0x80|SPR_SCORE_400 (no escorts)
 	ld	de,#0x01b5
 	ld	b,#0x04
-l_0220:
+si_boss_score:
 	ld	(hl),d
 	inc	l
 	ld	(hl),e
 	inc	l
-	djnz	l_0220
+	djnz	si_boss_score
 	ld	a,(DSW_BASE+5)
 	bit	1,a
 	ret	nz
@@ -343,35 +343,35 @@ task_scheduler:
 	ld	c,a
 	ld	a,(STAR_SCROLL)
 	bit	1,d
-	jr	nz,l_0259
+	jr	nz,ts_stars
 	ld	a,#0x07
-l_0259:
+ts_stars:
 	and	#0x07
 	or	c
 	ld	b,#0x05
 	ld	hl,#STAR_CTRL
-l_0261:
+ts_star_loop:
 	ld	(hl),a
 	inc	l
 	rrca
-	djnz	l_0261
+	djnz	ts_star_loop
 	ld	(WATCHDOG),a
 	xor	a
 	ld	(LATCH_IRQ1),a
 	bit	1,d
-	jp	z,l_02a8
+	jp	z,ts_exit
 	ld	c,a
-l_0273:
+ts_find:
 	ld	hl,#TASK_EN_CPU0
 	ld	a,c
 	add	a,l
 	ld	l,a
 	ld	a,(hl)
 	and	a
-	jr	nz,l_0280
+	jr	nz,ts_run
 	inc	c
-	jr	l_0273
-l_0280:
+	jr	ts_find
+ts_run:
 	ld	b,a
 	ld	hl,#task_table
 	ld	a,c
@@ -389,14 +389,14 @@ l_0280:
 	add	a,c
 	ld	c,a
 	and	#0xe0
-	jr	z,l_0273
+	jr	z,ts_find
 	ld	hl,#IO_06XX_DATA
 	ld	de,#IO51_BUF
 	ld	bc,#0x0003
 	exx
 	ld	a,#0x71
 	ld	(IO_06XX_CTRL),a
-l_02a8:
+ts_exit:
 	ld	a,#0x01
 	ld	(LATCH_IRQ1),a
 	pop	iy
@@ -411,19 +411,19 @@ l_02a8:
 	ret
 hiscore_init:
 	.db	0x00,0x00,0x00,0x00,0x02,0x24
-d_02bf:
+hs_init_name:
 	.db	CHR_N,CHR_A,CHR_M,CHR_C,CHR_O
-l_02c4:
+cold_start:
 	im	1
 	xor	a
 	ld	hl,#BK_PLAYS
 	ld	b,#0x10
-l_02cc:
+cold_clear_bk:
 	ld	(hl),a
 	inc	hl
-	djnz	l_02cc
+	djnz	cold_clear_bk
 	jp	self_test
-l_02d3:
+game_init:
 	ld	sp,#STACK_CPU0
 	xor	a
 	ld	hl,#TIMERS
@@ -456,23 +456,23 @@ l_02d3:
 	ld	de,#HS_SCORES
 	ld	a,#0x05
 	ld	b,#0x00
-l_0317:
+init_hs_scores:
 	ld	hl,#hiscore_init
 	ld	c,#0x06
 	ldir
 	dec	a
-	jr	nz,l_0317
-	ld	hl,#d_02bf
+	jr	nz,init_hs_scores
+	ld	hl,#hs_init_name
 	ld	a,#0x2a
 	ld	b,#0x05
 	ld	c,#0xff
-l_032a:
+init_hs_names:
 	ldi
 	dec	hl
 	ld	(de),a
 	inc	e
 	ldi
-	djnz	l_032a
+	djnz	init_hs_names
 	ld	a,#MODE_ATTRACT
 	ld	(GAME_MODE),a
 	ld	hl,#0xa005
@@ -489,7 +489,7 @@ l_032a:
 	xor	a
 	ld	(TASKEN_30),a
 	ld	(TASK_EN_CPU1),a
-l_035a:
+attract_restart:
 	xor	a
 	ld	(FLIP_SCREEN),a
 	ld	(SCREEN_FLIPPED),a
@@ -505,9 +505,9 @@ l_035a:
 	ld	a,(CREDITS)
 	and	a
 	ld	a,#MODE_ATTRACT
-	jr	z,l_0380
+	jr	z,set_mode
 	ld	a,#MODE_CREDIT
-l_0380:
+set_mode:
 	ld	(GAME_MODE),a
 	jr	nz,credit_screen
 	xor	a
@@ -531,7 +531,7 @@ credit_screen:
 	rst	0x30
 	ld	c,#MSG_PUSH_START
 	rst	0x30
-	ld	hl,#d_0452
+	ld	hl,#bonus_icon_recs
 	ld	(SPAWN_PTR),hl
 	ld	a,(BONUS_FIRST)
 	cp	#0xff
@@ -583,10 +583,10 @@ game_start:
 	rst	0x30
 	ld	hl,#TIMER_DELAY
 	ld	(hl),#0x08
-l_0414:
+gs_wait:
 	ld	a,(hl)
 	and	a
-	jr	nz,l_0414
+	jr	nz,gs_wait
 	ld	hl,#SCORE_PENDING
 	ld	b,#0x10
 	rst	0x18
@@ -617,7 +617,7 @@ show_bonus_line:
 	call	print_message_at
 	call	spawn_object
 	ret
-d_0452:
+bonus_icon_recs:
 	.db	0x00,SPR_FIGHTER_0|0x81,0x19,0x56
 	.db	0x02,SPR_FIGHTER_0|0x81,0x19,0x62
 	.db	0x04,SPR_FIGHTER_0|0x81,0x19,0x6e
@@ -632,10 +632,10 @@ init_scores:
 	ld	(CURRP_LIVES),a
 	ld	(IDLEP_LIVES),a
 	ld	de,#TILE_P1_SCORE
-	ld	hl,#d_0495
+	ld	hl,#score_field_init
 	call	init_score_field
 	ld	de,#TILE_P2_SCORE
-	ld	hl,#d_0495
+	ld	hl,#score_field_init
 	ld	a,(TWO_PLAYERS)
 	and	a
 	jr	nz,init_score_field
@@ -644,12 +644,12 @@ init_scores:
 init_score_field:
 	ld	c,#0x07
 	ldir
-	ld	hl,#0x0497
+	ld	hl,#score_field_init+2
 	ld	de,#TILE_TOP-26+0*0x20
 	ld	c,#0x04
 	ldir
 	ret
-d_0495:
+score_field_init:
 	.db	CHR_0,CHR_0,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE
 	.db	CHR_SPACE
 ;; round_end: ENEMIES_LEFT or FIGHTER_LOST nonzero -> lose_life, else next_stage (stage cleared).
@@ -657,10 +657,10 @@ round_end:
 	pop	hl
 	ld	hl,#TIMER_DELAY
 	ld	(hl),#0x04
-l_04a4:
+re_wait:
 	ld	a,(TASKEN_29)
 	and	a
-	jr	z,l_04c1
+	jr	z,re_timer
 	xor	a
 	ld	(FIGHTER_LOST),a
 	inc	a
@@ -668,15 +668,15 @@ l_04a4:
 	ld	a,(ENEMIES_LEFT)
 	and	a
 	jp	nz,game_loop
-l_04b9:
+re_wait_capture:
 	ld	a,(TASKEN_29)
 	and	a
-	jr	nz,l_04b9
-	jr	l_04dc
-l_04c1:
+	jr	nz,re_wait_capture
+	jr	re_next_stage
+re_timer:
 	ld	a,(hl)
 	and	a
-	jr	nz,l_04a4
+	jr	nz,re_wait
 	call	update_score
 	ld	a,(ENEMIES_LEFT)
 	ld	(CURRP_ENEMIES_SAVED),a
@@ -686,8 +686,8 @@ l_04c1:
 	jr	nz,lose_life
 	ld	a,(CURRP_STAGE_PHASE)
 	and	a
-	jp	z,l_0650
-l_04dc:
+	jp	z,chal_result
+re_next_stage:
 	call	next_stage
 	jp	resume_play
 ;; lose_life: CURRP_LIVES -= 1; when no ships remain: game_over.
@@ -696,7 +696,7 @@ lose_life:
 	ld	a,(hl)
 	dec	(hl)
 	and	a
-	jp	nz,l_0579
+	jp	nz,ll_switch_check
 	ld	a,(TWO_PLAYERS)
 	and	a
 	jr	z,game_over
@@ -712,10 +712,10 @@ game_over:
 	call	delay_6
 	call	delay_6
 	ld	hl,#TASKEN_BEAM_COLORS
-l_0509:
+go_wait_beam:
 	ld	a,(hl)
 	and	a
-	jr	nz,l_0509
+	jr	nz,go_wait_beam
 show_results:
 	rst	0x28
 	call	clear_sprite_bufs
@@ -740,67 +740,67 @@ show_results:
 	call	print_message_at
 	ld	hl,#TIMER_SCREEN
 	ld	(hl),#0x0e
-l_0540:
+go_results_wait:
 	ld	a,(hl)
 	and	a
-	jr	nz,l_0540
+	jr	nz,go_results_wait
 	call	clear_screen
 	call	hs_entry
 	xor	a
 	ld	(SND_HISCORE),a
 	ld	hl,#SND_TOP_SCORE
 	ld	de,#SND_TOP_SCORE_2
-l_0554:
+go_snd_wait:
 	ld	a,(de)
 	ld	b,(hl)
 	or	b
-	jr	z,l_0562
+	jr	z,go_after_hs
 	inc	b
 	dec	b
-	jr	z,l_055f
+	jr	z,go_snd_halt
 	ld	(hl),#0x01
-l_055f:
+go_snd_halt:
 	halt
-	jr	l_0554
-l_0562:
+	jr	go_snd_wait
+go_after_hs:
 	call	clear_screen
 	ld	a,(TWO_PLAYERS)
 	and	a
-	jp	z,l_06de
+	jp	z,game_end
 	ld	a,(IDLEP_LIVES)
 	inc	a
-	jp	z,l_06de
+	jp	z,game_end
 	ld	a,(FIGHTER_LOST)
 	dec	a
-	jr	nz,l_058e
-l_0579:
+	jr	nz,pl_switch
+ll_switch_check:
 	ld	a,(TWO_PLAYERS)
 	and	a
-	jp	z,l_0604
+	jp	z,ll_single
 	ld	a,(IDLEP_LIVES)
 	inc	a
 	jp	z,show_player_msg
 	ld	a,(FIGHTER_LOST)
 	dec	a
 	jp	nz,show_player_msg
-l_058e:
+pl_switch:
 	ld	a,(ENEMIES_LEFT)
 	and	a
-	jr	z,l_059a
-l_0594:
+	jr	z,pl_slide_out
+pl_wait_mot:
 	ld	a,(MOT_ACTIVE)
 	and	a
-	jr	nz,l_0594
-l_059a:
+	jr	nz,pl_wait_mot
+pl_slide_out:
 	xor	a
 	ld	(SLIDE_STEP),a
 	inc	a
 	ld	hl,#TASKEN_FORMATION_SLIDE
 	ld	(hl),a
-l_05a3:
+pl_slide_wait:
 	ld	a,(hl)
 	and	a
-	jr	nz,l_05a3
+	jr	nz,pl_slide_wait
 	ld	a,(SND_TRIG)
 	ld	(CURRP_SND_TRIG),a
 	ld	a,(TIMER_SCREEN)
@@ -839,17 +839,17 @@ set_player_flip:
 	ld	hl,#TASKEN_FORMATION_SLIDE
 	ld	a,#0x01
 	ld	(hl),a
-l_05fd:
+pl_slide_in_wait:
 	ld	a,(hl)
 	and	a
-	jr	nz,l_05fd
+	jr	nz,pl_slide_in_wait
 	jp	show_player_msg
-l_0604:
+ll_single:
 	ld	a,(CURRP_ENEMIES_SAVED)
 	and	a
-	jr	nz,l_061e
+	jr	nz,ready_fighter
 	call	next_stage
-	jr	l_061e
+	jr	ready_fighter
 first_stage:
 	call	next_stage
 ;; show_player_msg: MSG_PLAYER_1 + CURRP_NUM at 0x826e.
@@ -859,14 +859,14 @@ show_player_msg:
 	ld	c,a
 	ld	hl,#TILE_PF-10*0x20+16
 	call	print_message_at
-l_061e:
+ready_fighter:
 	call	fighter_ready
 	ld	a,(TIMER_SCREEN)
 	add	a,#0x1e
 	cp	#0x78
-	jr	c,l_062c
+	jr	c,ready_timer
 	ld	a,#0x78
-l_062c:
+ready_timer:
 	ld	(TIMER_SCREEN),a
 	call	delay_6
 ;; resume_play: enable play tasks, clear two message lines, enter game_loop.
@@ -882,14 +882,14 @@ resume_play:
 	ld	hl,#TILE_PF-0*0x20+16
 	call	print_message_at
 	jp	game_loop
-l_0650:
+chal_result:
 	ld	a,(STAGE_HITS)
 	ld	e,a
 	ld	hl,#SND_CHAL_RESULT
 	cp	#0x28
-	jr	nz,l_065e
+	jr	nz,chal_snd
 	ld	hl,#SND_CHAL_PERFECT
-l_065e:
+chal_snd:
 	ld	(hl),#0x01
 	call	delay_6
 	ld	c,#MSG_NUMBER_OF_HITS
@@ -902,14 +902,14 @@ l_065e:
 	call	delay_6
 	ld	a,(STAGE_HITS)
 	cp	#0x28
-	jr	z,l_0699
+	jr	z,chal_perfect
 	ld	c,#MSG_BONUS
 	rst	0x30
 	call	delay_6
 	ex	de,hl
 	ld	a,(STAGE_HITS)
 	and	a
-	jr	z,l_0693
+	jr	z,chal_bonus_zero
 	ld	l,a
 	ld	h,#0x00
 	call	print_number
@@ -917,33 +917,33 @@ l_065e:
 	ld	(de),a
 	rst	0x20
 	xor	a
-l_0693:
+chal_bonus_zero:
 	ld	(de),a
 	ld	a,(STAGE_HITS)
-	jr	l_06ba
-l_0699:
+	jr	chal_add_bonus
+chal_perfect:
 	ld	b,#0x07
-l_069b:
+chal_flash_loop:
 	ld	a,(FRAME_COUNT)
 	and	#0x0f
-	jr	nz,l_069b
+	jr	nz,chal_flash_loop
 	ld	c,#0x0b
 	bit	0,b
-	jr	z,l_06a9
+	jr	z,chal_flash_msg
 	inc	c
-l_06a9:
+chal_flash_msg:
 	push	bc
 	rst	0x30
 	pop	bc
-l_06ac:
+chal_flash_wait:
 	ld	a,(FRAME_COUNT)
 	and	#0x0f
-	jr	z,l_06ac
-	djnz	l_069b
+	jr	z,chal_flash_wait
+	djnz	chal_flash_loop
 	ld	c,#MSG_SPECIAL_BONUS
 	rst	0x30
 	ld	a,#0x64
-l_06ba:
+chal_add_bonus:
 	ld	hl,#SCORE_PENDING+15
 	add	a,(hl)
 	ld	(hl),a
@@ -958,14 +958,14 @@ l_06ba:
 	call	print_message_at
 	ld	c,#MSG_BLANK_LINE
 	rst	0x30
-	jp	l_04dc
-l_06de:
+	jp	re_next_stage
+game_end:
 	halt
 	di
-l_06e0:
+game_end_io_wait:
 	ld	a,(IO_06XX_CTRL)
 	cp	#0x10
-	jr	nz,l_06e0
+	jr	nz,game_end_io_wait
 	ld	hl,#io06xx_init
 	ld	de,#IO_06XX_DATA
 	ld	bc,#0x0003
@@ -990,13 +990,13 @@ l_06e0:
 	add	a,(hl)
 	daa
 	ld	(hl),a
-	jp	nc,l_035a
+	jp	nc,attract_restart
 	dec	hl
 	ld	a,(hl)
 	add	a,#0x01
 	daa
 	ld	(hl),a
-	jp	l_035a
+	jp	attract_restart
 io06xx_init:
 	.db	0x02,0x02,0x02
 ;; update_score: apply SCORE_PENDING counters (score_digit_tab) to the current player's score on screen.
@@ -1004,23 +1004,23 @@ update_score:
 	ld	a,(CURRP_NUM)
 	and	a
 	ld	a,#0xf9
-	jr	z,l_0732
+	jr	z,us_scan
 	ld	a,#0xe4
-l_0732:
+us_scan:
 	.db	0xdd,0x6f		; ld ixl,a
 	ld	b,#0x10
 	ld	hl,#SCORE_PENDING
-l_0739:
+us_counter:
 	ex	de,hl
-	ld	hl,#0x07fa
+	ld	hl,#score_digit_tab-1
 	ld	a,b
 	rst	0x10
 	ld	c,(hl)
-l_0740:
+us_add_loop:
 	ex	de,hl
 	ld	a,(hl)
 	and	a
-	jr	z,l_0762
+	jr	z,us_next
 	dec	(hl)
 	ex	de,hl
 	ld	h,#0x83
@@ -1039,46 +1039,46 @@ l_0740:
 	rlca
 	and	#0x0f
 	call	add_score_digit
-	jr	l_0740
-l_0762:
+	jr	us_add_loop
+us_next:
 	inc	l
-	djnz	l_0739
+	djnz	us_counter
 	.db	0xdd,0x7d		; ld a,ixl
 	add	a,#0x04
 	ld	e,a
 	ld	hl,#TILE_HI_SCORE+5
 	ld	d,#0x83
 	ld	b,#0x06
-l_0771:
+us_hi_cmp:
 	ld	a,(de)
 	sub	(hl)
 	add	a,#0x09
 	cp	#0xe5
-	jr	nc,l_0788
+	jr	nc,us_hi_copy
 	sub	#0x0a
 	cp	#0x09
-	jr	c,l_0788
+	jr	c,us_hi_copy
 	inc	a
-	jr	nz,l_078e
+	jr	nz,us_bonus_check
 	dec	l
 	dec	e
-	djnz	l_0771
-	jr	l_078e
-l_0788:
+	djnz	us_hi_cmp
+	jr	us_bonus_check
+us_hi_copy:
 	ld	a,(de)
 	ld	(hl),a
 	dec	l
 	dec	e
-	djnz	l_0788
-l_078e:
+	djnz	us_hi_copy
+us_bonus_check:
 	.db	0xdd,0x7d		; ld a,ixl
 	add	a,#0x04
 	ld	l,a
 	ld	a,(hl)
 	cp	#0x24
-	jr	nz,l_0799
+	jr	nz,us_bonus_tens
 	xor	a
-l_0799:
+us_bonus_tens:
 	and	#0x3f
 	rlca
 	ld	c,a
@@ -1089,9 +1089,9 @@ l_0799:
 	dec	l
 	ld	a,(hl)
 	cp	#0x24
-	jr	nz,l_07a8
+	jr	nz,us_bonus_cmp
 	xor	a
-l_07a8:
+us_bonus_cmp:
 	add	a,c
 	ld	hl,#CURRP_BONUS_AT
 	cp	(hl)
@@ -1102,12 +1102,12 @@ l_07a8:
 	ld	c,a
 	ld	a,(hl)
 	cp	c
-	jr	nc,l_07bc
+	jr	nc,us_bonus_add
 	ld	a,c
-	jr	l_07bd
-l_07bc:
+	jr	us_bonus_set
+us_bonus_add:
 	add	a,b
-l_07bd:
+us_bonus_set:
 	ld	(hl),a
 	ld	(SND_EXTRA_SHIP),a
 	ld	hl,#CURRP_LIVES
@@ -1131,31 +1131,31 @@ add_score_digit:
 	ret	z
 	add	a,(hl)
 	cp	#0x24
-	jr	c,l_07e1
+	jr	c,asd_digit
 	sub	#0x24
-l_07e1:
+asd_digit:
 	cp	#0x0a
-	jr	nc,l_07e7
+	jr	nc,asd_carry
 	ld	(hl),a
 	ret
-l_07e7:
+asd_carry:
 	sub	#0x0a
-l_07e9:
+asd_carry_loop:
 	ld	(hl),a
 	inc	l
 	ld	a,(hl)
 	cp	#0x24
-	jr	nz,l_07f1
+	jr	nz,asd_next
 	xor	a
-l_07f1:
+asd_next:
 	cp	#0x09
-	jr	z,l_07f8
+	jr	z,asd_wrap
 	inc	a
 	ld	(hl),a
 	ret
-l_07f8:
+asd_wrap:
 	xor	a
-	jr	l_07e9
+	jr	asd_carry_loop
 score_digit_tab:
 	.db	0x10,0x00,0x00,0x00,0x00,0x00,0x00,0x00
 	.db	0x50,0x08,0x08,0x08,0x05,0x08,0x15,0x00
@@ -1165,10 +1165,10 @@ round_check:
 	ld	b,a
 	ld	a,(ENEMIES_LEFT)
 	or	b
-	jr	nz,l_081b
+	jr	nz,rc_fighter_lost
 	ld	(SND_TRIG),a
 	jp	round_end
-l_081b:
+rc_fighter_lost:
 	ld	a,(FIGHTER_LOST)
 	and	a
 	ret	z
@@ -1198,22 +1198,22 @@ copy_sprites_hi:
 	ldir
 	xor	a
 	ld	(SPR_COPY_BUSY0),a
-l_0850:
+csh_wait_cpu1:
 	ld	a,(SPR_COPY_BUSY1)
 	dec	a
-	jr	z,l_0850
+	jr	z,csh_wait_cpu1
 	ret
 ;; difficulty_update: CPU0 task 5; load difficulty-dependent values from diff_tab_* by DIFF_PARAMS (0x0865-0x08a6).
-;; Runs from boot; DIFF_PARAMS are first written at stage start (l_2c23). Before that they hold RAM test
+;; Runs from boot; DIFF_PARAMS are first written at stage start (diff_nibble_loop). Before that they hold RAM test
 ;; residue and diff_lookup_timer / diff_lookup_enemies read past the tables into code (results overwritten later; trace SPEC.md O13).
 difficulty_update:
 	ld	a,(TIMER_SCREEN)
 	ld	b,a
 	cp	#0x3c
-	jr	nc,l_0865
+	jr	nc,du_fire_mask
 	ld	a,(MOT_ACTIVE_MAX_LATE)
 	ld	(MOT_ACTIVE_MAX),a
-l_0865:
+du_fire_mask:
 	ld	a,(ENEMIES_LEFT)
 	ld	c,a
 	ld	a,(DIFF_PARAMS)
@@ -1222,7 +1222,7 @@ l_0865:
 	ld	(FIRE_MASK_DIFF),a
 	ld	a,(ENEMIES_LOW)
 	and	a
-	jr	z,l_0888
+	jr	z,du_launch
 	ld	hl,#LAUNCH_R_BOSS
 	ld	a,#0x02
 	ld	b,#0x03
@@ -1230,7 +1230,7 @@ l_0865:
 	xor	a
 	ld	(SND_TRIG),a
 	ret
-l_0888:
+du_launch:
 	ld	a,(DIFF_LAUNCH_BOSS)
 	ld	hl,#diff_tab_c1
 	call	diff_lookup_enemies
@@ -1252,13 +1252,13 @@ diff_lookup_timer:
 	rst	0x10
 	ld	a,b
 	cp	#0x28
-	jr	nc,l_08b8
+	jr	nc,dlt_mid
 	inc	hl
-l_08b8:
+dlt_mid:
 	and	a
-	jr	nz,l_08bc
+	jr	nz,dlt_load
 	inc	hl
-l_08bc:
+dlt_load:
 	ld	a,(hl)
 	ret
 ;; A = table[4*A + ENEMIES_LEFT / 10].
@@ -1308,7 +1308,7 @@ show_player_up:
 	ld	b,a
 	cpl
 	and	c
-	ld	hl,#d_096e
+	ld	hl,#player_up_text
 	ld	de,#TILE_1UP
 	call	draw_player_up
 	ld	a,(TWO_PLAYERS)
@@ -1316,19 +1316,19 @@ show_player_up:
 	ret	z
 	ld	a,b
 	and	c
-	ld	hl,#0x0971
+	ld	hl,#player_up_text+3
 	ld	de,#TILE_2UP
 draw_player_up:
 	push	bc			; 1UP/2UP at DE, blanks if A bit 0
 	and	#0x01
-	jr	z,l_0967
-	ld	hl,#0x0974
-l_0967:
+	jr	z,dpu_copy
+	ld	hl,#player_up_text+6
+dpu_copy:
 	ld	bc,#0x0003
 	ldir
 	pop	bc
 	ret
-d_096e:
+player_up_text:
 	.db	CHR_P,CHR_U,CHR_1,CHR_P,CHR_U,CHR_2,CHR_SPACE,CHR_SPACE
 	.db	CHR_SPACE
 ;; coin_credit_task: CPU0 task 31; MODE_GAME: play time BK_TIME (0x99E6-0x99E9); otherwise
@@ -1339,32 +1339,32 @@ coin_credit_task:
 	jp	z,self_test
 	ld	a,(GAME_MODE)
 	cp	#0x03
-	jr	nz,l_099f
+	jr	nz,cc_credit
 	ld	hl,#BK_TIME+3
 	ld	a,(hl)
 	add	a,#0x01
 	daa
 	cp	#0x60
-	jr	nz,l_0992
+	jr	nz,cc_time_carry
 	xor	a
-l_0992:
+cc_time_carry:
 	ld	b,#0x04
 	ccf
-l_0995:
+cc_time_loop:
 	ld	(hl),a
 	dec	l
 	ld	a,(hl)
 	adc	a,#0x00
 	daa
-	djnz	l_0995
-	jr	l_09e1
-l_099f:
+	djnz	cc_time_loop
+	jr	cc_mode
+cc_credit:
 	ld	a,(CREDITS)
 	cp	#0xa0
 	ld	de,#TILE_CREDIT
-	jr	z,l_09d9
+	jr	z,cc_free_play
 	ld	a,(IO51_BUF)
-	ld	hl,#0x09cf
+	ld	hl,#credit_text_rev+5
 	ld	bc,#0x0006
 	lddr
 	dec	e
@@ -1374,33 +1374,33 @@ l_099f:
 	rlca
 	rlca
 	and	#0x0f
-	jr	z,l_09c0
+	jr	z,cc_credit_lo
 	ld	(de),a
 	dec	e
-l_09c0:
+cc_credit_lo:
 	ld	a,c
 	and	#0x0f
 	ld	(de),a
 	dec	e
 	ld	a,#0x24
 	ld	(de),a
-	jr	l_09e1
-d_09ca:
+	jr	cc_mode
+credit_text_rev:
 	.db	CHR_T,CHR_I,CHR_D,CHR_E,CHR_R,CHR_C,CHR_Y,CHR_A
 	.db	CHR_L,CHR_P,CHR_SPACE,CHR_E,CHR_E,CHR_R,CHR_F
-l_09d9:
-	ld	hl,#0x09d8
+cc_free_play:
+	ld	hl,#credit_text_rev+14
 	ld	bc,#0x0009
 	lddr
-l_09e1:
+cc_mode:
 	ld	a,(GAME_MODE)
 	and	a
 	ret	z
 	dec	a
-	jr	nz,l_09ff
+	jr	nz,cc_coins
 	ld	a,(IO51_BUF)
 	and	a
-	jr	z,l_09ff
+	jr	z,cc_coins
 	ld	a,#MODE_CREDIT
 	ld	(GAME_MODE),a
 	xor	a
@@ -1410,14 +1410,14 @@ l_09e1:
 	inc	l
 	ld	b,#0x0f
 	rst	0x18
-l_09ff:
+cc_coins:
 	ld	a,(IO51_BUF)
 	ld	c,a
 	ld	a,(CREDITS)
 	ld	b,a
 	sub	c
 	ret	z
-	jr	c,l_0a1a
+	jr	c,cc_coin_add
 	daa
 	dec	a
 	ld	(TWO_PLAYERS),a
@@ -1426,7 +1426,7 @@ l_09ff:
 	ld	a,#MODE_GAME
 	ld	(GAME_MODE),a
 	ret
-l_0a1a:
+cc_coin_add:
 	ld	a,c
 	ld	(CREDITS),a
 	cp	#0xa0
@@ -1439,19 +1439,19 @@ l_0a1a:
 add_score_total:
 	ld	hl,#BK_SCORE_ADD+3
 	ld	b,#0x05
-l_0a2c:
+ast_digit_loop:
 	ld	a,(de)
 	inc	e
 	cp	#0x24
-	jr	nz,l_0a33
+	jr	nz,ast_digit
 	xor	a
-l_0a33:
+ast_digit:
 	rrd
 	bit	0,b
-	jr	nz,l_0a3a
+	jr	nz,ast_next
 	dec	l
-l_0a3a:
-	djnz	l_0a2c
+ast_next:
+	djnz	ast_digit_loop
 	xor	a
 	rrd
 	dec	l
@@ -1460,36 +1460,36 @@ l_0a3a:
 	ld	de,#BK_SCORE+3
 	ld	b,#0x04
 	and	a
-l_0a4a:
+ast_add_loop:
 	ld	a,(de)
 	adc	a,(hl)
 	daa
 	ld	(de),a
 	dec	e
 	dec	l
-	djnz	l_0a4a
+	djnz	ast_add_loop
 	ret
 ;; print_number: draw the number in HL at tilemap address DE (bonus lines, results screen).
 print_number:
 	ld	b,#0x01
-l_0a55:
+pn_div_loop:
 	dec	h
 	inc	h
-	jr	nz,l_0a5e
+	jr	nz,pn_div
 	ld	a,l
 	cp	#0x0a
-	jr	c,l_0a68
-l_0a5e:
+	jr	c,pn_put
+pn_div:
 	ld	a,#0x0a
 	call	div_hl_a
 	push	af
 	inc	b
-	jr	l_0a55
-l_0a67:
+	jr	pn_div_loop
+pn_pop:
 	pop	af
-l_0a68:
+pn_put:
 	call	put_digit
-	djnz	l_0a67
+	djnz	pn_pop
 	ret
 put_digit:
 	ld	(de),a			; (DE) = A, next column
@@ -1500,20 +1500,20 @@ hit_ratio:
 	ld	de,(CURRP_SHOTS_FIRED)
 	ld	a,d
 	or	e
-	jr	nz,l_0a82
+	jr	nz,hr_norm
 	ld	de,#0x0000
-	jr	l_0ad3
-l_0a82:
+	jr	hr_store
+hr_norm:
 	bit	7,d
-	jr	nz,l_0a90
+	jr	nz,hr_div
 	bit	7,h
-	jr	nz,l_0a90
+	jr	nz,hr_div
 	add	hl,hl
 	ex	de,hl
 	add	hl,hl
 	ex	de,hl
-	jr	l_0a82
-l_0a90:
+	jr	hr_norm
+hr_div:
 	ld	a,d
 	call	div_hl_a
 	push	hl
@@ -1526,13 +1526,13 @@ l_0a90:
 	ld	b,#0x04
 	ld	a,h
 	ld	h,#0x00
-l_0aa5:
+hr_digit_loop:
 	ex	de,hl
 	rld
 	bit	0,b
-	jr	z,l_0aad
+	jr	z,hr_frac
 	inc	l
-l_0aad:
+hr_frac:
 	ex	de,hl
 	call	frac_digit
 	ex	af,af'
@@ -1543,56 +1543,56 @@ l_0aad:
 	ex	af,af'
 	add	a,h
 	ld	h,#0x00
-	djnz	l_0aa5
+	djnz	hr_digit_loop
 	pop	de
 	cp	#0x05
-	jr	c,l_0ad7
+	jr	c,hr_print
 	ld	de,(XFORM_LEFT)
 	ld	a,d
 	add	a,#0x01
 	daa
 	ld	d,a
-	jr	nc,l_0ad3
+	jr	nc,hr_store
 	ld	a,e
 	add	a,#0x01
 	daa
 	ld	e,a
-l_0ad3:
+hr_store:
 	ld	(XFORM_LEFT),de
-l_0ad7:
+hr_print:
 	ld	b,#0x04
 	ld	c,#0x00
 	ld	hl,#XFORM_LEFT
 	ld	de,#TILE_PF-20*0x20+26
-l_0ae1:
+hr_print_loop:
 	dec	b
-	jr	nz,l_0ae8
+	jr	nz,hr_nibble
 	ld	a,#0x2a
 	ld	(de),a
 	rst	0x20
-l_0ae8:
+hr_nibble:
 	inc	b
 	xor	a
 	rld
 	bit	0,b
-	jr	z,l_0af1
+	jr	z,hr_zero_check
 	inc	l
-l_0af1:
+hr_zero_check:
 	and	a
-	jr	nz,l_0af8
+	jr	nz,hr_put
 	bit	0,c
-	jr	z,l_0afc
-l_0af8:
+	jr	z,hr_lead
+hr_put:
 	set	0,c
 	ld	(de),a
 	rst	0x20
-l_0afc:
+hr_lead:
 	ld	a,b
 	cp	#0x03
-	jr	nz,l_0b03
+	jr	nz,hr_next
 	set	0,c
-l_0b03:
-	djnz	l_0ae1
+hr_next:
+	djnz	hr_print_loop
 	ret
 frac_digit:
 	ld	a,#0x0a			; HL = DE * 10, A = high byte (next decimal digit), H = 0

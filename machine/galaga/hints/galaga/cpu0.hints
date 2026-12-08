@@ -27,7 +27,7 @@ jtab  0x17c3 auto          # index (0x9203)
 jtab  0x1bd7 0x1bdc        # index b-1, 3 entries
 jtab  0x23ff auto          # rst 0x10 (HL+=A), A=2*index
 
-# String records (SPEC.md 6a, D23). plain: printed by l_331b; color: l_3328.
+# String records (SPEC.md 6a, D23). plain: printed by print_text; color: print_text_color.
 str 0x327f color       # ENTER YOUR INITIALS !
 str 0x3298 plain       # SCORE       NAME
 str 0x32ab color       # TOP 5
@@ -73,7 +73,7 @@ sym   0x1b44 SPR_ENEMY_A_6       # add: 8*n + frame 6 of the 7-frame families
 sym   0x1299 CS_SPR_ENEMY_SHOT   # ld d,#: color of shot slots 0x68-0x76
 sym16 0x1355 SPR_FIGHTER_6 CS_SPR_FIGHTER   # ld hl,#: slot 0x62 code+color
 sym16 0x127e SPR_SHOT_V CS_SPR_FIGHTER      # ld de,#: player shot code+color
-# Spawn records read by l_128c: slot, type (family | color: bits 0-2 color, bit 7 +8), y, x
+# Spawn records read by spawn_object: slot, type (family | color: bits 0-2 color, bit 7 +8), y, x
 rec   0x0452 0x045d b,s:sprites:0x78,b,b
 rec   0x195c 0x1983 b,s:sprites:0x78,b,b
 
@@ -110,11 +110,11 @@ text  0x09ca 0x09d8
 # 06xx data bytes streamed by the NMI handler (ldi to 0x7000, 0x007c)
 byte  0x0092 0x0095
 label 0x0092 io06xx_nmi_data
-# Score digit table, index 1..16 from 0x07fa+b (0x073a); low nibble added via l_07d8
+# Score digit table, index 1..16 from 0x07fa+b (0x073a); low nibble added via add_score_digit
 byte  0x07fb 0x080a
 label 0x07fb score_digit_tab
 
-# Messages for rst 0x30 / l_139a (index C): table 0x13d6 (entries 1..30; entry 0 = code 0x13d4).
+# Messages for rst 0x30 / print_message (index C): table 0x13d6 (entries 1..30; entry 0 = code 0x13d4).
 # Record: [color] ASCII chars to '/' (0x2f); chars -> codes: c-0x30, letters -7, < 0x30 -> space.
 # With carry (rst 0x30) the tilemap address is the word before the record.
 ptr   0x13f1 0x142c
@@ -217,7 +217,7 @@ label 0x125b task_enable_init
 # Formation coordinates, copied into FORM_DISP+1 (16 pairs) and FORM_COL_POS (10) at 0x12c9-0x12e8
 byte  0x1321 0x1330
 label 0x1321 formation_coords
-# CPU1 motion script addresses (CPU1 space) for l_1083 at 0x1b2d; 0x1b59-0x1b5e read at 0x1b16
+# CPU1 motion script addresses (CPU1 space) for start_motion at 0x1b2d; 0x1b59-0x1b5e read at 0x1b16
 byte  0x1b5f 0x1b64
 word  0x1b65 0x1b6a
 label 0x1b5f xform_bonus_tab
@@ -309,7 +309,7 @@ label 0x35b3 io06xx_cmd_b
 # Input sequence compared against TEST_SEQ_POS (0x9271) (0x3688); values 0x02/0x08/0xff
 byte  0x378c 0x37a1
 label 0x378c input_seq
-# 28 x 3-byte column bitmap data drawn to tilemap 0x8042 via l_3766 (0x36a7)
+# 28 x 3-byte column bitmap data drawn to tilemap 0x8042 via bitmap_col (0x36a7)
 byte  0x37a2 0x37f5
 label 0x37a2 seq_bitmap
 # Sound trigger low addresses into 0x9axx (0x3a30)
@@ -410,7 +410,7 @@ label 0x1a86 task_04
 comment 0x1a86 task_04 (CPU0 task 4).
 label 0x0857 difficulty_update
 comment 0x0857 difficulty_update: CPU0 task 5; load difficulty-dependent values from diff_tab_* by DIFF_PARAMS (0x0865-0x08a6).
-comment 0x0857 Runs from boot; DIFF_PARAMS are first written at stage start (l_2c23). Before that they hold RAM test
+comment 0x0857 Runs from boot; DIFF_PARAMS are first written at stage start (diff_nibble_loop). Before that they hold RAM test
 comment 0x0857 residue and diff_lookup_timer / diff_lookup_enemies read past the tables into code (results overwritten later; trace SPEC.md O13).
 comment 0x08ad diff_lookup_timer: A = table[3*A + k], k = 0 if B >= 0x28, 1 if 0 < B < 0x28, 2 if B = 0 (B = (0x92AE)).
 label 0x2916 wave_entry
@@ -502,29 +502,29 @@ comment 0x1840 attract_reset: step 12: rst28_clear_motion, init_tasks.
 label 0x17e1 attract_14
 comment 0x17e1 attract_14: step 14: timer 0x92af; calls 0x3214.
 
-# Message numbers (msg.inc): ld c,#n before rst 0x30 / l_043d / print_message_at
+# Message numbers (msg.inc): ld c,#n before rst 0x30 / show_bonus_line / print_message_at
 sym   0x0192 MSG_STAGE                # rst 0x30
 sym   0x01a2 MSG_CHALLENGING_STAGE    # rst 0x30
 sym   0x03a1 MSG_COPYRIGHT            # rst 0x30
 sym   0x03a4 MSG_PUSH_START           # rst 0x30
-sym   0x03b5 MSG_1ST_BONUS            # call l_043d
-sym   0x03c4 MSG_2ND_BONUS            # call l_043d
-sym   0x03d3 MSG_AND_FOR_EVERY        # call l_043d
+sym   0x03b5 MSG_1ST_BONUS            # call show_bonus_line
+sym   0x03c4 MSG_2ND_BONUS            # call show_bonus_line
+sym   0x03d3 MSG_AND_FOR_EVERY        # call show_bonus_line
 sym   0x040c MSG_PLAYER_1             # rst 0x30
-sym   0x0427 MSG_BLANK_LINE           # call l_1398
-sym   0x0449 MSG_0000_PTS             # call l_1398
+sym   0x0427 MSG_BLANK_LINE           # call print_message_at
+sym   0x0449 MSG_0000_PTS             # call print_message_at
 sym   0x04fd MSG_GAME_OVER            # rst 0x30
 sym   0x0514 MSG_RESULTS              # rst 0x30
 sym   0x0517 MSG_SHOTS_FIRED          # rst 0x30
 sym   0x0523 MSG_NUMBER_OF_HITS_2     # rst 0x30
 sym   0x052f MSG_HIT_MISS_RATIO       # rst 0x30
-sym   0x0536 MSG_PERCENT              # call l_1398
+sym   0x0536 MSG_PERCENT              # call print_message_at
 sym   0x05ef MSG_READY                # rst 0x30
 sym   0x0663 MSG_NUMBER_OF_HITS       # rst 0x30
 sym   0x067c MSG_BONUS                # rst 0x30
 sym   0x06b5 MSG_SPECIAL_BONUS        # rst 0x30
-sym   0x06cb MSG_BLANK_LINE           # call l_1398
-sym   0x06d3 MSG_BLANK_LINE           # call l_1398
+sym   0x06cb MSG_BLANK_LINE           # call print_message_at
+sym   0x06d3 MSG_BLANK_LINE           # call print_message_at
 sym   0x06d8 MSG_BLANK_LINE           # rst 0x30
 sym   0x1349 MSG_READY                # rst 0x30
 sym   0x1802 MSG_GAME_OVER            # rst 0x30
@@ -583,7 +583,7 @@ comment 0x2896 stage_setup: CURRP_WAVE_PTR = WAVE_BUF; challenging stage (CURRP_
 comment 0x2896 slot codes from chal_enemy_codes; normal stage: bee / butterfly codes; entry fire bits from entry_fire_bits.
 label 0x25a2 build_waves
 comment 0x25a2 build_waves: fill WAVE_BUF for CURRP_STAGE (stages >= 0x17 repeat in a cycle of 4).
-comment 0x25a2 Normal stage: offset wave_idx_normal_tab[RANK_DIP via l_104e + stage] into wave_def_normal;
+comment 0x25a2 Normal stage: offset wave_idx_normal_tab[RANK_DIP via mul_de_a + stage] into wave_def_normal;
 comment 0x25a2 challenging stage: offset wave_idx_chal_tab[(CURRP_STAGE >> 2) & 7] into wave_def_chal.
 comment 0x25a2 Definition: 2 parameter bytes (0x92e2, 0x92e3), waves until 0xFF; slots from wave_slot_tab (0x92e0).
 comment 0x25a2 Output: 0x7E, [script index][slot] pairs per wave, 0x7E between waves, 0x7F at the end.
@@ -682,7 +682,7 @@ label 0x32ed hs_entry_abort_check
 comment 0x32ed Returns while timer 0x92AE runs; on timeout or credit change (IO51_BUF) drops the caller and finishes the entry.
 # Power-on / service test
 label 0x336c self_test
-comment 0x336c self_test: reset entry (l_02c4) and coin_credit_task on 51xx value 0xBB (service switch change, traced).
+comment 0x336c self_test: reset entry (cold_start) and coin_credit_task on 51xx value 0xBB (service switch change, traced).
 label 0x3489 ram_test_block
 label 0x3496 ram_test_1k
 label 0x34ca ram_fail
@@ -700,7 +700,7 @@ comment 0x362a Per frame while the service switch is on; first frame with IO51_B
 label 0x36a3 test_seq_step
 label 0x36c4 boot_crosshatch
 label 0x3737 boot_exit
-comment 0x3737 51xx coinage setup (8 bytes from 0x9280, cmd 0xE1), read back 3 bytes, then game (l_02d3).
+comment 0x3737 51xx coinage setup (8 bytes from 0x9280, cmd 0xE1), read back 3 bytes, then game (game_init).
 label 0x3770 bitmap_col
 label 0x377e bitmap_byte
 label 0x37f6 io06xx_wait
@@ -756,7 +756,7 @@ label 0x1398 draw_lives_col
 
 # ---- gg1_1 names (user-accepted 2026-12-03; trace trace/gg1_1_misc, INPUTS=hs_entry) ----
 label 0x00d6 draw_score_header
-comment 0x00d6 High score digits (hiscore_init) to 0x83ED; reversed text HIGH SCORE / 1UP (d_00eb) to 0x83CB.
+comment 0x00d6 High score digits (hiscore_init) to 0x83ED; reversed text HIGH SCORE / 1UP (header_text_rev) to 0x83CB.
 label 0x01c5 stage_init
 comment 0x01c5 Stage start: timer 0x92AE = 0x78, stage_setup, build_waves, formation_init, clear hit flags and attack tasks.
 label 0x0486 init_score_field
@@ -1412,6 +1412,119 @@ label 0x1fca mf_inc
 label 0x1fd1 mf_dec
 label 0x1fd9 mf_stop
 label 0x1fde mf_dual
+
+# P4 label pass (SPEC.md D47, option A): gg1_1.s
+label 0x008e nmi_pop
+label 0x008f nmi_done
+label 0x00eb header_text_rev
+label 0x01a2 ns_chal
+label 0x01ac ns_common
+label 0x01bf ns_wait
+label 0x01df si_clear_hits
+label 0x0220 si_boss_score
+label 0x0259 ts_stars
+label 0x0261 ts_star_loop
+label 0x0273 ts_find
+label 0x0280 ts_run
+label 0x02a8 ts_exit
+label 0x02bf hs_init_name
+label 0x02c4 cold_start
+label 0x02cc cold_clear_bk
+label 0x02d3 game_init
+label 0x0317 init_hs_scores
+label 0x032a init_hs_names
+label 0x035a attract_restart
+label 0x0380 set_mode
+label 0x0414 gs_wait
+label 0x0452 bonus_icon_recs
+label 0x0495 score_field_init
+label 0x04a4 re_wait
+label 0x04b9 re_wait_capture
+label 0x04c1 re_timer
+label 0x04dc re_next_stage
+label 0x0509 go_wait_beam
+label 0x0540 go_results_wait
+label 0x0554 go_snd_wait
+label 0x055f go_snd_halt
+label 0x0562 go_after_hs
+label 0x0579 ll_switch_check
+label 0x058e pl_switch
+label 0x0594 pl_wait_mot
+label 0x059a pl_slide_out
+label 0x05a3 pl_slide_wait
+label 0x05fd pl_slide_in_wait
+label 0x0604 ll_single
+label 0x061e ready_fighter
+label 0x062c ready_timer
+label 0x0650 chal_result
+label 0x065e chal_snd
+label 0x0693 chal_bonus_zero
+label 0x0699 chal_perfect
+label 0x069b chal_flash_loop
+label 0x06a9 chal_flash_msg
+label 0x06ac chal_flash_wait
+label 0x06ba chal_add_bonus
+label 0x06de game_end
+label 0x06e0 game_end_io_wait
+label 0x0732 us_scan
+label 0x0739 us_counter
+label 0x0740 us_add_loop
+label 0x0762 us_next
+label 0x0771 us_hi_cmp
+label 0x0788 us_hi_copy
+label 0x078e us_bonus_check
+label 0x0799 us_bonus_tens
+label 0x07a8 us_bonus_cmp
+label 0x07bc us_bonus_add
+label 0x07bd us_bonus_set
+label 0x07e1 asd_digit
+label 0x07e7 asd_carry
+label 0x07e9 asd_carry_loop
+label 0x07f1 asd_next
+label 0x07f8 asd_wrap
+label 0x081b rc_fighter_lost
+label 0x0850 csh_wait_cpu1
+label 0x0865 du_fire_mask
+label 0x0888 du_launch
+label 0x08b8 dlt_mid
+label 0x08bc dlt_load
+label 0x0967 dpu_copy
+label 0x096e player_up_text
+label 0x0992 cc_time_carry
+label 0x0995 cc_time_loop
+label 0x099f cc_credit
+label 0x09c0 cc_credit_lo
+label 0x09ca credit_text_rev
+label 0x09d9 cc_free_play
+label 0x09e1 cc_mode
+label 0x09ff cc_coins
+label 0x0a1a cc_coin_add
+label 0x0a2c ast_digit_loop
+label 0x0a33 ast_digit
+label 0x0a3a ast_next
+label 0x0a4a ast_add_loop
+label 0x0a55 pn_div_loop
+label 0x0a5e pn_div
+label 0x0a67 pn_pop
+label 0x0a68 pn_put
+label 0x0a82 hr_norm
+label 0x0a90 hr_div
+label 0x0aa5 hr_digit_loop
+label 0x0aad hr_frac
+label 0x0ad3 hr_store
+label 0x0ad7 hr_print
+label 0x0ae1 hr_print_loop
+label 0x0ae8 hr_nibble
+label 0x0af1 hr_zero_check
+label 0x0af8 hr_put
+label 0x0afc hr_lead
+label 0x0b03 hr_next
+ref   0x048a score_field_init+2  # ld hl,#: blank part of the score field
+ref   0x073a score_digit_tab-1   # ld hl,#: rst 0x10 index 1-16
+ref   0x0959 player_up_text+3    # ld hl,#: "2UP"
+ref   0x0964 player_up_text+6    # ld hl,#: blanks
+ref   0x09ac credit_text_rev+5   # ld hl,#: lddr end of "CREDIT"
+ref   0x09d9 credit_text_rev+14  # ld hl,#: lddr end of "FREE PLAY"
 
 # ---- hints/galaga/cpu0.extra.hints ----
 # Hand-ported hints for galaga rev. B (SPEC.md O12).

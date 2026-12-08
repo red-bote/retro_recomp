@@ -939,7 +939,7 @@ obj_count_swap:
 	ld	(hl),a
 	ret
 ;; build_waves: fill WAVE_BUF for CURRP_STAGE (stages >= 0x17 repeat in a cycle of 4).
-;; Normal stage: offset wave_idx_normal_tab[RANK_DIP via l_104e + stage] into wave_def_normal;
+;; Normal stage: offset wave_idx_normal_tab[RANK_DIP via mul_de_a + stage] into wave_def_normal;
 ;; challenging stage: offset wave_idx_chal_tab[(CURRP_STAGE >> 2) & 7] into wave_def_chal.
 ;; Definition: 2 parameter bytes (0x92e2, 0x92e3), waves until 0xFF; slots from wave_slot_tab (0x92e0).
 ;; Output: 0x7E, [script index][slot] pairs per wave, 0x7E between waves, 0x7F at the end.
