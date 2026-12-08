@@ -30,8 +30,10 @@ ASEZ80  ?= /usr/local/bin/asez80
 ASLINK  ?= /usr/local/bin/aslink
 MAME    ?= mame
 # Lowest MAME version verified with trace.lua (Lua API) and the sets; older
-# versions fail mamecheck, newer ones pass with an untested warning (SPEC.md D44)
+# versions fail mamecheck; newer ones not in MAME_VERIFIED pass with an untested
+# warning (SPEC.md D44; CLAUDE.md Known environments)
 MAME_MIN ?= 0.242
+MAME_VERIFIED ?= 0.242 0.285
 PYTHON  ?= python3 -I
 TOOLS   ?= ../../tooling/z80
 GFXTOOLS ?= ../../tooling/gfx
@@ -172,14 +174,15 @@ STAGE := $(BLD)/mame
 stage: verify
 	$(ROMTOOL) stage $(SET) $(ROMOUT) $(STAGE) $(shell $(GFXTOOL) chips $(SET))
 
-# MAME binary check (SPEC.md D44): runnable, version >= MAME_MIN. Package
+# MAME binary check (SPEC.md D44): runnable, version >= MAME_MIN; warning if
+# not in MAME_VERIFIED. Package
 # or source build (CLAUDE.md Fresh environment); path by MAME (local.mk).
 mamecheck:
 	@v=$$($(MAME) -version 2>/dev/null | cut -d' ' -f1); \
 	if [ -z "$$v" ]; then echo "MAME binary not found or not runnable: $(MAME); set MAME (environment, make MAME=<path>, or local.mk)" >&2; exit 1; fi; \
 	c=$$(echo "$$v $(MAME_MIN)" | awk '{split($$1,a,"."); split($$2,b,"."); x=a[1]*1000+a[2]; y=b[1]*1000+b[2]; print (x<y)?"old":(x>y)?"new":"eq"}'); \
 	if [ "$$c" = old ]; then echo "MAME $$v at $(MAME); $(MAME_MIN) or newer required (package if the distribution ships it, else source build: CLAUDE.md Fresh environment)" >&2; exit 1; fi; \
-	if [ "$$c" = new ]; then echo "warning: MAME $$v at $(MAME) untested; verified $(MAME_MIN) (check trace logs are non-empty)" >&2; fi
+	case " $(MAME_VERIFIED) " in *" $$v "*) ;; *) echo "warning: MAME $$v at $(MAME) untested; verified: $(MAME_VERIFIED) (check trace logs are non-empty)" >&2;; esac
 
 mameverify: stage mamecheck
 	$(MAME) $(SET) -rompath $(STAGE) -verifyroms
