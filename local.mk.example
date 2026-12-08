@@ -2,6 +2,6 @@
 # edit. Read by machine/*/Makefile; ?= keeps environment and command line
 # values (make ROMDIR=...) in effect.
 ROMDIR  ?= $(HOME)/roms
-#MAME   ?= $(HOME)/src/mame0242/galaga
+#MAME   ?= $(HOME)/src/mame0242/galaga   # source build; package: /usr/games/mame (if 0.242)
 #ASEZ80 ?= /usr/local/bin/asez80
 #ASLINK ?= /usr/local/bin/aslink

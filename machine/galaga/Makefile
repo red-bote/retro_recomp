@@ -29,6 +29,8 @@ ROMDIR  ?= $(HOME)/roms
 ASEZ80  ?= /usr/local/bin/asez80
 ASLINK  ?= /usr/local/bin/aslink
 MAME    ?= mame
+# MAME version required by trace.lua (Lua API) and verified sets (SPEC.md D44)
+MAME_VERSION ?= 0.242
 PYTHON  ?= python3 -I
 TOOLS   ?= ../../tooling/z80
 GFXTOOLS ?= ../../tooling/gfx
@@ -55,7 +57,7 @@ ROMTOOL := $(PYTHON) $(TOOLS)/romtool.py
 GFXTOOL := $(PYTHON) $(GFXTOOLS)/gfxtool.py
 GFXSRC  := $(wildcard assets/*.png assets/*.txt) machine.py $(wildcard $(GFXTOOLS)/*.py)
 
-.PHONY: all verify roms gen coverage refs selftest analyze ramrefs stage mameverify mame clean gfxextract gfx gfxinc gfxlint gfxsheet trace tracecov
+.PHONY: all verify roms gen coverage refs selftest analyze ramrefs stage mamecheck mameverify mame clean gfxextract gfx gfxinc gfxlint gfxsheet trace tracecov
 # asez80 writes a .rel even when it reports errors; never keep it.
 .DELETE_ON_ERROR:
 .DEFAULT_GOAL := verify
@@ -155,10 +157,17 @@ STAGE := $(BLD)/mame
 stage: verify
 	$(ROMTOOL) stage $(SET) $(ROMOUT) $(STAGE) $(shell $(GFXTOOL) chips $(SET))
 
-mameverify: stage
+# MAME binary check (SPEC.md D44): exists and reports MAME_VERSION. Package
+# or source build (CLAUDE.md Fresh environment); path by MAME (local.mk).
+mamecheck:
+	@v=$$($(MAME) -version 2>/dev/null | cut -d' ' -f1); \
+	if [ -z "$$v" ]; then echo "MAME binary not found or not runnable: $(MAME); set MAME (environment, make MAME=<path>, or local.mk)" >&2; exit 1; fi; \
+	case "$$v" in $(MAME_VERSION)|$(MAME_VERSION).*) ;; *) echo "MAME $$v at $(MAME); $(MAME_VERSION) required (package if the distribution ships it, else source build: CLAUDE.md Fresh environment)" >&2; exit 1;; esac
+
+mameverify: stage mamecheck
 	$(MAME) $(SET) -rompath $(STAGE) -verifyroms
 
-mame: stage
+mame: stage mamecheck
 	$(MAME) $(SET) -rompath $(STAGE) -window -skip_gameinfo
 
 # Runtime tracing (tooling/mame/SPEC-trace.md): headless MAME + trace.lua.
@@ -167,10 +176,10 @@ mame: stage
 #   make tracecov [SECS=n] [INP=file]              executed/read ROM vs. gen.py classification
 SECS ?= 60
 TRACEOPT = --secs $(SECS) --mame $(MAME) $(if $(INP),--inp $(INP)) $(if $(INPUTS),--inputs trace/$(INPUTS).inputs)
-trace: stage
+trace: stage mamecheck
 	$(PYTHON) $(MAMETOOLS)/trace.py watch $(SET) trace/$(WATCH).watch $(TRACEOPT)
 
-tracecov: stage
+tracecov: stage mamecheck
 	$(PYTHON) $(MAMETOOLS)/trace.py cov $(SET) $(TRACEOPT)
 
 # One-time extraction (tooling/gfx/SPEC.md X12): refuses to overwrite assets/

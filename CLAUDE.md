@@ -19,14 +19,14 @@ Reverse engineering of arcade machine program ROMs: commented assembly that rebu
 
 ## Fresh environment
 
-Not in git: ROM sets and everything derived from them (`ref/`, `build/`). A new machine needs a ROM directory with `galagao` and `galaga` zips, located by `ROMDIR` (default `~/roms`; set in git-ignored `local.mk` at the repository root from `local.mk.example`, in the environment, or as `make ROMDIR=<dir>`; missing zip: `romset.py` names the path) (CRC/SHA1 checked by `romset.py`), `/usr/local/bin/asez80` and `aslink` (ASxxxx V05.40), MAME 0.242 (traces and `mameverify`; make variable `MAME`, default `mame`), Python 3.10+ (3.8.10 verified for `make`, `make gen`, `make trace` on 2026-12-04).
+Not in git: ROM sets and everything derived from them (`ref/`, `build/`). A new machine needs a ROM directory with `galagao` and `galaga` zips, located by `ROMDIR` (default `~/roms`; set in git-ignored `local.mk` at the repository root from `local.mk.example`, in the environment, or as `make ROMDIR=<dir>`; missing zip: `romset.py` names the path) (CRC/SHA1 checked by `romset.py`), `/usr/local/bin/asez80` and `aslink` (ASxxxx V05.40), MAME 0.242 (traces, `mame` and `mameverify`; make variable `MAME`, default `mame` on `PATH`; set per machine in `local.mk`; `make mamecheck` verifies path and version), Python 3.10+ (3.8.10 verified for `make`, `make gen`, `make trace` on 2026-12-04).
 
-MAME: the Ubuntu 20.04 package is 0.220; its Lua API is incompatible with `trace.lua` (`manager.machine` is a function there), and `make trace` then reports success with an empty log. Build 0.242 from source with only the Galaga driver:
+MAME source: distribution package if it ships 0.242 (e.g. `/usr/games/mame` on one development machine), else a source build. The Ubuntu 20.04 package is 0.220; its Lua API is incompatible with `trace.lua` (`manager.machine` is a function there), and `make trace` then reports success with an empty log (`make mamecheck` now rejects it). Source build of 0.242 with only the Galaga driver:
 
 ```
 git clone --depth 1 --branch mame0242 https://github.com/mamedev/mame.git ~/src/mame0242
 cd ~/src/mame0242 && make -j$(nproc) OVERRIDE_CC=gcc-10 OVERRIDE_CXX=g++-10 SUBTARGET=galaga SOURCES=src/mame/drivers/galaga.cpp USE_QTDEBUG=0
-export MAME=$HOME/src/mame0242/galaga   # or pass MAME=... per make call
+export MAME=$HOME/src/mame0242/galaga   # or MAME=... per make call, or in local.mk
 ```
 
 Prerequisites: `gcc-10 g++-10 libsdl2-dev libsdl2-ttf-dev libfontconfig-dev libpulse-dev`. No Qt (`USE_QTDEBUG=0`). MAME run from a source directory may leave `history/` (plugin cache) in the working directory; delete it. Check with `make && make SET=galaga` (13/13 OK each). Resume point for P4: `machine/galaga/SPEC.md` O24 and section 8 (change log).
@@ -106,4 +106,4 @@ Graphics symbols enter the `.s` files only through hints (`sym`, `sym16`, `dbsym
 - Drivers: `src/mame/<manufacturer>/<driver>.cpp`; `ROM_START` gives chip names, load addresses, CRC/SHA1; `*_map()` functions give address maps; machine config gives CPUs, clocks, interrupt wiring. Galaga: `src/mame/namco/galaga.cpp`.
 - Driver-to-source index: `src/mame/mame.lst` (`@source:` lines).
 - Devices: `src/devices/` (CPU cores, sound, support chips); core: `src/emu/`.
-- Binary: MAME 0.242 (`~/src/mame0242/galaga` on this machine; see Fresh environment), used for `-verifyroms` and running built sets. The clone is a shallow clone of upstream master and is newer than the binary; `ROM_START`/address-map differences between the two are possible.
+- Binary: MAME 0.242, location per machine (package `/usr/games/mame` or source build `~/src/mame0242/galaga`; make variable `MAME`, `local.mk`; see Fresh environment), used for `-verifyroms` and running built sets. The clone is a shallow clone of upstream master and is newer than the binary; `ROM_START`/address-map differences between the two are possible.

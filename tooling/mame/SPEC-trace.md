@@ -8,7 +8,7 @@ Observe the program at run time in MAME to (a) resolve roles of code and RAM tha
 
 ## 2. Constraints
 
-- MAME binary 0.242 (approved, execute only; make variable `MAME`; source build `~/src/mame0242/galaga` since 2026-12-04). Lua API of 0.242 (0.220 fails at `manager.machine`); the MAME clone (`~/Documents/recomp-retro/mame`, read-only) is newer and is a reference only (`docs/source/luascript/`).
+- MAME binary 0.242 (approved, execute only; make variable `MAME`; package or source build per machine, path in `local.mk`, version checked by `make mamecheck`, galaga SPEC D44). Lua API of 0.242 (0.220 fails at `manager.machine`); the MAME clone (`~/Documents/recomp-retro/mame`, read-only) is newer and is a reference only (`docs/source/luascript/`).
 - Runs against the isolated staging dir (`make stage`): built ROMs, no `~/roms` on the rompath. `-noreadconfig`; cfg/nvram directories under the trace output dir.
 - Headless: `-video none -sound none -nothrottle -seconds_to_run N`; no user interaction required.
 - Outputs under `machine/<name>/build/<set>/trace/` (git-ignored): run data from ROM execution, not committed. Watch and input scripts (`machine/<name>/trace/`) are committed.
