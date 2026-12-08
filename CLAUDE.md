@@ -19,7 +19,7 @@ Reverse engineering of arcade machine program ROMs: commented assembly that rebu
 
 ## Fresh environment
 
-Not in git: ROM sets and everything derived from them (`ref/`, `build/`). A new machine needs `~/roms` with `galagao` and `galaga` zips (CRC/SHA1 checked by `romset.py`), `/usr/local/bin/asez80` and `aslink` (ASxxxx V05.40), MAME 0.242 (traces and `mameverify`; make variable `MAME`, default `mame`), Python 3.10+ (3.8.10 verified for `make`, `make gen`, `make trace` on 2026-12-04).
+Not in git: ROM sets and everything derived from them (`ref/`, `build/`). A new machine needs a ROM directory with `galagao` and `galaga` zips, located by `ROMDIR` (default `~/roms`; set in git-ignored `local.mk` at the repository root from `local.mk.example`, in the environment, or as `make ROMDIR=<dir>`; missing zip: `romset.py` names the path) (CRC/SHA1 checked by `romset.py`), `/usr/local/bin/asez80` and `aslink` (ASxxxx V05.40), MAME 0.242 (traces and `mameverify`; make variable `MAME`, default `mame`), Python 3.10+ (3.8.10 verified for `make`, `make gen`, `make trace` on 2026-12-04).
 
 MAME: the Ubuntu 20.04 package is 0.220; its Lua API is incompatible with `trace.lua` (`manager.machine` is a function there), and `make trace` then reports success with an empty log. Build 0.242 from source with only the Galaga driver:
 

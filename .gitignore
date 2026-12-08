@@ -1,2 +1,4 @@
 __pycache__/
 *.pyc
+# per-machine paths (local.mk.example)
+local.mk

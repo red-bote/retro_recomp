@@ -19,6 +19,11 @@
 #   make gfxlint         sheet/metadata checks (tooling/gfx/SPEC.md)
 #   make gfxsheet        rewrite sheet palettes/color sets from assets/*.txt
 
+# Per-machine paths (ROMDIR, MAME, ASEZ80, ASLINK): optional, git-ignored
+# ../../local.mk (template ../../local.mk.example). Environment and command
+# line values take precedence when local.mk uses ?=.
+-include ../../local.mk
+
 SET     ?= galagao
 ROMDIR  ?= $(HOME)/roms
 ASEZ80  ?= /usr/local/bin/asez80

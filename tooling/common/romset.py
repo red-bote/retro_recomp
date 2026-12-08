@@ -9,7 +9,12 @@ import hashlib, os, sys, zipfile
 
 def zip_paths(m, setname):
     s = m.SETS[setname]
-    return [os.path.join(m.ROMDIR, z) for z in (s["zip"], s.get("parent_zip")) if z]
+    paths = [os.path.join(m.ROMDIR, z) for z in (s["zip"], s.get("parent_zip")) if z]
+    for p in paths:
+        if not os.path.isfile(p):
+            sys.exit("ROM zip not found: %s\nset ROMDIR (environment, make ROMDIR=<dir>, "
+                     "or local.mk at the repository root; see local.mk.example)" % p)
+    return paths
 
 
 def read_members(m, setname, names, crcs=None):

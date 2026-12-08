@@ -1,0 +1,7 @@
+# Per-machine paths. Copy to local.mk (git-ignored) at the repository root and
+# edit. Read by machine/*/Makefile; ?= keeps environment and command line
+# values (make ROMDIR=...) in effect.
+ROMDIR  ?= $(HOME)/roms
+#MAME   ?= $(HOME)/src/mame0242/galaga
+#ASEZ80 ?= /usr/local/bin/asez80
+#ASLINK ?= /usr/local/bin/aslink
