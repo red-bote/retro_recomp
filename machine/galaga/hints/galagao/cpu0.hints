@@ -774,7 +774,7 @@ label 0x08ad diff_lookup_timer
 label 0x1c8d try_launch_boss
 comment 0x1c8d Boss slot 0x30 + 2k: if in formation (OBJ_STATE 1), drop the caller and build the attack group in ATTACK_QUEUE:
 comment 0x1c8d boss, escorts (add_escort, escort_slots), then the captured fighter at slot boss & 7 if in formation (tlb_queue_end).
-comment 0x1c8d Side flag (bit 7) = boss slot bit 1 for the whole group; script 0x0411 if GAMEPLAY_ON, else 0x00F1.
+comment 0x1c8d Side flag (bit 7) = boss slot bit 1 for the whole group; script CPU1 mscr_boss_dive if GAMEPLAY_ON, else mscr_boss_dive_demo.
 comment 0x1c8d CURRP_BOSS_KILL_SCORE of the boss from boss_score_tab by escort count (trace attack_rec).
 label 0x1d03 add_escort
 comment 0x1d03 Next escort bit from C; append [slot | side flag][IY script word] to ATTACK_QUEUE at DE.
@@ -805,8 +805,6 @@ sym 0x11f8 CHR_BADGE10_0    # ld d,#
 eol   0x0218 CURRP_BOSS_KILL_SCORE: 4 bosses x 0x01, 0x80|SPR_SCORE_400 (no escorts)
 
 # ---- GAMEPLAY_ON 0x920B (user-accepted 2026-12-03; trace flag_920b) ----
-eol   0x1ca0 CPU1 mscr_boss_dive
-eol   0x1caa CPU1 mscr_boss_dive_demo
 
 # ---- slot codes (user-accepted 2026-12-03; trace slot_codes with stage9) ----
 eol   0x299d code byte & 0x78 = sprite base -> +0; & 0x07 = color set -> +1; bit 7 -> +15 = WAVE_FIRE_MASK, else 0
@@ -814,7 +812,6 @@ eol   0x299d code byte & 0x78 = sprite base -> +0; & 0x07 = color set -> +1; bit
 # ---- beam boss dive (user-accepted 2026-12-03; trace beam_dive) ----
 comment 0x1c01 Beam boss choice: if CURRP_BEAM_BUSY == 0 and CURRP_BEAM_TURN (incremented here) is even, queue a boss in formation
 comment 0x1c01 (slots 0x30-0x36) without escorts, script CPU1 mscr_boss_beam; CURRP_BEAM_BUSY = 1, CURRP_BEAM_BOSS_SLOT = boss.
-eol   0x1c12 CPU1 mscr_boss_beam
 comment 0x2681 Captured fighter carry-over (code only): if CURRP_BEAM_BUSY and not CURRP_DUAL_FIGHTER on a normal stage, append a wave
 comment 0x2681 entry for slot 0x04 (code 0x87) so the held fighter enters with the next stage.
 
@@ -1519,3 +1516,40 @@ ref   0x0959 player_up_text+3    # ld hl,#: "2UP"
 ref   0x0964 player_up_text+6    # ld hl,#: blanks
 ref   0x09ac credit_text_rev+5   # ld hl,#: lddr end of "CREDIT"
 ref   0x09d9 credit_text_rev+14  # ld hl,#: lddr end of "FREE PLAY"
+
+# Cross-CPU symbols (SPEC.md D48): CPU1 motion script addresses in CPU0
+ref   0x1bdc cpu1:mscr_dive_08
+ref   0x1bfc cpu1:mscr_dive_40
+ref   0x1c12 cpu1:mscr_boss_beam
+ref   0x1ca0 cpu1:mscr_boss_dive
+ref   0x1caa cpu1:mscr_boss_dive_demo
+ref   0x1d25 cpu1:mscr_captured_dive
+ref   0x230a cpu1:mscr_boss_capture_return
+addr  0x1b5f cpu1:mscr_xform_4
+addr  0x1b61 cpu1:mscr_xform_5
+addr  0x1b63 cpu1:mscr_xform_6
+# motion_start_tab: word = script address (bits 0-12) + start position index (bits 13-15)
+addr  0x2a3c cpu1:mscr_wave_0
+addr  0x2a3e cpu1:mscr_wave_1+0x2000
+addr  0x2a40 cpu1:mscr_wave_2+0x4000
+addr  0x2a42 cpu1:mscr_wave_3+0x2000
+addr  0x2a44 cpu1:mscr_wave_4
+addr  0x2a46 cpu1:mscr_wave_5+0x6000
+addr  0x2a48 cpu1:mscr_chal0_1
+addr  0x2a4a cpu1:mscr_chal0_2+0x2000
+addr  0x2a4c cpu1:mscr_chal1_1
+addr  0x2a4e cpu1:mscr_chal1_2+0x2000
+addr  0x2a50 cpu1:mscr_chal2_1+0x8000
+addr  0x2a52 cpu1:mscr_chal2_2+0x2000
+addr  0x2a54 cpu1:mscr_chal3_1+0x8000
+addr  0x2a56 cpu1:mscr_chal3_2+0x2000
+addr  0x2a58 cpu1:mscr_chal4_1
+addr  0x2a5a cpu1:mscr_chal4_2+0x2000
+addr  0x2a5c cpu1:mscr_chal5_1
+addr  0x2a5e cpu1:mscr_chal5_2+0x2000
+addr  0x2a60 cpu1:mscr_chal6_1
+addr  0x2a62 cpu1:mscr_chal6_2+0x2000
+addr  0x2a64 cpu1:mscr_chal7_1
+addr  0x2a66 cpu1:mscr_chal7_2+0x2000
+addr  0x2a68 cpu1:mscr_chal2_1+0xa000
+addr  0x2a6a cpu1:mscr_chal3_1+0xa000

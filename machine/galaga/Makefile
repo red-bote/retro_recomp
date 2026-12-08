@@ -69,6 +69,7 @@ ROMOUT  := $(BLD)/roms
 INC     := $(sort $(wildcard src/inc/*.inc) src/inc/gfx.inc)
 
 ROMTOOL := $(PYTHON) $(TOOLS)/romtool.py
+XREFTOOL := $(PYTHON) $(TOOLS)/xref.py
 GFXTOOL := $(PYTHON) $(GFXTOOLS)/gfxtool.py
 GFXSRC  := $(wildcard assets/*.png assets/*.txt) machine.py $(wildcard $(GFXTOOLS)/*.py)
 
@@ -81,6 +82,10 @@ GFXSRC  := $(wildcard assets/*.png assets/*.txt) machine.py $(wildcard $(GFXTOOL
 define CPU_RULES
 $(1)_SRCS := $$(wildcard $(SRC)/$(1)/*.s)
 $(1)_OBJS := $$(patsubst $(SRC)/$(1)/%.s,$(BLD)/$(1)/%.rel,$$($(1)_SRCS))
+# Cross-CPU symbols (SPEC.md D48): CPUs listed in machine.py XREF get xref.rel
+# (c<N>_* == address from cpu<N>'s linked listings), linked after the modules.
+$(1)_XDEPS := $$(shell $(XREFTOOL) deps $(1))
+$(1)_XREL := $$(if $$($(1)_XDEPS),$(BLD)/$(1)/xref.rel)
 
 # .include paths resolve against the assembler's working directory, so
 # assemble from the source directory (src/<set>/<cpu>, 3 levels deep). The
@@ -94,10 +99,18 @@ $(BLD)/$(1)/%.rel: $(SRC)/$(1)/%.s $(INC)
 # order). -u: listings with linked (absolute) addresses as
 # build/<set>/<cpu>/*.rst (SPEC.md D32). Map file: <cpu>.map (V05), first
 # module name .map (V06).
-$(BLD)/$(1)/$(1).ihx: $$($(1)_OBJS)
+# Intel HEX: aslink may name it <cpu>.i86 (V05); the newest <cpu>.i* is moved to
+# <cpu>.ihx after every link (an existing .ihx must not hide a new link, D49).
+$(BLD)/$(1)/xref.s: $$($(1)_OBJS) $$(foreach d,$$($(1)_XDEPS),$(BLD)/$$(d)/$$(d).ihx)
+	$(XREFTOOL) gen $(BLD) $(1) $$@ $$($(1)_OBJS)
+
+$(BLD)/$(1)/xref.rel: $(BLD)/$(1)/xref.s
+	cd $$(@D) && $(ASEZ80) -l -w $$(call asx_obj,xref) xref.s
+
+$(BLD)/$(1)/$(1).ihx: $$($(1)_OBJS) $$($(1)_XREL)
 	$(ASLINK) $$(call asx_ihx,$$@) -m -u -w $$(shell $(ROMTOOL) linkargs $(SET) $(1) $$(asx_area)) \
-		$$(foreach m,$$(shell $(ROMTOOL) modules $(SET) $(1)),$(BLD)/$(1)/$$(m).rel)
-	@test -f $$@ || { f=$$$$(ls $(BLD)/$(1)/$(1).i* | head -1); mv $$$$f $$@; }
+		$$(foreach m,$$(shell $(ROMTOOL) modules $(SET) $(1)),$(BLD)/$(1)/$$(m).rel) $$($(1)_XREL)
+	@f=$$$$(ls -t $(BLD)/$(1)/$(1).i* | head -1); [ "$$$$f" = "$$@" ] || mv -f "$$$$f" $$@
 
 $(ROMOUT)/.$(1).stamp: $(BLD)/$(1)/$(1).ihx
 	@mkdir -p $(ROMOUT)

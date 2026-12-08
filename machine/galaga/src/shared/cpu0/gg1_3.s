@@ -23,6 +23,29 @@
 	.globl	wave_entry
 	.globl	formation_sway
 	.globl	load_diff_params
+	.globl	c1_mscr_boss_capture_return
+	.globl	c1_mscr_chal0_1
+	.globl	c1_mscr_chal0_2
+	.globl	c1_mscr_chal1_1
+	.globl	c1_mscr_chal1_2
+	.globl	c1_mscr_chal2_1
+	.globl	c1_mscr_chal2_2
+	.globl	c1_mscr_chal3_1
+	.globl	c1_mscr_chal3_2
+	.globl	c1_mscr_chal4_1
+	.globl	c1_mscr_chal4_2
+	.globl	c1_mscr_chal5_1
+	.globl	c1_mscr_chal5_2
+	.globl	c1_mscr_chal6_1
+	.globl	c1_mscr_chal6_2
+	.globl	c1_mscr_chal7_1
+	.globl	c1_mscr_chal7_2
+	.globl	c1_mscr_wave_0
+	.globl	c1_mscr_wave_1
+	.globl	c1_mscr_wave_2
+	.globl	c1_mscr_wave_3
+	.globl	c1_mscr_wave_4
+	.globl	c1_mscr_wave_5
 
 	.area	GG1_3	(REL,CON)
 
@@ -519,7 +542,7 @@ beam_captured:
 	add	a,#0x08
 	ld	l,a
 	ld	h,#0x91
-	ld	de,#0x046b
+	ld	de,#c1_mscr_boss_capture_return
 	ld	(hl),e
 	inc	l
 	ld	(hl),d
@@ -1417,30 +1440,30 @@ we_end:
 	ld	(CURRP_ENTRY_DONE),a
 	ret
 motion_start_tab:
-	.dw	0x001d
-	.dw	0x2067
-	.dw	0x409f
-	.dw	0x20d4
-	.dw	0x017b
-	.dw	0x61b0
-	.dw	0x01e8
-	.dw	0x21f5
-	.dw	0x020b
-	.dw	0x221b
-	.dw	0x822b
-	.dw	0x2241
-	.dw	0x825d
-	.dw	0x2279
-	.dw	0x029e
-	.dw	0x22ba
-	.dw	0x02d9
-	.dw	0x22fb
-	.dw	0x031d
-	.dw	0x2333
-	.dw	0x0fda
-	.dw	0x2ff0
-	.dw	0xa22b
-	.dw	0xa25d
+	.dw	c1_mscr_wave_0
+	.dw	c1_mscr_wave_1+0x2000
+	.dw	c1_mscr_wave_2+0x4000
+	.dw	c1_mscr_wave_3+0x2000
+	.dw	c1_mscr_wave_4
+	.dw	c1_mscr_wave_5+0x6000
+	.dw	c1_mscr_chal0_1
+	.dw	c1_mscr_chal0_2+0x2000
+	.dw	c1_mscr_chal1_1
+	.dw	c1_mscr_chal1_2+0x2000
+	.dw	c1_mscr_chal2_1+0x8000
+	.dw	c1_mscr_chal2_2+0x2000
+	.dw	c1_mscr_chal3_1+0x8000
+	.dw	c1_mscr_chal3_2+0x2000
+	.dw	c1_mscr_chal4_1
+	.dw	c1_mscr_chal4_2+0x2000
+	.dw	c1_mscr_chal5_1
+	.dw	c1_mscr_chal5_2+0x2000
+	.dw	c1_mscr_chal6_1
+	.dw	c1_mscr_chal6_2+0x2000
+	.dw	c1_mscr_chal7_1
+	.dw	c1_mscr_chal7_2+0x2000
+	.dw	c1_mscr_chal2_1+0xa000
+	.dw	c1_mscr_chal3_1+0xa000
 start_pos_tab:
 	.db	0x9b,0x34,0x03,0x9b,0x44,0x03,0x23,0x00
 	.db	0x00,0x23,0x78,0x02,0x9b,0x2c,0x03,0x9b

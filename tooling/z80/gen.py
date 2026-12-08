@@ -150,17 +150,17 @@ class Hints:
                     # NAME[+TERM...], TERM = number or equate (slot offsets, SPEC D31)
                     expr = f[2].split()[0]
                     terms = expr.split("+")
-                    if not all(re.match(r"^([A-Za-z_][A-Za-z0-9_]*|0x[0-9A-Fa-f]+|[0-9]+)$", t) for t in terms) \
-                            or not re.match(r"^[A-Za-z_]", terms[0]):
+                    if not all(re.match(r"^((cpu[0-9]+:)?[A-Za-z_][A-Za-z0-9_]*|0x[0-9A-Fa-f]+|[0-9]+)$", t)
+                               for t in terms) or not re.match(r"^[A-Za-z_]", terms[0]):
                         raise ValueError("expected 'addr <addr> <equate>[+<offset>|+<equate>...]'")
                     for t in terms:
-                        if re.match(r"^[A-Za-z_]", t) and t not in EQU:
+                        if re.match(r"^[A-Za-z_]", t) and ":" not in t and t not in EQU:
                             raise ValueError("equate %s not in EQUATE_FILES" % t)
                     self.addr[int(f[1], 0)] = expr
                 elif d == "num":
                     self.num.add(int(f[1], 0))
                 elif d == "ref":
-                    mt = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)(?:([+-])(0x[0-9A-Fa-f]+|[0-9]+))?$", f[2].split()[0])
+                    mt = re.match(r"^((?:cpu[0-9]+:)?[A-Za-z_][A-Za-z0-9_]*)(?:([+-])(0x[0-9A-Fa-f]+|[0-9]+))?$", f[2].split()[0])
                     if not mt:
                         raise ValueError("expected 'ref <addr> <label>[+|-<offset>]'")
                     off = int(mt.group(3), 0) * (-1 if mt.group(2) == "-" else 1) if mt.group(2) else 0
@@ -215,6 +215,7 @@ class Cpu:
         self.label_kind = {}       # addr -> 'code'|'data'
         self.warn = []
         self.xref = {}             # target addr -> set of referencing addrs
+        self.xhints = {}           # cpu -> Hints of another CPU (cross-CPU symbols, galaga SPEC D48)
 
     def module_of(self, a):
         for _, mod, _, base, size in self.chips:
@@ -422,10 +423,16 @@ class Cpu:
                     s = self.sym(o, a)
                     if s and self.rom[o.value] and self.module_of(o.value) != m:
                         refs[m].add(o.value)
+        xnames = {c[1]: set() for c in self.chips}   # cross-CPU symbols per module (D48)
         for a in self.hints.refs:
-            la = self.ref_target(a)[0]
-            if self.module_of(la) != self.module_of(a):
+            la, _, expr = self.ref_target(a)
+            if la is None:
+                xnames[self.module_of(a)].add(re.split(r"[+-]", expr)[0])
+            elif self.module_of(la) != self.module_of(a):
                 refs[self.module_of(a)].add(la)
+        for a, expr in self.hints.addr.items():
+            if ":" in expr and self.rom[a]:
+                xnames[self.module_of(a)].update(self.eval_terms(expr)[2])
         for kind, a, b in self.hints.data:
             if kind in ("ptr", "jtab"):
                 m = self.module_of(a)
@@ -441,10 +448,10 @@ class Cpu:
             path = os.path.join(outdir, mod + ".s")
             with open(path, "w") as f:
                 self.emit_chip(f, mod, romfile, base, size,
-                               sorted(refs[mod] | exported.get(mod, set())))
+                               sorted(refs[mod] | exported.get(mod, set())), sorted(xnames[mod]))
             print("wrote %s" % os.path.relpath(path, ROOT))
 
-    def emit_chip(self, f, mod, romfile, base, size, globls):
+    def emit_chip(self, f, mod, romfile, base, size, globls, xnames=()):
         W = f.write
         W(";;=============================================================================\n")
         W(";; %s  %s (%s)  %s  0x%04x-0x%04x\n" % (self.setname, self.cpu,
@@ -454,6 +461,8 @@ class Cpu:
         W("\t.module\t%s\n\t.z80\n%s\n\n" % (mod, sets.MODULE_INCLUDE))
         for t in globls:
             W("\t.globl\t%s\n" % self.labels[t])
+        for nm in xnames:
+            W("\t.globl\t%s\n" % nm)
         W("\n\t.area\t%s\t(REL,CON)\n\n" % mod.upper())
         a, end = base, base + size
         while a < end:
@@ -647,11 +656,10 @@ class Cpu:
     def data_word(self, a, v):
         """Text of a data word at a with value v: hint 'addr', 'txy' range, else hex (SPEC D43)."""
         if a in self.hints.addr:
-            expr = self.hints.addr[a]
-            t = sum(EQU[x] if x in EQU else int(x, 0) for x in expr.split("+"))
+            t, text, _ = self.eval_terms(self.hints.addr[a])
             if t != v:
-                sys.exit("addr 0x%04x %s: 0x%04x, data word 0x%04x" % (a, expr, t, v))
-            return expr
+                sys.exit("addr 0x%04x %s: 0x%04x, data word 0x%04x" % (a, self.hints.addr[a], t, v))
+            return text
         if any(s <= a <= e for s, e in self.hints.txy_ranges):
             expr = self.tile_expr(v, "txy data 0x%04x" % a)
             if expr is not None:
@@ -681,9 +689,36 @@ class Cpu:
     def ins_text(self, ins):
         return ins.text(lambda v, _ins=ins: self._symfor(_ins, v))
 
+    def xsym(self, term):
+        """'cpu<N>:<label>' -> (address in CPU N, emitted symbol c<N>_<label>) (galaga SPEC D48)."""
+        cpu, name = term.split(":")
+        if cpu == self.cpu or cpu not in sets.CPUS:
+            sys.exit("%s: not another CPU of this machine" % term)
+        if cpu not in self.xhints:
+            self.xhints[cpu] = Hints(os.path.join(ROOT, "hints", self.setname, cpu + ".hints"))
+        la = [x for x, n in self.xhints[cpu].labels.items() if n == name]
+        if len(la) != 1:
+            sys.exit("%s: no unique hint label %s in %s" % (term, name, cpu))
+        return la[0], "c%s_%s" % (cpu[3:], name)
+
+    def eval_terms(self, expr):
+        """Hint 'addr' expression -> (value, emitted text, cross-CPU symbols)."""
+        v, out, xs = 0, [], []
+        for t in expr.split("+"):
+            if ":" in t:
+                x, nm = self.xsym(t)
+                v, out = v + x, out + [nm]
+                xs.append(nm)
+            else:
+                v, out = v + (EQU[t] if t in EQU else int(t, 0)), out + [t]
+        return v, "+".join(out), xs
+
     def ref_target(self, a):
-        """Hint 'ref' at instruction a -> (label address, expression text)."""
+        """Hint 'ref' at instruction a -> (label address or None if cross-CPU, value, expression text)."""
         name, off = self.hints.refs[a]
+        if ":" in name:
+            x, nm = self.xsym(name)
+            return None, x + off, nm + ("%+d" % off if off else "")
         la = [x for x, n in self.hints.labels.items() if n == name]
         if len(la) != 1:
             sys.exit("ref 0x%04x %s: no unique hint label %s" % (a, name, name))
@@ -711,9 +746,9 @@ class Cpu:
                 sys.exit("txy 0x%04x: no tile RAM operand" % ins.addr)
         if ins.addr in self.hints.addr:
             expr = self.hints.addr[ins.addr]
-            t = sum(EQU[x] if x in EQU else int(x, 0) for x in expr.split("+"))
+            t, text, _ = self.eval_terms(expr)
             if t == v:
-                return expr
+                return text
             if not any(isinstance(o, Ref) and o.value == t for o in ins.ops):
                 sys.exit("addr 0x%04x %s: value 0x%04x not an operand of this instruction"
                          % (ins.addr, expr, t))

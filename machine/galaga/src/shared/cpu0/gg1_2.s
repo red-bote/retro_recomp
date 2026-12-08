@@ -41,6 +41,15 @@
 	.globl	move_fighter
 	.globl	object_states_part
 	.globl	hs_show_table
+	.globl	c1_mscr_boss_beam
+	.globl	c1_mscr_boss_dive
+	.globl	c1_mscr_boss_dive_demo
+	.globl	c1_mscr_captured_dive
+	.globl	c1_mscr_dive_08
+	.globl	c1_mscr_dive_40
+	.globl	c1_mscr_xform_4
+	.globl	c1_mscr_xform_5
+	.globl	c1_mscr_xform_6
 
 	.area	GG1_2	(REL,CON)
 
@@ -1712,9 +1721,9 @@ xform_bonus_tab:
 	.db	0x1e,0xbd,0x0a,0xb8,0x14,0xbc
 ;; xform_scripts: CPU1 motion script of the transformed enemy by type 4/5/6.
 xform_scripts:
-	.dw	0x04ea
-	.dw	0x0473
-	.dw	0x04ab
+	.dw	c1_mscr_xform_4
+	.dw	c1_mscr_xform_5
+	.dw	c1_mscr_xform_6
 ;; launch_queued_attacks: CPU0 task 16; start one ATTACK_QUEUE entry per frame with start_motion_alt (entry set
 ;; to 0xFF; started only if the object is still in formation); gated while the capture sequence runs (TASKEN_29).
 launch_queued_attacks:
@@ -1801,7 +1810,7 @@ lq_launch_tab:
 lq_slots_08:
 	ld	b,#0x14
 	ld	hl,#OBJ_STATE+0x08
-	ld	de,#0x034f
+	ld	de,#c1_mscr_dive_08
 lq_scan_set:
 	ld	a,(CURRP_XFORM_SLOT)
 	ld	c,a
@@ -1824,7 +1833,7 @@ lq_scan_start:
 lq_slots_40:
 	ld	b,#0x10
 	ld	hl,#OBJ_STATE+0x40
-	ld	de,#0x03a9
+	ld	de,#c1_mscr_dive_40
 	jr	lq_scan_set
 ;; Beam boss choice: if CURRP_BEAM_BUSY == 0 and CURRP_BEAM_TURN (incremented here) is even, queue a boss in formation
 ;; (slots 0x30-0x36) without escorts, script CPU1 mscr_boss_beam; CURRP_BEAM_BUSY = 1, CURRP_BEAM_BOSS_SLOT = boss.
@@ -1837,7 +1846,7 @@ lq_boss:
 	bit	0,(hl)
 	jr	nz,lq_escorts
 	.db	0xdd,0x2e,0x02		; ld ixl,#0x02
-	ld	iy,#0x0454		; CPU1 mscr_boss_beam
+	ld	iy,#c1_mscr_boss_beam
 	ld	de,#OBJ_STATE+0x30
 	ld	b,#0x04
 lq_beam_find:
@@ -1914,7 +1923,7 @@ lq_captive:
 	ret
 ;; Boss slot 0x30 + 2k: if in formation (OBJ_STATE 1), drop the caller and build the attack group in ATTACK_QUEUE:
 ;; boss, escorts (add_escort, escort_slots), then the captured fighter at slot boss & 7 if in formation (tlb_queue_end).
-;; Side flag (bit 7) = boss slot bit 1 for the whole group; script 0x0411 if GAMEPLAY_ON, else 0x00F1.
+;; Side flag (bit 7) = boss slot bit 1 for the whole group; script CPU1 mscr_boss_dive if GAMEPLAY_ON, else mscr_boss_dive_demo.
 ;; CURRP_BOSS_KILL_SCORE of the boss from boss_score_tab by escort count (trace attack_rec).
 try_launch_boss:
 	ld	a,b
@@ -1931,11 +1940,11 @@ tlb_slot:
 	ret	nz
 	pop	hl
 tlb_dive:
-	ld	iy,#0x0411		; CPU1 mscr_boss_dive
+	ld	iy,#c1_mscr_boss_dive
 	ld	a,(GAMEPLAY_ON)
 	and	a
 	jr	nz,tlb_queue
-	ld	iy,#0x00f1		; CPU1 mscr_boss_dive_demo
+	ld	iy,#c1_mscr_boss_dive_demo
 tlb_queue:
 	ld	a,e
 	rrca
@@ -2025,7 +2034,7 @@ esc_store:
 	ex	de,hl
 	ret
 lq_captive_start:
-	ld	de,#0x0444
+	ld	de,#c1_mscr_captured_dive
 	call	start_motion
 	ret
 ;; Escort candidate slots, one per bit of C (add_escort, lq_escorts).

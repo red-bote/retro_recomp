@@ -40,6 +40,10 @@ TEXT_SHEET = "chars"
 
 # checksum kinds: "sum00" -> sum of chip bytes == 0x00 mod 256
 #                 "sumFF" -> sum of chip bytes == 0xFF mod 256
+# Cross-CPU ROM symbols (SPEC.md D48): CPU -> CPUs whose hint labels it references
+# (hint terms cpu<N>:<label>); its link then depends on those CPUs' links.
+XREF = {"cpu0": ("cpu1",)}
+
 CPUS = {
     "cpu0": {"tag": "maincpu", "checksum": "sum00"},
     "cpu1": {"tag": "sub", "checksum": "sumFF"},
