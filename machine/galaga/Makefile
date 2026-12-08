@@ -37,9 +37,21 @@ TOOLS   ?= ../../tooling/z80
 GFXTOOLS ?= ../../tooling/gfx
 MAMETOOLS ?= ../../tooling/mame
 
-# Tools load ./machine.py via MACHINE_DIR; ROMDIR read by machine.py.
+# Tools load ./machine.py via MACHINE_DIR; ROMDIR read by machine.py;
+# ASEZ80 read by selftest_dis.py.
 export MACHINE_DIR := $(CURDIR)
 export ROMDIR
+export ASEZ80
+
+# ASxxxx command-line form by major version (SPEC.md D45), read from the
+# assembler banner on first use. V05: output name is the first file argument,
+# -b sets area bases. V06: output names by -o+<name> / -i+<name>, -a sets area
+# bases (-b sets bank bases).
+ASXV = $(eval ASXV := $(shell $(ASEZ80) 2>&1 | sed -n 's/^ASxxxx Assembler V0*\([0-9]*\)\..*/\1/p' | head -1))$(ASXV)
+asx_check = $(if $(filter 5 6,$(ASXV)),,$(error ASxxxx version not recognized from $(ASEZ80) banner ('$(ASXV)'); supported: V05, V06 (SPEC.md D45)))
+asx_obj = $(asx_check)$(if $(filter 6,$(ASXV)),-o+$(1),-o $(1))
+asx_ihx = $(asx_check)$(if $(filter 6,$(ASXV)),-i+$(1),-i $(basename $(1)))
+asx_area = $(if $(filter 6,$(ASXV)),-a,-b)
 
 CPUS    := cpu0 cpu1 cpu2
 # Shared conditional source (SPEC.md D26); REVB selects the set.
@@ -74,12 +86,14 @@ $(1)_OBJS := $$(patsubst $(SRC)/$(1)/%.s,$(BLD)/$(1)/%.rel,$$($(1)_SRCS))
 # file specs ("filspc to long").
 $(BLD)/$(1)/%.rel: $(SRC)/$(1)/%.s $(INC)
 	@mkdir -p $$(@D)
-	cd $$(<D) && $(ASEZ80) -i "REVB=$(REVB)" -l -o -s -c -p -w ../../../$$(basename $$@) $$(<F)
+	cd $$(<D) && $(ASEZ80) -i "REVB=$(REVB)" -l -s -c -p -w $$(call asx_obj,../../../$$(basename $$@)) $$(<F)
 
-# Link order follows machine.py chip order (area placement is by -b, not order).
-# -u: listings with linked (absolute) addresses as build/<set>/<cpu>/*.rst (SPEC.md D32).
+# Link order follows machine.py chip order (area placement is by -b / -a, not
+# order). -u: listings with linked (absolute) addresses as
+# build/<set>/<cpu>/*.rst (SPEC.md D32). Map file: <cpu>.map (V05), first
+# module name .map (V06).
 $(BLD)/$(1)/$(1).ihx: $$($(1)_OBJS)
-	$(ASLINK) -i -m -u -w $$(shell $(ROMTOOL) linkargs $(SET) $(1)) $$(basename $$@) \
+	$(ASLINK) $$(call asx_ihx,$$@) -m -u -w $$(shell $(ROMTOOL) linkargs $(SET) $(1) $$(asx_area)) \
 		$$(foreach m,$$(shell $(ROMTOOL) modules $(SET) $(1)),$(BLD)/$(1)/$$(m).rel)
 	@test -f $$@ || { f=$$$$(ls $(BLD)/$(1)/$(1).i* | head -1); mv $$$$f $$@; }
 

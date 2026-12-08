@@ -9,17 +9,17 @@ Reverse engineering of arcade machine program ROMs: commented assembly that rebu
 ## Workspace boundaries
 
 - Sandbox: `~/Documents/recomp-retro`. Read, search or act outside it only with explicit user approval per occasion; state the source path of any information used. Approval in one context does not carry to the next.
-- Approved outside paths (standing, confirmed 2026-11-10): `~/roms` (read-only, via Makefile/`romtool.py`/`gfxtool.py`), `/usr/local/bin/asez80`, `/usr/local/bin/aslink`, `/usr/games/mame` (execute only); `~/src/mame0242/galaga` (execute only, confirmed 2026-12-04).
+- Approved outside paths (standing, confirmed 2026-11-10): the ROM directory `$ROMDIR` (default `~/roms`; D44; read-only, via Makefile/`romtool.py`/`gfxtool.py`), `/usr/local/bin/asez80`, `/usr/local/bin/aslink`, `/usr/games/mame` (execute only); `~/src/mame0242/galaga` (execute only, confirmed 2026-12-04).
 - Claude Code memory directory (`~/.claude/projects/...`) is not used; durable rules go in this file.
 - Write only inside `~/Documents/recomp-retro/retro_recomp` (git repo).
 - `~/Documents/recomp-retro/mame/` (shallow MAME clone) is a read-only reference: free to read and search, write nothing there.
-- ROM sets: `~/roms` (read-only input). Never commit ROMs or ROM-derived binaries (`ref/`, `build/` are git-ignored per machine).
+- ROM sets: `$ROMDIR` (default `~/roms`; read-only input). Never commit ROMs or ROM-derived binaries (`ref/`, `build/` are git-ignored per machine).
 - Git: the user makes all commits and pushes. Do not run `git commit`/`git push`; give a suggested commit message (no Co-Authored-By line) at the end of each work item (user instruction 2026-12-02).
 - Each machine has a `SPEC.md`; create one before starting work on a new machine and keep it current (decisions table, status, change log).
 
 ## Fresh environment
 
-Not in git: ROM sets and everything derived from them (`ref/`, `build/`). A new machine needs a ROM directory with `galagao` and `galaga` zips, located by `ROMDIR` (default `~/roms`; set in git-ignored `local.mk` at the repository root from `local.mk.example`, in the environment, or as `make ROMDIR=<dir>`; missing zip: `romset.py` names the path) (CRC/SHA1 checked by `romset.py`), `/usr/local/bin/asez80` and `aslink` (ASxxxx V05.40), MAME 0.242 or newer (0.242 verified, newer untested; traces, `mame` and `mameverify`; make variable `MAME`, default `mame` on `PATH`; set per machine in `local.mk`; `make mamecheck` verifies path and version >= `MAME_MIN`, warns above it), Python 3.10+ (3.8.10 verified for `make`, `make gen`, `make trace` on 2026-12-04).
+Not in git: ROM sets and everything derived from them (`ref/`, `build/`). A new machine needs a ROM directory with `galagao` and `galaga` zips, located by `ROMDIR` (default `~/roms`; set in git-ignored `local.mk` at the repository root from `local.mk.example`, in the environment, or as `make ROMDIR=<dir>`; missing zip: `romset.py` names the path) (`romset.py` matches zip members by name, then CRC32; reference dumps are not checked against known hashes; built chips are SHA1-compared with `ref/`), `asez80` and `aslink` (ASxxxx V05.40 or V06.10, SPEC.md D45; default `/usr/local/bin`, set `ASEZ80` / `ASLINK` per machine; no installer: build `asxv?pxx/asxmak/linux/build` with `make asez80 aslink`, binaries in `../exe`), MAME 0.242 or newer (0.242 verified, newer untested; traces, `mame` and `mameverify`; make variable `MAME`, default `mame` on `PATH`; set per machine in `local.mk`; `make mamecheck` verifies path and version >= `MAME_MIN`, warns above it), Python 3.10+ (3.8.10 verified for `make`, `make gen`, `make trace` on 2026-12-04).
 
 MAME source: distribution package if it ships 0.242 or newer (e.g. `/usr/games/mame`, 0.242, on one development machine), else a source build. The Ubuntu 20.04 package is 0.220; its Lua API is incompatible with `trace.lua` (`manager.machine` is a function there), and `make trace` then reports success with an empty log (`make mamecheck` now rejects it). Source build of 0.242 with only the Galaga driver:
 
@@ -46,6 +46,8 @@ Prerequisites: `gcc-10 g++-10 libsdl2-dev libsdl2-ttf-dev libfontconfig-dev libp
 - `tooling/common/`: `machine_loader.py` (loads `machine.py` from `MACHINE_DIR`, default cwd) and `romset.py` (zip lookup by name then CRC, `ref/` extraction, SHA1 verify, MAME staging). Shared by all tools.
 - `tooling/z80/`: machine-agnostic Z80 tools (Python 3.10 stdlib only).
   - `z80dis.py` decoder emitting ASxxxx syntax; `gen.py` tracer + source emitter driven by hints files; `analyze.py` finds indirect jumps / table references / unknown ranges; `romtool.py` extract, split Intel HEX, verify SHA1 + chip checksums, MAME staging; `selftest_dis.py` decoder vs. assembler encoding test.
+  - `make gen` pipeline (D25-D27, D33): `align.py` address alignment between two sets; `porthints.py` ports `galagao` hints to `galaga`; `merge.py` merges both generated trees into `src/shared` with `.if REVB`.
+  - `ramrefs.py` raw RAM address references in `src/shared` (P4 RAM map pass, D41).
 - `tooling/mame/rank_candidates.py`: ranks `~/roms` sets by MAME driver metadata.
 - `tooling/mame/trace.lua` + `trace.py` (spec `tooling/mame/SPEC-trace.md`): headless MAME runtime tracing via Lua memory taps: watch logs (`machine/<name>/trace/*.watch`), scripted inputs (`*.inputs`), ROM fetch/read coverage vs. `gen.py` classification. Output in `build/<set>/trace/` (not committed). Trace results are observations from the runs reached; roles inferred from them still need user confirmation.
 - `tooling/gfx/` (spec `tooling/gfx/SPEC.md`; G1-G3 done): graphics ROM / color PROM re-authoring. Sheets are 8-bit indexed PNG with index = `colorset * 2^bpp + pen`; build uses only `index & (2^bpp-1)`, so editors must stay in indexed mode. PNG palettes are generated from the PROM text tables (`gfxtool.py sheet`), never read as source. Entries are stored in screen orientation (`ORIENTATION` in `machine.py`, MAME ROT flags), not ROM orientation. `src/inc/gfx.inc` is generated from names in `assets/*.txt`: edit the `.txt`, not the `.inc`. `assets/waveforms.txt` (sound waveform PROM, row table X17: one line of 32 hex-digit samples per waveform) is built and verified with the PROMs. Names noted `proposed;` are unconfirmed by the user.
@@ -91,7 +93,7 @@ Graphics symbols enter the `.s` files only through hints (`sym`, `sym16`, `dbsym
 
 `.vscode/` (committed): recommended extensions (`mborik.z80-macroasm` highlighting, `maziac.asm-code-lens` label navigation), `*.s`/`*.inc` mapped to `z80-macroasm`, build tasks for the Makefile targets (cwd `machine/galaga`) with a problem matcher for `?ASxxxx-Error-<c> in line N of FILE` (file searched under `src/shared`).
 
-## Toolchain notes (ASxxxx V05.40, `/usr/local/bin/asez80`, `/usr/local/bin/aslink`)
+## Toolchain notes (ASxxxx V05.40 / V06.10, `$(ASEZ80)`, `$(ASLINK)`)
 
 - `.include` resolves against the working directory: assemble from the source directory.
 - Long file specs fail (`filspc to long`): pass relative output paths.
@@ -99,7 +101,8 @@ Graphics symbols enter the `.s` files only through hints (`sym`, `sym16`, `dbsym
 - `jr`/`djnz` with numeric absolute targets mis-encode: always use labels.
 - `ld b,b`/`ld c,c`/`ld d,d`/`ld e,e` and undocumented forms are rejected or re-encoded: emit as `.db` with the mnemonic in a comment.
 - Immediates use `#`; index form `(ix+d)`.
-- One `aslink` run per CPU (separate 64K spaces); areas placed with `-b <AREA>=<addr>` from `romtool.py linkargs`.
+- One `aslink` run per CPU (separate 64K spaces); areas placed with `-b <AREA>=<addr>` (V05) or `-a <AREA>=<addr>` (V06) from `romtool.py linkargs`.
+- V05 and V06 differ in output naming (V05: first file argument; V06: `-o+<name>`, `-i+<name>.ihx`) and area-base option; the Makefile selects by the assembler banner (SPEC.md D45). New invocations must go through `asx_obj` / `asx_ihx` / `asx_area`.
 
 ## MAME reference (`~/Documents/recomp-retro/mame`)
 
