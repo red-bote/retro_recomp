@@ -1,0 +1,4 @@
+# O24 residue: FIGHTER_STEP_ALT writers from power-on (0xEA / 0xEB start value).
+cpu0 w FIGHTER_STEP_ALT
+cpu1 w FIGHTER_STEP_ALT
+cpu2 w 0x92a3

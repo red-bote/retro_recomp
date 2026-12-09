@@ -25,7 +25,8 @@ SLOT_BUTTERFLY  = 0x40          ; butterflies 0x40-0x5E (16), code SPR_BUTTERFLY
 
 ;; Screen positions in tile RAM (SPEC.md D43): x/y screen cells (hw.inc TILE_PF). Digit fields are
 ;; written leftward: +n = 10^n digit. Text anchors are the rightmost character.
-TILE_P1_SCORE   = 0x83F8        ; x 5 y 1: player 1 score ones digit (init_scores, hs_entry +5)
+TILE_P1_SCORE   = 0x83F8        ; x 5 y 1: player 1 score ones digit (init_scores, hs_entry +5); digits 0x83F8 (units)
+                                ; .. 0x83FD (hundred-thousands), +1 address per decimal place (trace residues, extra_ship)
 TILE_P2_SCORE   = 0x83E3        ; x 26 y 1: player 2 score ones digit
 TILE_HI_SCORE   = 0x83ED        ; x 16 y 1: high score ones digit (draw_score_header; update_score +5)
 TILE_1UP        = 0x83D9        ; x 4 y 0: 1UP text (draw_player_up, blink dpu_copy)
@@ -140,7 +141,8 @@ CURRP_XFORM_SLOT        = 0x982D        ; transform: picked formation slot
 CURRP_XFORM_COLOR       = 0x982E        ; transform: slot color set (flash alternates with CURRP_XFORM_TYPE)
 CURRP_XFORM_TYPE        = 0x982F        ; transform: (CURRP_STAGE >> 2) mod 3 + 4
 CURRP_BOSS_KILL_SCORE   = 0x9830        ; 4 bosses x [count of 100 points][0x80 | score sprite] (boss_score_tab)
-CURRP_BONUS_AT          = 0x983E        ; next extra ship score / 10000; BONUS_FIRST at game_start; update_score compares
+CURRP_BONUS_AT          = 0x983E        ; next extra ship score / 10000 (trace residues, extra_ship: 0x02 at game start,
+                                        ; 0x07 at 20040, default DIP); BONUS_FIRST at game_start; update_score compares
                                         ; the score with it, then adds BONUS_NEXT, a ship and BK_BONUS
 CURRP_TIMER_SCREEN      = 0x983F        ; TIMER_SCREEN kept across swap_player_state
 CURRP_NUM               = 0x9840        ; 0 = player 1, 1 = player 2 (MSG_PLAYER_1 + CURRP_NUM)
@@ -229,7 +231,9 @@ OBJST_ENTERING     = 0x07       ; launched by wave_entry
 OBJST_BIG_EXPLODE  = 0x08       ; 2x2 explosion
 OBJST_TO_FORMATION = 0x09       ; returning to formation
 OBJST_INACTIVE     = 0x80       ; bit 7: slot unused
-HIT_FLAGS       = 0x9200        ; per slot: bit 7 = hit, start_explosions starts the explosion
+HIT_FLAGS       = 0x9200        ; per slot: bit 7 = hit, start_explosions starts the explosion; bits 0-6 = score sprite
+                                ; shown by obj_explode at explosion end, 0x01 = none (CPU1 hit_explode 0x81, hit_set_flag
+                                ; 0x80 | SPR_SCORE_*; trace hitflag34)
 FIGHTER_LOST    = 0x9213        ; 1: fighter destroyed (CPU1 0x067d) or captured (0x1a7c); round_check
 
 ;; Starfield (05xx; task 18 starfield_scroll, trace SPEC.md O13)
@@ -370,7 +374,8 @@ FORM_PHASE      = 0x920F        ; formation_sway: direction (0 = +1, else -1; 1 
                                 ; sway end); formation_breathe: step 0x01-0x1F, bit 7 = direction; init SCREEN_FLIPPED
 FIGHTER_INTACT  = 0x9217        ; fighter_collision copies TASKEN_MOVE_FIGHTER; 0 at main fighter loss (CPU1 coll_fighter_lost);
                                 ; fighter_explode sets FIGHTER_LOST only when 0 (dual partner loss keeps it)
-FIGHTER_STEP_ALT = 0x92A3       ; move_fighter_dir: toggles bit 0 each call, step 1 / 2 (1.5 px/frame); 0 without input
+FIGHTER_STEP_ALT = 0x92A3       ; move_fighter_dir: toggles bit 0 each call, step 1 / 2 (1.5 px/frame); 0 without input;
+                                ; first game value 0xEA / 0xEB: boot RAM test residue (ram_1k_write, not cleared; trace step_alt)
 SHOT1_VEC       = 0x92A4        ; SLOT_SHOT1 vector (fire_shot, move_shot): bits 0-2 step, bit 7 axis swap (other axis
                                 ; 6), bits 6/5 negate, bit 3 CURRP_DUAL_FIGHTER; 0xE0 = vertical
 SHOT2_VEC       = 0x92A5        ; SLOT_SHOT2 vector, as SHOT1_VEC

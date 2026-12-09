@@ -1,0 +1,10 @@
+# O24 minor residues: score digit writes, shot vectors, step toggle, HIT_FLAGS+0x34, bonus, saved enemies.
+after 1400
+cpu0 w 0x8000 0x83ff
+cpu0 w SHOT1_VEC SHOT2_VEC
+cpu0 w FIGHTER_STEP_ALT
+cpu0 w 0x9234
+cpu1 w 0x9234
+cpu0 w CURRP_BONUS_AT
+cpu0 w CURRP_ENEMIES_SAVED
+cpu0 r CURRP_BONUS_AT

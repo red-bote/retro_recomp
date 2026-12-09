@@ -1289,9 +1289,11 @@ attract_05:
 	cp	#0x05
 	jr	z,a05_copyright
 	ret
+;; Demo boss kill at slot 0x34 (CPU1 hit_explode) leaves HIT_FLAGS 0x01 (no score); a05_init replaces it 4 frames
+;; later so obj_explode ends the explosion with the 150 score sprite (trace hitflag34: frames 2042 / 2046 / 2066).
 a05_init:
-	ld	a,#0x34
-	ld	(HIT_FLAGS+0x34),a	; slot 0x34 (boss); value 0x34 role open
+	ld	a,#SPR_SCORE_150
+	ld	(HIT_FLAGS+0x34),a	; slot 0x34 (boss): score sprite at explosion end
 	ld	a,#0x09
 	ld	(TIMER_SCREEN),a
 	ret

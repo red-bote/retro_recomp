@@ -1,0 +1,6 @@
+# O24 residue: HIT_FLAGS+0x34 (0x9234) value 0x34 from attract_05; readers (attract, no inputs).
+after 470
+cpu0 w 0x9234
+cpu1 w 0x9234
+cpu0 r 0x9234
+cpu1 r 0x9234
