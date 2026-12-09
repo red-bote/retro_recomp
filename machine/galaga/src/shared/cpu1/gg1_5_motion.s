@@ -354,7 +354,8 @@ fb_offset:
 	pop	hl
 	inc	hl
 	jp	motion_fetch
-;; FE: next step duration from the 8-byte inline table by (0x93E2) / 0x1E (not reached in traces).
+;; FE: next step duration from the 8-byte inline table by SPRITE_POSN+SLOT_FIGHTER / 0x1E (traced: transform, stage9,
+;; chal_stage; reason for the sprite RAM read not established).
 mcmd_fe_dur_by_player:
 	push	hl
 	ex	de,hl

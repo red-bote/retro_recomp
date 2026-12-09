@@ -1,0 +1,7 @@
+# O24 batch 13 residue: CPU1 reads of hardware SPRITE_POSN (copy) for the fighter slots instead of SPR_POSN_BUF.
+# Readers of SPRITE_POSN+0x60..+0x63, dual fighter flag, buffer writes of slots 0x60/0x62 by CPU1.
+cpu1 r 0x93e0 0x93e3
+cpu1 w 0x9360 0x9363
+cpu0 w CURRP_DUAL_FIGHTER
+cpu1 w CURRP_DUAL_FIGHTER
+cpu1 w FIGHTER_LOST

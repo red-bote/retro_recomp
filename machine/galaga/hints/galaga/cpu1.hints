@@ -173,7 +173,8 @@ comment 0x0ba8 F6 n: heading = n * 4 (mirrored by MR_FLAGS bit 7), fire countdow
 comment 0x0b87 F8: vertical = 0x9C (top, re-entry after leaving the screen; traced); ends the step.
 comment 0x0b5f F9: horizontal = formation column of the slot (0x98xx, flip aware); SND_DIVE if ENEMIES_LOW; ends the step (traced).
 comment 0x0b4e FC n: MR_TARGET_V = n, MR_FLAGS bit 5: the current step runs until vertical reaches n (traced: 0x2E, 0x48).
-comment 0x0b16 FE: next step duration from the 8-byte inline table by (0x93E2) / 0x1E (not reached in traces).
+comment 0x0b16 FE: next step duration from the 8-byte inline table by SPRITE_POSN+SLOT_FIGHTER / 0x1E (traced: transform, stage9,
+comment 0x0b16 chal_stage; reason for the sprite RAM read not established).
 
 # ---- boss kill score (user-accepted 2026-12-03; trace attack_rec) ----
 eol   0x08a3 CURRP_BOSS_KILL_SCORE of the boss (slot & 7): byte 0 -> SCORE_PENDING+15 (100 points), byte 1 -> hit flag
@@ -435,3 +436,7 @@ eol  0x065b fighter explosion (OBJST_BIG_EXPLODE) shares set 0x0B
 
 # Motion record fields (SPEC.md D52): (ix+d) / (iy+d) as MR_* equates (ram.inc)
 irec 0x08d3 0x0e58 MR_          # motion_task .. mv_arrived (gg1_5_motion; IX / IY = motion record)
+
+# Fighter position from sprite RAM (copy_sprites_hi copy) instead of SPR_POSN_BUF (trace fighter_hw; SPEC.md O24)
+eol 0x064c l|0x80: sprite RAM copy (SPRITE_POSN); obj_hit already cleared the buffer position
+eol 0x0631 sprite RAM copy keeps the destroyed fighter's position; buffer just overwritten by the survivor (code; not reached in traces)

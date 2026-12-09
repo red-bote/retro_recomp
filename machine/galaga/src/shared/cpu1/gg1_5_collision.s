@@ -51,7 +51,7 @@ coll_fighter:
 	ld	(CURRP_BEAM_BUSY),a
 	ld	a,(SPR_POSN_BUF+SLOT_FIGHTER2)
 	ld	(FIGHTER_POSN),a
-	ld	a,(SPRITE_POSN+SLOT_FIGHTER)
+	ld	a,(SPRITE_POSN+SLOT_FIGHTER)	; sprite RAM copy keeps the destroyed fighter's position; buffer just overwritten by the survivor (code; not reached in traces)
 	ld	hl,#SPRITE_POSN+SLOT_FIGHTER2
 	jr	explode_at
 coll_fighter_lost:
@@ -65,7 +65,7 @@ coll_fighter_lost:
 fighter_explode:
 	ex	de,hl
 	ld	h,#0x93
-	set	7,l
+	set	7,l			; l|0x80: sprite RAM copy (SPRITE_POSN); obj_hit already cleared the buffer position
 	ld	a,(hl)
 explode_at:
 	sub	#0x08
