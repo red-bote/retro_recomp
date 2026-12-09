@@ -6,6 +6,8 @@ Status: 2026-12-09. Decisions C1-C8 accepted by the user (as proposed); detailed
 
 A C implementation of the Galaga program (`galagao` first, rev. B later) that reproduces the game behavior of the three Z80 programs, verified against MAME by per-frame RAM comparison under scripted inputs. Readability target: one C module per assembly module (D51), names from `ram.inc`, `gfx.inc`, `msg.inc` and the routine labels.
 
+Long-term goal (user, 2026-12-09; not scheduled): timing-accurate port to a high-level language on another machine or an FPGA (e.g. Amiga). Language and target to be selected and specified. The C core (C1: per-frame equivalence) is the intermediate step; timing accuracy below frame level is beyond C1 and needs its own decision.
+
 Out of scope: hardware-accurate video/audio emulation beyond what the frontend needs to display and play the game; other Galaga variants.
 
 ## 2. Inputs
@@ -105,6 +107,7 @@ Out of scope: hardware-accurate video/audio emulation beyond what the frontend n
 - 2026-12-09: C9-C12 accepted as proposed (user).
 - 2026-12-09: Plan step 1 (harness, MAME side): `trace.lua` / `trace.py` mode `ramdump` (SPEC-trace.md T12), `machine.py` `RAMDUMP` (cpu0 0x8000-0x9FFF), `make ramdump [INPUTS=] [SECS=]`, `tooling/cport/ramcmp.py` (first differing frame/addresses with `ram.inc` names). Check: 40 s `play` run = 2425 contiguous frames (0-2424), 8 KB each. Run-to-run observation: CO1.
 - 2026-12-09: Section 6: reference timing differs between trace modes (galaga `mcmd_f2_spawn` trace).
+- 2026-12-09: Section 1: long-term goal (timing-accurate HLL port on another machine or FPGA; user, R2).
 
 ## 8. Open Items
 
