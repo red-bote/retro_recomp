@@ -52,7 +52,7 @@ Out of scope: hardware-accurate video/audio emulation beyond what the frontend n
 - Each CPU context: registers (main and alternate sets, IX, IY, SP, PC, I, R, IFF1/2, IM, halt), cycle counter, own 64 KB address map: ROM image (loaded from `ref/<set>/` at run time, never compiled in), shared RAM 0x8000-0x9FFF, I/O handlers (latches 0x6800-0x6830, 06xx 0x7000-0x7100, starfield 0xA000-0xA007, DSW 0x6800-0x6807 reads, WSG 0x6800-0x681F writes).
 - Instruction timing: documented Z80 T-states including taken/not-taken branch and repeat variants, interrupt acknowledge (IM 1: 13 T, NMI: 11 T), `halt` consuming cycles to the next event.
 
-### 4.3 Generated register-level C (`gen.py --c`)
+### 4.3 Generated register-level C (`tooling/z80/cgen.py`, C14)
 
 - One C file per D51 module (`build/<set>/c/<cpu>/<chip>_<name>.c`); entry function `run_<module>(ctx)` executes from `ctx->pc` until the PC leaves the module range or the slice budget is used; an outer dispatcher selects the module by PC range.
 - Control flow kept at Z80 level (C9): `switch (pc)` with a `case` per instruction address; `call`/`rst` push the real return address to the Z80 stack in RAM, `ret` pops it, `jp (hl)` / `jp (ix)` set `pc`; so stack manipulation, inline data after calls, and computed jumps behave as on the Z80. Labels from the hints appear as `case` comments / enum names.
@@ -82,12 +82,14 @@ Out of scope: hardware-accurate video/audio emulation beyond what the frontend n
 | C10 | 51xx model | LLE MB8843 interpreter with `51xx.bin` from `$ROMDIR` at run time |
 | C11 | Flag exactness | Full F byte including undocumented bits 3/5; validated by MAME-run test programs |
 | C12 | Comparison point | Shared RAM 0x8000-0x9FFF at each frame end; power-on RAM taken from MAME frame 0 |
+| C13 | Equivalence criterion for the merged single game loop | Open (CO2) |
+| C14 | C emitter and work area (user, 2026-12-09) | `tooling/z80/cgen.py` imports the `gen.py` model (decoded instructions, labels, typed data, hints) and emits C; `gen.py` gets no C output mode (was `gen.py --c`). Refactoring for maintainability: the C emitter changes independently of the machine RE tooling (`gen.py`, `machine.mk`, `trace.lua`), which other machines (dkong) change in parallel. Work on branch `cport` in the sibling worktree `~/Documents/recomp-retro/retro_recomp-cport`, one session; `src/shared`, `hints/`, `src/inc` read-only there (Galaga fixes go to `master` as items, then `master` is merged into `cport`); `cport` merged to `master` by the user per plan step (C7 end state unchanged) |
 
 ## 5. Plan
 
 1. Equivalence harness: MAME RAM dump per frame (`trace.lua` mode `ramdump`), core runner, `ramcmp.py` first-difference report.
 2. Core skeleton: CPU contexts, memory maps, scheduler (4.2), 06xx, 51xx (C10); Z80 flag helpers and their MAME-run validation (C11).
-3. Generated baseline (`gen.py --c`, 4.3) for CPU2 (smallest, sound only), then CPU1, then CPU0; harness green per step (CPUs not yet generated run from an interim interpreter or are compared on their own RAM only; decided at that step).
+3. Generated baseline (`cgen.py`, 4.3) for CPU2 (smallest, sound only), then CPU1, then CPU0; harness green per step (CPUs not yet generated run from an interim interpreter or are compared on their own RAM only; decided at that step).
 4. Lifting per module (D51 order), each step harness-verified.
 5. SDL2 frontend (C4).
 
@@ -108,8 +110,11 @@ Out of scope: hardware-accurate video/audio emulation beyond what the frontend n
 - 2026-12-09: Plan step 1 (harness, MAME side): `trace.lua` / `trace.py` mode `ramdump` (SPEC-trace.md T12), `machine.py` `RAMDUMP` (cpu0 0x8000-0x9FFF), `make ramdump [INPUTS=] [SECS=]`, `tooling/cport/ramcmp.py` (first differing frame/addresses with `ram.inc` names). Check: 40 s `play` run = 2425 contiguous frames (0-2424), 8 KB each. Run-to-run observation: CO1.
 - 2026-12-09: Section 6: reference timing differs between trace modes (galaga `mcmd_f2_spawn` trace).
 - 2026-12-09: Section 1: long-term goal (timing-accurate HLL port on another machine or FPGA; user, R2).
+- 2026-12-09: Section 8: CO2 (C13 open): equivalence criterion for the merged single game loop (user). Re-added (first edit lost from the working tree before commit).
+- 2026-12-09: C14 (user): C emitter `tooling/z80/cgen.py` (4.3 and plan step 3 no longer `gen.py --c`); branch `cport` in sibling worktree `retro_recomp-cport`; nested `machine/galaga/c/CLAUDE.md` with the C port routine. Repository CLAUDE.md write rule extended to the worktree.
 
 ## 8. Open Items
 
 - CO1: MAME reference run-to-run divergence (section 6): 1 of 5 runs with the same input script did not register the coin press. Mitigation (user decision 2026-12-09): `make ramdump CHECK=1` (`trace.py ramdump --check`) runs MAME twice and writes the reference only if both dumps are identical (else keeps `.run1` / `.run2`, exit 1); every reference for the C core is produced with `CHECK=1`. Cause analysis (watch trace on the 06xx/51xx exchange) when a check fails.
+- CO2 (C13, open; recorded 2026-12-09, user): equivalence criterion for the merged single game loop (C5 option b, after lifting). Removing the three-CPU interleave, VBLANK IRQ task dispatch and cross-CPU handshakes (e.g. `SPR_COPY_BUSY0/1`) can change RAM where results depend on intra-frame CPU timing. To decide when lifting reaches that point: allowed deviation from per-frame RAM equality (none / per-address tolerances / behavior-level checks), how each deviation is justified and recorded. Relevant to the long-term single-CPU or FPGA target (section 1).
 - 2026-12-09: CO1 mitigation (user-selected option 1): `make ramdump CHECK=1`; tested: `play` 40 s two runs identical; failure path tested with stubbed runs (first differing frame reported, `.run1` / `.run2` kept, no reference).

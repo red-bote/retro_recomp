@@ -11,7 +11,7 @@ Reverse engineering of arcade machine program ROMs: commented assembly that rebu
 - Sandbox: `~/Documents/recomp-retro`. Read, search or act outside it only with explicit user approval per occasion; state the source path of any information used. Approval in one context does not carry to the next.
 - Approved outside paths (standing, confirmed 2026-11-10): the ROM directory `$ROMDIR` (default `~/roms`; D44; read-only, via Makefile/`romtool.py`/`gfxtool.py`), `/usr/local/bin/asez80`, `/usr/local/bin/aslink`, `/usr/games/mame` (execute only); `~/src/mame0242/galaga` (execute only, confirmed 2026-12-04).
 - Claude Code memory directory (`~/.claude/projects/...`) is not used; durable rules go in this file.
-- Write only inside `~/Documents/recomp-retro/retro_recomp` (git repo).
+- Write only inside `~/Documents/recomp-retro/retro_recomp` (git repo) and its sibling worktree `~/Documents/recomp-retro/retro_recomp-cport` (branch `cport`, Galaga C port, `machine/galaga/SPEC-cport.md` C14; user decision 2026-12-09). One session per worktree; machine RE work stays in `retro_recomp` (`master`), C port work in `retro_recomp-cport`.
 - `~/Documents/recomp-retro/mame/` (shallow MAME clone) is a read-only reference: free to read and search, write nothing there.
 - ROM sets: `$ROMDIR` (default `~/roms`; read-only input). Never commit ROMs or ROM-derived binaries (`ref/`, `build/` are git-ignored per machine).
 - Git: the user makes all commits and pushes. Do not run `git commit`/`git push`; give a suggested commit message (no Co-Authored-By line) at the end of each work item (user instruction 2026-12-02).
