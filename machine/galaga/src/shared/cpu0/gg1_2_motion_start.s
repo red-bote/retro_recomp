@@ -141,7 +141,7 @@ sm_claim:
 	ld	b,#0x0c
 	ld	ix,#MOT_RECS
 sm_find:
-	bit	0,(ix+19)
+	bit	0,(ix+MR_FLAGS)
 	jr	z,sm_init
 	add	ix,de
 	djnz	sm_find
@@ -149,13 +149,13 @@ sm_find:
 	ret
 sm_init:
 	pop	de
-	ld	(ix+8),e
-	ld	(ix+9),d
-	ld	(ix+13),#0x01
-	ld	(ix+4),#0x00
-	ld	(ix+5),#0x01
+	ld	(ix+MR_SCRIPT),e
+	ld	(ix+MR_SCRIPT+1),d
+	ld	(ix+MR_DURATION),#0x01
+	ld	(ix+MR_HEADING_LO),#0x00
+	ld	(ix+MR_HEADING),#0x01
 	ld	c,l
-	ld	(ix+16),c
+	ld	(ix+MR_SLOT),c
 	ex	af,af'
 	ld	d,a
 	ld	(hl),#0x09
@@ -183,10 +183,10 @@ sm_init:
 	ex	af,af'
 	ccf
 sm_y:
-	ld	(ix+1),b
+	ld	(ix+MR_V),b
 	rra
 	and	#0x80
-	ld	(ix+0),a
+	ld	(ix+MR_V_FRAC),a
 	ld	a,c
 	bit	0,e
 	jr	z,sm_x
@@ -194,16 +194,16 @@ sm_y:
 	cpl
 sm_x:
 	srl	a
-	ld	(ix+3),a
+	ld	(ix+MR_H),a
 	rra
 	and	#0x80
-	ld	(ix+2),a
-	ld	(ix+19),d
-	ld	(ix+14),#0x1e
+	ld	(ix+MR_H_FRAC),a
+	ld	(ix+MR_FLAGS),d
+	ld	(ix+MR_FIRE_CNT),#0x1e
 	ld	a,(GAMEPLAY_ON)
 	and	a
 	jr	z,sm_fire_mask
 	ld	a,(FIRE_MASK_DIFF)
 sm_fire_mask:
-	ld	(ix+15),a
+	ld	(ix+MR_FIRE_MASK),a
 	ret

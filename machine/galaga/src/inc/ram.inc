@@ -41,11 +41,31 @@ FIGHTER_POSN    = 0x9362        ; fighter position byte moved by the controls (m
 TASK_EN_CPU0    = 0x9000        ; 32 tasks, table task_table (CPU0 0x0096)
 TASK_EN_CPU1    = 0x9020        ; 8 tasks, table task_table (CPU1 0x003B)
 
-;; Motion objects (CPU1 interpreter 0x0902), 12 records of 20 bytes
-MOT_RECS        = 0x9100        ; +8/+9 script ptr, +10/+11 speed, +12 heading delta,
-                                ; +13 step duration, +14 fire countdown (reload WAVE_FIRE_INTERVAL),
-                                ; +15 fire mask (srl at 0; bit out 1 = fire attempt), +16 slot, +19 flags (b0 active)
-MOT_REC_SIZE    = 20
+;; Motion objects (CPU1 interpreter 0x0902), 12 records of MOT_REC_SIZE bytes (SPEC.md D52); fields reached as
+;; (ix+MR_*) / (iy+MR_*) (hint irec). Roles from code; trace mot_rec (ramdump play, frames 900-5454) noted per field.
+MOT_RECS        = 0x9100
+MOT_REC_SIZE    = 0x14
+MR_V_FRAC       = 0x00          ; vertical position low byte (bit 7 = half step); sprite = 2 * MR_V + bit 7
+MR_V            = 0x01          ; vertical position (trace: matches SPRITE_POSN +1 by the mv_to_sprite formula, 99%)
+MR_H_FRAC       = 0x02          ; horizontal position low byte (bit 7 = half step)
+MR_H            = 0x03          ; horizontal position (trace: SPR_POSN_BUF +0 = 2 * MR_H + bit 7 [+ MR_FORM_DH], 96%;
+                                ; the rest +-1 while homing)
+MR_HEADING_LO   = 0x04          ; heading low byte; MR_HEADING_DELTA added each frame, carry into MR_HEADING
+MR_HEADING      = 0x05          ; heading high byte (trace: 16-bit heading += MR_HEADING_DELTA per frame, 4590/4590)
+MR_TARGET_V     = 0x06          ; target vertical: mcmd_fc_until_y, home position (mcmd_fb_formation)
+MR_TARGET_H     = 0x07          ; target horizontal (home position) (trace: homing ends within 1 of target, 31/32)
+MR_SCRIPT       = 0x08          ; word: CPU1 motion script pointer
+MR_SPEED_ODD    = 0x0A          ; speed on odd frames (step byte 0 low nibble)
+MR_SPEED_EVEN   = 0x0B          ; speed on even frames (step byte 0 high nibble)
+MR_HEADING_DELTA = 0x0C         ; step byte 1, negated when MR_FLAGS bit 7
+MR_DURATION     = 0x0D          ; step duration counter
+MR_FIRE_CNT     = 0x0E          ; fire countdown (reload WAVE_FIRE_INTERVAL)
+MR_FIRE_MASK    = 0x0F          ; fire mask (srl at 0; bit out 1 = fire attempt)
+MR_SLOT         = 0x10          ; sprite slot
+MR_FORM_DH      = 0x11          ; formation displacement added to horizontal while homing (FORM_DISP)
+MR_FORM_DV      = 0x12          ; formation displacement added to vertical while homing
+MR_FLAGS        = 0x13          ; b0 active, b5 run until MR_V = MR_TARGET_V, b6 homing to formation, b7 mirrored
+                                ; (trace: only bits 0, 5, 6, 7 seen set)
 
 ;; Stream pointers
 SPAWN_PTR       = 0x9280        ; next spawn record for spawn_object (spawn_object)
@@ -130,7 +150,7 @@ CURRP_WAVE_NUM          = 0x9826        ; incremented at each 0x7E wave break
 CURRP_DUAL_FIGHTER      = 0x9827        ; 1 after rescue (t29_release_check / t29_dual); 0 when a fighter of the pair is lost (CPU1 explode_at)
 CURRP_BEAM_BOSS_SLOT    = 0x9828        ; slot of the boss using the beam (beam_start)
 CURRP_BEAM_MOT_REC      = 0x9829        ; low byte of the beam boss motion record (MOT_RECS + n * MOT_REC_SIZE; CPU1
-                                        ; mcmd_f4_aim); CPU0 writes record +13 (step duration) through it (beam_colors, fighter_captured)
+                                        ; mcmd_f4_aim); CPU0 writes MR_DURATION through it (beam_colors, fighter_captured)
 CURRP_BEAM_STEP_PERIOD  = 0x982A        ; BEAM_STEP_TIMER reload: DIFF_BEAM_PERIOD at beam start, 0x0A during pull, 3 on abort
 CURRP_BEAM_BUSY         = 0x982B        ; non-zero: no new beam dive. Set at beam dive queue (lq_beam_set); stays set while a
                                         ; captured fighter is held and while CURRP_DUAL_FIGHTER; cleared at beam end without capture
@@ -180,8 +200,8 @@ SCREEN_FLIPPED  = 0x9215        ; CURRP_NUM & CABINET_DIP (cocktail flip), copy 
 CABINET_DIP     = 0x9983        ; cocktail cabinet setting (DIP)
 WAVE_BUF        = 0x8920        ; entry stream start (stage_setup)
 WAVE_SLOT_PTR   = 0x92E0        ; next slot group in wave_slot_tab (build_waves)
-WAVE_FIRE_INTERVAL = 0x92E2     ; wave definition +0: frames between fire checks (MOT_RECS +14 reload)
-WAVE_FIRE_MASK  = 0x92E3        ; wave definition +1: fire mask for entering enemies (MOT_RECS +15)
+WAVE_FIRE_INTERVAL = 0x92E2     ; wave definition +0: frames between fire checks (MR_FIRE_CNT reload)
+WAVE_FIRE_MASK  = 0x92E3        ; wave definition +1: fire mask for entering enemies (MR_FIRE_MASK)
 
 ;; Per-task enable bytes (TASK_EN_CPU0 + n, TASK_EN_CPU1 + n)
 TASKEN_COPY_SPRITES_HI  = 0x9001        ; CPU0 task 1
@@ -266,6 +286,8 @@ HS_CURSOR       = 0x8A10        ; tilemap low byte of the current initial (0x81x
 HS_RANK         = 0x8A11        ; rank of the new entry, 1-5
 HS_SCORES       = 0x8A20        ; 5 x 6 digit chars (from hiscore_init); entry n ends at 0x8A25 + 6(n-1)
 HS_INITIALS     = 0x8A3E        ; 5 x 3 chars
+HS_SCORE_LEN    = 0x06          ; HS_SCORES entry length (D52)
+HS_INIT_LEN     = 0x03          ; HS_INITIALS entry length (D52)
 
 ;; Service mode (test_mode_loop; SPEC.md O15, trace test_mode)
 TEST_SOUND      = 0x9270        ; selected sound number 0-17
@@ -350,7 +372,7 @@ GAMEPLAY_ON     = 0x920B        ; 0 scripted demo / credit; 1 demo 2, 3 game (st
                                 ; enemy fire mask, gated launches, dive script mscr_boss_dive (only tested for 0)
 CHAL_BONUS      = 0x9284        ; 2 bytes from chal_bonus_tab: [100-point count][0x80 | score sprite] (stage_setup)
 CHAL_GROUP_LEFT = 0x92A8        ; in-flight kills left in the current challenging group (8 at each wave break; bonus at 0)
-FIRE_MASK_DIFF  = 0x92C8        ; enemy fire mask from diff_tab_c0 by ENEMIES_LEFT; motion record +15 while GAMEPLAY_ON
+FIRE_MASK_DIFF  = 0x92C8        ; enemy fire mask from diff_tab_c0 by ENEMIES_LEFT; MR_FIRE_MASK while GAMEPLAY_ON
 
 ;; Enemy transform (transform_task, CPU0 task 4; CPU1 hit_xform_count; trace transform)
 XFORM_LEFT      = 0x99B0        ; kills left (3); bonus at 0; also decremented by kills of extra entering enemies

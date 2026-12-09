@@ -87,6 +87,7 @@ class Hints:
         self.txy_ranges = []       # hint 'txy <a> <end>': data words in range (SPEC D43)
         self.refs = {}             # hint 'ref': operand as ROM label +/- offset (SPEC D33)
         self.num = set()           # hint 'num': 16-bit immediate kept numeric (galaga SPEC D47)
+        self.irec = []             # hint 'irec': (lo, hi, prefix) index displacements as field equates (galaga SPEC D52)
         self.scripts = []          # (entry, kind) for hint 'script'
         if not os.path.exists(path):
             return
@@ -159,15 +160,22 @@ class Hints:
                     # NAME[+TERM...], TERM = number or equate (slot offsets, SPEC D31)
                     expr = f[2].split()[0]
                     terms = expr.split("+")
-                    if not all(re.match(r"^((cpu[0-9]+:)?[A-Za-z_][A-Za-z0-9_]*|0x[0-9A-Fa-f]+|[0-9]+)$", t)
+                    if not all(re.match(r"^((cpu[0-9]+:)?[A-Za-z_][A-Za-z0-9_]*|0x[0-9A-Fa-f]+|[0-9]+"
+                                        r"|[0-9]+\*[A-Za-z_][A-Za-z0-9_]*)$", t)
                                for t in terms) or not re.match(r"^[A-Za-z_]", terms[0]):
-                        raise ValueError("expected 'addr <addr> <equate>[+<offset>|+<equate>...]'")
+                        raise ValueError("expected 'addr <addr> <equate>[+<offset>|+<equate>|+<n>*<equate>...]'")
                     for t in terms:
-                        if re.match(r"^[A-Za-z_]", t) and ":" not in t and t not in EQU:
-                            raise ValueError("equate %s not in EQUATE_FILES" % t)
+                        nm = t.split("*")[-1]
+                        if re.match(r"^[A-Za-z_]", nm) and ":" not in nm and nm not in EQU:
+                            raise ValueError("equate %s not in EQUATE_FILES" % nm)
                     self.addr[int(f[1], 0)] = expr
                 elif d == "num":
                     self.num.add(int(f[1], 0))
+                elif d == "irec":
+                    rest = f[2].split() if len(f) > 2 else []
+                    if len(rest) < 2 or not any(n.startswith(rest[1]) for n in EQU):
+                        raise ValueError("expected 'irec <lo> <hi> <field equate prefix>'")
+                    self.irec.append((int(f[1], 0), int(rest[0], 0), rest[1]))
                 elif d == "module":
                     pass                   # read by romset.modules (galaga SPEC D51)
                 elif d == "ref":
@@ -706,7 +714,21 @@ class Cpu:
         return end + 1
 
     def ins_text(self, ins):
-        return ins.text(lambda v, _ins=ins: self._symfor(_ins, v))
+        txt = ins.text(lambda v, _ins=ins: self._symfor(_ins, v))
+        for lo, hi, pre in self.hints.irec:
+            if lo <= ins.addr <= hi:
+                txt = re.sub(r"\((i[xy])\+(\d+)\)", lambda m: "(%s+%s)" % (m.group(1), self.field(pre, int(m.group(2)), ins.addr)), txt)
+        return txt
+
+    @staticmethod
+    def field(pre, d, a):
+        """Hint 'irec': the unique equate <pre>* with value d (galaga SPEC D52)."""
+        nm = [n for n, v in EQU.items() if n.startswith(pre) and v == d]
+        if not nm:                         # high byte of a word field: <field>+1
+            nm = [n + "+1" for n, v in EQU.items() if n.startswith(pre) and v == d - 1]
+        if len(nm) != 1:
+            sys.exit("irec 0x%04x: %d equates %s* with value %d" % (a, len(nm), pre, d))
+        return nm[0]
 
     def xsym(self, term):
         """'cpu<N>:<label>' -> (address in CPU N, emitted symbol c<N>_<label>) (galaga SPEC D48)."""
@@ -728,6 +750,9 @@ class Cpu:
                 x, nm = self.xsym(t)
                 v, out = v + x, out + [nm]
                 xs.append(nm)
+            elif "*" in t:                 # <n>*<equate> (record index, galaga SPEC D52)
+                n, nm = t.split("*")
+                v, out = v + int(n, 0) * EQU[nm], out + [t]
             else:
                 v, out = v + (EQU[t] if t in EQU else int(t, 0)), out + [t]
         return v, "+".join(out), xs

@@ -334,18 +334,18 @@ beam_start:
 	ld	a,(hl)
 	.db	0xdd,0x6f		; ld ixl,a
 	.db	0xdd,0x26,0x91		; ld ixh,#0x91
-	ld	a,(ix+10)
+	ld	a,(ix+MR_SPEED_ODD)
 	and	a
 	ret	nz
 	ld	a,#0x0c
-	bit	0,(ix+5)
+	bit	0,(ix+MR_HEADING)
 	jr	z,beam_start_delta
 	neg
 beam_start_delta:
-	ld	(ix+12),a
-	ld	a,(ix+5)
+	ld	(ix+MR_HEADING_DELTA),a
+	ld	a,(ix+MR_HEADING)
 	rrca
-	ld	a,(ix+4)
+	ld	a,(ix+MR_HEADING_LO)
 	rra
 	sub	#0x78
 	cp	#0x10
@@ -353,7 +353,7 @@ beam_start_delta:
 	ld	a,(DIFF_BEAM_PERIOD)
 	ld	(CURRP_BEAM_STEP_PERIOD),a
 	xor	a
-	ld	(ix+12),a
+	ld	(ix+MR_HEADING_DELTA),a
 	ld	(TASKEN_BEAM_START),a
 	ld	(BEAM_STATE),a
 	ld	(FIGHTER_CAUGHT),a

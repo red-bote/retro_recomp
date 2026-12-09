@@ -270,8 +270,8 @@ comment 0x26a8 wave_idx_normal_tab: 4 rows x 17 normal stages, row = RANK_DIP (0
 comment 0x26a8 entry = offset into wave_def_normal for normal stage n (build_waves: 17 * RANK_DIP + n).
 byte  0x26ec 0x26f3
 label 0x26ec wave_idx_chal_tab
-# Wave definition, 18 bytes: [fire interval -> 0x92E2 (frames, MOT_RECS +14 reload)] [fire mask -> 0x92E3
-# (MOT_RECS +15 for entries with bit 7)] 5 waves x 3 bytes (not decoded) 0xFF (SPEC.md O13)
+# Wave definition, 18 bytes: [fire interval -> 0x92E2 (frames, MR_FIRE_CNT reload)] [fire mask -> 0x92E3
+# (MR_FIRE_MASK for entries with bit 7)] 5 waves x 3 bytes (not decoded) 0xFF (SPEC.md O13)
 rec   0x26f4 0x27dd b,b,b,b,b,b,b,b,b,b,b,b,b,b,b,b,b,b
 label 0x26f4 wave_def_normal
 comment 0x26f4 13 definitions x 18 bytes: fire interval, fire mask, 5 waves x 3 bytes, 0xFF.
@@ -308,24 +308,24 @@ label 0x31a1 hs_rank_tab
 word  0x31ed 0x31f6
 label 0x31ed hs_entry_ptrs
 addr  0x31ed HS_SCORES+0x05
-addr  0x31ef HS_SCORES+0x0B
-addr  0x31f1 HS_SCORES+0x11
-addr  0x31f3 HS_SCORES+0x17
-addr  0x31f5 HS_SCORES+0x1D
+addr  0x31ef HS_SCORES+1*HS_SCORE_LEN+0x05
+addr  0x31f1 HS_SCORES+2*HS_SCORE_LEN+0x05
+addr  0x31f3 HS_SCORES+3*HS_SCORE_LEN+0x05
+addr  0x31f5 HS_SCORES+4*HS_SCORE_LEN+0x05
 # High score table display: 5 records [tilemap addr][2 bytes][RAM addr][RAM addr] (0x3236)
 rec   0x32c5 0x32ec w,b,b,w,w
 label 0x32c5 hs_display_tab
 txy   0x32c5 0x32ec      # field 1: row tile address (SPEC D43)
 addr  0x32c9 HS_SCORES+0x05
 addr  0x32cb HS_INITIALS
-addr  0x32d1 HS_SCORES+0x0B
-addr  0x32d3 HS_INITIALS+0x03
-addr  0x32d9 HS_SCORES+0x11
-addr  0x32db HS_INITIALS+0x06
-addr  0x32e1 HS_SCORES+0x17
-addr  0x32e3 HS_INITIALS+0x09
-addr  0x32e9 HS_SCORES+0x1D
-addr  0x32eb HS_INITIALS+0x0C
+addr  0x32d1 HS_SCORES+1*HS_SCORE_LEN+0x05
+addr  0x32d3 HS_INITIALS+1*HS_INIT_LEN
+addr  0x32d9 HS_SCORES+2*HS_SCORE_LEN+0x05
+addr  0x32db HS_INITIALS+2*HS_INIT_LEN
+addr  0x32e1 HS_SCORES+3*HS_SCORE_LEN+0x05
+addr  0x32e3 HS_INITIALS+3*HS_INIT_LEN
+addr  0x32e9 HS_SCORES+4*HS_SCORE_LEN+0x05
+addr  0x32eb HS_INITIALS+4*HS_INIT_LEN
 # 06xx command data, ldir/ldi to 0x7000 (0x35cd: 4 bytes, 0x35f0: 12 bytes)
 byte  0x35af 0x35b2
 label 0x35af io06xx_cmd_a
@@ -871,18 +871,18 @@ addr  0x20f2 SPR_CTRL_BUF+SLOT_FIGHTER
 addr  0x2148 SPR_CODE_BUF+SLOT_FIGHTER+1
 addr  0x26a1 SPR_CODE_BUF+0x04
 addr  0x28d0 SPR_CODE_BUF+SLOT_BEE
-addr  0x300f HS_SCORES+0x1D
-addr  0x3016 HS_SCORES+0x17
-addr  0x3020 HS_SCORES+0x11
-addr  0x302a HS_SCORES+0x0B
+addr  0x300f HS_SCORES+4*HS_SCORE_LEN+0x05
+addr  0x3016 HS_SCORES+3*HS_SCORE_LEN+0x05
+addr  0x3020 HS_SCORES+2*HS_SCORE_LEN+0x05
+addr  0x302a HS_SCORES+1*HS_SCORE_LEN+0x05
 addr  0x3034 HS_SCORES+0x05
-addr  0x305e HS_INITIALS+0x0B
-addr  0x3061 HS_INITIALS+0x0E
-addr  0x31ba HS_SCORES+0x17
-addr  0x31bd HS_SCORES+0x1D
-addr  0x31c5 HS_SCORES+0x17
-addr  0x31ce HS_SCORES+0x1D
-addr  0x31d1 HS_SCORES+0x17
+addr  0x305e HS_INITIALS+3*HS_INIT_LEN+0x02
+addr  0x3061 HS_INITIALS+4*HS_INIT_LEN+0x02
+addr  0x31ba HS_SCORES+3*HS_SCORE_LEN+0x05
+addr  0x31bd HS_SCORES+4*HS_SCORE_LEN+0x05
+addr  0x31c5 HS_SCORES+3*HS_SCORE_LEN+0x05
+addr  0x31ce HS_SCORES+4*HS_SCORE_LEN+0x05
+addr  0x31d1 HS_SCORES+3*HS_SCORE_LEN+0x05
 
 # D41 batch 14: tile / color RAM (D43): block bases by addr, screen cells by txy (TILE_PF/TOP/BOT expression)
 addr  0x0160 TILE_RAM+0x40
@@ -1616,6 +1616,11 @@ module 0x2c00 diff_params
 module 0x3000 hiscore
 module 0x331b text
 module 0x336c selftest
+
+# Motion record fields (SPEC.md D52): (ix+d) / (iy+d) as MR_* equates (ram.inc)
+irec 0x1079 0x1108 MR_          # start_motion_alt, start_motion, sm_*
+irec 0x21cb 0x2203 MR_          # beam_start
+irec 0x295e 0x2a25 MR_          # we_claim .. we_* (wave entry record setup)
 
 # ---- hints/galaga/cpu0.extra.hints ----
 # Hand-ported hints for galaga rev. B (SPEC.md O12).

@@ -396,7 +396,7 @@ we_claim:
 	ld	de,#0x0014
 	ld	ix,#MOT_RECS
 we_find_rec:
-	bit	0,(ix+19)
+	bit	0,(ix+MR_FLAGS)
 	jr	z,we_slot
 	add	ix,de
 	djnz	we_find_rec
@@ -411,7 +411,7 @@ we_slot:
 	jr	nz,we_slot_store
 	res	6,a
 we_slot_store:
-	ld	(ix+16),a
+	ld	(ix+MR_SLOT),a
 	inc	hl
 	ld	(CURRP_WAVE_PTR),hl
 	ld	h,#0x88
@@ -439,7 +439,7 @@ we_slot_store:
 	jr	z,we_fire_mask
 	ld	a,(WAVE_FIRE_MASK)
 we_fire_mask:
-	ld	(ix+15),a
+	ld	(ix+MR_FIRE_MASK),a
 	jr	we_script
 we_extra:
 	ld	de,#0x0210
@@ -456,7 +456,7 @@ we_extra_code:
 	dec	l
 	ld	(hl),e
 	inc	l
-	ld	(ix+15),#0x00
+	ld	(ix+MR_FIRE_MASK),#0x00
 we_script:
 	ld	d,c
 	res	7,c
@@ -465,19 +465,19 @@ we_script:
 	jr	z,we_fire_count
 	ld	b,#0x44
 we_fire_count:
-	ld	(ix+14),b
+	ld	(ix+MR_FIRE_CNT),b
 	ld	b,#0x00
 	ld	hl,#motion_start_tab
 	add	hl,bc
 	ld	a,(hl)
 	inc	hl
-	ld	(ix+8),a
+	ld	(ix+MR_SCRIPT),a
 	xor	a
 	rld
 	ld	b,a
 	ld	a,(hl)
 	and	#0x1f
-	ld	(ix+9),a
+	ld	(ix+MR_SCRIPT+1),a
 	ld	a,b
 	and	#0x0e
 	ld	b,a
@@ -493,22 +493,22 @@ we_fire_count:
 we_start_pos:
 	ld	a,(hl)
 	inc	hl
-	ld	(ix+1),a
+	ld	(ix+MR_V),a
 	ld	a,(hl)
 	inc	hl
-	ld	(ix+3),a
+	ld	(ix+MR_H),a
 	ld	a,(hl)
 	inc	hl
-	ld	(ix+5),a
+	ld	(ix+MR_HEADING),a
 	xor	a
-	ld	(ix+0),a
-	ld	(ix+2),a
-	ld	(ix+4),a
+	ld	(ix+MR_V_FRAC),a
+	ld	(ix+MR_H_FRAC),a
+	ld	(ix+MR_HEADING_LO),a
 	inc	a
-	ld	(ix+13),a
+	ld	(ix+MR_DURATION),a
 	or	d
 	and	#0x81
-	ld	(ix+19),a
+	ld	(ix+MR_FLAGS),a
 	ret
 we_end:
 	ld	a,(MOT_ACTIVE)

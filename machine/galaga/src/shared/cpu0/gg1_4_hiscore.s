@@ -26,18 +26,18 @@ hs_entry:
 	ld	hl,#TILE_P2_SCORE+5
 hs_ptr_set:
 	ld	(HS_SCORE_PTR),hl
-	ld	de,#HS_SCORES+0x1D
+	ld	de,#HS_SCORES+4*HS_SCORE_LEN+0x05
 	call	hs_score_cmp
 	ret	nc
-	ld	de,#HS_SCORES+0x17
+	ld	de,#HS_SCORES+3*HS_SCORE_LEN+0x05
 	call	hs_score_cmp
 	ld	a,#0x05
 	jr	nc,hs_rank_sound
-	ld	de,#HS_SCORES+0x11
+	ld	de,#HS_SCORES+2*HS_SCORE_LEN+0x05
 	call	hs_score_cmp
 	ld	a,#0x04
 	jr	nc,hs_rank_sound
-	ld	de,#HS_SCORES+0x0B
+	ld	de,#HS_SCORES+1*HS_SCORE_LEN+0x05
 	call	hs_score_cmp
 	ld	a,#0x03
 	jr	nc,hs_rank_sound
@@ -62,8 +62,8 @@ hs_rank_set:
 	dec	a
 	rst	0x10
 	ld	a,(hl)
-	ld	hl,#HS_INITIALS+0x0B
-	ld	de,#HS_INITIALS+0x0E
+	ld	hl,#HS_INITIALS+3*HS_INIT_LEN+0x02
+	ld	de,#HS_INITIALS+4*HS_INIT_LEN+0x02
 	and	a
 	jr	z,hs_initials_clear
 	ld	c,a
@@ -266,17 +266,17 @@ hs_shift_3:
 hs_shift_2:
 	ld	a,#0x06
 hs_shift_n:
-	ld	hl,#HS_SCORES+0x17
-	ld	de,#HS_SCORES+0x1D
+	ld	hl,#HS_SCORES+3*HS_SCORE_LEN+0x05
+	ld	de,#HS_SCORES+4*HS_SCORE_LEN+0x05
 	ld	bc,#0x0006
 	lddr
-	ld	de,#HS_SCORES+0x17
+	ld	de,#HS_SCORES+3*HS_SCORE_LEN+0x05
 	ld	c,a
 	lddr
 	jp	hs_store_score
 hs_shift_1:
-	ld	de,#HS_SCORES+0x1D
-	ld	hl,#HS_SCORES+0x17
+	ld	de,#HS_SCORES+4*HS_SCORE_LEN+0x05
+	ld	hl,#HS_SCORES+3*HS_SCORE_LEN+0x05
 	ld	bc,#0x0006
 	lddr
 ;; 6 score digits from (HS_SCORE_PTR) into the entry hs_entry_ptrs[rank-1].
@@ -294,10 +294,10 @@ hs_store_score:
 	ret
 hs_entry_ptrs:
 	.dw	HS_SCORES+0x05
-	.dw	HS_SCORES+0x0B
-	.dw	HS_SCORES+0x11
-	.dw	HS_SCORES+0x17
-	.dw	HS_SCORES+0x1D
+	.dw	HS_SCORES+1*HS_SCORE_LEN+0x05
+	.dw	HS_SCORES+2*HS_SCORE_LEN+0x05
+	.dw	HS_SCORES+3*HS_SCORE_LEN+0x05
+	.dw	HS_SCORES+4*HS_SCORE_LEN+0x05
 ;; Compare 6 digits at (HS_SCORE_PTR) with the entry ending at DE; NC: not higher.
 hs_score_cmp:
 	ld	hl,(HS_SCORE_PTR)
@@ -423,16 +423,16 @@ hs_display_tab:
 	.dw	HS_SCORES+0x05,HS_INITIALS
 	.dw	TILE_PF-3*0x20+24
 	.db	0x17,0x0d
-	.dw	HS_SCORES+0x0B,HS_INITIALS+0x03
+	.dw	HS_SCORES+1*HS_SCORE_LEN+0x05,HS_INITIALS+1*HS_INIT_LEN
 	.dw	TILE_PF-3*0x20+26
 	.db	0x1b,0x0d
-	.dw	HS_SCORES+0x11,HS_INITIALS+0x06
+	.dw	HS_SCORES+2*HS_SCORE_LEN+0x05,HS_INITIALS+2*HS_INIT_LEN
 	.dw	TILE_PF-3*0x20+28
 	.db	0x1d,0x11
-	.dw	HS_SCORES+0x17,HS_INITIALS+0x09
+	.dw	HS_SCORES+3*HS_SCORE_LEN+0x05,HS_INITIALS+3*HS_INIT_LEN
 	.dw	TILE_PF-3*0x20+30
 	.db	0x1d,0x11
-	.dw	HS_SCORES+0x1D,HS_INITIALS+0x0C
+	.dw	HS_SCORES+4*HS_SCORE_LEN+0x05,HS_INITIALS+4*HS_INIT_LEN
 ;; Returns while timer 0x92AE runs; on timeout or credit change (IO51_BUF) drops the caller and finishes the entry.
 hs_entry_abort_check:
 	ld	a,(IO51_BUF)

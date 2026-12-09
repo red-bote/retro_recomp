@@ -12,7 +12,7 @@ jtab  0x003b 0x004a
 label 0x003b task_table
 label 0x0034 jp_hl         # call target: indirect call via HL
 
-# Motion script interpreter (0x0902): IX = object record, (ix+8/9) = script
+# Motion script interpreter (0x0902): IX = motion record (MR_* fields, ram.inc), MR_SCRIPT = script
 # pointer. Byte >= 0xEF: command, handler index = ~byte (0xFF -> 0 .. 0xEF -> 16)
 # from table 0x0920; byte < 0xEF: movement step at 0x0bdc.
 jtab  0x0920 0x0941
@@ -87,9 +87,9 @@ comment 0x05bf then wait for CPU0 (SPR_COPY_BUSY0).
 label 0x08d3 motion_task
 comment 0x08d3 motion_task: run the motion interpreter for the 12 records at MOT_RECS.
 label 0x08e4 motion_obj
-comment 0x08e4 motion_obj: one record (IX). Skip if inactive (+19 bit 0).
+comment 0x08e4 motion_obj: one record (IX). Skip if inactive (MR_FLAGS bit 0).
 label 0x0902 motion_exec
-comment 0x0902 motion_exec: when the step duration (+13) expires, execute script bytes:
+comment 0x0902 motion_exec: when the step duration (MR_DURATION) expires, execute script bytes:
 comment 0x0902 >= 0xEF command via motion_cmd_table (index ~byte), else movement step.
 label 0x090e motion_fetch
 label 0x0bdc motion_step
@@ -169,10 +169,10 @@ eol 0x0fc6 low nibble, then high nibble, to consecutive tiles
 comment 0x0968 F1: vertical = formation row coordinate (FORM_DISP+1 via ROM 0x0100 + slot) + 0x20; ends the step (traced: 0xA2/0xAA, then descends).
 comment 0x0a01 F3: next step duration from the 8-byte inline table by (player x - object x) / 6.
 comment 0x0942 F5: OBJ_STATE = OBJST_FLYING (not reached in traces).
-comment 0x0ba8 F6 n: heading = n * 4 (mirrored by +19 bit 7), fire countdown 0x1E, fire mask from 0x92C8; ends the step (not reached in traces).
+comment 0x0ba8 F6 n: heading = n * 4 (mirrored by MR_FLAGS bit 7), fire countdown 0x1E, fire mask from 0x92C8; ends the step (not reached in traces).
 comment 0x0b87 F8: vertical = 0x9C (top, re-entry after leaving the screen; traced); ends the step.
 comment 0x0b5f F9: horizontal = formation column of the slot (0x98xx, flip aware); SND_DIVE if ENEMIES_LOW; ends the step (traced).
-comment 0x0b4e FC n: target vertical +6 = n, +19 bit 5: the current step runs until vertical reaches n (traced: 0x2E, 0x48).
+comment 0x0b4e FC n: MR_TARGET_V = n, MR_FLAGS bit 5: the current step runs until vertical reaches n (traced: 0x2E, 0x48).
 comment 0x0b16 FE: next step duration from the 8-byte inline table by (0x93E2) / 0x1E (not reached in traces).
 
 # ---- boss kill score (user-accepted 2026-12-03; trace attack_rec) ----
@@ -193,8 +193,8 @@ comment 0x0513 then the enabled CPU1 tasks from task_table.
 
 # ---- Structure offsets (RAM map pass D41 batch 6; D31 amended) ----
 addr  0x0838 CHAL_BONUS+1
-addr  0x099b MOT_RECS+0xEF
-eol 0x099b record 11 +19 flags; scan down by MOT_REC_SIZE for a free record
+addr  0x099b MOT_RECS+11*MOT_REC_SIZE+MR_FLAGS
+eol 0x099b record 11 MR_FLAGS; scan down by MOT_REC_SIZE for a free record
 addr  0x0840 SCORE_PENDING+15
 addr  0x0844 SCORE_PENDING+15
 addr  0x08aa SCORE_PENDING+15
@@ -432,3 +432,6 @@ module 0x0eca keypad
 # Color sets (O10; trace colorsets)
 sym 0x065b CS_SPR_ENEMY_SHOT
 eol  0x065b fighter explosion (OBJST_BIG_EXPLODE) shares set 0x0B
+
+# Motion record fields (SPEC.md D52): (ix+d) / (iy+d) as MR_* equates (ram.inc)
+irec 0x08d3 0x0e58 MR_          # motion_task .. mv_arrived (gg1_5_motion; IX / IY = motion record)

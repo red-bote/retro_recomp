@@ -24,13 +24,13 @@ motion_task:
 	ld	(hl),#0x00
 	inc	hl
 	ld	(hl),a
-;; motion_obj: one record (IX). Skip if inactive (+19 bit 0).
+;; motion_obj: one record (IX). Skip if inactive (MR_FLAGS bit 0).
 motion_obj:
-	bit	0,(ix+19)
+	bit	0,(ix+MR_FLAGS)
 	jp	z,motion_next_obj
 	ld	hl,#MOT_ACTIVE_CNT
 	inc	(hl)
-	ld	l,(ix+16)
+	ld	l,(ix+MR_SLOT)
 	ld	h,#0x88
 	ld	a,(hl)
 	cp	#0x03
@@ -39,13 +39,13 @@ motion_obj:
 	jr	z,motion_exec
 	cp	#0x07
 	jp	nz,mcmd_ff_end
-;; motion_exec: when the step duration (+13) expires, execute script bytes:
+;; motion_exec: when the step duration (MR_DURATION) expires, execute script bytes:
 ;; >= 0xEF command via motion_cmd_table (index ~byte), else movement step.
 motion_exec:
-	dec	(ix+13)
+	dec	(ix+MR_DURATION)
 	jp	nz,motion_move
-	ld	l,(ix+8)
-	ld	h,(ix+9)
+	ld	l,(ix+MR_SCRIPT)
+	ld	h,(ix+MR_SCRIPT+1)
 motion_fetch:
 	ld	a,(hl)
 	cp	#0xef
@@ -80,7 +80,7 @@ motion_cmd_table:
 	.dw	mcmd_ef_goto_fast_redive
 ;; F5: OBJ_STATE = OBJST_FLYING (not reached in traces).
 mcmd_f5_flying:
-	ld	e,(ix+16)
+	ld	e,(ix+MR_SLOT)
 	ld	d,#0x88
 	ld	a,#OBJST_FLYING
 	ld	(de),a
@@ -107,7 +107,7 @@ mcmd_goto_skip:
 	jp	mcmd_end_step
 ;; F1: vertical = formation row coordinate (FORM_DISP+1 via ROM 0x0100 + slot) + 0x20; ends the step (traced: 0xA2/0xAA, then descends).
 mcmd_f1_y_form:
-	ld	e,(ix+16)
+	ld	e,(ix+MR_SLOT)
 	ld	d,#0x01
 	ld	a,(de)
 	ld	e,a
@@ -115,11 +115,11 @@ mcmd_f1_y_form:
 	inc	e
 	ld	a,(de)
 	add	a,#0x20
-	ld	(ix+1),a
+	ld	(ix+MR_V),a
 	jp	mcmd_end_step
 mcmd_f2_spawn:
 	push	hl
-	ld	e,(ix+16)
+	ld	e,(ix+MR_SLOT)
 	ld	hl,#OBJ_STATE+SLOT_AUX
 	ld	b,#0x04
 spawn_find_slot:
@@ -142,7 +142,7 @@ spawn_copy_code:
 	dec	l
 	ld	a,l
 	ex	af,af'
-	ld	hl,#MOT_RECS+0xEF	; record 11 +19 flags; scan down by MOT_REC_SIZE for a free record
+	ld	hl,#MOT_RECS+11*MOT_REC_SIZE+MR_FLAGS	; record 11 MR_FLAGS; scan down by MOT_REC_SIZE for a free record
 	ld	de,#0xffec
 	ld	b,#0x0c
 spawn_find_rec:
@@ -155,7 +155,7 @@ spawn_find_rec:
 spawn_init_rec:
 	add	hl,de
 	inc	hl
-	ld	a,(ix+0)
+	ld	a,(ix+MR_V_FRAC)
 	.db	0xdd,0x5d		; ld e,ixl
 	.db	0xdd,0x54		; ld d,ixh
 	ex	de,hl
@@ -170,20 +170,20 @@ spawn_init_rec:
 	ex	de,hl
 	ld	c,#0x04
 	ldir
-	ld	a,(ix+19)
-	ld	(iy+19),a
+	ld	a,(ix+MR_FLAGS)
+	ld	(iy+MR_FLAGS),a
 	pop	hl
 	inc	hl
 	ld	a,(hl)
-	ld	(iy+8),a
+	ld	(iy+MR_SCRIPT),a
 	inc	hl
 	ld	a,(hl)
-	ld	(iy+9),a
-	ld	(iy+10),#0x01
-	ld	(iy+11),#0x02
-	ld	(iy+13),#0x01
+	ld	(iy+MR_SCRIPT+1),a
+	ld	(iy+MR_SPEED_ODD),#0x01
+	ld	(iy+MR_SPEED_EVEN),#0x02
+	ld	(iy+MR_DURATION),#0x01
 	ex	af,af'
-	ld	(iy+16),a
+	ld	(iy+MR_SLOT),a
 	ld	e,a
 	ld	d,#0x88
 	ld	a,#0x09
@@ -220,9 +220,9 @@ f3_flip:
 	neg
 f3_dx:
 	srl	a
-	sub	(ix+3)
+	sub	(ix+MR_H)
 	rra
-	bit	7,(ix+19)
+	bit	7,(ix+MR_FLAGS)
 	jr	z,f3_bias
 	neg
 f3_bias:
@@ -242,12 +242,12 @@ f3_lookup:
 	ex	de,hl
 	rst	0x10
 	ld	a,(hl)
-	ld	(ix+13),a
+	ld	(ix+MR_DURATION),a
 	pop	hl
 	ld	a,#0x09
 	rst	0x10
-	ld	(ix+8),l
-	ld	(ix+9),h
+	ld	(ix+MR_SCRIPT),l
+	ld	(ix+MR_SCRIPT+1),h
 	jp	motion_save_ptr
 mcmd_f4_aim:
 	push	hl
@@ -274,13 +274,13 @@ f4_set:
 	srl	a
 	ld	e,a
 	ld	d,#0x48
-	ld	h,(ix+1)
-	ld	l,(ix+3)
+	ld	h,(ix+MR_V)
+	ld	l,(ix+MR_H)
 	call	angle_to_target
 	srl	h
 	rr	l
-	ld	(ix+4),l
-	ld	(ix+5),h
+	ld	(ix+MR_HEADING_LO),l
+	ld	(ix+MR_HEADING),h
 	xor	a
 	ld	(BEAM_STATE),a
 	inc	a
@@ -292,7 +292,7 @@ f4_set:
 	jp	motion_fetch
 mcmd_fb_formation:
 	push	hl
-	ld	l,(ix+16)
+	ld	l,(ix+MR_SLOT)
 	ld	h,#0x88
 	ld	(hl),#OBJST_TO_FORMATION
 	ld	h,#0x01
@@ -309,8 +309,8 @@ mcmd_fb_formation:
 	ld	d,(hl)
 	srl	e
 	push	de
-	ld	(ix+17),b
-	ld	(ix+18),c
+	ld	(ix+MR_FORM_DH),b
+	ld	(ix+MR_FORM_DV),c
 	ld	a,(SCREEN_FLIPPED)
 	and	a
 	jr	z,fb_offset
@@ -321,24 +321,24 @@ mcmd_fb_formation:
 	neg
 	ld	c,a
 fb_offset:
-	ld	l,(ix+0)
-	ld	h,(ix+1)
+	ld	l,(ix+MR_V_FRAC)
+	ld	h,(ix+MR_V)
 	ld	d,c
 	ld	e,#0x00
 	sra	d
 	rr	e
 	add	hl,de
-	ld	(ix+0),l
-	ld	(ix+1),h
+	ld	(ix+MR_V_FRAC),l
+	ld	(ix+MR_V),h
 	ld	e,h
-	ld	l,(ix+2)
-	ld	h,(ix+3)
+	ld	l,(ix+MR_H_FRAC)
+	ld	h,(ix+MR_H)
 	ld	c,#0x00
 	sra	b
 	rr	c
 	sbc	hl,bc
-	ld	(ix+2),l
-	ld	(ix+3),h
+	ld	(ix+MR_H_FRAC),l
+	ld	(ix+MR_H),h
 	ld	l,h
 	ld	h,e
 	ld	c,d
@@ -346,11 +346,11 @@ fb_offset:
 	call	angle_to_target
 	srl	h
 	rr	l
-	ld	(ix+4),l
-	ld	(ix+5),h
-	ld	(ix+6),d
-	ld	(ix+7),e
-	set	6,(ix+19)
+	ld	(ix+MR_HEADING_LO),l
+	ld	(ix+MR_HEADING),h
+	ld	(ix+MR_TARGET_V),d
+	ld	(ix+MR_TARGET_H),e
+	set	6,(ix+MR_FLAGS)
 	pop	hl
 	inc	hl
 	jp	motion_fetch
@@ -360,7 +360,7 @@ mcmd_fe_dur_by_player:
 	ex	de,hl
 	ld	a,(SCREEN_FLIPPED)
 	rrca
-	ld	b,(ix+19)
+	ld	b,(ix+MR_FLAGS)
 	xor	b
 	rlca
 	ld	a,(SPRITE_POSN+SLOT_FIGHTER)
@@ -381,7 +381,7 @@ fe_lookup:
 	ex	de,hl
 	rst	0x10
 	ld	a,(hl)
-	ld	(ix+13),a
+	ld	(ix+MR_DURATION),a
 	pop	hl
 	ld	a,#0x09
 	rst	0x10
@@ -393,20 +393,20 @@ mcmd_fd_goto:
 	ld	d,(hl)
 	ex	de,hl
 	jp	motion_fetch
-;; FC n: target vertical +6 = n, +19 bit 5: the current step runs until vertical reaches n (traced: 0x2E, 0x48).
+;; FC n: MR_TARGET_V = n, MR_FLAGS bit 5: the current step runs until vertical reaches n (traced: 0x2E, 0x48).
 mcmd_fc_until_y:
 	inc	hl
 	ld	e,(hl)
 	inc	hl
-	ld	(ix+6),e
-	ld	(ix+7),#0x00
-	set	5,(ix+19)
+	ld	(ix+MR_TARGET_V),e
+	ld	(ix+MR_TARGET_H),#0x00
+	set	5,(ix+MR_FLAGS)
 	jp	motion_save_ptr
 ;; F9: horizontal = formation column of the slot (0x98xx, flip aware); SND_DIVE if ENEMIES_LOW; ends the step (traced).
 mcmd_f9_x_form:
 	ld	a,(SCREEN_FLIPPED)
 	ld	c,a
-	ld	e,(ix+16)
+	ld	e,(ix+MR_SLOT)
 	inc	e
 	ld	d,#0x01
 	ld	a,(de)
@@ -419,7 +419,7 @@ mcmd_f9_x_form:
 	neg
 f9_set:
 	srl	a
-	ld	(ix+3),a
+	ld	(ix+MR_H),a
 	ld	a,(ENEMIES_LOW)
 	and	a
 	jp	z,mcmd_end_step
@@ -427,16 +427,16 @@ f9_set:
 	jr	mcmd_end_step
 ;; F8: vertical = 0x9C (top, re-entry after leaving the screen; traced); ends the step.
 mcmd_f8_y_top:
-	ld	(ix+1),#0x9c
+	ld	(ix+MR_V),#0x9c
 mcmd_end_step:
 	inc	hl
 mcmd_end_step_ptr:
-	ld	(ix+8),l
-	ld	(ix+9),h
-	inc	(ix+13)
+	ld	(ix+MR_SCRIPT),l
+	ld	(ix+MR_SCRIPT+1),h
+	inc	(ix+MR_DURATION)
 	jp	motion_next_obj
 mcmd_f7_goto_if_slot:
-	ld	a,(ix+16)
+	ld	a,(ix+MR_SLOT)
 	and	#0x38
 	cp	#0x38
 mcmd_goto_if_z:
@@ -445,11 +445,11 @@ mcmd_goto_if_z:
 	inc	hl
 	inc	hl
 	jp	motion_fetch
-;; F6 n: heading = n * 4 (mirrored by +19 bit 7), fire countdown 0x1E, fire mask from 0x92C8; ends the step (not reached in traces).
+;; F6 n: heading = n * 4 (mirrored by MR_FLAGS bit 7), fire countdown 0x1E, fire mask from 0x92C8; ends the step (not reached in traces).
 mcmd_f6_heading:
 	inc	hl
 	ld	a,(hl)
-	bit	7,(ix+19)
+	bit	7,(ix+MR_FLAGS)
 	jr	z,f6_set
 	add	a,#0x80
 	neg
@@ -459,11 +459,11 @@ f6_set:
 	rl	c
 	sla	a
 	rl	c
-	ld	(ix+4),a
-	ld	(ix+5),c
-	ld	(ix+14),#0x1e
+	ld	(ix+MR_HEADING_LO),a
+	ld	(ix+MR_HEADING),c
+	ld	(ix+MR_FIRE_CNT),#0x1e
 	ld	a,(FIRE_MASK_DIFF)
-	ld	(ix+15),a
+	ld	(ix+MR_FIRE_MASK),a
 	jp	mcmd_end_step
 mcmd_fa_goto_if:
 	ld	a,(ENEMIES_LOW)
@@ -476,7 +476,7 @@ mcmd_fa_goto_if:
 motion_step:
 	ld	c,a
 	and	#0x0f
-	ld	(ix+10),a
+	ld	(ix+MR_SPEED_ODD),a
 	ld	a,c
 	rlca
 	rlca
@@ -484,25 +484,25 @@ motion_step:
 	rlca
 	and	#0x0f
 	inc	hl
-	ld	(ix+11),a
+	ld	(ix+MR_SPEED_EVEN),a
 	ld	a,(hl)
 	inc	hl
-	bit	7,(ix+19)
+	bit	7,(ix+MR_FLAGS)
 	jr	z,step_store_delta
 	neg
 step_store_delta:
-	ld	(ix+12),a
+	ld	(ix+MR_HEADING_DELTA),a
 	ld	a,(hl)
 	inc	hl
-	ld	(ix+13),a
+	ld	(ix+MR_DURATION),a
 motion_save_ptr:
-	ld	(ix+8),l
-	ld	(ix+9),h
+	ld	(ix+MR_SCRIPT),l
+	ld	(ix+MR_SCRIPT+1),h
 motion_move:
-	bit	6,(ix+19)
+	bit	6,(ix+MR_FLAGS)
 	jr	z,mv_until_v
-	ld	a,(ix+1)
-	sub	(ix+6)
+	ld	a,(ix+MR_V)
+	sub	(ix+MR_TARGET_V)
 	jr	z,home_dh
 	jp	p,home_dv_abs
 	neg
@@ -510,8 +510,8 @@ home_dv_abs:
 	dec	a
 	jr	nz,mv_until_v
 home_dh:
-	ld	a,(ix+3)
-	sub	(ix+7)
+	ld	a,(ix+MR_H)
+	sub	(ix+MR_TARGET_H)
 	jp	z,mv_arrived
 	jp	p,home_dh_abs
 	neg
@@ -519,23 +519,23 @@ home_dh_abs:
 	dec	a
 	jp	z,mv_arrived
 mv_until_v:
-	bit	5,(ix+19)
+	bit	5,(ix+MR_FLAGS)
 	jr	z,mv_heading
-	ld	a,(ix+1)
-	sub	(ix+6)
+	ld	a,(ix+MR_V)
+	sub	(ix+MR_TARGET_V)
 	jr	z,mv_until_v_hit
 	inc	a
 	jr	nz,mv_heading
 mv_until_v_hit:
-	ld	(ix+13),#0x01
-	res	5,(ix+19)
+	ld	(ix+MR_DURATION),#0x01
+	res	5,(ix+MR_FLAGS)
 mv_heading:
-	ld	b,(ix+12)
-	ld	a,(ix+4)
+	ld	b,(ix+MR_HEADING_DELTA)
+	ld	a,(ix+MR_HEADING_LO)
 	ld	e,a
 	add	a,b
-	ld	(ix+4),a
-	ld	d,(ix+5)
+	ld	(ix+MR_HEADING_LO),a
+	ld	d,(ix+MR_HEADING)
 	ld	l,#0x01
 	bit	7,b
 	jr	z,mv_heading_carry
@@ -547,7 +547,7 @@ mv_heading_carry:
 	jp	p,mv_heading_store
 	add	a,l
 mv_heading_store:
-	ld	(ix+5),a
+	ld	(ix+MR_HEADING),a
 	ld	a,e
 	ld	c,d
 	bit	0,c
@@ -570,7 +570,7 @@ mv_dir_calc:
 	ld	b,a
 mv_set_code:
 	ld	h,#0x8b
-	ld	l,(ix+16)
+	ld	l,(ix+MR_SLOT)
 	ld	a,(hl)
 	and	#0xf8
 	or	b
@@ -587,10 +587,10 @@ mv_set_code:
 	ld	a,(FRAME_COUNT)
 	and	#0x01
 	jr	z,mv_speed_even
-	ld	a,(ix+10)
+	ld	a,(ix+MR_SPEED_ODD)
 	jr	mv_speed
 mv_speed_even:
-	ld	a,(ix+11)
+	ld	a,(ix+MR_SPEED_EVEN)
 mv_speed:
 	and	a
 	jp	z,mv_to_sprite
@@ -667,9 +667,9 @@ mv_to_sprite:
 	ld	a,(SCREEN_FLIPPED)
 	ld	c,a
 	ld	h,#0x93
-	ld	d,(ix+3)
+	ld	d,(ix+MR_H)
 	ld	a,#0x7f
-	cp	(ix+2)
+	cp	(ix+MR_H_FRAC)
 	ld	a,d
 	rla
 	bit	0,c
@@ -677,15 +677,15 @@ mv_to_sprite:
 	add	a,#0x0d
 	cpl
 mv_spr_h_form:
-	bit	6,(ix+19)
+	bit	6,(ix+MR_FLAGS)
 	jr	z,mv_spr_v
-	add	a,(ix+17)
+	add	a,(ix+MR_FORM_DH)
 mv_spr_v:
 	ld	(hl),a
 	inc	l
-	ld	b,(ix+1)
+	ld	b,(ix+MR_V)
 	ld	a,#0x7f
-	cp	(ix+0)
+	cp	(ix+MR_V_FRAC)
 	rl	e
 	ld	a,b
 	bit	0,c
@@ -697,12 +697,12 @@ mv_spr_v_flip:
 	rr	e
 	rla
 	rl	e
-	bit	6,(ix+19)
+	bit	6,(ix+MR_FLAGS)
 	jr	z,mv_spr_v_store
-	add	a,(ix+18)
+	add	a,(ix+MR_FORM_DV)
 	ld	d,a
 	rra
-	xor	(ix+18)
+	xor	(ix+MR_FORM_DV)
 	rlca
 	ld	a,d
 	jr	nc,mv_spr_v_store
@@ -713,11 +713,11 @@ mv_spr_v_store:
 	rrc	(hl)
 	rrc	e
 	rl	(hl)
-	dec	(ix+14)
+	dec	(ix+MR_FIRE_CNT)
 	jp	nz,motion_next_obj
-	srl	(ix+15)
+	srl	(ix+MR_FIRE_MASK)
 	jp	nc,fire_reload
-	ld	a,(ix+1)
+	ld	a,(ix+MR_V)
 	cp	#0x4c
 	jp	c,fire_reload
 	ld	a,(TASKEN_CHECK_FIRE)
@@ -817,7 +817,7 @@ fire_rate_store:
 	ld	(hl),#0x00
 fire_reload:
 	ld	a,(WAVE_FIRE_INTERVAL)
-	ld	(ix+14),a
+	ld	(ix+MR_FIRE_CNT),a
 motion_next_obj:
 	ld	hl,#MOT_LOOP
 	dec	(hl)
@@ -827,11 +827,11 @@ motion_next_obj:
 	jp	motion_obj
 mv_arrived:
 	xor	a
-	res	0,(ix+19)
-	ld	(ix+0),a
-	ld	(ix+2),a
+	res	0,(ix+MR_FLAGS)
+	ld	(ix+MR_V_FRAC),a
+	ld	(ix+MR_H_FRAC),a
 	ld	h,#0x88
-	ld	l,(ix+16)
+	ld	l,(ix+MR_SLOT)
 	ld	(hl),#0x02
 	ld	h,#0x8b
 	inc	l
@@ -854,18 +854,18 @@ mv_arrived:
 	ld	a,#0x01
 	ld	(CURRP_XFORM_SLOT),a
 mv_arrived_pos:
-	ld	a,(ix+6)
-	ld	(ix+1),a
-	ld	a,(ix+7)
-	ld	(ix+3),a
+	ld	a,(ix+MR_TARGET_V)
+	ld	(ix+MR_V),a
+	ld	a,(ix+MR_TARGET_H)
+	ld	(ix+MR_H),a
 	jp	mv_to_sprite
 mcmd_ff_end:
 	ld	h,#0x88
-	ld	l,(ix+16)
+	ld	l,(ix+MR_SLOT)
 	ld	(hl),#0x80
 	ld	h,#0x93
 	ld	(hl),#0x00
-	ld	(ix+19),#0x00
+	ld	(ix+MR_FLAGS),#0x00
 	jp	motion_next_obj
 angle_to_target:
 	push	bc
