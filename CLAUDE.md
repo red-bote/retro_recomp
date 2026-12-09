@@ -79,6 +79,8 @@ make CUSTOM=1                # customization branch build (SPEC D50): FIXSUM=1, 
 make coverage                # code/data/unknown bytes per chip
 make trace WATCH=tasks [INPUTS=play] [SECS=n]   # MAME watch log trace/tasks.watch -> build/<set>/trace/tasks.log
 make tracecov [INPUTS=play] [SECS=n]            # MAME fetch/read coverage vs. classification -> build/<set>/trace/cov.txt
+make ramdump [INPUTS=play] [SECS=n] [CHECK=1]   # per-frame shared RAM -> build/<set>/trace/<inputs>.ram (C port reference,
+                             # SPEC-cport.md C6; CHECK=1: two identical MAME runs required, CO1)
 make analyze CPU=cpu0 [ARGS="--list 0x1700 0x1720"]
 make ramrefs RANGE="0x9200 0x92ff"   # raw RAM operands per address/routine (P4 RAM map pass, SPEC D41)
 make selftest                # decoder self-test (all documented Z80 forms through asez80)

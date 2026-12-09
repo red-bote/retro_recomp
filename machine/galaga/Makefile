@@ -231,9 +231,10 @@ trace: stage mamecheck
 tracecov: stage mamecheck
 	$(PYTHON) $(MAMETOOLS)/trace.py cov $(SET) $(TRACEOPT)
 
-# C port reference: per-frame RAM snapshots (SPEC-cport.md C6; tooling/mame/SPEC-trace.md T12)
+# C port reference: per-frame RAM snapshots (SPEC-cport.md C6; tooling/mame/SPEC-trace.md T12);
+# CHECK=1: two MAME runs must give identical dumps (SPEC-cport.md CO1)
 ramdump: stage mamecheck
-	$(PYTHON) $(MAMETOOLS)/trace.py ramdump $(SET) $(TRACEOPT)
+	$(PYTHON) $(MAMETOOLS)/trace.py ramdump $(SET) $(TRACEOPT) $(if $(CHECK),--check)
 
 # One-time extraction (tooling/gfx/SPEC.md X12): refuses to overwrite assets/
 # unless FORCE=1.

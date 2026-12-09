@@ -106,4 +106,5 @@ Out of scope: hardware-accurate video/audio emulation beyond what the frontend n
 
 ## 8. Open Items
 
-- CO1: MAME reference run-to-run divergence (section 6): 1 of 5 runs with the same input script did not register the coin press. Pending: user decision on mitigation (proposed: `make ramdump CHECK=1` runs MAME twice and rejects the reference unless both dumps are identical; cause analysis with a watch trace on the 06xx/51xx exchange when it recurs).
+- CO1: MAME reference run-to-run divergence (section 6): 1 of 5 runs with the same input script did not register the coin press. Mitigation (user decision 2026-12-09): `make ramdump CHECK=1` (`trace.py ramdump --check`) runs MAME twice and writes the reference only if both dumps are identical (else keeps `.run1` / `.run2`, exit 1); every reference for the C core is produced with `CHECK=1`. Cause analysis (watch trace on the 06xx/51xx exchange) when a check fails.
+- 2026-12-09: CO1 mitigation (user-selected option 1): `make ramdump CHECK=1`; tested: `play` 40 s two runs identical; failure path tested with stubbed runs (first differing frame reported, `.run1` / `.run2` kept, no reference).

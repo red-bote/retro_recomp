@@ -3,7 +3,8 @@
 
   trace.py watch <set> <file.watch> [--secs N] [--inp FILE] [--inputs FILE] [--mame BIN]
   trace.py cov   <set>              [--secs N] [--inp FILE] [--inputs FILE] [--mame BIN]
-  trace.py ramdump <set>            [--secs N] [--inputs FILE] [--mame BIN]   (T12)
+  trace.py ramdump <set>            [--secs N] [--inputs FILE] [--mame BIN] [--check]   (T12)
+            --check: run MAME twice; reference rejected (exit 1) unless both dumps are identical
 
 Runs MAME headless on the staged set (build/<set>/mame, `make stage`) with
 trace.lua, then post-processes into build/<set>/trace/:
@@ -219,9 +220,24 @@ def do_ramdump(setname, opts, outdir):
     cpu, s, e = m.RAMDUMP
     name = os.path.splitext(os.path.basename(opts["inputs"]))[0] if opts.get("inputs") else "attract"
     path = os.path.join(outdir, name + ".ram")
-    run_mame(setname, "ramdump", outdir, path, opts,
-             ram='\n ram={cpu="%s", s=0x%04x, e=0x%04x},' % (cpu, s, e))
+    ram = '\n ram={cpu="%s", s=0x%04x, e=0x%04x},' % (cpu, s, e)
+    run_mame(setname, "ramdump", outdir, path, opts, ram=ram)
     n = e - s + 1
+    if opts.get("check"):
+        # galaga SPEC-cport.md CO1: a reference run can diverge; require two identical runs
+        first = path + ".run1"
+        os.replace(path, first)
+        run_mame(setname, "ramdump", outdir, path, opts, ram=ram)
+        a, b = open(first, "rb").read(), open(path, "rb").read()
+        if a != b:
+            rec = n + 4
+            fr = next((i // rec for i in range(0, min(len(a), len(b)), rec) if a[i:i + rec] != b[i:i + rec]),
+                      min(len(a), len(b)) // rec)
+            os.replace(path, path + ".run2")
+            sys.exit("ramdump check failed: runs differ from frame %d; kept %s.run1 / .run2, no reference written"
+                     % (fr, os.path.relpath(path, m.ROOT)))
+        os.remove(first)
+        print("check: two runs identical")
     size = os.path.getsize(path)
     if size % (n + 4):
         sys.exit("%s: size %d not a multiple of %d" % (path, size, n + 4))
@@ -343,6 +359,8 @@ def main(argv):
     for x in it:
         if x in ("--secs", "--inp", "--inputs", "--mame"):
             opts[x[2:]] = next(it)
+        elif x == "--check":
+            opts["check"] = True
         else:
             pos.append(x)
     outdir = os.path.join(m.ROOT, "build", setname, "trace")
