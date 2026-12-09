@@ -419,3 +419,10 @@ label 0x04cf mscr_xform_6_child2
 label 0x04d8 mscr_xform_6_child_tail
 comment 0x081e Enemy hit in flight (AF' NZ): free its motion record, STAGE_HITS += 1, CHAL_GROUP_LEFT -= 1 (group bonus
 comment 0x081e at 0); hit_score then adds the score counter twice (formation / in flight: 50 / 100; trace hit_flag).
+
+# Module split (SPEC.md D51, O2): source module boundaries, <chip>_<name>.s
+module 0x0000 scripts
+module 0x0513 scheduler
+module 0x05ee collision
+module 0x08d3 motion
+module 0x0eca keypad

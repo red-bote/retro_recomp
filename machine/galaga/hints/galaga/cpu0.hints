@@ -1580,6 +1580,35 @@ addr  0x2a66 cpu1:mscr_chal7_2+0x2000
 addr  0x2a68 cpu1:mscr_chal2_1+0xa000
 addr  0x2a6a cpu1:mscr_chal3_1+0xa000
 
+# Module split (SPEC.md D51, O2): source module boundaries, <chip>_<name>.s
+module 0x0000 rst
+module 0x00d6 screen
+module 0x0185 game
+module 0x0728 score
+module 0x0827 sprites
+module 0x0857 difficulty
+module 0x0935 coin
+module 0x0a27 results
+module 0x1000 motion_start
+module 0x110c player
+module 0x117f badges
+module 0x1242 init
+module 0x13b3 messages
+module 0x1700 attract
+module 0x19b2 capture
+module 0x1a86 transform
+module 0x1b6b attack
+module 0x1d38 formation
+module 0x1eaa fighter
+module 0x2000 beam
+module 0x23dd objects
+module 0x25a2 waves
+module 0x2a90 sway
+module 0x2c00 diff_params
+module 0x3000 hiscore
+module 0x331b text
+module 0x336c selftest
+
 # ---- hints/galaga/cpu0.extra.hints ----
 # Hand-ported hints for galaga rev. B (SPEC.md O12).
 # galagao 0x1184 'ld a,#CHR_SPACE; rst 0x18' became a loop that clears only

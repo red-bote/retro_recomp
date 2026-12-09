@@ -62,7 +62,7 @@ Trace check: a watch log with a frame gate (`after N` in the `.watch` file) is e
 - `tooling/mame/rank_candidates.py`: ranks `~/roms` sets by MAME driver metadata.
 - `tooling/mame/trace.lua` + `trace.py` (spec `tooling/mame/SPEC-trace.md`): headless MAME runtime tracing via Lua memory taps: watch logs (`machine/<name>/trace/*.watch`), scripted inputs (`*.inputs`), ROM fetch/read coverage vs. `gen.py` classification. Output in `build/<set>/trace/` (not committed). Trace results are observations from the runs reached; roles inferred from them still need user confirmation.
 - `tooling/gfx/` (spec `tooling/gfx/SPEC.md`; G1-G3 done): graphics ROM / color PROM re-authoring. Sheets are 8-bit indexed PNG with index = `colorset * 2^bpp + pen`; build uses only `index & (2^bpp-1)`, so editors must stay in indexed mode. PNG palettes are generated from the PROM text tables (`gfxtool.py sheet`), never read as source. Entries are stored in screen orientation (`ORIENTATION` in `machine.py`, MAME ROT flags), not ROM orientation. `src/inc/gfx.inc` is generated from names in `assets/*.txt`: edit the `.txt`, not the `.inc`. `assets/waveforms.txt` (sound waveform PROM, row table X17: one line of 32 hex-digit samples per waveform) is built and verified with the PROMs. Names noted `proposed;` are unconfirmed by the user.
-- `machine/<name>/`: `machine.py` (ROM sets, chips (module names shared by all sets), CPUs, equate files, I/O ranges, gfx layouts/PROMs/palette decode), `assets/` (sheets + tables, committed), `hints/<set>/<cpu>.hints`, `src/shared/<cpu>/<chip>.s`, `src/inc/*.inc`, `Makefile`, `SPEC.md`.
+- `machine/<name>/`: `machine.py` (ROM sets, chips (chip/area names shared by all sets; source modules per chip from `module` hints, SPEC.md D51), CPUs, equate files, I/O ranges, gfx layouts/PROMs/palette decode), `assets/` (sheets + tables, committed), `hints/<set>/<cpu>.hints`, `src/shared/<cpu>/<chip>.s`, `src/inc/*.inc`, `Makefile`, `SPEC.md`.
 
 ## Commands (run in `machine/galaga`)
 
@@ -83,7 +83,7 @@ make analyze CPU=cpu0 [ARGS="--list 0x1700 0x1720"]
 make ramrefs RANGE="0x9200 0x92ff"   # raw RAM operands per address/routine (P4 RAM map pass, SPEC D41)
 make selftest                # decoder self-test (all documented Z80 forms through asez80)
 make mameverify              # MAME -verifyroms against isolated staging dir (no ~/roms on rompath)
-make build/galagao/cpu0/gg1_2.rel   # assemble one module
+make build/galagao/cpu0/gg1_2_attract.rel   # assemble one module (src/shared/<cpu>/<chip>_<name>.s, SPEC D51)
 make gfxextract [FORCE=1]    # one-time gfx extraction to assets/ (refuses overwrite)
 make gfx | gfxinc | gfxlint | gfxsheet   # gfx build+verify | regen gfx.inc | sheet/metadata checks | re-apply palette/colorsets after assets/*.txt edits
 ```

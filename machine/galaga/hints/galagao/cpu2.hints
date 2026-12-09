@@ -263,3 +263,8 @@ label 0x0d54 stream_top_score_2_2
 label 0x0e9e stream_hiscore_0
 label 0x0eda stream_hiscore_1
 label 0x0f16 stream_hiscore_2
+
+# Module split (SPEC.md D51, O2): source module boundaries, <chip>_<name>.s
+module 0x0000 init
+module 0x00a9 sound
+module 0x06a9 sound_data
