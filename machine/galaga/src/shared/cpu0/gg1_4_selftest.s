@@ -1073,7 +1073,7 @@ str_free_play:
 	.db	CHR_Y,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE
 	.db	CHR_SPACE,CHR_SPACE
 str_pad_1:
-	.db	CHR_SPACE		; unused padding
+	.db	CHR_SPACE		; unused padding (trace pads: read only by rom_sum_loop)
 bonus_text_ptrs:
 	.dw	str_bonus1
 	.dw	str_bonus2
@@ -1111,7 +1111,7 @@ str_bonus_nothing:
 	.db	CHR_T,CHR_H,CHR_I,CHR_N,CHR_G,CHR_SPACE,CHR_SPACE,CHR_SPACE
 	.db	CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE,CHR_SPACE
 str_pad_2:
-	.db	CHR_SPACE		; unused padding
+	.db	CHR_SPACE		; unused padding (trace pads: read only by rom_sum_loop)
 str_ram_ok:
 	.dw	TILE_PF-6*0x20+4	; tilemap address
 	.db	7			; length
