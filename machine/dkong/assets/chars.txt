@@ -2,49 +2,49 @@
 # Columns: index  colorset  name  [note]
 #   colorset: display color set; PNG index = colorset * 4 + pen
 #   name: assembler symbol for src/inc/gfx.inc, '-' if unnamed
-0x00   0  -
-0x01   0  -
-0x02   0  -
-0x03   0  -
-0x04   0  -
-0x05   0  -
-0x06   0  -
-0x07   0  -
-0x08   0  -
-0x09   0  -
+0x00   0  CHR_0                  font (text strings 0x36xx, str term)
+0x01   0  CHR_1                  font (text strings 0x36xx, str term)
+0x02   0  CHR_2                  font (text strings 0x36xx, str term)
+0x03   0  CHR_3                  font (text strings 0x36xx, str term)
+0x04   0  CHR_4                  font (text strings 0x36xx, str term)
+0x05   0  CHR_5                  font (text strings 0x36xx, str term)
+0x06   0  CHR_6                  font (text strings 0x36xx, str term)
+0x07   0  CHR_7                  font (text strings 0x36xx, str term)
+0x08   0  CHR_8                  font (text strings 0x36xx, str term)
+0x09   0  CHR_9                  font (text strings 0x36xx, str term)
 0x0a   0  -
 0x0b   0  -
 0x0c   0  -
 0x0d   0  -
 0x0e   0  -
 0x0f   0  -
-0x10   0  -
-0x11   0  -
-0x12   0  -
-0x13   0  -
-0x14   0  -
-0x15   0  -
-0x16   0  -
-0x17   0  -
-0x18   0  -
-0x19   0  -
-0x1a   0  -
-0x1b   0  -
-0x1c   0  -
-0x1d   0  -
-0x1e   0  -
-0x1f   0  -
-0x20   0  -
-0x21   0  -
-0x22   0  -
-0x23   0  -
-0x24   0  -
-0x25   0  -
-0x26   0  -
-0x27   0  -
-0x28   0  -
-0x29   0  -
-0x2a   0  -
+0x10   0  CHR_SPACE              font (text strings 0x36xx, str term)
+0x11   0  CHR_A                  font (text strings 0x36xx, str term)
+0x12   0  CHR_B                  font (text strings 0x36xx, str term)
+0x13   0  CHR_C                  font (text strings 0x36xx, str term)
+0x14   0  CHR_D                  font (text strings 0x36xx, str term)
+0x15   0  CHR_E                  font (text strings 0x36xx, str term)
+0x16   0  CHR_F                  font (text strings 0x36xx, str term)
+0x17   0  CHR_G                  font (text strings 0x36xx, str term)
+0x18   0  CHR_H                  font (text strings 0x36xx, str term)
+0x19   0  CHR_I                  font (text strings 0x36xx, str term)
+0x1a   0  CHR_J                  font (text strings 0x36xx, str term)
+0x1b   0  CHR_K                  font (text strings 0x36xx, str term)
+0x1c   0  CHR_L                  font (text strings 0x36xx, str term)
+0x1d   0  CHR_M                  font (text strings 0x36xx, str term)
+0x1e   0  CHR_N                  font (text strings 0x36xx, str term)
+0x1f   0  CHR_O                  font (text strings 0x36xx, str term)
+0x20   0  CHR_P                  font (text strings 0x36xx, str term)
+0x21   0  CHR_Q                  font (text strings 0x36xx, str term)
+0x22   0  CHR_R                  font (text strings 0x36xx, str term)
+0x23   0  CHR_S                  font (text strings 0x36xx, str term)
+0x24   0  CHR_T                  font (text strings 0x36xx, str term)
+0x25   0  CHR_U                  font (text strings 0x36xx, str term)
+0x26   0  CHR_V                  font (text strings 0x36xx, str term)
+0x27   0  CHR_W                  font (text strings 0x36xx, str term)
+0x28   0  CHR_X                  font (text strings 0x36xx, str term)
+0x29   0  CHR_Y                  font (text strings 0x36xx, str term)
+0x2a   0  CHR_Z                  font (text strings 0x36xx, str term)
 0x2b   0  -
 0x2c   0  -
 0x2d   0  -

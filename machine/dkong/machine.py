@@ -163,3 +163,4 @@ def prom_comment(table, index, value):
     if table == "char_colors":
         return "column %d row group %d: color code %d" % (index % 32, index // 32, value & 0x0F)
     return ""
+STR_TERM = 0x3F   # text string terminator (strings [video address][chars][0x3F]; SPEC.md P2)

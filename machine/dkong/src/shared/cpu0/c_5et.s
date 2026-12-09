@@ -47,6 +47,7 @@
 	.globl	l_3069
 	.globl	l_306f
 	.globl	l_309f
+	.globl	d_364b
 	.if	DKONGO				; dkongo
 	.else					; dkong
 	.globl	l_3f24
@@ -954,7 +955,7 @@ l_05e0:
 	ret	z
 	jr	l_05e0
 l_05e9:
-	ld	hl,#0x364b
+	ld	hl,#d_364b
 	add	a,a
 	push	af
 	and	#0x7f

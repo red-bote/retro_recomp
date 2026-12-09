@@ -38,7 +38,9 @@ for inc in sets.EQUATE_FILES:
 IO_RANGES = sets.IO_RANGES
 RAM_RANGES = getattr(sets, "RAM_RANGES", [])
 # RST vectors that dispatch through an inline jump table following the rst (dkong: 0x28)
-RST_JTAB = set(getattr(sets, "RST_JTAB", ()))   # galaga SPEC D31
+RST_JTAB = set(getattr(sets, "RST_JTAB", ()))
+# string terminator for hint 'str <addr> term' (dkong: 0x3F)
+STR_TERM = getattr(sets, "STR_TERM", None)   # galaga SPEC D31
 
 # Symbol files (galaga SPEC D23), e.g. src/inc/gfx.inc: SYMS name -> value;
 # SHEETSYM sheet -> {value: name} from ";; <sheet> (region ..." sections;
@@ -200,8 +202,10 @@ class Hints:
                     self.dbsheet[a] = sheet
                 elif d == "str":
                     fmt = f[2].split()[0]
-                    if fmt not in ("plain", "color"):
-                        raise ValueError("str format must be plain or color")
+                    if fmt not in ("plain", "color", "term"):
+                        raise ValueError("str format must be plain, color or term")
+                    if fmt == "term" and STR_TERM is None:
+                        raise ValueError("str term needs machine.py STR_TERM")
                     self.strs.append((int(f[1], 0), fmt))
                 else:
                     raise ValueError("unknown directive")
@@ -285,10 +289,16 @@ class Cpu:
                 b = self.jtab_auto_end(a)
             resolved.append((kind, a, b))
         h.data = resolved
-        # string records: [addr lo][addr hi][len][color if 'color'] chars
+        # string records: [addr lo][addr hi][len][color if 'color'] chars;
+        # 'term': [addr lo][addr hi] chars [STR_TERM] (dkong SPEC.md T-K7)
         self.strfmt = {}
         for a, fmt in h.strs:
-            end = a + (3 if fmt == "plain" else 4) + self.mem[a + 2] - 1
+            if fmt == "term":
+                end = a + 2
+                while self.mem[end] != STR_TERM:
+                    end += 1
+            else:
+                end = a + (3 if fmt == "plain" else 4) + self.mem[a + 2] - 1
             h.data.append(("str", a, end))
             self.strfmt[a] = fmt
         for kind, a, b in h.data:
@@ -738,20 +748,24 @@ class Cpu:
         """String record (hint 'str'); returns next address."""
         fmt = self.strfmt[a]
         n = self.mem[a + 2]
-        hdr = 3 if fmt == "plain" else 4
+        hdr = {"plain": 3, "color": 4, "term": 2}[fmt]
         dst = self.mem[a] | (self.mem[a + 1] << 8)
         W(self.out("\t.dw\t%s" % (self.tile_expr(dst, "str 0x%04x" % a) or "0x%04x" % dst), a, "tilemap address"))
-        if fmt == "plain":
+        if fmt == "term":
+            pass
+        elif fmt == "plain":
             W(self.out("\t.db\t%d" % n, a + 2, "length"))
         else:
             W(self.out("\t.db\t%d,0x%02x" % (n, self.mem[a + 3]), a + 2, "length, color set"))
         names = SHEETSYM.get(TEXT_SHEET, {})
-        chars = self.mem[a + hdr:end + 1]
+        chars = self.mem[a + hdr:end + (0 if fmt == "term" else 1)]
         txt = "".join(self.glyph(names.get(x)) for x in chars)
         for i in range(0, len(chars), 8):
             part = chars[i:i + 8]
             W(self.out("\t.db\t%s" % ",".join(names.get(x, "0x%02x" % x) for x in part), a + hdr + i,
                        ("\"%s\"" % txt) if i == 0 else "", col=72))
+        if fmt == "term":
+            W(self.out("\t.db\t0x%02x" % STR_TERM, end, "end"))
         return end + 1
 
     def ins_text(self, ins):
