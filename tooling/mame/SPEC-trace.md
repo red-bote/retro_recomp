@@ -53,3 +53,4 @@ Observe the program at run time in MAME to (a) resolve roles of code and RAM tha
 - 2026-12-03: T10: per-run cfg/nvram reset (a test-mode run left the service switch on for the next run).
 - 2026-12-04: MAME binary: 0.242 source build replaces package 0.220 (incompatible Lua API); TO4 recorded.
 - 2026-12-09: T12 `ramdump` mode (C port equivalence harness reference).
+- 2026-12-09: MAME taps only for Z80 CPUs plus CPUs named by a watch / poke / read override (dkong: MCS-48 sound CPU, 12-bit program space; dkong SPEC.md T-K4).

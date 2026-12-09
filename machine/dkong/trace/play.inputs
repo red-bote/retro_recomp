@@ -1,0 +1,9 @@
+# Scripted 1-player game for tracing (tooling/mame/SPEC-trace.md T7).
+# Ports from MAME src/mame/nintendo/dkong.cpp (dkong_in0_4, dkong_in2; active high):
+# IN2 0x80 coin 1, 0x04 start 1; IN0 0x01 right, 0x02 left, 0x04 up, 0x08 down, 0x10 jump.
+press 600 6 IN2 0x80            # coin
+press 800 6 IN2 0x04            # 1 player start
+every 90 1000 12000 4 IN0 0x10  # jump
+every 480 1000 12000 200 IN0 0x01 # walk right
+every 480 1240 12000 200 IN0 0x02 # walk left
+every 300 1100 12000 60 IN0 0x04  # up (ladders)

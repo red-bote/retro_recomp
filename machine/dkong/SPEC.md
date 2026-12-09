@@ -55,6 +55,15 @@ Produce commented Z80 assembly source for Donkey Kong that rebuilds the program 
 2. `machine/dkong/machine.py` (sets, chips, CPUs, `ROM_SHA1` from MAME, I/O ranges, gfx layouts, PROMs), `Makefile`, `hints/dkong/cpu0.hints` skeleton, `src/inc/hw.inc` from section 3.
 3. P1 bootstrap: `make gen` for `dkong`, byte-identical build, coverage report.
 
+## 4a. Tooling Additions (K5)
+
+| ID | Addition | Galaga effect |
+|---|---|---|
+| T-K1 | `tooling/machine.mk`: shared build rules; machine Makefile sets `PRIMARY`, `SECONDARY`, `COND`, `CPUS`, `GFXINC` | none (output unchanged) |
+| T-K2 | `CPUS[cpu]["checksum"] = "none"`; `CPUS[cpu]["isa"]` other than `"z80"`: chips emitted as typed data | none |
+| T-K3 | `machine.py` `RST_JTAB` (vectors): `gen.py` ends the flow at such an `rst` and resolves the following bytes as an inline jump table (auto length: up to the lowest target after the table, stopping at a non-ROM target, a classified byte or an existing label); tables resolved in discovery order, registered like hint `jtab` (`.globl`, emission) | none (attribute absent) |
+| T-K4 | `trace.py`: MAME taps only on Z80 CPUs, plus CPUs named by a watch / poke / read override (MCS-48 program space is 12-bit; region offsets of the sound chips lie outside it) | none |
+
 ## 5. Open Items
 
 - DK1: Effective main CPU clock (section 3, two values in the driver).
@@ -67,3 +76,4 @@ Produce commented Z80 assembly source for Donkey Kong that rebuilds the program 
 - 2026-12-09 (autopilot): K4, K5 marked accepted under the user's autopilot authorization (pending review). P0 refactoring 1: generic build rules moved from `machine/galaga/Makefile` to `tooling/machine.mk`; a machine Makefile sets `PRIMARY`, `SECONDARY` (empty: single set, `make gen` copies the primary tree), `COND` (galaga `REVB`), `CPUS`, `GFXINC` (empty: no gfx rules) and includes it. Galaga: `make gen` output unchanged, `make -B` both sets 13/13 OK.
 - 2026-12-09 (autopilot): P0 refactoring 2: `machine.py` `CPUS[cpu]["checksum"]` may be `"none"` (no adjust byte: `romset.csum_addr` None, `romtool` verify / fixsum skip); `CPUS[cpu]["isa"]` other than `"z80"` makes `gen.py` emit every chip byte as typed data (`byte`) and reject code hints (K3). Galaga: `make gen` output unchanged, 13/13 OK both sets.
 - 2026-12-09 (autopilot): P1 program bootstrap: `machine.py` (sets `dkong`, `dkongo`; CPUs `cpu0` Z80, `cpu1` MCS-48 as data; `ROM_SHA1` from MAME `ROM_START`; checksum `none`, no chip checksum known), `Makefile` (single set), `src/inc/hw.inc` (section 3 addresses), empty `ram.inc`, hints with reset 0x0000 and NMI 0x0066. `make refs && make gen && make`: all 6 `dkong` program / sound chips SHA1-identical. Coverage: cpu0 713 of 16384 bytes traced as code (indirect jumps not yet resolved; P2). `romtool` verify prints `csum-none` for CPUs without a checksum. Graphics / PROM chips not yet built (`GFXINC` empty).
+- 2026-12-09 (autopilot): P2 code coverage. Findings (code): RST 0x08 / 0x10 / 0x18 / 0x20 are conditional returns from the caller (`inc sp; inc sp; ret`); RST 0x28 dispatches through an inline jump table (A = index; `l_0028`). Tooling T-K3 (`RST_JTAB = (0x28,)`), T-K4 (trace CPUs). `trace/play.inputs` (coin, start, jump, walk, up). Hints: `code` for 13 starts executed in `make tracecov` (attract 120 s, `INPUTS=play` 200 s) but not reached statically (pushed return addresses), `jtab 0x0307 0x0314`. Coverage cpu0: code 13439, data 254, unknown 2691 bytes (0x3529-0x3E6F 2375 bytes, data candidates); tracecov `play`: 7831 of 13396 static code bytes executed, 28 fetched non-code before the last hints. All 6 chips SHA1-identical; Galaga `make gen` unchanged, 13/13 OK both sets.

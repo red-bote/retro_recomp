@@ -146,8 +146,13 @@ def parse_inputs(path):
 
 def run_mame(setname, mode, outdir, logpath, opts, watch=(), ram=""):
     cfgp = os.path.join(outdir, "config.lua")
+    # Z80 CPUs, plus any CPU named by a watch / poke / read override (a non-Z80
+    # CPU's chip addresses may lie outside its program space, dkong SPEC.md DK2)
+    evs0 = parse_inputs(opts["inputs"]) if opts.get("inputs") else []
+    named = {w[0] for w in watch} | {e[1] for e in evs0 if e[0] in ("poke", "read")}
+    used = [c for c in m.CPUS if m.CPUS[c].get("isa", "z80") == "z80" or c in named]
     cpus = ",\n".join('  {name="%s", tag="%s", rom={0x%04x,0x%04x}}'
-                      % ((c, ":" + m.CPUS[c]["tag"]) + rom_range(c, setname)) for c in m.CPUS)
+                      % ((c, ":" + m.CPUS[c]["tag"]) + rom_range(c, setname)) for c in used)
     ws = ",\n".join('  {cpu="%s", rw="%s", s=0x%04x, e=0x%04x, v=%s}'
                     % (c, rw, s, e, "nil" if v is None else "0x%02x" % v) for c, rw, s, e, v in watch)
     evs = parse_inputs(opts["inputs"]) if opts.get("inputs") else []

@@ -36,7 +36,9 @@ for inc in sets.EQUATE_FILES:
             elif v >= 0x100 and nm not in NO_AUTO:  # addresses only, not small constants
                 HW.setdefault(v, nm)
 IO_RANGES = sets.IO_RANGES
-RAM_RANGES = getattr(sets, "RAM_RANGES", [])   # galaga SPEC D31
+RAM_RANGES = getattr(sets, "RAM_RANGES", [])
+# RST vectors that dispatch through an inline jump table following the rst (dkong: 0x28)
+RST_JTAB = set(getattr(sets, "RST_JTAB", ()))   # galaga SPEC D31
 
 # Symbol files (galaga SPEC D23), e.g. src/inc/gfx.inc: SYMS name -> value;
 # SHEETSYM sheet -> {value: name} from ";; <sheet> (region ..." sections;
@@ -234,6 +236,7 @@ class Cpu:
         self.labels = {}           # addr -> name
         self.label_kind = {}       # addr -> 'code'|'data'
         self.warn = []
+        self.pending_jtab = []     # inline jump table starts after RST_JTAB vectors
         self.xref = {}             # target addr -> set of referencing addrs
         self.xhints = {}           # cpu -> Hints of another CPU (cross-CPU symbols, galaga SPEC D48)
 
@@ -279,16 +282,7 @@ class Cpu:
         resolved = []
         for kind, a, b in h.data:
             if b is None:
-                limit, p = 0x10000, a
-                while p + 1 < limit:
-                    t = self.mem[p] | (self.mem[p + 1] << 8)
-                    if not self.rom[t] or not self.rom[p + 1]:
-                        break
-                    if t > a:
-                        limit = min(limit, t)
-                    p += 2
-                b = p - 1
-                self.warn.append("jtab 0x%04x auto -> 0x%04x (%d entries)" % (a, b, (b - a + 1) // 2))
+                b = self.jtab_auto_end(a)
             resolved.append((kind, a, b))
         h.data = resolved
         # string records: [addr lo][addr hi][len][color if 'color'] chars
@@ -314,6 +308,22 @@ class Cpu:
             self.add_label(a, "code")
         while work:
             self.trace(work.pop(), work)
+            # inline jump tables after machine.py RST_JTAB vectors found by trace (dkong SPEC.md P2)
+            while not work and self.pending_jtab:
+                a = self.pending_jtab.pop(0)
+                if self.cls[a] != UNK:
+                    continue
+                b = self.jtab_auto_end(a)
+                if b < a:
+                    self.warn.append("rst jump table at 0x%04x: no entries" % a)
+                    continue
+                self.mark_data("jtab", a, b)
+                self.hints.data.append(("jtab", a, b))   # .globl / emission as for hint jtab
+                self.add_label(a, "data")
+                for q in range(a, b + 1, 2):
+                    t = self.mem[q] | (self.mem[q + 1] << 8)
+                    self.add_label(t, "code")
+                    work.append(t)
         for a, name in h.labels.items():
             if a not in self.labels:
                 self.labels[a] = name
@@ -373,6 +383,24 @@ class Cpu:
             self.cls[x] = DATA
             self.dtype[x] = (kind, a, b)
 
+    def jtab_auto_end(self, a):
+        """Hint "jtab <start> auto" / RST_JTAB table: entries continue up to the lowest
+        target that lies after the table start (table immediately precedes its first
+        handler), stopping at any non-ROM target or an already classified byte."""
+        limit, p = 0x10000, a
+        while p + 1 < limit:
+            t = self.mem[p] | (self.mem[p + 1] << 8)
+            if not self.rom[t] or not self.rom[p + 1] or self.cls[p] != UNK or self.cls[p + 1] != UNK:
+                break
+            if p != a and self.pending_jtab is not None and p in self.labels:
+                break                              # another item starts here (RST_JTAB tables)
+            if t > a:
+                limit = min(limit, t)
+            p += 2
+        b = p - 1
+        self.warn.append("jtab 0x%04x auto -> 0x%04x (%d entries)" % (a, b, (b - a + 1) // 2))
+        return b
+
     def trace(self, a, work):
         while True:
             if not self.rom[a]:
@@ -402,6 +430,9 @@ class Cpu:
                 if isinstance(o, Ref) and o.kind == "mem" and self.rom[o.value]:
                     self.xref.setdefault(o.value, set()).add(a)
             if a in self.hints.nofall:
+                return
+            if ins.mnem == "rst" and t in RST_JTAB:
+                self.pending_jtab.append(a + ins.size)   # inline table, no return
                 return
             if ins.flow in ("next", "call") or ins.cond:
                 a += ins.size

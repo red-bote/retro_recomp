@@ -81,3 +81,4 @@ def chips(setname, cpu=None):
 
 def ref_path(root, setname, romfile):
     return os.path.join(root, "ref", setname, romfile)
+RST_JTAB = (0x28,)   # rst 0x28: A = index into the inline jump table after the rst (l_0028)
