@@ -52,3 +52,31 @@ str 0x379e term
 str 0x37b6 term
 str 0x37d2 term
 str 0x37e1 term
+# Data tables located by make tracecov INPUTS=play SECS=200 (unclassified bytes read as data);
+# reader given per range. Roles unconfirmed (P4).
+byte 0x0138 0x0140             # read by l_0141, one byte per step
+byte 0x01ba 0x01c2             # read by l_01c3
+byte 0x095e 0x0964             # read by l_0938
+byte 0x101b 0x101e             # read by l_122e
+byte 0x21d1 0x21ed             # byte pairs, read by l_21ee
+byte 0x3565 0x360e             # read by l_0259
+byte 0x380d 0x3849             # 5-byte records, read by l_0da7 / l_0dd3
+byte 0x384a 0x385b             # read by l_0655
+byte 0x385c 0x3883             # read by l_004e
+byte 0x3884 0x388b             # read by l_0b1e, l_0d5f
+byte 0x388c 0x38b3             # read by l_004e
+byte 0x38b4 0x38ca             # read by l_0b06
+byte 0x38cb 0x38db             # read by l_0b68
+byte 0x38dc 0x3931             # 5-byte records, read by l_0da7 / l_0dd3
+byte 0x3932 0x39a9             # read by l_004e
+byte 0x39cf 0x3a1e             # read by l_004e
+byte 0x3ae4 0x3b5c             # 5-byte records, read by l_0da7 / l_0dd3, l_2478
+byte 0x3cf0 0x3cf2             # read by l_0c43
+byte 0x3d08 0x3d9b             # 3-byte records, read by l_07fa / l_0801
+byte 0x3d9c 0x3ddb             # read by l_0f68
+byte 0x3ddc 0x3deb             # read by l_0fd7
+byte 0x3dec 0x3def             # read by l_122e
+byte 0x3df4 0x3df9             # read by l_11fa
+byte 0x3e00 0x3e03             # read by l_0fd7
+byte 0x3e08 0x3e0b             # read by l_122e
+byte 0x3e0c 0x3e0f             # read by l_11ec

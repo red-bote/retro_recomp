@@ -47,7 +47,24 @@
 	.globl	l_3069
 	.globl	l_306f
 	.globl	l_309f
+	.globl	d_3565
 	.globl	d_364b
+	.globl	d_380d
+	.globl	d_384a
+	.globl	d_385c
+	.globl	d_388c
+	.globl	d_38b4
+	.globl	d_38cb
+	.globl	d_38dc
+	.globl	d_39cf
+	.globl	d_3ae4
+	.globl	d_3cf0
+	.globl	d_3d08
+	.globl	d_3d9c
+	.globl	d_3ddc
+	.globl	d_3dec
+	.globl	d_3df4
+	.globl	d_3e00
 	.if	DKONGO				; dkongo
 	.else					; dkong
 	.globl	l_3f24
@@ -147,7 +164,7 @@ l_0066:
 	ld	a,(IN2)
 	and	#0x01
 	jp	nz,0x4000
-	ld	hl,#0x0138
+	ld	hl,#d_0138
 	call	l_0141
 	ld	a,(0x6007)
 	and	a
@@ -264,8 +281,9 @@ l_012d:
 	ld	(DSW0),a
 	ld	(IN0),a
 	ret
-	.db	0x53,0x00,0x69,0x80,0x41,0x00,0x70,0x80	; ?
-	.db	0x81			; ?
+d_0138:
+	.db	0x53,0x00,0x69,0x80,0x41,0x00,0x70,0x80
+	.db	0x81
 l_0141:
 	xor	a
 	ld	(DMA_DRQ),a
@@ -340,11 +358,12 @@ l_019d:
 	ld	de,#0x0400
 	call	l_309f
 	ret
-	.db	0x00,0x37,0x00,0xaa,0xaa,0xaa,0x50,0x76	; ?
-	.db	0x00			; ?
+d_01ba:
+	.db	0x00,0x37,0x00,0xaa,0xaa,0xaa,0x50,0x76
+	.db	0x00
 l_01c3:
 	call	l_0874
-	ld	hl,#0x01ba
+	ld	hl,#d_01ba
 	ld	de,#0x60b2
 	ld	bc,#0x0009
 	ldir
@@ -427,7 +446,7 @@ l_0247:
 	dec	a
 l_0259:
 	ld	(hl),a
-	ld	hl,#0x3565
+	ld	hl,#d_3565
 	ld	de,#0x6100
 	ld	bc,#0x00aa
 	ldir
@@ -708,7 +727,7 @@ l_0426:
 	ld	b,a
 	and	#0x1f
 	jp	nz,l_0486
-	ld	hl,#0x39cf
+	ld	hl,#d_39cf
 	bit	5,b
 	jr	nz,l_0448
 	ld	hl,#0x39f7
@@ -734,7 +753,7 @@ l_0464:
 	ld	a,(0x6393)
 	and	a
 	jp	nz,l_0486
-	ld	hl,#0x385c
+	ld	hl,#d_385c
 	call	l_004e
 	jp	l_0450
 l_0478:
@@ -1018,7 +1037,7 @@ l_0640:
 	rlca
 	rlca
 	ld	(0x638c),a
-	ld	hl,#0x384a
+	ld	hl,#d_384a
 	ld	de,#0x7465
 	ld	a,#0x06
 l_0655:
@@ -1251,7 +1270,7 @@ l_07eb:
 	ld	(hl),#0x01
 l_07f4:
 	ld	(0x638b),a
-	ld	hl,#0x3d08
+	ld	hl,#d_3d08
 l_07fa:
 	ld	a,#0xb0
 	ld	b,(hl)
@@ -1271,7 +1290,7 @@ l_0801:
 	call	l_309f
 	inc	de
 	call	l_309f
-	ld	hl,#0x39cf
+	ld	hl,#d_39cf
 	.if	DKONGO				; dkongo
 	nop
 	nop
@@ -1442,7 +1461,7 @@ l_0919:
 	ld	a,(0x6020)
 	ld	(de),a
 	inc	e
-	ld	hl,#0x095e
+	ld	hl,#d_095e
 	ld	bc,#0x0007
 	ldir
 	ld	de,#0x0101
@@ -1455,7 +1474,7 @@ l_0938:
 	ld	a,(0x6020)
 	ld	(de),a
 	inc	e
-	ld	hl,#0x095e
+	ld	hl,#d_095e
 	ld	bc,#0x0007
 	ldir
 	ld	de,#0x0100
@@ -1465,7 +1484,8 @@ l_0938:
 	ld	a,#0x03
 	ld	(0x6005),a
 	ret
-	.db	0x01,0x65,0x3a,0x01,0x00,0x00,0x00	; ?
+d_095e:
+	.db	0x01,0x65,0x3a,0x01,0x00,0x00,0x00
 l_0965:
 	ld	de,#0x0400
 	call	l_309f
@@ -1620,7 +1640,7 @@ l_0a8a:
 	ld	(PALETTE_BANK),a
 	inc	a
 	ld	(0x7d87),a
-	ld	de,#0x380d
+	ld	de,#d_380d
 	call	l_0da7
 	ld	a,#0x10
 	ld	(0x76a3),a
@@ -1629,9 +1649,9 @@ l_0a8a:
 	ld	(0x75aa),a
 	xor	a
 	ld	(0x62af),a
-	ld	hl,#0x38b4
+	ld	hl,#d_38b4
 	ld	(0x63c2),hl
-	ld	hl,#0x38cb
+	ld	hl,#d_38cb
 	ld	(0x63c4),hl
 	ld	a,#0x40
 	ld	(0x6009),a
@@ -1640,7 +1660,7 @@ l_0a8a:
 	ret
 l_0abf:
 	rst	0x18
-	ld	hl,#0x388c
+	ld	hl,#d_388c
 	call	l_004e
 	ld	hl,#0x6908
 	ld	c,#0x30
@@ -1688,7 +1708,7 @@ l_0b06:
 	rst	0x38
 	ret
 l_0b1e:
-	ld	hl,#0x385c
+	ld	hl,#d_385c
 	call	l_004e
 	ld	de,#0x6900
 	ld	bc,#0x0008
@@ -1737,11 +1757,11 @@ l_0b68:
 	rst	0x38
 	ret
 l_0b86:
-	ld	hl,#0x38cb
+	ld	hl,#d_38cb
 	ld	(0x63c4),hl
 	ld	a,#0x03
 	ld	(0x6082),a
-	ld	hl,#0x38dc
+	ld	hl,#d_38dc
 	ld	a,(0x638d)
 	dec	a
 	rlca
@@ -1852,7 +1872,7 @@ l_0c43:
 	sla	a
 	sla	a
 	push	hl
-	ld	hl,#0x3cf0
+	ld	hl,#d_3cf0
 	push	bc
 	ld	ix,(0x63a8)
 	ld	c,a
@@ -1918,7 +1938,7 @@ l_0cc6:
 	call	z,l_0d00
 	jp	l_3fa0
 l_0cd4:
-	ld	de,#0x3ae4
+	ld	de,#d_3ae4
 	ld	a,#0x08
 	ld	(0x6089),a
 	jp	l_0cc6
@@ -2000,7 +2020,7 @@ l_0d5f:
 	ld	(hl),#0x40
 	inc	hl
 	inc	(hl)
-	ld	hl,#0x385c
+	ld	hl,#d_385c
 	call	l_004e
 	ld	de,#0x6900
 	ld	bc,#0x0008
@@ -2269,7 +2289,7 @@ l_0f68:
 	djnz	l_0f68
 	dec	c
 	jr	nz,l_0f67
-	ld	hl,#0x3d9c
+	ld	hl,#d_3d9c
 	ld	de,#0x6280
 	ld	bc,#0x0040
 	ldir
@@ -2337,18 +2357,18 @@ d_0fcd:
 	.dw	l_1087
 	.dw	l_1131
 l_0fd7:
-	ld	hl,#0x3ddc
+	ld	hl,#d_3ddc
 	ld	de,#0x69a8
 	ld	bc,#0x0010
 	ldir
-	ld	hl,#0x3dec
+	ld	hl,#d_3dec
 	ld	de,#0x6407
 	ld	c,#0x1c
 	ld	b,#0x05
 	call	l_122a
-	ld	hl,#0x3df4
+	ld	hl,#d_3df4
 	call	l_11fa
-	ld	hl,#0x3e00
+	ld	hl,#d_3e00
 	ld	de,#0x69fc
 	ld	bc,#0x0004
 	ldir

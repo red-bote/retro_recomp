@@ -75,13 +75,20 @@
 	.globl	l_30bd
 	.globl	l_30db
 	.globl	l_30ed
+	.globl	d_385c
+	.globl	d_388c
+	.globl	d_3932
+	.globl	d_39cf
+	.globl	d_3dec
+	.globl	d_3e08
+	.globl	d_3e0c
 	.globl	l_3e70
 
 	.area	C_5CT	(REL,CON)
 
-	ld	hl,#0x3e0c
+	ld	hl,#d_3e0c
 	call	l_11a6
-	ld	hl,#0x101b
+	ld	hl,#d_101b
 	ld	de,#0x6707
 	ld	bc,#0x081c
 	call	l_122a
@@ -89,9 +96,10 @@
 	ld	b,#0x02
 	call	l_122a
 	ret
-	.db	0x00,0x00,0x02,0x02	; ?
+d_101b:
+	.db	0x00,0x00,0x02,0x02
 l_101f:
-	ld	hl,#0x3dec
+	ld	hl,#d_3dec
 	ld	de,#0x6407
 	ld	bc,#0x051c
 	call	l_122a
@@ -129,7 +137,7 @@ l_101f:
 	ld	(0x62b9),a
 	ret
 l_1087:
-	ld	hl,#0x3dec
+	ld	hl,#d_3dec
 	ld	de,#0x6407
 	ld	bc,#0x051c
 	call	l_122a
@@ -233,7 +241,7 @@ l_11a6:
 	ld	de,#0x6683
 	ld	bc,#0x020e
 	call	l_11ec
-	ld	hl,#0x3e08
+	ld	hl,#d_3e08
 	ld	de,#0x6687
 	ld	bc,#0x020c
 	call	l_122a
@@ -899,7 +907,7 @@ d_1648:
 	.dw	l_18c6
 l_1654:
 	call	l_1708
-	ld	hl,#0x385c
+	ld	hl,#d_385c
 	call	l_004e
 	ld	a,#0x20
 	ld	(0x6009),a
@@ -914,7 +922,7 @@ l_1662:
 	ret
 l_1670:
 	rst	0x18
-	ld	hl,#0x3932
+	ld	hl,#d_3932
 	call	l_004e
 	ld	a,#0x20
 	ld	(0x6009),a
@@ -928,7 +936,7 @@ l_1670:
 	ret
 l_168a:
 	rst	0x18
-	ld	hl,#0x388c
+	ld	hl,#d_388c
 	call	l_004e
 	ld	a,#0x66
 	ld	(0x690c),a
@@ -941,7 +949,7 @@ l_16a3:
 	call	l_1708
 	ld	a,(0x6910)
 	sub	#0x3b
-	ld	hl,#0x385c
+	ld	hl,#d_385c
 	call	l_004e
 	ld	hl,#0x6908
 	ld	c,a
@@ -976,7 +984,7 @@ l_16e1:
 	jp	z,l_16d0
 	jp	l_16d5
 l_16ee:
-	ld	hl,#0x388c
+	ld	hl,#d_388c
 	call	l_004e
 	ld	a,#0x66
 	ld	(0x690c),a
@@ -1111,7 +1119,7 @@ l_17b6:
 	call	l_1826
 	ld	de,#0x3a59
 	call	l_0da7
-	ld	hl,#0x385c
+	ld	hl,#d_385c
 	call	l_004e
 	ld	hl,#0x6908
 	ld	c,#0x44
@@ -1147,7 +1155,7 @@ l_1839:
 	ld	a,(hl)
 	and	#0x07
 	ret	nz
-	ld	de,#0x39cf
+	ld	de,#d_39cf
 	bit	3,(hl)
 	jr	nz,l_184e
 	ld	de,#0x39f7
@@ -1159,7 +1167,7 @@ l_184e:
 	rst	0x38
 	ret
 l_1859:
-	ld	hl,#0x385c
+	ld	hl,#d_385c
 	call	l_004e
 	ld	hl,#0x6908
 	ld	c,#0x44
