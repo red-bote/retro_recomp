@@ -5,6 +5,6 @@ PRIMARY   := dkong
 SECONDARY := dkongo
 COND      := DKONGO
 CPUS      := cpu0 cpu1
-GFXINC    :=
+GFXINC    := src/inc/gfx.inc
 
 include ../../tooling/machine.mk

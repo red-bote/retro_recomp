@@ -49,6 +49,16 @@ Produce commented Z80 assembly source for Donkey Kong that rebuilds the program 
 
 `dkongo.zip` holds only its 3 differing chips; the rest come from the parent `dkong.zip` (`romset.py` parent lookup, as for `galagao` / `galaga`).
 
+## 3b. Graphics and Color PROMs (source: MAME `dkong.cpp:1675-1689`, `src/emu/video/generic.cpp:30-39`, `dkong_v.cpp:63-82, 201-224, 510-513`)
+
+| Item | Value |
+|---|---|
+| chars (gfx1, 0x1000) | `gfx_8x8x2_planar`: 256 entries 8x8, 2 planes 0x800 bytes apart |
+| sprites (gfx2, 0x2000) | `spritelayout`: 128 entries 16x16, 2 planes 0x1000 bytes apart, left / right halves 0x800 bytes apart |
+| PROMs | `c-2k.bpr` palette low bits (`pal_lo`), `c-2j.bpr` palette high bits (`pal_hi`), both inverted; `v-5e.bpr` char color code per column (`char_colors`) |
+| Palette | entry = 4 x color set + pen; R 3 bits (`pal_hi` >> 1), G 3 bits (`pal_hi` bit 0, `pal_lo` bits 3-2), B 2 bits (`pal_lo` bits 1-0); pen 0 black (tri-state). Sheet colors are a linear preview approximation, not MAME resnet (DK4) |
+| Sheet orientation | ROT90: `GAME()` ROT270, program writes `FLIP_SCREEN` = 1 (trace `flip`), MAME flips X and Y |
+
 ## 4. Plan (next steps)
 
 1. P0 survey: list Galaga-specific assumptions in the shared tools (CPU count, shared RAM, `RAMDUMP`, `XREF`, gfx layouts, `trace.lua` taps) and propose the refactorings (K5); user review before changes.
@@ -63,6 +73,7 @@ Produce commented Z80 assembly source for Donkey Kong that rebuilds the program 
 | T-K2 | `CPUS[cpu]["checksum"] = "none"`; `CPUS[cpu]["isa"]` other than `"z80"`: chips emitted as typed data | none |
 | T-K3 | `machine.py` `RST_JTAB` (vectors): `gen.py` ends the flow at such an `rst` and resolves the following bytes as an inline jump table (auto length: up to the lowest target after the table, stopping at a non-ROM target, a classified byte or an existing label); tables resolved in discovery order, registered like hint `jtab` (`.globl`, emission) | none (attribute absent) |
 | T-K5 | `align.py`: chips with address gaps form contiguous runs aligned run by run (dkong `cpu1`: 0x0000 and 0x1000); same run count required in both sets | none (Galaga runs are contiguous) |
+| T-K6 | `tooling/gfx/layout.py`: optional layout `"total"` entry count (MAME `RGN_FRAC` planar layouts, where region size / increment overcounts) | none (key absent) |
 | T-K4 | `trace.py`: MAME taps only on Z80 CPUs, plus CPUs named by a watch / poke / read override (MCS-48 program space is 12-bit; region offsets of the sound chips lie outside it) | none |
 
 ## 5. Open Items
@@ -70,6 +81,8 @@ Produce commented Z80 assembly source for Donkey Kong that rebuilds the program 
 - DK1: Effective main CPU clock (section 3, two values in the driver).
 - DK2: Resolved 2026-12-09 (autopilot): the reload (0x0000-0x07FF mirrored at 0x0800) is a load detail; `machine.py` lists `s_3i_b.bin` at 0x0000 and `s_3j_b.bin` at 0x1000 as chips.
 - DK3: Trace support for the i8257 DMA and sound latch (MAME Lua taps on the main CPU expected to suffice for P1-P4; to be confirmed).
+
+- DK4: Sheet palette is a linear approximation of the MB7052 / resistor network (MAME `compute_res_net_all`); exact values only matter for previews, not for the built chips.
 
 ## 6. Change Log
 
@@ -79,3 +92,4 @@ Produce commented Z80 assembly source for Donkey Kong that rebuilds the program 
 - 2026-12-09 (autopilot): P1 program bootstrap: `machine.py` (sets `dkong`, `dkongo`; CPUs `cpu0` Z80, `cpu1` MCS-48 as data; `ROM_SHA1` from MAME `ROM_START`; checksum `none`, no chip checksum known), `Makefile` (single set), `src/inc/hw.inc` (section 3 addresses), empty `ram.inc`, hints with reset 0x0000 and NMI 0x0066. `make refs && make gen && make`: all 6 `dkong` program / sound chips SHA1-identical. Coverage: cpu0 713 of 16384 bytes traced as code (indirect jumps not yet resolved; P2). `romtool` verify prints `csum-none` for CPUs without a checksum. Graphics / PROM chips not yet built (`GFXINC` empty).
 - 2026-12-09 (autopilot): P2 code coverage. Findings (code): RST 0x08 / 0x10 / 0x18 / 0x20 are conditional returns from the caller (`inc sp; inc sp; ret`); RST 0x28 dispatches through an inline jump table (A = index; `l_0028`). Tooling T-K3 (`RST_JTAB = (0x28,)`), T-K4 (trace CPUs). `trace/play.inputs` (coin, start, jump, walk, up). Hints: `code` for 13 starts executed in `make tracecov` (attract 120 s, `INPUTS=play` 200 s) but not reached statically (pushed return addresses), `jtab 0x0307 0x0314`. Coverage cpu0: code 13439, data 254, unknown 2691 bytes (0x3529-0x3E6F 2375 bytes, data candidates); tracecov `play`: 7831 of 13396 static code bytes executed, 28 fetched non-code before the last hints. All 6 chips SHA1-identical; Galaga `make gen` unchanged, 13/13 OK both sets.
 - 2026-12-09 (autopilot): P3: `SECONDARY := dkongo`, `COND := DKONGO`. `porthints` dkong -> dkongo: 0 unmapped hints. Tooling T-K5 (`align.py` contiguous runs). `make gen && make && make SET=dkongo`: both sets 6/6 SHA1-identical; 8 conditional blocks (`c_5et` 3, `c_5bt` 2, `c_5at` 3; `c_5ct` and sound chips identical). Observation: 0x3F00-0x3F9F holds an ASCII message in `dkongo` ("CONGRATULATION !IF YOU ANALYSE DIFFICULT THIS PROGRAM,WE WOULD TEACH YOU.*****TEL.TOKYO-JAPAN 044(244)2151 EXTENTION 304 SYSTEM DESIGN IKEGAMI CO. LIM."); in `dkong` its first part is replaced by data and the routine `l_3f24` (called from 0x0C1x, where `dkongo` has 4 `nop`s). Galaga `make gen` unchanged.
+- 2026-12-09 (autopilot): P1 graphics: `machine.py` `GFX` (chars, sprites), `PROMS` (`pal_lo`, `pal_hi`, `char_colors`), `GFX_CHIPS`, `palette_rgb` (preview approximation, DK4), `prom_comment`, `ORIENTATION` ROT90 (section 3b; trace `flip`: `FLIP_SCREEN` written 1 only, at 0x01E4, 0x02AF, 0x0991). Tooling T-K6. `make gfxextract`: `assets/chars.png` (256), `assets/sprites.png` (128), PROM text tables; `GFXINC := src/inc/gfx.inc` (0 names so far). Both sets 15/15 SHA1-identical (6 program / sound, 6 graphics, 3 PROMs).

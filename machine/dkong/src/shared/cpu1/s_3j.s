@@ -6,6 +6,7 @@
 	.z80
 	.include	"../../inc/hw.inc"
 	.include	"../../inc/ram.inc"
+	.include	"../../inc/gfx.inc"
 
 
 	.area	S_3J	(REL,CON)

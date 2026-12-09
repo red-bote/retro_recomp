@@ -7,7 +7,9 @@ planeoffset[0] is the most significant pen bit.
 
 
 def count(layout, region_size):
-    return region_size * 8 // layout["increment"]
+    """Entries in the region; layout "total" overrides (MAME RGN_FRAC planar layouts,
+    dkong SPEC.md T-K6)."""
+    return layout.get("total") or region_size * 8 // layout["increment"]
 
 
 def _bit(data, n):

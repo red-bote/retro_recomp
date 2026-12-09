@@ -6,6 +6,7 @@
 	.z80
 	.include	"../../inc/hw.inc"
 	.include	"../../inc/ram.inc"
+	.include	"../../inc/gfx.inc"
 
 	.globl	l_0000
 	.globl	l_004e
