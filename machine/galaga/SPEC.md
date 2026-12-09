@@ -10,7 +10,7 @@ Produce commented Z80 assembly source for Galaga that rebuilds the program ROMs 
 | P2 | Code/data partition refined (jump tables, data tables, labels) | P1 criterion holds; zero unresolved code regions in coverage report |
 | P3 | `galaga` (Namco rev. B) from the same source tree via conditional assembly | Both sets SHA1-identical |
 | P4 | Comments, symbolic names, RAM map, structure definitions | P3 criterion holds |
-| P5 | C port (separate spec) | TBD |
+| P5 | C port (separate spec `SPEC-cport.md`; decisions C1-C8 accepted 2026-12-09) | Per-frame RAM equivalence with MAME under scripted inputs (C1) |
 
 Target form of the final source: reads as newly authored assembly. Symbolic names for routines, data, RAM and hardware; comments that explain intent; no machine-derived annotations (addresses, opcode bytes, `?` classification markers, auto labels such as `l_0010`).
 
