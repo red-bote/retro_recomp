@@ -16,6 +16,12 @@ SLOT_FIGHTER2   = 0x60          ; second fighter of the dual fighter (rescue t29
 SLOT_SHOT1      = 0x64          ; player shots
 SLOT_SHOT2      = 0x66
 SLOT_ESHOT0     = 0x68          ; enemy shots 0x68-0x76
+;; Formation slot groups (normal stages; set_slot_codes, trace slot_types stage 1; challenging stages use
+;; chal_enemy_codes for the same slots)
+SLOT_BEE        = 0x08          ; bees 0x08-0x2E (20), code SPR_BEE_0 | CS_SPR_BEE
+SLOT_BOSS       = 0x30          ; bosses 0x30-0x36 (4), code SPR_BOSS_0
+SLOT_AUX        = 0x38          ; 0x38-0x3E: wave_entry extra enemies, transform copies (mcmd_f2_spawn); no formation
+SLOT_BUTTERFLY  = 0x40          ; butterflies 0x40-0x5E (16), code SPR_BUTTERFLY_0 | CS_SPR_BUTTERFLY
 
 ;; Screen positions in tile RAM (SPEC.md D43): x/y screen cells (hw.inc TILE_PF). Digit fields are
 ;; written leftward: +n = 10^n digit. Text anchors are the rightmost character.
@@ -52,15 +58,18 @@ SPR_COPY_BUSY1  = 0x92D7        ; CPU1 copying slots 0x00-0x3E
 DIFF_PARAMS     = 0x99C0        ; 10 nibbles from a 5-byte diff_rows_tab row (load_diff_params) at 0x99C0-0x99C9;
                                 ; +0: diff_tab_c0 index (FIRE_MASK_DIFF)
 DIFF_LAUNCH_BOSS = 0x99C1       ; diff_tab_c1 index -> LAUNCH_R_BOSS (difficulty_update)
-DIFF_LAUNCH_40  = 0x99C2        ; diff_tab_c2 index -> LAUNCH_R_40
-DIFF_LAUNCH_08  = 0x99C3        ; diff_tab_c3 index -> LAUNCH_R_08
+DIFF_LAUNCH_BUTTERFLY = 0x99C2  ; diff_tab_c2 index -> LAUNCH_R_BUTTERFLY
+DIFF_LAUNCH_BEE = 0x99C3        ; diff_tab_c3 index -> LAUNCH_R_BEE
 MOT_ACTIVE_MAX  = 0x99C4        ; timer launches held while MOT_ACTIVE >= this; = MOT_ACTIVE_MAX_LATE once
                                 ; TIMER_SCREEN < 0x3C (difficulty_update); attract 2 (trace ram99_diff: stage 9 3 -> 4)
 MOT_ACTIVE_MAX_LATE = 0x99C5    ; later MOT_ACTIVE_MAX (stage 1: 2, stage 9: 4)
 DIFF_BEAM_PERIOD = 0x99C6       ; CURRP_BEAM_STEP_PERIOD at beam start (stage 1: 0x0C, stage 9: 6)
 ENEMIES_LOW_MAX = 0x99C7        ; ENEMIES_LOW while ENEMIES_LEFT is below (stage 1: 6, stage 9: 9)
-MCMD_F0_FLAG    = 0x99C8        ; motion command F0 goto when nonzero (scripts 0x001D-0x01B0; stage 9: 1)
-MCMD_EF_FLAG    = 0x99C9        ; motion command EF goto when nonzero (scripts 0x036C-0x0425; not reached)
+DIFF_FAST_ENTRY = 0x99C8        ; nonzero: motion command F0 takes the fast formation entry (mscr_wave_N_fast,
+                                ; speed 0x44 vs 0x23); diff_rows nibble 8: stage >= 8, not challenging stages
+DIFF_FAST_REDIVE = 0x99C9       ; nonzero: motion command EF takes the fast repeat dive (mscr_*_fast, speed 0x23
+                                ; vs 0x12) at the re-dive point (ENEMIES_LOW phase); diff_rows nibble 9: stage >= 12
+                                ; (rank D: also 8-10), not challenging stages (trace mcmd_ef, altered run)
 
 ;; Sound (CPU2)
 SND_TRIG        = 0x9AA0        ; trigger flags set by CPU0 (sound_trig_tab), read by CPU2
@@ -154,7 +163,8 @@ IDLEP_TASKEN            = 0x98E0        ; 0x20 bytes, idle player's TASK_EN_CPU0
 ;; Players and scoring (CPU0)
 BONUS_FIRST     = 0x9980        ; first extra ship score / 10000 from bonus_tab (test_show_dips); 0xFF none
 BONUS_NEXT      = 0x9981        ; next extra ship step / 10000 (bits 0-6); bit 7: once only; 0xFF none
-RANK_DIP        = 0x9984        ; rank DIP 0-3 = B, C, D, A (rank_chars); diff_rows_tab / wave_idx_normal_tab index
+RANK_DIP        = 0x9984        ; DSWA & 3 (test_show_dips): 0 B Medium, 1 C Hard, 2 D Hardest, 3 A Easy (rank_chars;
+                                ; MAME galaga.cpp DSWA Difficulty, bosco_dsw_r); diff_rows_tab / wave_idx_normal_tab row
 SHIPS_DIP       = 0x9982        ; ships per game from DIP switches
 SCORE_PENDING   = 0x9290        ; 16 counters of pending score adds (update_score, score_digit_tab)
 TIMERS          = 0x92AC        ; 4 countdown timers, decremented every 32 frames by dec_timers; +0 wave_entry
@@ -370,16 +380,16 @@ MOT_ACTIVE_CNT  = 0x9286        ; motion_obj counts active MOT_RECS (+19 bit 0) 
 MOT_ACTIVE      = 0x9287        ; active MOT_RECS of the previous pass (0-12): fighter_place / show_results / wave_entry
                                 ; wait for 0; timer launches held while >= MOT_ACTIVE_MAX; task_29 ORs it into PULL_ACTIVE
 MOT_LOOP        = 0x9289        ; motion_task record loop counter (12)
-STAGE_HITS      = 0x9288        ; 0 at stage_init; +1 on CPU1 hit_stage_count kills (with CHAL_GROUP_LEFT); "NUMBER OF HITS",
+STAGE_HITS      = 0x9288        ; 0 at stage_init; +1 per enemy killed in flight (not OBJ_STATE 1/2), all stages (CPU1 hit_in_flight, with CHAL_GROUP_LEFT; trace hit_flag); "NUMBER OF HITS",
                                 ; 0x28 = perfect (resume_play); boot_exit: 3-byte 06xx read scratch
 ENEMIES_LOW     = 0x92AA        ; 1: ENEMIES_LEFT < ENEMIES_LOW_MAX and TASKEN_CHECK_FIRE (cpu1_task_scheduler); launch reloads 2,
                                 ; SND_DIVE (mcmd_f9), mcmd_fa condition
 LAUNCH_T_BOSS   = 0x92C0        ; launch countdowns, -1 every 16 frames (lq_timers); at 0 reload from +4 and launch:
-LAUNCH_T_40     = 0x92C1        ;   beam boss choice (lq_boss) / one dive from slots 0x40-0x5E (lq_slots_40) /
-LAUNCH_T_08     = 0x92C2        ;   one dive from slots 0x08-0x2E (lq_slots_08)
+LAUNCH_T_BUTTERFLY = 0x92C1     ;   beam boss choice (lq_boss) / one dive from slots 0x40-0x5E (lq_butterflies) /
+LAUNCH_T_BEE    = 0x92C2        ;   one dive from slots 0x08-0x2E (lq_bees)
 LAUNCH_R_BOSS   = 0x92C4        ; reloads from diff_tab_c1 / c2 / c3 (difficulty_update)
-LAUNCH_R_40     = 0x92C5
-LAUNCH_R_08     = 0x92C6
+LAUNCH_R_BUTTERFLY = 0x92C5
+LAUNCH_R_BEE    = 0x92C6
 
 ;; Enemy count, enemy shot steps, 51xx setup (RAM map pass D41 batch 6; trace ram92_rest with play)
 ENEMIES_CNT     = 0x92A6        ; object_states_part count accumulator; obj_count_swap moves it to ENEMIES_LEFT and clears it

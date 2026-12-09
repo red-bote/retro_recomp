@@ -1,0 +1,7 @@
+# O24 residue: MCMD EF flag reads and EF script targets (altered run mcmd_ef.inputs).
+after 1500
+cpu1 r DIFF_FAST_REDIVE
+cpu1 r 0x037c 0x037c
+cpu1 r 0x03d7 0x03d7
+cpu1 r 0x0430 0x0430
+cpu1 w ENEMIES_LOW

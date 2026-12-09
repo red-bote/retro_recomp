@@ -285,8 +285,8 @@ BYTECODE = {
             0xF3: ("dur by dx (8-byte table)", 9, None, True),
             0xF2: ("spawn child with script", 3, 1, True),
             0xF1: ("y = formation row + 0x20", 1, None, True),
-            0xF0: ("goto if MCMD_F0_FLAG", 3, 1, True),
-            0xEF: ("goto if MCMD_EF_FLAG", 3, 1, True),
+            0xF0: ("goto if DIFF_FAST_ENTRY", 3, 1, True),
+            0xEF: ("goto if DIFF_FAST_REDIVE", 3, 1, True),
         },
     },
 }

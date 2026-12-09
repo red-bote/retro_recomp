@@ -40,8 +40,8 @@ mscr_wave_0:
 	.db	0xf7			; goto if slot & 0x38 == 0x38
 	.dw	mscr_wave_0_extra
 	.db	0x23,0xf0,0x02		; step speed/heading/duration
-	.db	0xf0			; goto if MCMD_F0_FLAG
-	.dw	mscr_wave_0_f0
+	.db	0xf0			; goto if DIFF_FAST_ENTRY
+	.dw	mscr_wave_0_fast
 	.db	0x23,0xf0,0x24		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x23,0x00,0xff		; step speed/heading/duration
@@ -66,7 +66,7 @@ mscr_wave_0_extra:
 	.db	0xfe,0x0d,0x0b,0x0a,0x08,0x06,0x04,0x03,0x01	; dur by player (8-byte table)
 	.db	0x23,0xff,0xff		; step speed/heading/duration
 	.db	0xff			; end
-mscr_wave_0_f0:
+mscr_wave_0_fast:
 	.db	0x44,0xe4,0x18		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x44,0x00,0xff		; step speed/heading/duration
@@ -81,8 +81,8 @@ mscr_wave_1:
 	.db	0xf7			; goto if slot & 0x38 == 0x38
 	.dw	mscr_wave_1_extra
 	.db	0x23,0x16,0x03		; step speed/heading/duration
-	.db	0xf0			; goto if MCMD_F0_FLAG
-	.dw	mscr_wave_1_f0
+	.db	0xf0			; goto if DIFF_FAST_ENTRY
+	.dw	mscr_wave_1_fast
 	.db	0x23,0x16,0x19		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x23,0x00,0xff		; step speed/heading/duration
@@ -93,7 +93,7 @@ mscr_wave_1_extra:
 	.db	0x23,0xfc,0x30		; step speed/heading/duration
 	.db	0x23,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-mscr_wave_1_f0:
+mscr_wave_1_fast:
 	.db	0x44,0x27,0x0e		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x44,0x00,0xff		; step speed/heading/duration
@@ -104,8 +104,8 @@ mscr_wave_2:
 	.db	0xf7			; goto if slot & 0x38 == 0x38
 	.dw	mscr_wave_2_extra
 	.db	0x23,0xf0,0x08		; step speed/heading/duration
-	.db	0xf0			; goto if MCMD_F0_FLAG
-	.dw	mscr_wave_2_f0
+	.db	0xf0			; goto if DIFF_FAST_ENTRY
+	.dw	mscr_wave_2_fast
 	.db	0x23,0xf0,0x20		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x23,0x00,0xff		; step speed/heading/duration
@@ -117,7 +117,7 @@ mscr_wave_2_extra:
 	.db	0x23,0xfe,0x30		; step speed/heading/duration
 	.db	0x23,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-mscr_wave_2_f0:
+mscr_wave_2_fast:
 	.db	0x33,0xe0,0x10		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x44,0x00,0xff		; step speed/heading/duration
@@ -130,8 +130,8 @@ mscr_wave_3:
 	.db	0xf7			; goto if slot & 0x38 == 0x38
 	.dw	mscr_wave_3_extra
 	.db	0x44,0x16,0x03		; step speed/heading/duration
-	.db	0xf0			; goto if MCMD_F0_FLAG
-	.dw	mscr_wave_3_f0
+	.db	0xf0			; goto if DIFF_FAST_ENTRY
+	.dw	mscr_wave_3_fast
 	.db	0x44,0x16,0x1d		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x23,0x00,0xff		; step speed/heading/duration
@@ -161,7 +161,7 @@ mscr_wave_3_extra:
 	.db	0x23,0xfe,0x30		; step speed/heading/duration
 	.db	0x23,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-mscr_wave_3_f0:
+mscr_wave_3_fast:
 	.db	0x66,0x20,0x14		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x44,0x00,0xff		; step speed/heading/duration
@@ -172,8 +172,8 @@ mscr_wave_4:
 	.db	0xf7			; goto if slot & 0x38 == 0x38
 	.dw	mscr_wave_4_extra
 	.db	0x44,0xf0,0x08		; step speed/heading/duration
-	.db	0xf0			; goto if MCMD_F0_FLAG
-	.dw	mscr_wave_4_f0
+	.db	0xf0			; goto if DIFF_FAST_ENTRY
+	.dw	mscr_wave_4_fast
 	.db	0x44,0xf0,0x20		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x23,0x00,0xff		; step speed/heading/duration
@@ -185,7 +185,7 @@ mscr_wave_4_extra:
 	.db	0x23,0xfe,0x30		; step speed/heading/duration
 	.db	0x23,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-mscr_wave_4_f0:
+mscr_wave_4_fast:
 	.db	0x66,0xe0,0x10		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x44,0x00,0xff		; step speed/heading/duration
@@ -197,8 +197,8 @@ mscr_wave_5:
 	.db	0xf7			; goto if slot & 0x38 == 0x38
 	.dw	mscr_wave_5_extra
 	.db	0x23,0x16,0x03		; step speed/heading/duration
-	.db	0xf0			; goto if MCMD_F0_FLAG
-	.dw	mscr_wave_5_f0
+	.db	0xf0			; goto if DIFF_FAST_ENTRY
+	.dw	mscr_wave_5_fast
 	.db	0x23,0x16,0x1d		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x23,0x00,0xff		; step speed/heading/duration
@@ -210,7 +210,7 @@ mscr_wave_5_extra:
 	.db	0x23,0xfc,0x12		; step speed/heading/duration
 	.db	0x23,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-mscr_wave_5_f0:
+mscr_wave_5_fast:
 	.db	0x44,0x20,0x14		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x44,0x00,0xff		; step speed/heading/duration
@@ -358,32 +358,32 @@ mscr_chal6_2:
 	.db	0x23,0x00,0x16		; step speed/heading/duration
 	.db	0x23,0x08,0x20		; step speed/heading/duration
 	.db	0xff			; end
-mscr_dive_08:
+mscr_dive_bee:
 	.db	0x12,0x18,0x1e		; step speed/heading/duration
-mscr_dive_08_loop:
+mscr_dive_bee_loop:
 	.db	0x12,0x00,0x34		; step speed/heading/duration
 	.db	0x12,0xfb,0x26		; step speed/heading/duration
-mscr_dive_08_descend:
+mscr_dive_bee_descend:
 	.db	0x12,0x00,0x02		; step speed/heading/duration
 	.db	0xfc,0x2e		; until y
 	.db	0x12,0xfa,0x3c		; step speed/heading/duration
 	.db	0xfa			; goto if ((TASKEN_29 - 1) & ENEMIES_LOW) == 0
-	.dw	mscr_dive_08_formation
-mscr_dive_08_exit:
+	.dw	mscr_dive_bee_formation
+mscr_dive_bee_exit:
 	.db	0x12,0xf8,0x10		; step speed/heading/duration
 	.db	0x12,0xfa,0x5c		; step speed/heading/duration
 	.db	0x12,0x00,0x23		; step speed/heading/duration
-mscr_dive_08_reenter:
+mscr_dive_bee_reenter:
 	.db	0xf8			; y = top (0x9C)
 	.db	0xf9			; x = formation column
-	.db	0xef			; goto if MCMD_EF_FLAG
-	.dw	mscr_dive_08_ef
+	.db	0xef			; goto if DIFF_FAST_REDIVE
+	.dw	mscr_dive_bee_fast
 	.db	0xf6,0xab		; heading, fire reload
 	.db	0x12,0x01,0x28		; step speed/heading/duration
 	.db	0x12,0x0a,0x18		; step speed/heading/duration
 	.db	0xfd			; goto
-	.dw	mscr_dive_08_loop
-mscr_dive_08_ef:
+	.dw	mscr_dive_bee_loop
+mscr_dive_bee_fast:
 	.db	0xf6,0xb0		; heading, fire reload
 	.db	0x23,0x08,0x1e		; step speed/heading/duration
 	.db	0x23,0x00,0x19		; step speed/heading/duration
@@ -392,21 +392,21 @@ mscr_dive_08_ef:
 	.db	0xfc,0x30		; until y
 	.db	0x23,0xf7,0x26		; step speed/heading/duration
 	.db	0xfa			; goto if ((TASKEN_29 - 1) & ENEMIES_LOW) == 0
-	.dw	mscr_dive_08_formation
+	.dw	mscr_dive_bee_formation
 	.db	0x23,0xf0,0x0a		; step speed/heading/duration
 	.db	0x23,0xf5,0x31		; step speed/heading/duration
 	.db	0x23,0x00,0x10		; step speed/heading/duration
 	.db	0xfd			; goto
-	.dw	mscr_dive_08_reenter
-mscr_dive_08_formation:
+	.dw	mscr_dive_bee_reenter
+mscr_dive_bee_formation:
 	.db	0x12,0xf8,0x10		; step speed/heading/duration
 	.db	0x12,0x00,0x40		; step speed/heading/duration
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x12,0x00,0xff		; step speed/heading/duration
 	.db	0xff			; end
-mscr_dive_40:
+mscr_dive_butterfly:
 	.db	0x12,0x18,0x1d		; step speed/heading/duration
-mscr_dive_40_loop:
+mscr_dive_butterfly_loop:
 	.db	0x12,0x00,0x28		; step speed/heading/duration
 	.db	0x12,0xfa,0x02		; step speed/heading/duration
 	.db	0xf3,0x3f,0x3b,0x36,0x32,0x28,0x26,0x24,0x22	; dur by dx (8-byte table)
@@ -417,15 +417,15 @@ mscr_dive_40_loop:
 	.db	0xf9			; x = formation column
 	.db	0xfa			; goto if ((TASKEN_29 - 1) & ENEMIES_LOW) == 0
 	.dw	mscr_dive_formation
-	.db	0xef			; goto if MCMD_EF_FLAG
-	.dw	mscr_dive_40_ef
-mscr_dive_40_redive:
+	.db	0xef			; goto if DIFF_FAST_REDIVE
+	.dw	mscr_dive_butterfly_fast
+mscr_dive_butterfly_redive:
 	.db	0xf6,0xb0		; heading, fire reload
 	.db	0x12,0x01,0x28		; step speed/heading/duration
 	.db	0x12,0x0a,0x15		; step speed/heading/duration
 	.db	0xfd			; goto
-	.dw	mscr_dive_40_loop
-mscr_dive_40_ef:
+	.dw	mscr_dive_butterfly_loop
+mscr_dive_butterfly_fast:
 	.db	0xf6,0xc0		; heading, fire reload
 	.db	0x23,0x08,0x10		; step speed/heading/duration
 	.db	0x23,0x00,0x23		; step speed/heading/duration
@@ -446,7 +446,7 @@ mscr_dive_40_ef:
 	.db	0xf8			; y = top (0x9C)
 	.db	0xf9			; x = formation column
 	.db	0xfd			; goto
-	.dw	mscr_dive_40_redive
+	.dw	mscr_dive_butterfly_redive
 mscr_dive_formation:
 	.db	0xfb			; cmd_fb (formation target)
 	.db	0x12,0x00,0xff		; step speed/heading/duration
@@ -465,13 +465,13 @@ mscr_boss_dive_reenter:
 	.db	0xfa			; goto if ((TASKEN_29 - 1) & ENEMIES_LOW) == 0
 	.dw	mscr_dive_formation
 mscr_boss_dive_redive:
-	.db	0xef			; goto if MCMD_EF_FLAG
-	.dw	mscr_boss_dive_ef
+	.db	0xef			; goto if DIFF_FAST_REDIVE
+	.dw	mscr_boss_dive_fast
 	.db	0xf6,0xab		; heading, fire reload
 	.db	0x12,0x02,0x20		; step speed/heading/duration
 	.db	0xfd			; goto
 	.dw	mscr_boss_dive_loop
-mscr_boss_dive_ef:
+mscr_boss_dive_fast:
 	.db	0xf6,0xb0		; heading, fire reload
 	.db	0x23,0x04,0x1a		; step speed/heading/duration
 	.db	0x23,0x03,0x1d		; step speed/heading/duration
@@ -522,9 +522,9 @@ mscr_xform_5:
 	.db	0xfc,0x2e		; until y
 	.db	0x12,0xfa,0x3c		; step speed/heading/duration
 	.db	0xfa			; goto if ((TASKEN_29 - 1) & ENEMIES_LOW) == 0
-	.dw	mscr_dive_08_formation
+	.dw	mscr_dive_bee_formation
 	.db	0xfd			; goto
-	.dw	mscr_dive_08_exit
+	.dw	mscr_dive_bee_exit
 mscr_xform_5_child:
 	.db	0x12,0x00,0x2c		; step speed/heading/duration
 	.db	0x12,0xfb,0x26		; step speed/heading/duration
@@ -545,7 +545,7 @@ mscr_xform_6:
 	.db	0x12,0x00,0x34		; step speed/heading/duration
 	.db	0x12,0xfb,0x26		; step speed/heading/duration
 	.db	0xfd			; goto
-	.dw	mscr_dive_08_descend
+	.dw	mscr_dive_bee_descend
 mscr_xform_6_child1:
 	.db	0x12,0x00,0x10		; step speed/heading/duration
 	.db	0x12,0x18,0x0b		; step speed/heading/duration
@@ -574,7 +574,7 @@ mscr_xform_4:
 	.db	0x12,0x00,0x18		; step speed/heading/duration
 	.db	0x12,0xfb,0x26		; step speed/heading/duration
 	.db	0xfd			; goto
-	.dw	mscr_dive_08_descend
+	.dw	mscr_dive_bee_descend
 mscr_xform_4_child:
 	.db	0x12,0xe2,0x01		; step speed/heading/duration
 	.db	0xf3,0x08,0x07,0x06,0x05,0x04,0x03,0x02,0x01	; dur by dx (8-byte table)
@@ -835,7 +835,7 @@ hitchk_scan:
 	ld	b,#0x08
 	call	fighter_hit_scan
 	ret
-;; Box test of B slots from L against the fighter position; hit: FIGHTER_HIT = 1, shared hit handler 0x07C2.
+;; Box test of B slots from L against the fighter position; hit: FIGHTER_HIT = 1, obj_hit with AF' NZ (in flight).
 fighter_hit_scan:
 	ld	h,#0x92
 	ld	a,(hl)
@@ -938,7 +938,7 @@ shot_pos9:
 	ld	a,(TASKEN_29)
 	and	a
 	jr	z,shot_scan_all
-	ld	hl,#SPR_POSN_BUF+0x08
+	ld	hl,#SPR_POSN_BUF+SLOT_BEE
 	ld	b,#0x2c
 	jr	shot_scan
 shot_scan_all:
@@ -955,7 +955,8 @@ shot_clear:
 	ld	h,#0x9b
 	ld	(hl),#0x00
 	ret
-;; Box test of the shot against B enemy slots; hit: shared hit handler 0x07C2.
+;; Box test of the shot against B enemy slots; hit: obj_hit with AF' Z = OBJ_STATE 1/2 (in formation),
+;; NZ = in flight (entering, flying, diving) (trace hit_flag).
 shot_hit_scan:
 	ld	h,#0x92
 	ld	a,(hl)
@@ -1029,7 +1030,7 @@ obj_hit:
 	cp	#0x0b
 	jr	z,hit_remove
 	ex	af,af'
-	jr	nz,hit_stage_count
+	jr	nz,hit_in_flight
 	ex	af,af'
 hit_explode:
 	ld	h,#0x92
@@ -1076,7 +1077,9 @@ hit_remove:
 	ld	h,#0x88
 	ld	(hl),#0x80
 	ret
-hit_stage_count:
+;; Enemy hit in flight (AF' NZ): free its motion record, STAGE_HITS += 1, CHAL_GROUP_LEFT -= 1 (group bonus
+;; at 0); hit_score then adds the score counter twice (formation / in flight: 50 / 100; trace hit_flag).
+hit_in_flight:
 	ld	h,#0x88
 	push	hl
 	ex	af,af'
@@ -1252,8 +1255,8 @@ motion_cmd_table:
 	.dw	mcmd_f3_dur_by_dx
 	.dw	mcmd_f2_spawn
 	.dw	mcmd_f1_y_form
-	.dw	mcmd_f0_goto_if
-	.dw	mcmd_ef_goto_if
+	.dw	mcmd_f0_goto_fast_entry
+	.dw	mcmd_ef_goto_fast_redive
 ;; F5: OBJ_STATE = OBJST_FLYING (not reached in traces).
 mcmd_f5_flying:
 	ld	e,(ix+16)
@@ -1262,12 +1265,12 @@ mcmd_f5_flying:
 	ld	(de),a
 	inc	hl
 	jp	motion_fetch
-mcmd_ef_goto_if:
-	ld	a,(MCMD_EF_FLAG)
+mcmd_ef_goto_fast_redive:
+	ld	a,(DIFF_FAST_REDIVE)
 	and	a
 	jp	mcmd_goto_if_test
-mcmd_f0_goto_if:
-	ld	a,(MCMD_F0_FLAG)
+mcmd_f0_goto_fast_entry:
+	ld	a,(DIFF_FAST_ENTRY)
 	and	a
 mcmd_goto_if_test:
 	jr	z,mcmd_goto_skip
@@ -1296,7 +1299,7 @@ mcmd_f1_y_form:
 mcmd_f2_spawn:
 	push	hl
 	ld	e,(ix+16)
-	ld	hl,#OBJ_STATE+0x38
+	ld	hl,#OBJ_STATE+SLOT_AUX
 	ld	b,#0x04
 spawn_find_slot:
 	ld	a,(hl)

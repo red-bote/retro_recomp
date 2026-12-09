@@ -1,0 +1,4 @@
+# O24 residue: obj_hit AF' flag (formation vs in flight): score increments (one or two per hit), STAGE_HITS.
+after 1400
+cpu1 w 0x9290 0x929f
+cpu1 w STAGE_HITS

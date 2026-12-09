@@ -45,8 +45,8 @@
 	.globl	c1_mscr_boss_dive
 	.globl	c1_mscr_boss_dive_demo
 	.globl	c1_mscr_captured_dive
-	.globl	c1_mscr_dive_08
-	.globl	c1_mscr_dive_40
+	.globl	c1_mscr_dive_bee
+	.globl	c1_mscr_dive_butterfly
 	.globl	c1_mscr_xform_4
 	.globl	c1_mscr_xform_5
 	.globl	c1_mscr_xform_6
@@ -1320,9 +1320,9 @@ spawn7_loop:
 	ld	(TASKEN_DIFFIC),a
 	call	fighter_place
 	ld	hl,#0xff0d
-	ld	(LAUNCH_R_40),hl
+	ld	(LAUNCH_R_BUTTERFLY),hl
 	ld	(LAUNCH_R_BOSS),hl
-	ld	(LAUNCH_T_40),hl
+	ld	(LAUNCH_T_BUTTERFLY),hl
 	ld	(LAUNCH_T_BOSS),hl
 	ld	hl,#demo_stream_0
 	ld	(DEMO_PTR),hl
@@ -1804,13 +1804,13 @@ lq_dispatch:
 	ld	l,a
 	jp	(hl)
 lq_launch_tab:
-	.dw	lq_slots_08
-	.dw	lq_slots_40
+	.dw	lq_bees
+	.dw	lq_butterflies
 	.dw	lq_boss
-lq_slots_08:
+lq_bees:
 	ld	b,#0x14
-	ld	hl,#OBJ_STATE+0x08
-	ld	de,#c1_mscr_dive_08
+	ld	hl,#OBJ_STATE+SLOT_BEE
+	ld	de,#c1_mscr_dive_bee
 lq_scan_set:
 	ld	a,(CURRP_XFORM_SLOT)
 	ld	c,a
@@ -1830,10 +1830,10 @@ lq_scan_start:
 	ld	(SND_DIVE),a
 	call	start_motion
 	ret
-lq_slots_40:
+lq_butterflies:
 	ld	b,#0x10
-	ld	hl,#OBJ_STATE+0x40
-	ld	de,#c1_mscr_dive_40
+	ld	hl,#OBJ_STATE+SLOT_BUTTERFLY
+	ld	de,#c1_mscr_dive_butterfly
 	jr	lq_scan_set
 ;; Beam boss choice: if CURRP_BEAM_BUSY == 0 and CURRP_BEAM_TURN (incremented here) is even, queue a boss in formation
 ;; (slots 0x30-0x36) without escorts, script CPU1 mscr_boss_beam; CURRP_BEAM_BUSY = 1, CURRP_BEAM_BOSS_SLOT = boss.
@@ -1847,7 +1847,7 @@ lq_boss:
 	jr	nz,lq_escorts
 	.db	0xdd,0x2e,0x02		; ld ixl,#0x02
 	ld	iy,#c1_mscr_boss_beam
-	ld	de,#OBJ_STATE+0x30
+	ld	de,#OBJ_STATE+SLOT_BOSS
 	ld	b,#0x04
 lq_beam_find:
 	ld	a,(de)
@@ -1902,7 +1902,7 @@ lq_boss_pass2:
 	rr	c
 	djnz	lq_boss_pass2
 	.db	0xdd,0x2c		; inc ixl
-	ld	de,#OBJ_STATE+0x30
+	ld	de,#OBJ_STATE+SLOT_BOSS
 	ld	b,#0x04
 lq_boss_any:
 	ld	a,(de)

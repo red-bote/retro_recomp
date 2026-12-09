@@ -240,6 +240,8 @@ label 0x23a1 beam_layout
 # Stage / attack wave tables, indexed from stage number 0x9821 (0x25a2-0x25ea); record layouts not decoded
 byte  0x26a8 0x26eb
 label 0x26a8 wave_idx_normal_tab
+comment 0x26a8 wave_idx_normal_tab: 4 rows x 17 normal stages, row = RANK_DIP (0 B Medium, 1 C Hard, 2 D Hardest, 3 A Easy);
+comment 0x26a8 entry = offset into wave_def_normal for normal stage n (build_waves: 17 * RANK_DIP + n).
 byte  0x26ec 0x26f3
 label 0x26ec wave_idx_chal_tab
 # Wave definition, 18 bytes: [fire interval -> 0x92E2 (frames, MOT_RECS +14 reload)] [fire mask -> 0x92E3
@@ -829,10 +831,10 @@ addr  0x1269 SPR_CODE_BUF+SLOT_SHOT1
 addr  0x1346 SPR_CODE_BUF+SLOT_FIGHTER
 addr  0x1a8f OBJ_STATE+0x07
 addr  0x1a9e OBJ_STATE+0x3F
-addr  0x1bd9 OBJ_STATE+0x08
-addr  0x1bf9 OBJ_STATE+0x40
-addr  0x1c16 OBJ_STATE+0x30
-addr  0x1c71 OBJ_STATE+0x30
+addr  0x1bd9 OBJ_STATE+SLOT_BEE
+addr  0x1bf9 OBJ_STATE+SLOT_BUTTERFLY
+addr  0x1c16 OBJ_STATE+SLOT_BOSS
+addr  0x1c71 OBJ_STATE+SLOT_BOSS
 addr  0x1f0f SPR_POSN_BUF+SLOT_SHOT1
 addr  0x1f20 SPR_CTRL_BUF+SLOT_FIGHTER+1
 addr  0x1fd9 SPR_POSN_BUF+SLOT_FIGHTER2
@@ -842,7 +844,7 @@ addr  0x2094 SPR_POSN_BUF+SLOT_FIGHTER2+1
 addr  0x20f2 SPR_CTRL_BUF+SLOT_FIGHTER
 addr  0x2148 SPR_CODE_BUF+SLOT_FIGHTER+1
 addr  0x26a1 SPR_CODE_BUF+0x04
-addr  0x28d0 SPR_CODE_BUF+0x08
+addr  0x28d0 SPR_CODE_BUF+SLOT_BEE
 addr  0x300f HS_SCORES+0x1D
 addr  0x3016 HS_SCORES+0x17
 addr  0x3020 HS_SCORES+0x11
@@ -1337,12 +1339,12 @@ label 0x1bad lq_timer_loop
 label 0x1bb4 lq_timer_due
 label 0x1bc0 lq_dispatch
 label 0x1bd1 lq_launch_tab
-label 0x1bd7 lq_slots_08
+label 0x1bd7 lq_bees
 label 0x1bdf lq_scan_set
 label 0x1be3 lq_scan_loop
 label 0x1beb lq_scan_next
 label 0x1bf0 lq_scan_start
-label 0x1bf7 lq_slots_40
+label 0x1bf7 lq_butterflies
 label 0x1c01 lq_boss
 label 0x1c1b lq_beam_find
 label 0x1c24 lq_beam_set
@@ -1518,8 +1520,8 @@ ref   0x09ac credit_text_rev+5   # ld hl,#: lddr end of "CREDIT"
 ref   0x09d9 credit_text_rev+14  # ld hl,#: lddr end of "FREE PLAY"
 
 # Cross-CPU symbols (SPEC.md D48): CPU1 motion script addresses in CPU0
-ref   0x1bdc cpu1:mscr_dive_08
-ref   0x1bfc cpu1:mscr_dive_40
+ref   0x1bdc cpu1:mscr_dive_bee
+ref   0x1bfc cpu1:mscr_dive_butterfly
 ref   0x1c12 cpu1:mscr_boss_beam
 ref   0x1ca0 cpu1:mscr_boss_dive
 ref   0x1caa cpu1:mscr_boss_dive_demo

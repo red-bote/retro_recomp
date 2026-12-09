@@ -1,0 +1,3 @@
+# O24 residue: code bytes written per formation slot at stage start (set_slot_codes).
+after 1400
+cpu0 w 0x8b08 0x8b5f

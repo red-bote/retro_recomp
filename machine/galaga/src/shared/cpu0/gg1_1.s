@@ -1235,14 +1235,14 @@ du_launch:
 	ld	hl,#diff_tab_c1
 	call	diff_lookup_enemies
 	ld	(LAUNCH_R_BOSS),a
-	ld	a,(DIFF_LAUNCH_40)
+	ld	a,(DIFF_LAUNCH_BUTTERFLY)
 	ld	hl,#diff_tab_c2
 	call	diff_lookup_timer
-	ld	(LAUNCH_R_40),a
-	ld	a,(DIFF_LAUNCH_08)
+	ld	(LAUNCH_R_BUTTERFLY),a
+	ld	a,(DIFF_LAUNCH_BEE)
 	ld	hl,#diff_tab_c3
 	call	diff_lookup_timer
-	ld	(LAUNCH_R_08),a
+	ld	(LAUNCH_R_BEE),a
 	ret
 ;; diff_lookup_timer: A = table[3*A + k], k = 0 if B >= 0x28, 1 if 0 < B < 0x28, 2 if B = 0 (B = (0x92AE)).
 diff_lookup_timer:

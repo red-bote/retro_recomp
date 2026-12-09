@@ -1143,6 +1143,8 @@ bw_done:
 	ld	a,#0x7f
 	ld	(de),a
 	ret
+;; wave_idx_normal_tab: 4 rows x 17 normal stages, row = RANK_DIP (0 B Medium, 1 C Hard, 2 D Hardest, 3 A Easy);
+;; entry = offset into wave_def_normal for normal stage n (build_waves: 17 * RANK_DIP + n).
 wave_idx_normal_tab:
 	.db	0x00,0x12,0x24,0x36,0x00,0x48,0x6c,0x5a
 	.db	0x48,0x6c,0x00,0x7e,0xa2,0x90,0xb4,0xd8
@@ -1222,7 +1224,7 @@ setup_chal_bonus:
 setup_normal:
 	ld	de,#0x3624
 setup_codes:
-	ld	hl,#SPR_CODE_BUF+0x08
+	ld	hl,#SPR_CODE_BUF+SLOT_BEE
 	.db	0xdd,0x2e,0x01		; ld ixl,#0x01
 	ld	b,#0x14
 	.db	0xdd,0x62		; ld ixh,d
@@ -1622,7 +1624,7 @@ diff_xform_max:
 diff_xform_store:
 	ld	(de),a
 	ld	bc,#0x0216
-	ld	(LAUNCH_T_40),bc
+	ld	(LAUNCH_T_BUTTERFLY),bc
 	ld	(LAUNCH_T_BOSS),bc
 	ld	a,(CURRP_STAGE)
 	cp	#0x10
