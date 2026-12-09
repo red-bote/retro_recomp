@@ -176,7 +176,9 @@ comment 0x0b87 F8: vertical = 0x9C (top, re-entry after leaving the screen; trac
 comment 0x0b5f F9: horizontal = formation column of the slot (0x98xx, flip aware); SND_DIVE if ENEMIES_LOW; ends the step (traced).
 comment 0x0b4e FC n: MR_TARGET_V = n, MR_FLAGS bit 5: the current step runs until vertical reaches n (traced: 0x2E, 0x48).
 comment 0x0b16 FE: next step duration from the 8-byte inline table by SPRITE_POSN+SLOT_FIGHTER / 0x1E (traced: transform, stage9,
-comment 0x0b16 chal_stage; reason for the sprite RAM read not established).
+comment 0x0b16 chal_stage). SPRITE_POSN = FIGHTER_POSN as copied by copy_sprites_hi at frame start (at most 1 frame old; also
+comment 0x0b16 keeps the position after obj_hit clears the buffer); 0 (no fighter) -> 0x80. Trace fe_posn: 21 reads (stage9,
+comment 0x0b16 transform, chal_stage) all equal FIGHTER_POSN; no observed effect of the choice.
 
 # ---- boss kill score (user-accepted 2026-12-03; trace attack_rec) ----
 eol   0x08a3 CURRP_BOSS_KILL_SCORE of the boss (slot & 7): byte 0 -> SCORE_PENDING+15 (100 points), byte 1 -> hit flag

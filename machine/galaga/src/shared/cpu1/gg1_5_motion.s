@@ -359,7 +359,9 @@ fb_offset:
 	inc	hl
 	jp	motion_fetch
 ;; FE: next step duration from the 8-byte inline table by SPRITE_POSN+SLOT_FIGHTER / 0x1E (traced: transform, stage9,
-;; chal_stage; reason for the sprite RAM read not established).
+;; chal_stage). SPRITE_POSN = FIGHTER_POSN as copied by copy_sprites_hi at frame start (at most 1 frame old; also
+;; keeps the position after obj_hit clears the buffer); 0 (no fighter) -> 0x80. Trace fe_posn: 21 reads (stage9,
+;; transform, chal_stage) all equal FIGHTER_POSN; no observed effect of the choice.
 mcmd_fe_dur_by_player:
 	push	hl
 	ex	de,hl

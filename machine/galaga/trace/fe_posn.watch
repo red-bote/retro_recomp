@@ -1,0 +1,6 @@
+# O24 residue: mcmd_fe_dur_by_player reads SPRITE_POSN+SLOT_FIGHTER (hardware copy) instead of FIGHTER_POSN (buffer).
+# FE read, buffer writes (move_fighter etc.) and the per-frame copy (copy_sprites_hi).
+cpu1 r 0x93e2                  # SPRITE_POSN+SLOT_FIGHTER (fighter x, read by FE)
+cpu0 w 0x93e2
+cpu0 w FIGHTER_POSN
+cpu1 w FIGHTER_POSN
