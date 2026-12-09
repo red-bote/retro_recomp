@@ -251,6 +251,29 @@ def _stream_header(raw):
     return "header: attack %s, hold %s, waveform %d" % (att, hold, raw[2])
 
 
+def _wave_header(raw):
+    """Wave definition header (build_waves): WAVE_FIRE_INTERVAL, WAVE_FIRE_MASK."""
+    return "fire interval 0x%02x, fire mask 0x%02x" % (raw[0], raw[1])
+
+
+def _wave(raw):
+    """Wave entry [extras][path A][path B] (build_waves, wave_entry; SPEC.md change log 2026-12-09 W1):
+    extras low nibble = count in SLOT_AUX, high nibble = type bit per extra, MSB first (1 butterfly,
+    0 bee, boss in the 2nd wave), alternating columns A, B; path bit 7 no 8-frame pacing, bit 6 mirrored
+    start position (start_pos_tab +3), bits 5-0 motion_start_tab index."""
+    def path(b):
+        return "0x%02x%s%s" % (b & 0x3F, " +mirror" if b & 0x40 else "", " nopace" if b & 0x80 else "")
+    t = "A path %s, B path %s" % (path(raw[1]), path(raw[2]))
+    n = raw[0] & 0x0F
+    if n:
+        ex = []
+        for k in range(n):
+            col = "A" if (n - k) % 2 == 0 else "B"
+            ex.append("%s %s" % (col, "butterfly" if (raw[0] << k) & 0x80 else "bee"))
+        t += "; extras %d: %s" % (n, ", ".join(ex))
+    return t
+
+
 def _demo(raw):
     """CPU0 attract-mode demo stream element: bits 7-5 = handler (per-frame table
     0x1713, init table 0x1786), bits 4-0 = argument; ops 4/5 have a count byte.
@@ -274,6 +297,12 @@ BYTECODE = {
         "describe": _demo,
         "cmds": dict([(b, ("demo", 2, None, True)) for b in range(0x80, 0xC0)]
                      + [(0xC0, ("end", 1, None, False))]),
+    },
+    "wave": {     # CPU0 wave definitions (wave_def_normal / wave_def_chal), read by build_waves
+        "header": (_wave_header, 2),
+        "default": ("wave", 3, None, True),
+        "describe": _wave,
+        "cmds": {0xFF: ("end", 1, None, False)},
     },
     "music": {    # CPU2 sound streams (stream_table 0x0748), played at 0x0560
         "header": (_stream_header, 3),
