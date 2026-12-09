@@ -85,6 +85,8 @@ def split(setname, cpu, ihx, outdir):
 
 
 def checksum_ok(cpu, data):
+    if sets.CPUS[cpu].get("checksum", "none") == "none":
+        return True
     s = sum(data) & 0xFF
     return s == (0x00 if sets.CPUS[cpu]["checksum"] == "sum00" else 0xFF)
 
@@ -113,7 +115,10 @@ def fixsum(setname, dirpath, cpu=None):
     """Set each chip's checksum adjust byte so the chip sum is valid (SPEC.md D7, D34)."""
     for chip in sets.chips(setname, cpu):
         c, mod, romfile, base, size = chip
-        off = romset.csum_addr(sets, setname, chip) - base
+        ca = romset.csum_addr(sets, setname, chip)
+        if ca is None:
+            continue
+        off = ca - base
         p = os.path.join(dirpath, romfile)
         d = bytearray(open(p, "rb").read())
         target = 0x00 if sets.CPUS[c]["checksum"] == "sum00" else 0xFF

@@ -263,8 +263,16 @@ class Cpu:
         self.csum = set()
         for chip in self.chips:
             ca = romset.csum_addr(sets, self.setname, chip)
-            self.csum.add(ca)
-            self.mark_data("byte", ca, ca)
+            if ca is not None:
+                self.csum.add(ca)
+                self.mark_data("byte", ca, ca)
+        # CPU without a Z80 decoder (machine.py CPUS "isa" other than "z80"): all
+        # chip bytes are typed data, code hints are errors (dkong SPEC.md K3, K5)
+        if sets.CPUS[self.cpu].get("isa", "z80") != "z80":
+            if h.code:
+                sys.exit("%s: code hints for CPU %s (isa %s)" % (self.setname, self.cpu, sets.CPUS[self.cpu]["isa"]))
+            for chip in self.chips:
+                self.mark_data("byte", chip[3], chip[3] + chip[4] - 1)
         # resolve "jtab <start> auto": entries continue up to the lowest
         # target that lies after the table start (table immediately precedes
         # its first handler), stopping at any non-ROM target.

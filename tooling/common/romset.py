@@ -137,8 +137,11 @@ def stage(m, setname, builtdir, built, stagedir):
 
 def csum_addr(m, setname, chip):
     """CPU address of a chip's checksum adjust byte: machine.py
-    CSUM_ADJUST[set][module] if given, else the chip's last byte."""
+    CSUM_ADJUST[set][module] if given, else the chip's last byte; None for a
+    CPU with checksum "none" (dkong SPEC.md K5)."""
     cpu, mod, _, base, size = chip
+    if m.CPUS[cpu].get("checksum", "none") == "none":
+        return None
     return getattr(m, "CSUM_ADJUST", {}).get(setname, {}).get(mod, base + size - 1)
 
 
