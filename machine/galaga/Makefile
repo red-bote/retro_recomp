@@ -85,7 +85,7 @@ GFXSRC  := $(wildcard assets/*.png assets/*.txt) machine.py $(wildcard $(GFXTOOL
 .DELETE_ON_ERROR:
 .DEFAULT_GOAL := verify
 
-# Per-CPU rules: objects from src/$(SET)/<cpu>/*.s, one aslink run per CPU.
+# Per-CPU rules: objects from src/shared/<cpu>/*.s (assembled with REVB per SET), one aslink run per CPU.
 define CPU_RULES
 $(1)_SRCS := $$(wildcard $(SRC)/$(1)/*.s)
 $(1)_OBJS := $$(patsubst $(SRC)/$(1)/%.s,$(BLD)/$(1)/%.rel,$$($(1)_SRCS))
@@ -95,7 +95,7 @@ $(1)_XDEPS := $$(shell $(XREFTOOL) deps $(1))
 $(1)_XREL := $$(if $$($(1)_XDEPS),$(BLD)/$(1)/xref.rel)
 
 # .include paths resolve against the assembler's working directory, so
-# assemble from the source directory (src/<set>/<cpu>, 3 levels deep). The
+# assemble from the source directory (src/shared/<cpu>, 3 levels deep). The
 # output path is relative ("../../../build/...") because ASxxxx rejects long
 # file specs ("filspc to long").
 $(BLD)/$(1)/%.rel: $(SRC)/$(1)/%.s $(INC)
