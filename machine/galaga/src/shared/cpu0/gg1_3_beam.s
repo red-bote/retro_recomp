@@ -170,7 +170,8 @@ t29_rotate:
 	ld	(BEAM_STATE),a
 	ret
 ;; pull_fighter: CPU0 task 28; move the fighter (slot 0x62) toward the CURRP_BEAM_BOSS_SLOT column and
-;; vertically toward 0x7a / 0x80 (capture sequence with fighter_captured).
+;; vertically toward 0x7a / 0x80 (capture sequence with fighter_captured). Fire stays enabled until y 0xE6
+;; (flipped 0x7A, pull_fire_off): shots fired while spinning leave at the rotation angle.
 pull_fighter:
 	ld	hl,#SPR_CTRL_BUF+SLOT_FIGHTER
 	call	rotate_step

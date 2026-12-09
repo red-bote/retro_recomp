@@ -402,7 +402,9 @@ FIGHTER_INTACT  = 0x9217        ; fighter_collision copies TASKEN_MOVE_FIGHTER; 
 FIGHTER_STEP_ALT = 0x92A3       ; move_fighter_dir: toggles bit 0 each call, step 1 / 2 (1.5 px/frame); 0 without input;
                                 ; first game value 0xEA / 0xEB: boot RAM test residue (ram_1k_write, not cleared; trace step_alt)
 SHOT1_VEC       = 0x92A4        ; SLOT_SHOT1 vector (fire_shot, move_shot): bits 0-2 step, bit 7 axis swap (other axis
-                                ; 6), bits 6/5 negate, bit 3 CURRP_DUAL_FIGHTER; 0xE0 = vertical
+                                ; 6), bits 6/5 negate, bit 3 CURRP_DUAL_FIGHTER; 0xE0 = vertical. Non-0xE0 only for shots
+                                ; fired during the beam pull spin (pull_fighter; fire enabled until y 0xE6 / 0x7A);
+                                ; trace shot_vec boss_dive: 0x04, 0x64 with SPR_SHOT_DIAG
 SHOT2_VEC       = 0x92A5        ; SLOT_SHOT2 vector, as SHOT1_VEC
 
 ;; Motion count, stage hits, launch timers (RAM map pass D41 batch 5; trace ram92_stage with chal_stage / play)

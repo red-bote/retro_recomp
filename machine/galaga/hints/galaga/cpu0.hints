@@ -461,7 +461,8 @@ label 0x1eaa move_enemy_shots
 comment 0x1eaa move_enemy_shots: move the 8 enemy shot slots 0x68-0x76 (code SPR_SHOT_V). CPU0 task 13.
 label 0x1f19 fire_shot
 comment 0x1f19 fire_shot: start a player shot in a free slot (0x64/0x66) at the fighter position;
-comment 0x1f19 shot code from the fighter rotation frame.
+comment 0x1f19 shot code from the fighter rotation frame (code & 7): 5-7 SPR_SHOT_V, 2-4 SPR_SHOT_DIAG, 0-1 SPR_SHOT_H;
+comment 0x1f19 vector from the frame and flip bits. Frames other than upright only during the beam pull spin (pull_fighter).
 label 0x1f8f move_fighter
 comment 0x1f8f move_fighter: move FIGHTER_POSN by the controls within bounds.
 label 0x3118 jp_via_hl
@@ -526,7 +527,8 @@ comment 0x21cb beam_start: CPU0 task 25; when the boss at CURRP_BEAM_BOSS_SLOT i
 comment 0x21cb center column: clear BEAM_STATE, enable beam_colors (TASKEN_BEAM_COLORS), disable itself.
 label 0x20f2 pull_fighter
 comment 0x20f2 pull_fighter: CPU0 task 28; move the fighter (slot 0x62) toward the CURRP_BEAM_BOSS_SLOT column and
-comment 0x20f2 vertically toward 0x7a / 0x80 (capture sequence with fighter_captured).
+comment 0x20f2 vertically toward 0x7a / 0x80 (capture sequence with fighter_captured). Fire stays enabled until y 0xE6
+comment 0x20f2 (flipped 0x7A, pull_fire_off): shots fired while spinning leave at the rotation angle.
 label 0x2000 task_29
 comment 0x2000 task_29: CPU0 task 29, rescue sequence. Enabled by CPU1 (gg1_5_collision boss hit) when a boss holding a
 comment 0x2000 captured fighter is destroyed: freed fighter slot in CURRP_BEAM_BOSS_SLOT (color CS_SPR_FIGHTER), BEAM_STATE 0,

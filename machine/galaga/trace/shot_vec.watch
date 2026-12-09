@@ -1,0 +1,7 @@
+# O24 residues: shot vectors other than 0xE0 and sprite 0x32 (SPR_SHOT_2). fire_shot writes of the vector and of the
+# shot code; fighter slot code writes (rotation frame = code & 7).
+cpu0 w SHOT1_VEC SHOT2_VEC
+cpu0 w 0x8b64                  # SPR_CODE_BUF+SLOT_SHOT1
+cpu0 w 0x8b66                  # SPR_CODE_BUF+SLOT_SHOT2
+cpu0 w 0x8b62                  # SPR_CODE_BUF+SLOT_FIGHTER
+cpu1 w 0x8b62

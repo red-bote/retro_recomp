@@ -109,7 +109,8 @@ check_fire:
 	bit	4,(hl)
 	ret	nz
 ;; fire_shot: start a player shot in a free slot (0x64/0x66) at the fighter position;
-;; shot code from the fighter rotation frame.
+;; shot code from the fighter rotation frame (code & 7): 5-7 SPR_SHOT_V, 2-4 SPR_SHOT_DIAG, 0-1 SPR_SHOT_H;
+;; vector from the frame and flip bits. Frames other than upright only during the beam pull spin (pull_fighter).
 fire_shot:
 	ld	hl,#SPR_POSN_BUF+SLOT_SHOT1
 	ld	de,#SHOT1_VEC

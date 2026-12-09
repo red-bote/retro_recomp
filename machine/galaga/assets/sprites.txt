@@ -52,7 +52,7 @@
 0x2f   0  -                      part of 2x2 group 0x2c
 0x30   0  SPR_SHOT_V             vertical (cpu0 0x1f43-0x1f56: shooter frames 5-7)
 0x31   0  SPR_SHOT_DIAG          diagonal (shooter frames 2-4)
-0x32   0  SPR_SHOT_2             missile; role unknown
+0x32   0  SPR_SHOT_2             SPR_SHOT_V image shifted 1 px; not used by program code (fire_shot 0x30/0x31/0x33, enemy shots 0x30)
 0x33   0  SPR_SHOT_H             horizontal (shooter frames 0-1)
 0x34   0  SPR_SCORE_150          score value
 0x35   0  SPR_SCORE_400          score value
