@@ -1622,6 +1622,13 @@ irec 0x1079 0x1108 MR_          # start_motion_alt, start_motion, sm_*
 irec 0x21cb 0x2203 MR_          # beam_start
 irec 0x295e 0x2a25 MR_          # we_claim .. we_* (wave entry record setup)
 
+# Sound 0 trigger = formation breathing sweep (SPEC.md change log 2026-12-09, S1)
+addr  0x0815 SND_BREATHE        # round_check: off at round end
+addr  0x0884 SND_BREATHE        # du_launch: off
+addr  0x2ae2 SND_BREATHE        # sway_stop: on when breathing starts
+addr  0x05a7 SND_BREATHE        # pl_slide_wait: save
+addr  0x05c2 SND_BREATHE        # restore
+
 # ---- hints/galaga/cpu0.extra.hints ----
 # Hand-ported hints for galaga rev. B (SPEC.md O12).
 # galagao 0x1184 'ld a,#CHR_SPACE; rst 0x18' became a loop that clears only

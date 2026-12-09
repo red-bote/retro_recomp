@@ -69,7 +69,7 @@ sway_stop:
 	ld	(FORM_PHASE),a
 	ld	(TASKEN_SWAY),a
 	inc	a
-	ld	(SND_TRIG),a
+	ld	(SND_BREATHE),a
 	ld	(TASKEN_BREATHE),a
 	ret
 sway_off:

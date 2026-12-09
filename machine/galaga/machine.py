@@ -241,6 +241,16 @@ def _note(raw):
     return ("rest" if n == 12 else "note %d shr %d" % (n, o)) + " dur %d" % raw[1]
 
 
+def _stream_header(raw):
+    """CPU2 stream header (copied to SND_STREAM_HDR; volume code stream_step ss_vol_ptr..ss_full):
+    +0 attack: 0 none, 1 rise (volume 2t), 2+ fall (15-t), for tick t < 6;
+    +1 hold: 0 constant volume 10, else 10 until t >= hold, then release to 0 over 10 ticks;
+    +2 WSG waveform (prom-1.1d row)."""
+    att = {0: "none", 1: "rise (2t, t<6)"}.get(raw[0], "fall (15-t, t<6)")
+    hold = "constant" if raw[1] == 0 else "%d then release" % raw[1]
+    return "header: attack %s, hold %s, waveform %d" % (att, hold, raw[2])
+
+
 def _demo(raw):
     """CPU0 attract-mode demo stream element: bits 7-5 = handler (per-frame table
     0x1713, init table 0x1786), bits 4-0 = argument; ops 4/5 have a count byte.
@@ -266,7 +276,7 @@ BYTECODE = {
                      + [(0xC0, ("end", 1, None, False))]),
     },
     "music": {    # CPU2 sound streams (stream_table 0x0748), played at 0x0560
-        "header": ("stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform", 3),
+        "header": (_stream_header, 3),
         "default": ("note", 2, None, True),
         "describe": _note,
         "cmds": {0xFF: ("end", 1, None, False)},

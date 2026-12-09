@@ -183,7 +183,7 @@ round_check:
 	ld	a,(ENEMIES_LEFT)
 	or	b
 	jr	nz,rc_fighter_lost
-	ld	(SND_TRIG),a
+	ld	(SND_BREATHE),a
 	jp	round_end
 rc_fighter_lost:
 	ld	a,(FIGHTER_LOST)

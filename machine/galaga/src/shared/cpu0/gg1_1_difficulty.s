@@ -39,7 +39,7 @@ du_fire_mask:
 	ld	b,#0x03
 	rst	0x18
 	xor	a
-	ld	(SND_TRIG),a
+	ld	(SND_BREATHE),a
 	ret
 du_launch:
 	ld	a,(DIFF_LAUNCH_BOSS)

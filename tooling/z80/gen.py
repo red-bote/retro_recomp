@@ -323,7 +323,7 @@ class Cpu:
         work = list(self.hints.scripts)
         for a, kind in work:
             self.add_label(a, "data")
-        # optional per-entry header: BYTECODE[kind]["header"] = (mnemonic, length)
+        # optional per-entry header: BYTECODE[kind]["header"] = (mnemonic or function(raw) -> text, length)
         for a, kind in list(work):
             hdr = sets.BYTECODE[kind].get("header")
             if hdr:
@@ -618,7 +618,9 @@ class Cpu:
         kind, mn, n, go = self.bcins[a]
         raw = self.mem[a:a + n]
         desc = sets.BYTECODE[kind].get("describe")
-        if desc and mn in (sets.BYTECODE[kind]["default"][0], "demo"):
+        if callable(mn):                   # header text from the header bytes (machine.py BYTECODE)
+            mn = mn(bytes(raw))
+        elif desc and mn in (sets.BYTECODE[kind]["default"][0], "demo"):
             mn = desc(bytes(raw))
         parts = []
         if go is None:
@@ -665,7 +667,7 @@ class Cpu:
                 parts.append("\t.%s\t%s" % ("dw" if out[q][0] == "w" else "db", ",".join(x[1] for x in out[q:r])))
                 q = r
             for i, txt in enumerate(parts):
-                W(self.out(txt, a) if i == 0 else txt + "\n")
+                W(self.out(txt, a, self.hints.eol.get(a, "")) if i == 0 else txt + "\n")
             a = p
         return a
 

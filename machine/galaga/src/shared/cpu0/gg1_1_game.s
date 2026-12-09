@@ -613,16 +613,16 @@ pl_slide_wait:
 	ld	a,(hl)
 	and	a
 	jr	nz,pl_slide_wait
-	ld	a,(SND_TRIG)
-	ld	(CURRP_SND_TRIG),a
+	ld	a,(SND_BREATHE)
+	ld	(CURRP_SND_BREATHE),a
 	ld	a,(TIMER_SCREEN)
 	ld	(CURRP_TIMER_SCREEN),a
 	call	swap_player_state
 	call	load_diff_params
 	ld	a,(CURRP_TIMER_SCREEN)
 	ld	(TIMER_SCREEN),a
-	ld	a,(CURRP_SND_TRIG)
-	ld	(SND_TRIG),a
+	ld	a,(CURRP_SND_BREATHE)
+	ld	(SND_BREATHE),a
 	call	draw_lives
 	ld	a,(CURRP_ENEMIES_SAVED)
 	and	a

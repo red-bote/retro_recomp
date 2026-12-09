@@ -94,6 +94,8 @@ DIFF_FAST_REDIVE = 0x99C9       ; nonzero: motion command EF takes the fast repe
 
 ;; Sound (CPU2)
 SND_TRIG        = 0x9AA0        ; trigger flags set by CPU0 (sound_trig_tab), read by CPU2
+SND_BREATHE     = 0x9AA0        ; SND_TRIG + 0: formation breathing sweep on voice 0 (sweep_a / sweep_b by BREATHE_DIR);
+                                ; 1 from sway_stop, 0 at round_check (trace: 1 only while GAMEPLAY_ON = 3; not a stream sound)
 SND_INDEX       = 0x9A74        ; current sound (index into sound_table)
 SND_ENTRY       = 0x9A75        ; 3-byte sound_table entry copy
 SND_NOTE_PTR    = 0x9A7A        ; current note event
@@ -173,7 +175,7 @@ CURRP_ENEMIES_SAVED     = 0x9843        ; ENEMIES_LEFT at the end of a life (re_
                                         ; else build_waves + READY. 0x29 seen (ship lost during entry, unconfirmed; O24)
 CURRP_HITS              = 0x9844        ; 16-bit, results "NUMBER OF HITS" (0x0529)
 CURRP_SHOTS_FIRED       = 0x9846        ; 16-bit, incremented by fire_shot; results "SHOTS FIRED" (0x051d)
-CURRP_SND_TRIG          = 0x9848        ; SND_TRIG (first byte) kept across swap_player_state
+CURRP_SND_BREATHE       = 0x9848        ; SND_BREATHE kept across swap_player_state
 IDLEP_LIVES             = 0x9860        ; idle player's ships; 0xFF = idle player out
 IDLEP_XFORM_SLOT        = 0x986D        ; stage_init sets 1 (as CURRP_XFORM_SLOT)
 IDLEP_BONUS_AT          = 0x987E        ; BONUS_FIRST at game_start

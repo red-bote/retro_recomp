@@ -7,19 +7,30 @@ label 0x0066 NMI
 # Sound data (SPEC.md 6a CPU2). Note frequency table: 12 notes + 0 (rest)
 word  0x06a9 0x06c2
 label 0x06a9 note_freq
+comment 0x06a9 note_freq: WSG frequency words (not RAM addresses), 12 semitones (ratio 2^(1/12)) + 0 (rest, index 12);
+comment 0x06a9 stream_step shifts right by the note high nibble.
 # Frequency sweep word arrays (delta at base+2i, start value at base+0x20+2i), via 0x9a82
 word  0x06c3 0x0702
 label 0x06c3 sweep_a
 label 0x06d3 sweep_b
-# Sound table, 3 bytes per sound (index 0x9a74): first stream, stream count, flags
+label 0x06e3 sweep_a_start
+label 0x06f3 sweep_b_start
+comment 0x06c3 sweep_a / sweep_b: breathing sweep (SND_BREATHE), selected by BREATHE_DIR (SND_SWEEP_PTR); 8 steps, step every
+comment 0x06c3 0x22 ticks: frequency increment per tick at base+2i, start frequency at base+0x20+2i (sweep_a_start /
+comment 0x06c3 sweep_b_start; reached by sweep_load as base+2i+1+0x1F). WSG frequency words, not RAM addresses.
+comment 0x06e3 start frequency per step (sweep_a + 0x20)
+comment 0x06f3 start frequency per step (sweep_b + 0x20)
+# Sound table, 3 bytes per sound (index SND_INDEX): first stream, stream count, WSG voice
 rec   0x0703 0x0747 b,b,b
 label 0x0703 sound_table
+comment 0x0703 sound_table: per sound (SND_INDEX = trigger SND_TRIG + n): [first stream_table index][stream count][WSG voice]
 ptr   0x0748 0x07a5
 label 0x0748 stream_table
 # Tempo per sound (duration multiplier, 0x063a)
-byte  0x07a6 0x07bc
+rec   0x07a6 0x07bc b
 label 0x07a6 sound_tempo
-# stream_table[0] -> 0x07bd overlaps stream 3 by one byte; not decoded (SPEC.md 6a)
+comment 0x07a6 sound_tempo: duration multiplier per sound
+# stream_table[0] -> 0x07bd (0xFF): sound 0 is not a stream
 byte  0x07bd 0x07bd
 script 0x0814 music        # stream 1
 script 0x07f2 music        # stream 2
@@ -268,3 +279,54 @@ label 0x0f16 stream_hiscore_2
 module 0x0000 init
 module 0x00a9 sound
 module 0x06a9 sound_data
+
+# Per-sound comments (trigger names, ram.inc SND_*)
+eol 0x0703 0x00 unused: sound 0 is the breathing sweep (SND_BREATHE)
+eol 0x07a6 0x00 unused: sound 0 is the breathing sweep (SND_BREATHE)
+eol 0x0748 unused: sound 0 is the breathing sweep (SND_BREATHE)
+eol 0x07bd unused: sound 0 is the breathing sweep (SND_BREATHE)
+eol 0x0706 0x01 SND_BOSS_KILL
+eol 0x07a7 0x01 SND_BOSS_KILL
+eol 0x0709 0x02 SND_BUTTERFLY_KILL
+eol 0x07a8 0x02 SND_BUTTERFLY_KILL
+eol 0x070c 0x03 SND_BEE_KILL
+eol 0x07a9 0x03 SND_BEE_KILL
+eol 0x070f 0x04 SND_BOSS_HIT
+eol 0x07aa 0x04 SND_BOSS_HIT
+eol 0x0712 0x05 SND_BEAM
+eol 0x07ab 0x05 SND_BEAM
+eol 0x0715 0x06 SND_BEAM_PULL
+eol 0x07ac 0x06 SND_BEAM_PULL
+eol 0x0718 0x07 SND_CAPTIVE_KILL
+eol 0x07ad 0x07 SND_CAPTIVE_KILL
+eol 0x071b 0x08 SND_COIN
+eol 0x07ae 0x08 SND_COIN
+eol 0x071e 0x09 SND_CAPTURED
+eol 0x07af 0x09 SND_CAPTURED
+eol 0x0721 0x0a SND_EXTRA_SHIP
+eol 0x07b0 0x0a SND_EXTRA_SHIP
+eol 0x0724 0x0b SND_GAME_START
+eol 0x07b1 0x0b SND_GAME_START
+eol 0x0727 0x0c SND_TOP_SCORE
+eol 0x07b2 0x0c SND_TOP_SCORE
+eol 0x072a 0x0d SND_CHAL_START
+eol 0x07b3 0x0d SND_CHAL_START
+eol 0x072d 0x0e SND_CHAL_RESULT
+eol 0x07b4 0x0e SND_CHAL_RESULT
+eol 0x0730 0x0f SND_SHOT
+eol 0x07b5 0x0f SND_SHOT
+eol 0x0733 0x10 SND_HISCORE
+eol 0x07b6 0x10 SND_HISCORE
+eol 0x0736 0x11 SND_RESCUE
+eol 0x07b7 0x11 SND_RESCUE
+eol 0x0739 0x12 SND_TRANSFORM
+eol 0x07b8 0x12 SND_TRANSFORM
+eol 0x073c 0x13 SND_DIVE
+eol 0x07b9 0x13 SND_DIVE
+eol 0x073f 0x14 SND_CHAL_PERFECT
+eol 0x07ba 0x14 SND_CHAL_PERFECT
+eol 0x0742 0x15 SND_BADGE
+eol 0x07bb 0x15 SND_BADGE
+eol 0x0745 0x16 SND_TOP_SCORE_2
+eol 0x07bc 0x16 SND_TOP_SCORE_2
+addr  0x00d3 SND_BREATHE        # upd_sweep

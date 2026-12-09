@@ -18,6 +18,8 @@
 
 	.area	GG1_7	(REL,CON)
 
+;; note_freq: WSG frequency words (not RAM addresses), 12 semitones (ratio 2^(1/12)) + 0 (rest, index 12);
+;; stream_step shifts right by the note high nibble.
 note_freq:
 	.dw	0x8150
 	.dw	0x8900
@@ -32,6 +34,9 @@ note_freq:
 	.dw	0xe669
 	.dw	0xf41c
 	.dw	0x0000
+;; sweep_a / sweep_b: breathing sweep (SND_BREATHE), selected by BREATHE_DIR (SND_SWEEP_PTR); 8 steps, step every
+;; 0x22 ticks: frequency increment per tick at base+2i, start frequency at base+0x20+2i (sweep_a_start /
+;; sweep_b_start; reached by sweep_load as base+2i+1+0x1F). WSG frequency words, not RAM addresses.
 sweep_a:
 	.dw	0x0130
 	.dw	0x0168
@@ -50,6 +55,8 @@ sweep_b:
 	.dw	0xfed0
 	.dw	0xfe98
 	.dw	0xfed6
+;; start frequency per step (sweep_a + 0x20)
+sweep_a_start:
 	.dw	0x5b00
 	.dw	0x6c00
 	.dw	0x5b00
@@ -58,6 +65,8 @@ sweep_b:
 	.dw	0x9700
 	.dw	0x8100
 	.dw	0x9900
+;; start frequency per step (sweep_b + 0x20)
+sweep_b_start:
 	.dw	0xd900
 	.dw	0xb600
 	.dw	0xd900
@@ -66,32 +75,33 @@ sweep_b:
 	.dw	0x7e00
 	.dw	0x9900
 	.dw	0x8100
+;; sound_table: per sound (SND_INDEX = trigger SND_TRIG + n): [first stream_table index][stream count][WSG voice]
 sound_table:
-	.db	0x00,0x01,0x00
-	.db	0x01,0x01,0x01
-	.db	0x02,0x01,0x01
-	.db	0x03,0x01,0x01
-	.db	0x04,0x01,0x01
-	.db	0x05,0x01,0x00
-	.db	0x06,0x01,0x00
-	.db	0x20,0x03,0x00
-	.db	0x0a,0x03,0x00
-	.db	0x0d,0x03,0x00
-	.db	0x07,0x03,0x00
-	.db	0x13,0x03,0x00
-	.db	0x16,0x03,0x00
-	.db	0x19,0x03,0x00
-	.db	0x1c,0x03,0x00
-	.db	0x1f,0x01,0x02
-	.db	0x2c,0x03,0x00
-	.db	0x10,0x03,0x00
-	.db	0x23,0x01,0x00
-	.db	0x24,0x01,0x00
-	.db	0x25,0x03,0x00
-	.db	0x28,0x01,0x00
-	.db	0x29,0x03,0x00
+	.db	0x00,0x01,0x00		; 0x00 unused: sound 0 is the breathing sweep (SND_BREATHE)
+	.db	0x01,0x01,0x01		; 0x01 SND_BOSS_KILL
+	.db	0x02,0x01,0x01		; 0x02 SND_BUTTERFLY_KILL
+	.db	0x03,0x01,0x01		; 0x03 SND_BEE_KILL
+	.db	0x04,0x01,0x01		; 0x04 SND_BOSS_HIT
+	.db	0x05,0x01,0x00		; 0x05 SND_BEAM
+	.db	0x06,0x01,0x00		; 0x06 SND_BEAM_PULL
+	.db	0x20,0x03,0x00		; 0x07 SND_CAPTIVE_KILL
+	.db	0x0a,0x03,0x00		; 0x08 SND_COIN
+	.db	0x0d,0x03,0x00		; 0x09 SND_CAPTURED
+	.db	0x07,0x03,0x00		; 0x0a SND_EXTRA_SHIP
+	.db	0x13,0x03,0x00		; 0x0b SND_GAME_START
+	.db	0x16,0x03,0x00		; 0x0c SND_TOP_SCORE
+	.db	0x19,0x03,0x00		; 0x0d SND_CHAL_START
+	.db	0x1c,0x03,0x00		; 0x0e SND_CHAL_RESULT
+	.db	0x1f,0x01,0x02		; 0x0f SND_SHOT
+	.db	0x2c,0x03,0x00		; 0x10 SND_HISCORE
+	.db	0x10,0x03,0x00		; 0x11 SND_RESCUE
+	.db	0x23,0x01,0x00		; 0x12 SND_TRANSFORM
+	.db	0x24,0x01,0x00		; 0x13 SND_DIVE
+	.db	0x25,0x03,0x00		; 0x14 SND_CHAL_PERFECT
+	.db	0x28,0x01,0x00		; 0x15 SND_BADGE
+	.db	0x29,0x03,0x00		; 0x16 SND_TOP_SCORE_2
 stream_table:
-	.dw	stream_none
+	.dw	stream_none		; unused: sound 0 is the breathing sweep (SND_BREATHE)
 	.dw	stream_boss_kill
 	.dw	stream_butterfly_kill
 	.dw	stream_bee_kill
@@ -138,14 +148,35 @@ stream_table:
 	.dw	stream_hiscore_0
 	.dw	stream_hiscore_1
 	.dw	stream_hiscore_2
+;; sound_tempo: duration multiplier per sound
 sound_tempo:
-	.db	0x04,0x02,0x02,0x02,0x02,0x04,0x04,0x0a
-	.db	0x07,0x0c,0x0b,0x04,0x0a,0x0d,0x04,0x01
-	.db	0x04,0x0c,0x02,0x06,0x05,0x02,0x0a
+	.db	0x04			; 0x00 unused: sound 0 is the breathing sweep (SND_BREATHE)
+	.db	0x02			; 0x01 SND_BOSS_KILL
+	.db	0x02			; 0x02 SND_BUTTERFLY_KILL
+	.db	0x02			; 0x03 SND_BEE_KILL
+	.db	0x02			; 0x04 SND_BOSS_HIT
+	.db	0x04			; 0x05 SND_BEAM
+	.db	0x04			; 0x06 SND_BEAM_PULL
+	.db	0x0a			; 0x07 SND_CAPTIVE_KILL
+	.db	0x07			; 0x08 SND_COIN
+	.db	0x0c			; 0x09 SND_CAPTURED
+	.db	0x0b			; 0x0a SND_EXTRA_SHIP
+	.db	0x04			; 0x0b SND_GAME_START
+	.db	0x0a			; 0x0c SND_TOP_SCORE
+	.db	0x0d			; 0x0d SND_CHAL_START
+	.db	0x04			; 0x0e SND_CHAL_RESULT
+	.db	0x01			; 0x0f SND_SHOT
+	.db	0x04			; 0x10 SND_HISCORE
+	.db	0x0c			; 0x11 SND_RESCUE
+	.db	0x02			; 0x12 SND_TRANSFORM
+	.db	0x06			; 0x13 SND_DIVE
+	.db	0x05			; 0x14 SND_CHAL_PERFECT
+	.db	0x02			; 0x15 SND_BADGE
+	.db	0x0a			; 0x16 SND_TOP_SCORE_2
 stream_none:
-	.db	0xff
+	.db	0xff			; unused: sound 0 is the breathing sweep (SND_BREATHE)
 stream_bee_kill:
-	.db	0x00,0x00,0x06		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x00,0x00,0x06		; header: attack none, hold constant, waveform 6
 	.db	0x71,0x01		; note 1 shr 7 dur 1
 	.db	0x72,0x01		; note 2 shr 7 dur 1
 	.db	0x73,0x01		; note 3 shr 7 dur 1
@@ -172,7 +203,7 @@ stream_bee_kill:
 	.db	0x83,0x01		; note 3 shr 8 dur 1
 	.db	0xff			; end
 stream_butterfly_kill:
-	.db	0x00,0x00,0x04		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x00,0x00,0x04		; header: attack none, hold constant, waveform 4
 	.db	0x88,0x01		; note 8 shr 8 dur 1
 	.db	0x8a,0x01		; note 10 shr 8 dur 1
 	.db	0x70,0x01		; note 0 shr 7 dur 1
@@ -190,7 +221,7 @@ stream_butterfly_kill:
 	.db	0x8b,0x01		; note 11 shr 8 dur 1
 	.db	0xff			; end
 stream_boss_kill:
-	.db	0x00,0x00,0x07		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x00,0x00,0x07		; header: attack none, hold constant, waveform 7
 	.db	0x89,0x01		; note 9 shr 8 dur 1
 	.db	0x8a,0x01		; note 10 shr 8 dur 1
 	.db	0x8b,0x01		; note 11 shr 8 dur 1
@@ -228,7 +259,7 @@ stream_boss_kill:
 	.db	0x79,0x01		; note 9 shr 7 dur 1
 	.db	0xff			; end
 stream_boss_hit:
-	.db	0x00,0x00,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x00,0x00,0x05		; header: attack none, hold constant, waveform 5
 	.db	0x71,0x01		; note 1 shr 7 dur 1
 	.db	0x72,0x01		; note 2 shr 7 dur 1
 	.db	0x73,0x01		; note 3 shr 7 dur 1
@@ -242,7 +273,7 @@ stream_boss_hit:
 	.db	0x79,0x01		; note 9 shr 7 dur 1
 	.db	0xff			; end
 stream_beam:
-	.db	0x00,0x00,0x04		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x00,0x00,0x04		; header: attack none, hold constant, waveform 4
 	.db	0x61,0x01		; note 1 shr 6 dur 1
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
 	.db	0x60,0x01		; note 0 shr 6 dur 1
@@ -253,7 +284,7 @@ stream_beam:
 	.db	0x75,0x01		; note 5 shr 7 dur 1
 	.db	0xff			; end
 stream_beam_pull:
-	.db	0x00,0x00,0x00		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x00,0x00,0x00		; header: attack none, hold constant, waveform 0
 	.db	0x76,0x01		; note 6 shr 7 dur 1
 	.db	0x79,0x01		; note 9 shr 7 dur 1
 	.db	0x60,0x01		; note 0 shr 6 dur 1
@@ -265,7 +296,7 @@ stream_beam_pull:
 	.db	0xff			; end
 ;; Also streams 0x1C-0x1E of sound 0x0E (SND_CHAL_RESULT).
 stream_game_start_0:
-	.db	0x00,0x00,0x07		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x00,0x00,0x07		; header: attack none, hold constant, waveform 7
 	.db	0x81,0x08		; note 1 shr 8 dur 8
 	.db	0x81,0x01		; note 1 shr 8 dur 1
 	.db	0x86,0x03		; note 6 shr 8 dur 3
@@ -304,7 +335,7 @@ stream_game_start_0:
 	.db	0x0c,0x10		; rest dur 16
 	.db	0xff			; end
 stream_game_start_1:
-	.db	0x00,0x00,0x06		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x00,0x00,0x06		; header: attack none, hold constant, waveform 6
 	.db	0x8a,0x09		; note 10 shr 8 dur 9
 	.db	0x81,0x03		; note 1 shr 8 dur 3
 	.db	0x88,0x09		; note 8 shr 8 dur 9
@@ -342,7 +373,7 @@ stream_game_start_1:
 	.db	0x0c,0x10		; rest dur 16
 	.db	0xff			; end
 stream_game_start_2:
-	.db	0x00,0x00,0x07		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x00,0x00,0x07		; header: attack none, hold constant, waveform 7
 	.db	0x81,0x0c		; note 1 shr 8 dur 12
 	.db	0x83,0x09		; note 3 shr 8 dur 9
 	.db	0x86,0x03		; note 6 shr 8 dur 3
@@ -367,7 +398,7 @@ stream_game_start_2:
 	.db	0x0c,0x10		; rest dur 16
 	.db	0xff			; end
 stream_chal_start_0:
-	.db	0x02,0x00,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x02,0x00,0x03		; header: attack fall (15-t, t<6), hold constant, waveform 3
 	.db	0x78,0x02		; note 8 shr 7 dur 2
 	.db	0x0c,0x01		; rest dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
@@ -377,7 +408,7 @@ stream_chal_start_0:
 	.db	0x0c,0x03		; rest dur 3
 	.db	0xff			; end
 stream_chal_start_1:
-	.db	0x02,0x00,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x02,0x00,0x03		; header: attack fall (15-t, t<6), hold constant, waveform 3
 	.db	0x73,0x02		; note 3 shr 7 dur 2
 	.db	0x0c,0x01		; rest dur 1
 	.db	0x73,0x01		; note 3 shr 7 dur 1
@@ -387,7 +418,7 @@ stream_chal_start_1:
 	.db	0x0c,0x02		; rest dur 2
 	.db	0xff			; end
 stream_chal_start_2:
-	.db	0x02,0x00,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x02,0x00,0x03		; header: attack fall (15-t, t<6), hold constant, waveform 3
 	.db	0x70,0x02		; note 0 shr 7 dur 2
 	.db	0x0c,0x01		; rest dur 1
 	.db	0x70,0x01		; note 0 shr 7 dur 1
@@ -397,7 +428,7 @@ stream_chal_start_2:
 	.db	0x0c,0x02		; rest dur 2
 	.db	0xff			; end
 stream_coin_0:
-	.db	0x01,0x00,0x04		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x01,0x00,0x04		; header: attack rise (2t, t<6), hold constant, waveform 4
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
 	.db	0x63,0x01		; note 3 shr 6 dur 1
@@ -407,7 +438,7 @@ stream_coin_0:
 	.db	0x65,0x03		; note 5 shr 6 dur 3
 	.db	0xff			; end
 stream_coin_1:
-	.db	0x01,0x00,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x01,0x00,0x05		; header: attack rise (2t, t<6), hold constant, waveform 5
 	.db	0x73,0x01		; note 3 shr 7 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
@@ -417,7 +448,7 @@ stream_coin_1:
 	.db	0x60,0x03		; note 0 shr 6 dur 3
 	.db	0xff			; end
 stream_coin_2:
-	.db	0x01,0x00,0x07		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x01,0x00,0x07		; header: attack rise (2t, t<6), hold constant, waveform 7
 	.db	0x8a,0x01		; note 10 shr 8 dur 1
 	.db	0x73,0x01		; note 3 shr 7 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
@@ -427,7 +458,7 @@ stream_coin_2:
 	.db	0x7a,0x03		; note 10 shr 7 dur 3
 	.db	0xff			; end
 stream_extra_ship_0:
-	.db	0x01,0x06,0x04		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x01,0x06,0x04		; header: attack rise (2t, t<6), hold 6 then release, waveform 4
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
@@ -436,7 +467,7 @@ stream_extra_ship_0:
 	.db	0x68,0x03		; note 8 shr 6 dur 3
 	.db	0xff			; end
 stream_extra_ship_1:
-	.db	0x01,0x06,0x04		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x01,0x06,0x04		; header: attack rise (2t, t<6), hold 6 then release, waveform 4
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0x75,0x01		; note 5 shr 7 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
@@ -445,7 +476,7 @@ stream_extra_ship_1:
 	.db	0x65,0x03		; note 5 shr 6 dur 3
 	.db	0xff			; end
 stream_extra_ship_2:
-	.db	0x01,0x06,0x04		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x01,0x06,0x04		; header: attack rise (2t, t<6), hold 6 then release, waveform 4
 	.db	0x75,0x01		; note 5 shr 7 dur 1
 	.db	0x71,0x01		; note 1 shr 7 dur 1
 	.db	0x75,0x01		; note 5 shr 7 dur 1
@@ -454,7 +485,7 @@ stream_extra_ship_2:
 	.db	0x60,0x03		; note 0 shr 6 dur 3
 	.db	0xff			; end
 stream_captured_0:
-	.db	0x02,0x04,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x02,0x04,0x03		; header: attack fall (15-t, t<6), hold 4 then release, waveform 3
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
 	.db	0x76,0x01		; note 6 shr 7 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
@@ -489,7 +520,7 @@ stream_captured_0:
 	.db	0x72,0x01		; note 2 shr 7 dur 1
 	.db	0xff			; end
 stream_captured_1:
-	.db	0x02,0x04,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x02,0x04,0x03		; header: attack fall (15-t, t<6), hold 4 then release, waveform 3
 	.db	0x76,0x01		; note 6 shr 7 dur 1
 	.db	0x73,0x01		; note 3 shr 7 dur 1
 	.db	0x75,0x01		; note 5 shr 7 dur 1
@@ -524,7 +555,7 @@ stream_captured_1:
 	.db	0x85,0x01		; note 5 shr 8 dur 1
 	.db	0xff			; end
 stream_captured_2:
-	.db	0x02,0x10,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x02,0x10,0x03		; header: attack fall (15-t, t<6), hold 16 then release, waveform 3
 	.db	0x93,0x02		; note 3 shr 9 dur 2
 	.db	0x9a,0x02		; note 10 shr 9 dur 2
 	.db	0x83,0x03		; note 3 shr 8 dur 3
@@ -547,7 +578,7 @@ stream_captured_2:
 	.db	0x95,0x01		; note 5 shr 9 dur 1
 	.db	0xff			; end
 stream_rescue_0:
-	.db	0x02,0x04,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x02,0x04,0x03		; header: attack fall (15-t, t<6), hold 4 then release, waveform 3
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
 	.db	0x77,0x01		; note 7 shr 7 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
@@ -582,7 +613,7 @@ stream_rescue_0:
 	.db	0x72,0x01		; note 2 shr 7 dur 1
 	.db	0xff			; end
 stream_rescue_1:
-	.db	0x02,0x04,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x02,0x04,0x03		; header: attack fall (15-t, t<6), hold 4 then release, waveform 3
 	.db	0x77,0x01		; note 7 shr 7 dur 1
 	.db	0x73,0x01		; note 3 shr 7 dur 1
 	.db	0x75,0x01		; note 5 shr 7 dur 1
@@ -617,7 +648,7 @@ stream_rescue_1:
 	.db	0x85,0x01		; note 5 shr 8 dur 1
 	.db	0xff			; end
 stream_rescue_2:
-	.db	0x02,0x10,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x02,0x10,0x03		; header: attack fall (15-t, t<6), hold 16 then release, waveform 3
 	.db	0x93,0x02		; note 3 shr 9 dur 2
 	.db	0x9a,0x02		; note 10 shr 9 dur 2
 	.db	0x83,0x03		; note 3 shr 8 dur 3
@@ -640,7 +671,7 @@ stream_rescue_2:
 	.db	0x95,0x01		; note 5 shr 9 dur 1
 	.db	0xff			; end
 stream_captive_kill_0:
-	.db	0x02,0x04,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x02,0x04,0x03		; header: attack fall (15-t, t<6), hold 4 then release, waveform 3
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
 	.db	0x76,0x01		; note 6 shr 7 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
@@ -668,7 +699,7 @@ stream_captive_kill_0:
 	.db	0x73,0x04		; note 3 shr 7 dur 4
 	.db	0xff			; end
 stream_captive_kill_1:
-	.db	0x02,0x04,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x02,0x04,0x03		; header: attack fall (15-t, t<6), hold 4 then release, waveform 3
 	.db	0x76,0x01		; note 6 shr 7 dur 1
 	.db	0x73,0x01		; note 3 shr 7 dur 1
 	.db	0x75,0x01		; note 5 shr 7 dur 1
@@ -696,7 +727,7 @@ stream_captive_kill_1:
 	.db	0x8a,0x04		; note 10 shr 8 dur 4
 	.db	0xff			; end
 stream_captive_kill_2:
-	.db	0x02,0x10,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x02,0x10,0x03		; header: attack fall (15-t, t<6), hold 16 then release, waveform 3
 	.db	0x73,0x02		; note 3 shr 7 dur 2
 	.db	0x75,0x02		; note 5 shr 7 dur 2
 	.db	0x76,0x02		; note 6 shr 7 dur 2
@@ -712,7 +743,7 @@ stream_captive_kill_2:
 	.db	0x83,0x04		; note 3 shr 8 dur 4
 	.db	0xff			; end
 stream_transform:
-	.db	0x00,0x00,0x04		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x00,0x00,0x04		; header: attack none, hold constant, waveform 4
 	.db	0x71,0x04		; note 1 shr 7 dur 4
 	.db	0x73,0x04		; note 3 shr 7 dur 4
 	.db	0x71,0x04		; note 1 shr 7 dur 4
@@ -724,7 +755,7 @@ stream_transform:
 	.db	0xff			; end
 ;; Also stream 0x24 of sound 0x13 (SND_DIVE).
 stream_shot:
-	.db	0x00,0x00,0x06		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x00,0x00,0x06		; header: attack none, hold constant, waveform 6
 	.db	0x56,0x01		; note 6 shr 5 dur 1
 	.db	0x55,0x01		; note 5 shr 5 dur 1
 	.db	0x54,0x01		; note 4 shr 5 dur 1
@@ -767,7 +798,7 @@ stream_shot:
 	.db	0x83,0x01		; note 3 shr 8 dur 1
 	.db	0xff			; end
 stream_top_score_0:
-	.db	0x02,0x04,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x02,0x04,0x05		; header: attack fall (15-t, t<6), hold 4 then release, waveform 5
 	.db	0x60,0x01		; note 0 shr 6 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0x75,0x01		; note 5 shr 7 dur 1
@@ -834,13 +865,13 @@ stream_top_score_0:
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0xff			; end
 stream_top_score_2_0:
-	.db	0x02,0x02,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x02,0x02,0x05		; header: attack fall (15-t, t<6), hold 2 then release, waveform 5
 	.db	0x60,0x01		; note 0 shr 6 dur 1
 	.db	0x60,0x01		; note 0 shr 6 dur 1
 	.db	0x60,0x01		; note 0 shr 6 dur 1
 	.db	0xff			; end
 stream_top_score_1:
-	.db	0x02,0x04,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x02,0x04,0x05		; header: attack fall (15-t, t<6), hold 4 then release, waveform 5
 	.db	0x61,0x02		; note 1 shr 6 dur 2
 	.db	0x78,0x02		; note 8 shr 7 dur 2
 	.db	0x78,0x02		; note 8 shr 7 dur 2
@@ -875,13 +906,13 @@ stream_top_score_1:
 	.db	0x73,0x02		; note 3 shr 7 dur 2
 	.db	0xff			; end
 stream_top_score_2_1:
-	.db	0x02,0x02,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x02,0x02,0x05		; header: attack fall (15-t, t<6), hold 2 then release, waveform 5
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0x78,0x01		; note 8 shr 7 dur 1
 	.db	0xff			; end
 stream_top_score_2:
-	.db	0x02,0x10,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x02,0x10,0x05		; header: attack fall (15-t, t<6), hold 16 then release, waveform 5
 	.db	0x85,0x06		; note 5 shr 8 dur 6
 	.db	0x85,0x06		; note 5 shr 8 dur 6
 	.db	0x85,0x06		; note 5 shr 8 dur 6
@@ -896,13 +927,13 @@ stream_top_score_2:
 	.db	0x86,0x04		; note 6 shr 8 dur 4
 	.db	0xff			; end
 stream_top_score_2_2:
-	.db	0x02,0x04,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x02,0x04,0x05		; header: attack fall (15-t, t<6), hold 4 then release, waveform 5
 	.db	0x81,0x01		; note 1 shr 8 dur 1
 	.db	0x81,0x01		; note 1 shr 8 dur 1
 	.db	0x81,0x01		; note 1 shr 8 dur 1
 	.db	0xff			; end
 stream_badge:
-	.db	0x02,0x00,0x07		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x02,0x00,0x07		; header: attack fall (15-t, t<6), hold constant, waveform 7
 	.db	0x65,0x01		; note 5 shr 6 dur 1
 	.db	0x0c,0x01		; rest dur 1
 	.db	0x61,0x01		; note 1 shr 6 dur 1
@@ -910,7 +941,7 @@ stream_badge:
 	.db	0x63,0x01		; note 3 shr 6 dur 1
 	.db	0xff			; end
 stream_chal_perfect_0:
-	.db	0x02,0x00,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x02,0x00,0x05		; header: attack fall (15-t, t<6), hold constant, waveform 5
 	.db	0x7a,0x05		; note 10 shr 7 dur 5
 	.db	0x0c,0x01		; rest dur 1
 	.db	0x7a,0x01		; note 10 shr 7 dur 1
@@ -969,7 +1000,7 @@ stream_chal_perfect_0:
 	.db	0x0c,0x01		; rest dur 1
 	.db	0xff			; end
 stream_chal_perfect_1:
-	.db	0x02,0x00,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x02,0x00,0x03		; header: attack fall (15-t, t<6), hold constant, waveform 3
 	.db	0x86,0x02		; note 6 shr 8 dur 2
 	.db	0x8a,0x02		; note 10 shr 8 dur 2
 	.db	0x71,0x02		; note 1 shr 7 dur 2
@@ -1032,7 +1063,7 @@ stream_chal_perfect_1:
 	.db	0x8b,0x02		; note 11 shr 8 dur 2
 	.db	0xff			; end
 stream_chal_perfect_2:
-	.db	0x00,0x00,0x02		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x00,0x00,0x02		; header: attack none, hold constant, waveform 2
 	.db	0x86,0x08		; note 6 shr 8 dur 8
 	.db	0x81,0x08		; note 1 shr 8 dur 8
 	.db	0x86,0x08		; note 6 shr 8 dur 8
@@ -1066,7 +1097,7 @@ stream_chal_perfect_2:
 	.db	0x8b,0x04		; note 11 shr 8 dur 4
 	.db	0xff			; end
 stream_hiscore_0:
-	.db	0x00,0x0c,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x00,0x0c,0x05		; header: attack none, hold 12 then release, waveform 5
 	.db	0x75,0x0c		; note 5 shr 7 dur 12
 	.db	0x71,0x0c		; note 1 shr 7 dur 12
 	.db	0x8a,0x0c		; note 10 shr 8 dur 12
@@ -1097,7 +1128,7 @@ stream_hiscore_0:
 	.db	0x76,0x04		; note 6 shr 7 dur 4
 	.db	0xff			; end
 stream_hiscore_1:
-	.db	0x00,0x0c,0x05		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x00,0x0c,0x05		; header: attack none, hold 12 then release, waveform 5
 	.db	0x71,0x0c		; note 1 shr 7 dur 12
 	.db	0x8a,0x0c		; note 10 shr 8 dur 12
 	.db	0x86,0x0c		; note 6 shr 8 dur 12
@@ -1128,7 +1159,7 @@ stream_hiscore_1:
 	.db	0x82,0x04		; note 2 shr 8 dur 4
 	.db	0xff			; end
 stream_hiscore_2:
-	.db	0x00,0x00,0x03		; stream header: attack (0 none, 1 rise, 2+ fall), hold ticks (0: no release), WSG waveform
+	.db	0x00,0x00,0x03		; header: attack none, hold constant, waveform 3
 	.db	0x75,0x18		; note 5 shr 7 dur 24
 	.db	0x75,0x18		; note 5 shr 7 dur 24
 	.db	0x75,0x18		; note 5 shr 7 dur 24

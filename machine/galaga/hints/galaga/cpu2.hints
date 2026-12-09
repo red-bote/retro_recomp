@@ -9,19 +9,30 @@ label 0x0070 NMI
 # Sound data (SPEC.md 6a CPU2). Note frequency table: 12 notes + 0 (rest)
 word  0x06da 0x06f3
 label 0x06da note_freq
+comment 0x06da note_freq: WSG frequency words (not RAM addresses), 12 semitones (ratio 2^(1/12)) + 0 (rest, index 12);
+comment 0x06da stream_step shifts right by the note high nibble.
 # Frequency sweep word arrays (delta at base+2i, start value at base+0x20+2i), via 0x9a82
 word  0x06f4 0x0733
 label 0x06f4 sweep_a
 label 0x0704 sweep_b
-# Sound table, 3 bytes per sound (index 0x9a74): first stream, stream count, flags
+label 0x0714 sweep_a_start
+label 0x0724 sweep_b_start
+comment 0x06f4 sweep_a / sweep_b: breathing sweep (SND_BREATHE), selected by BREATHE_DIR (SND_SWEEP_PTR); 8 steps, step every
+comment 0x06f4 0x22 ticks: frequency increment per tick at base+2i, start frequency at base+0x20+2i (sweep_a_start /
+comment 0x06f4 sweep_b_start; reached by sweep_load as base+2i+1+0x1F). WSG frequency words, not RAM addresses.
+comment 0x0714 start frequency per step (sweep_a + 0x20)
+comment 0x0724 start frequency per step (sweep_b + 0x20)
+# Sound table, 3 bytes per sound (index SND_INDEX): first stream, stream count, WSG voice
 rec   0x0734 0x0778 b,b,b
 label 0x0734 sound_table
+comment 0x0734 sound_table: per sound (SND_INDEX = trigger SND_TRIG + n): [first stream_table index][stream count][WSG voice]
 ptr   0x0779 0x07d6
 label 0x0779 stream_table
 # Tempo per sound (duration multiplier, 0x063a)
-byte  0x07d7 0x07ed
+rec   0x07d7 0x07ed b
 label 0x07d7 sound_tempo
-# stream_table[0] -> 0x07bd overlaps stream 3 by one byte; not decoded (SPEC.md 6a)
+comment 0x07d7 sound_tempo: duration multiplier per sound
+# stream_table[0] -> 0x07bd (0xFF): sound 0 is not a stream
 byte  0x07ee 0x07ee
 script 0x0845 music        # stream 1
 script 0x0823 music        # stream 2
@@ -271,6 +282,57 @@ label 0x0f47 stream_hiscore_2
 module 0x0000 init
 module 0x00bb sound
 module 0x06da sound_data
+
+# Per-sound comments (trigger names, ram.inc SND_*)
+eol 0x0734 0x00 unused: sound 0 is the breathing sweep (SND_BREATHE)
+eol 0x07d7 0x00 unused: sound 0 is the breathing sweep (SND_BREATHE)
+eol 0x0779 unused: sound 0 is the breathing sweep (SND_BREATHE)
+eol 0x07ee unused: sound 0 is the breathing sweep (SND_BREATHE)
+eol 0x0737 0x01 SND_BOSS_KILL
+eol 0x07d8 0x01 SND_BOSS_KILL
+eol 0x073a 0x02 SND_BUTTERFLY_KILL
+eol 0x07d9 0x02 SND_BUTTERFLY_KILL
+eol 0x073d 0x03 SND_BEE_KILL
+eol 0x07da 0x03 SND_BEE_KILL
+eol 0x0740 0x04 SND_BOSS_HIT
+eol 0x07db 0x04 SND_BOSS_HIT
+eol 0x0743 0x05 SND_BEAM
+eol 0x07dc 0x05 SND_BEAM
+eol 0x0746 0x06 SND_BEAM_PULL
+eol 0x07dd 0x06 SND_BEAM_PULL
+eol 0x0749 0x07 SND_CAPTIVE_KILL
+eol 0x07de 0x07 SND_CAPTIVE_KILL
+eol 0x074c 0x08 SND_COIN
+eol 0x07df 0x08 SND_COIN
+eol 0x074f 0x09 SND_CAPTURED
+eol 0x07e0 0x09 SND_CAPTURED
+eol 0x0752 0x0a SND_EXTRA_SHIP
+eol 0x07e1 0x0a SND_EXTRA_SHIP
+eol 0x0755 0x0b SND_GAME_START
+eol 0x07e2 0x0b SND_GAME_START
+eol 0x0758 0x0c SND_TOP_SCORE
+eol 0x07e3 0x0c SND_TOP_SCORE
+eol 0x075b 0x0d SND_CHAL_START
+eol 0x07e4 0x0d SND_CHAL_START
+eol 0x075e 0x0e SND_CHAL_RESULT
+eol 0x07e5 0x0e SND_CHAL_RESULT
+eol 0x0761 0x0f SND_SHOT
+eol 0x07e6 0x0f SND_SHOT
+eol 0x0764 0x10 SND_HISCORE
+eol 0x07e7 0x10 SND_HISCORE
+eol 0x0767 0x11 SND_RESCUE
+eol 0x07e8 0x11 SND_RESCUE
+eol 0x076a 0x12 SND_TRANSFORM
+eol 0x07e9 0x12 SND_TRANSFORM
+eol 0x076d 0x13 SND_DIVE
+eol 0x07ea 0x13 SND_DIVE
+eol 0x0770 0x14 SND_CHAL_PERFECT
+eol 0x07eb 0x14 SND_CHAL_PERFECT
+eol 0x0773 0x15 SND_BADGE
+eol 0x07ec 0x15 SND_BADGE
+eol 0x0776 0x16 SND_TOP_SCORE_2
+eol 0x07ed 0x16 SND_TOP_SCORE_2
+addr  0x00e5 SND_BREATHE        # upd_sweep
 
 # ---- hints/galaga/cpu2.extra.hints ----
 # Hand-written galaga (rev. B) additions for CPU2 (appended by porthints.py).

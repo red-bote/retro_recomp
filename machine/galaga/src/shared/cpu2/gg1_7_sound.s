@@ -42,7 +42,7 @@ sound_update:
 	xor	a
 	ld	(SND_COIN_ADD),a
 upd_sweep:
-	ld	a,(SND_TRIG)
+	ld	a,(SND_BREATHE)
 	and	a
 	jr	z,chk_dive
 	ld	a,(BREATHE_DIR)
