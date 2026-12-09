@@ -58,7 +58,7 @@ Produce commented Z80 assembly source for Donkey Kong that rebuilds the program 
 ## 5. Open Items
 
 - DK1: Effective main CPU clock (section 3, two values in the driver).
-- DK2: `machine.py` representation of the sound CPU ROM reload (0x0000-0x07FF mirrored at 0x0800) for the typed-data build.
+- DK2: Resolved 2026-12-09 (autopilot): the reload (0x0000-0x07FF mirrored at 0x0800) is a load detail; `machine.py` lists `s_3i_b.bin` at 0x0000 and `s_3j_b.bin` at 0x1000 as chips.
 - DK3: Trace support for the i8257 DMA and sound latch (MAME Lua taps on the main CPU expected to suffice for P1-P4; to be confirmed).
 
 ## 6. Change Log
@@ -66,3 +66,4 @@ Produce commented Z80 assembly source for Donkey Kong that rebuilds the program 
 - 2026-12-09: Initial spec. User decisions K1-K3 (Donkey Kong; `dkong` + `dkongo` first; main Z80 first, sound CPU as data). K4, K5 proposed (conventions carried over from Galaga; tooling changes as refactorings).
 - 2026-12-09 (autopilot): K4, K5 marked accepted under the user's autopilot authorization (pending review). P0 refactoring 1: generic build rules moved from `machine/galaga/Makefile` to `tooling/machine.mk`; a machine Makefile sets `PRIMARY`, `SECONDARY` (empty: single set, `make gen` copies the primary tree), `COND` (galaga `REVB`), `CPUS`, `GFXINC` (empty: no gfx rules) and includes it. Galaga: `make gen` output unchanged, `make -B` both sets 13/13 OK.
 - 2026-12-09 (autopilot): P0 refactoring 2: `machine.py` `CPUS[cpu]["checksum"]` may be `"none"` (no adjust byte: `romset.csum_addr` None, `romtool` verify / fixsum skip); `CPUS[cpu]["isa"]` other than `"z80"` makes `gen.py` emit every chip byte as typed data (`byte`) and reject code hints (K3). Galaga: `make gen` output unchanged, 13/13 OK both sets.
+- 2026-12-09 (autopilot): P1 program bootstrap: `machine.py` (sets `dkong`, `dkongo`; CPUs `cpu0` Z80, `cpu1` MCS-48 as data; `ROM_SHA1` from MAME `ROM_START`; checksum `none`, no chip checksum known), `Makefile` (single set), `src/inc/hw.inc` (section 3 addresses), empty `ram.inc`, hints with reset 0x0000 and NMI 0x0066. `make refs && make gen && make`: all 6 `dkong` program / sound chips SHA1-identical. Coverage: cpu0 713 of 16384 bytes traced as code (indirect jumps not yet resolved; P2). `romtool` verify prints `csum-none` for CPUs without a checksum. Graphics / PROM chips not yet built (`GFXINC` empty).

@@ -1,0 +1,5 @@
+# galaga SPEC.md D8: no ROM content or ROM-derived binaries
+ref/
+build/
+*.zip
+__pycache__/

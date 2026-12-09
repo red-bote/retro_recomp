@@ -1,0 +1,3 @@
+# dkong cpu0 (main Z80) hints. Format: galaga SPEC.md 5a.
+code 0x0000                    # reset
+code 0x0066                    # NMI (VBLANK, enabled by NMI_MASK)

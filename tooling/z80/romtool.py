@@ -95,6 +95,8 @@ def verify(setname, dirpath, report=False):
     bad = []
 
     def csum(d, c, f):
+        if sets.CPUS[c].get("checksum", "none") == "none":
+            return "csum-none"
         if checksum_ok(c, d):
             return "csum-ok"
         bad.append(f)
