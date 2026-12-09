@@ -1,7 +1,9 @@
 """Address alignment between two ROM sets of one machine (galaga SPEC D25, D33).
 
 amap(m, set_a, set_b, cpu) -> {addr_a: addr_b} from difflib.SequenceMatcher
-over the CPU's concatenated program chips (no autojunk). Equal blocks and
+over the CPU's concatenated program chips (no autojunk); chips with address gaps
+(dkong sound CPU) form separate runs, aligned run by run (both sets need the same
+number of runs). Equal blocks and
 same-length replace blocks (changed absolute address bytes) are mapped;
 inserts, deletes and unequal-length replaces are not.
 
@@ -15,15 +17,17 @@ import difflib
 import os
 
 
-def cpu_image(m, setname, cpu):
-    chips = m.chips(setname, cpu)
-    base = chips[0][3]
-    img = bytearray()
-    for _, mod, romfile, b, size in chips:
-        assert b == base + len(img), "non-contiguous chips for %s %s" % (setname, cpu)
+def cpu_runs(m, setname, cpu):
+    """[(base, bytes)] per run of address-contiguous chips, in chip order."""
+    runs = []
+    for _, mod, romfile, b, size in m.chips(setname, cpu):
         with open(m.ref_path(m.ROOT, setname, romfile), "rb") as f:
-            img += f.read()
-    return base, bytes(img)
+            data = f.read()
+        if runs and runs[-1][0] + len(runs[-1][1]) == b:
+            runs[-1][1].extend(data)
+        else:
+            runs.append((b, bytearray(data)))
+    return [(b, bytes(d)) for b, d in runs]
 
 
 def anchors(m, set_b, cpu):
@@ -46,14 +50,16 @@ def anchors(m, set_b, cpu):
 
 
 def amap(m, set_a, set_b, cpu):
-    base_a, a = cpu_image(m, set_a, cpu)
-    base_b, b = cpu_image(m, set_b, cpu)
-    sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    ra, rb = cpu_runs(m, set_a, cpu), cpu_runs(m, set_b, cpu)
+    if len(ra) != len(rb):
+        raise SystemExit("%s / %s %s: different number of contiguous chip runs" % (set_a, set_b, cpu))
     out = {}
-    for tag, i1, i2, j1, j2 in sm.get_opcodes():
-        if tag == "equal" or (tag == "replace" and i2 - i1 == j2 - j1):
-            for k in range(i2 - i1):
-                out[base_a + i1 + k] = base_b + j1 + k
+    for (base_a, a), (base_b, b) in zip(ra, rb):
+        sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
+        for tag, i1, i2, j1, j2 in sm.get_opcodes():
+            if tag == "equal" or (tag == "replace" and i2 - i1 == j2 - j1):
+                for k in range(i2 - i1):
+                    out[base_a + i1 + k] = base_b + j1 + k
     for a0, a1, b0 in anchors(m, set_b, cpu):
         targets = set(range(b0, b0 + a1 - a0 + 1))
         out = {k: v for k, v in out.items() if v not in targets}
