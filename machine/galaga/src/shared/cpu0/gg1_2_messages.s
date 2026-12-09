@@ -103,173 +103,173 @@ msg_table:
 msgrec_push_start_pos:
 	.dw	TILE_PF-6*0x20+13
 msgrec_push_start:
-	.db	0x00
+	.db	CS_CHR_TEXT_CYAN
 msgrec_push_start_txt:
 	.ascii	"PUSH START BUTTON/"
 msgrec_game_over_pos:
 	.dw	TILE_PF-10*0x20+18
 msgrec_game_over:
-	.db	0x00
+	.db	CS_CHR_TEXT_CYAN
 msgrec_game_over_txt:
 	.ascii	"GAME OVER/"
 msgrec_ready_pos:
 	.dw	TILE_PF-10*0x20+18
 msgrec_ready:
-	.db	0x00
+	.db	CS_CHR_TEXT_CYAN
 msgrec_ready_txt:
 	.ascii	"READY !/"
 msgrec_player_1_pos:
 	.dw	TILE_PF-11*0x20+18
 msgrec_player_1:
-	.db	0x00
+	.db	CS_CHR_TEXT_CYAN
 msgrec_player_1_txt:
 	.ascii	"PLAYER 1/"
 msgrec_player_2:
-	.db	0x00
+	.db	CS_CHR_TEXT_CYAN
 msgrec_player_2_txt:
 	.ascii	"PLAYER 2/"
 msgrec_stage_pos:
 	.dw	TILE_PF-10*0x20+18
 msgrec_stage:
-	.db	0x00
+	.db	CS_CHR_TEXT_CYAN
 msgrec_stage_txt:
 	.ascii	"STAGE /"
 msgrec_challenging_stage_pos:
 	.dw	TILE_PF-5*0x20+18
 msgrec_challenging_stage:
-	.db	0x00
+	.db	CS_CHR_TEXT_CYAN
 msgrec_challenging_stage_txt:
 	.ascii	"CHALLENGING STAGE/"
 msgrec_number_of_hits_pos:
 	.dw	TILE_PF-5*0x20+18
 msgrec_number_of_hits:
-	.db	0x00
+	.db	CS_CHR_TEXT_CYAN
 msgrec_number_of_hits_txt:
 	.ascii	"NUMBER OF HITS/"
 msgrec_bonus_pos:
 	.dw	TILE_PF-8*0x20+21
 msgrec_bonus:
-	.db	0x00
+	.db	CS_CHR_TEXT_CYAN
 msgrec_bonus_txt:
 	.ascii	"BONUS  /"
 msgrec_fighter_captured_pos:
 	.dw	TILE_PF-6*0x20+19
 msgrec_fighter_captured:
-	.db	0x04
+	.db	CS_CHR_TEXT_RED
 msgrec_fighter_captured_txt:
 	.ascii	"FIGHTER CAPTURED/"
 msgrec_blank_line_pos:
 	.dw	TILE_PF-0*0x20+15
 msgrec_blank_line:
-	.db	0x00
+	.db	CS_CHR_TEXT_CYAN
 msgrec_blank_line_txt:
 	.ascii	"                           /"
 msgrec_perfect_pos:
 	.dw	TILE_PF-10*0x20+15
 msgrec_perfect:
-	.db	0x04
+	.db	CS_CHR_TEXT_RED
 msgrec_perfect_txt:
 	.ascii	"PERFECT c/"
 msgrec_special_bonus_pos:
 	.dw	TILE_PF-2*0x20+21
 msgrec_special_bonus:
-	.db	0x05
+	.db	CS_CHR_TEXT_YELLOW
 msgrec_special_bonus_txt:
 	.ascii	"SPECIAL BONUS 10000 PTS/"
 msgrec_galaga_pos:
 	.dw	TILE_PF-11*0x20+4
 msgrec_galaga:
-	.db	0x00
+	.db	CS_CHR_TEXT_CYAN
 msgrec_galaga_txt:
 	.ascii	"GALAGA/"
 msgrec_score_header_pos:
 	.dw	TILE_PF-8*0x20+7
 msgrec_score_header:
-	.db	0x00
+	.db	CS_CHR_TEXT_CYAN
 msgrec_score_header_txt:
 	.ascii	"]] SCORE ]]/"
 msgrec_score_50_100_pos:
 	.dw	TILE_PF-12*0x20+10
 msgrec_score_50_100:
-	.db	0x00
+	.db	CS_CHR_TEXT_CYAN
 msgrec_score_50_100_txt:
 	.ascii	"50    100/"
 msgrec_score_80_160_pos:
 	.dw	TILE_PF-12*0x20+12
 msgrec_score_80_160:
-	.db	0x00
+	.db	CS_CHR_TEXT_CYAN
 msgrec_score_80_160_txt:
 	.ascii	"80    160/"
 msgrec_empty_pos:
 	.dw	TILE_PF-12*0x20+13
 msgrec_empty:
-	.db	0x00
+	.db	CS_CHR_TEXT_CYAN
 msgrec_empty_txt:
 	.ascii	"/"
 msgrec_copyright_pos:
 	.dw	TILE_PF-6*0x20+29
 msgrec_copyright:
-	.db	0x03
+	.db	CS_CHR_TEXT_WHITE
 msgrec_copyright_txt:
 	.ascii	"e 1981 NAMCO LTDa/"
 msgrec_namco_logo_pos:
 	.dw	TILE_PF-11*0x20+32
 msgrec_namco_logo:
-	.db	0x04
+	.db	CS_CHR_TEXT_RED
 msgrec_namco_logo_txt:
 	.ascii	"fghijkl/"
 msgrec_results_pos:
 	.dw	TILE_PF-9*0x20+17
 msgrec_results:
-	.db	0x04
+	.db	CS_CHR_TEXT_RED
 msgrec_results_txt:
 	.ascii	"]RESULTS]/"
 msgrec_shots_fired_pos:
 	.dw	TILE_PF-4*0x20+20
 msgrec_shots_fired:
-	.db	0x05
+	.db	CS_CHR_TEXT_YELLOW
 msgrec_shots_fired_txt:
 	.ascii	"SHOTS FIRED          /"
 msgrec_missiles:
-	.db	0x05
+	.db	CS_CHR_TEXT_YELLOW
 msgrec_missiles_txt:
 	.ascii	"  MISSILES/"
 msgrec_number_of_hits_2_pos:
 	.dw	TILE_PF-4*0x20+23
 msgrec_number_of_hits_2:
-	.db	0x05
+	.db	CS_CHR_TEXT_YELLOW
 msgrec_number_of_hits_2_txt:
 	.ascii	"NUMBER OF HITS       /"
 msgrec_hit_miss_ratio_pos:
 	.dw	TILE_PF-4*0x20+26
 msgrec_hit_miss_ratio:
-	.db	0x03
+	.db	CS_CHR_TEXT_WHITE
 msgrec_hit_miss_ratio_txt:
 	.ascii	"HIT]MISS RATIO       /"
 msgrec_percent:
-	.db	0x03
+	.db	CS_CHR_TEXT_WHITE
 msgrec_percent_txt:
 	.ascii	"$`/"
 msgrec_1st_bonus_pos:
 	.dw	TILE_PF-4*0x20+17
 msgrec_1st_bonus:
-	.db	0x05
+	.db	CS_CHR_TEXT_YELLOW
 msgrec_1st_bonus_txt:
 	.ascii	"1ST BONUS FOR   /"
 msgrec_2nd_bonus_pos:
 	.dw	TILE_PF-4*0x20+20
 msgrec_2nd_bonus:
-	.db	0x05
+	.db	CS_CHR_TEXT_YELLOW
 msgrec_2nd_bonus_txt:
 	.ascii	"2ND BONUS FOR   /"
 msgrec_and_for_every_pos:
 	.dw	TILE_PF-4*0x20+23
 msgrec_and_for_every:
-	.db	0x05
+	.db	CS_CHR_TEXT_YELLOW
 msgrec_and_for_every_txt:
 	.ascii	"AND FOR EVERY   /"
 msgrec_0000_pts:
-	.db	0x05
+	.db	CS_CHR_TEXT_YELLOW
 msgrec_0000_pts_txt:
 	.ascii	"0000 PTS/"
 	.db	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff	; unused (0xFF)

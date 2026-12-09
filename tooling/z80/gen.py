@@ -39,16 +39,20 @@ IO_RANGES = sets.IO_RANGES
 RAM_RANGES = getattr(sets, "RAM_RANGES", [])   # galaga SPEC D31
 
 # Symbol files (galaga SPEC D23), e.g. src/inc/gfx.inc: SYMS name -> value;
-# SHEETSYM sheet -> {value: name} from ";; <sheet> (region ..." sections.
+# SHEETSYM sheet -> {value: name} from ";; <sheet> (region ..." sections;
+# the ";; color sets" section gives sheets colorsets_<sheet> from each entry's
+# "; <sheet>: ..." comment (hint dbsym, galaga SPEC O10).
 SYMS, SHEETSYM = {}, {}
 for inc in getattr(sets, "SYMBOL_FILES", []):
     sheet = None
+    csets = False
     for line in open(os.path.join(ROOT, inc)):
         h = re.match(r"^;;\s+(\w+)\s+\(region", line)
         if h:
             sheet = h.group(1)
             continue
         if line.startswith(";;"):
+            csets = "color sets" in line or (csets and not line.startswith(";;="))
             sheet = None if "color sets" in line else sheet
             continue
         m = re.match(r"^\s*([A-Za-z_]\w*)\s*=\s*(0x[0-9A-Fa-f]+)", line)
@@ -57,6 +61,10 @@ for inc in getattr(sets, "SYMBOL_FILES", []):
             SYMS[m.group(1)] = v
             if sheet:
                 SHEETSYM.setdefault(sheet, {}).setdefault(v, m.group(1))
+            elif csets:
+                c = re.match(r"[^;]*;\s*(\w+):", line)
+                if c:
+                    SHEETSYM.setdefault("colorsets_" + c.group(1), {}).setdefault(v, m.group(1))
 TEXT_SHEET = getattr(sets, "TEXT_SHEET", None)
 
 
