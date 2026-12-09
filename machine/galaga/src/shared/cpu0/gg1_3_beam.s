@@ -17,9 +17,10 @@
 
 	.area	GG1_3	(REL,CON)
 
-;; task_29: CPU0 task 29; tractor beam sequence by BEAM_STATE: moves the object at CURRP_BEAM_BOSS_SLOT
-;; toward position 0x80 and toggles its flip bit; disables move_fighter and check_fire
-;; (player control off). Consistent with fighter capture; not fully verified.
+;; task_29: CPU0 task 29, rescue sequence. Enabled by CPU1 (gg1_5_collision boss hit) when a boss holding a
+;; captured fighter is destroyed: freed fighter slot in CURRP_BEAM_BOSS_SLOT (color CS_SPR_FIGHTER), BEAM_STATE 0,
+;; SND_RESCUE. Moves the freed fighter to x 0x80 and down to the fighter row (BEAM_STATE 3), player control off
+;; (move_fighter, check_fire disabled); then t29_release_check: dual fighter or replacement (trace boss_dive).
 task_29:
 	ld	a,(CURRP_BEAM_BOSS_SLOT)
 	ld	l,a
@@ -106,7 +107,7 @@ t29_release_check:
 	ld	l,a
 	ld	(hl),#0x00
 	inc	l
-	dec	c
+	dec	c			; C = 0: player fighter present (SPR_FIGHTER_6) -> dual fighter; else the freed fighter replaces it (FIGHTER_POSN)
 	inc	c
 	jr	z,t29_dual
 	ld	de,#FIGHTER_POSN+1
@@ -169,7 +170,7 @@ t29_rotate:
 	ld	(BEAM_STATE),a
 	ret
 ;; pull_fighter: CPU0 task 28; move the fighter (slot 0x62) toward the CURRP_BEAM_BOSS_SLOT column and
-;; vertically toward 0x7a / 0x80 (capture sequence with fighter_captured, task_29).
+;; vertically toward 0x7a / 0x80 (capture sequence with fighter_captured).
 pull_fighter:
 	ld	hl,#SPR_CTRL_BUF+SLOT_FIGHTER
 	call	rotate_step

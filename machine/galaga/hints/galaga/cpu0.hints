@@ -526,11 +526,12 @@ comment 0x21cb beam_start: CPU0 task 25; when the boss at CURRP_BEAM_BOSS_SLOT i
 comment 0x21cb center column: clear BEAM_STATE, enable beam_colors (TASKEN_BEAM_COLORS), disable itself.
 label 0x20f2 pull_fighter
 comment 0x20f2 pull_fighter: CPU0 task 28; move the fighter (slot 0x62) toward the CURRP_BEAM_BOSS_SLOT column and
-comment 0x20f2 vertically toward 0x7a / 0x80 (capture sequence with fighter_captured, task_29).
+comment 0x20f2 vertically toward 0x7a / 0x80 (capture sequence with fighter_captured).
 label 0x2000 task_29
-comment 0x2000 task_29: CPU0 task 29; tractor beam sequence by BEAM_STATE: moves the object at CURRP_BEAM_BOSS_SLOT
-comment 0x2000 toward position 0x80 and toggles its flip bit; disables move_fighter and check_fire
-comment 0x2000 (player control off). Consistent with fighter capture; not fully verified.
+comment 0x2000 task_29: CPU0 task 29, rescue sequence. Enabled by CPU1 (gg1_5_collision boss hit) when a boss holding a
+comment 0x2000 captured fighter is destroyed: freed fighter slot in CURRP_BEAM_BOSS_SLOT (color CS_SPR_FIGHTER), BEAM_STATE 0,
+comment 0x2000 SND_RESCUE. Moves the freed fighter to x 0x80 and down to the fighter row (BEAM_STATE 3), player control off
+comment 0x2000 (move_fighter, check_fire disabled); then t29_release_check: dual fighter or replacement (trace boss_dive).
 label 0x0977 coin_credit_task
 comment 0x0977 coin_credit_task: CPU0 task 31; MODE_GAME: play time BK_TIME (0x99E6-0x99E9); otherwise
 comment 0x0977 credit / FREE PLAY display; attract -> credit mode switch (0x09e1). IO51_BUF == 0xBB: self_test.
@@ -1693,7 +1694,7 @@ sym   0x173d JOY_DIR_R|JOY_DIR_L     # demo_move: direction bits of the element
 sym   0x174b JOY_HOLD                # demo_track: at the target x
 sym   0x174f JOY_DIR_R               # fighter left of the target
 sym   0x1753 JOY_DIR_L
-
+eol   0x2082 C = 0: player fighter present (SPR_FIGHTER_6) -> dual fighter; else the freed fighter replaces it (FIGHTER_POSN)
 
 # ---- hints/galaga/cpu0.extra.hints ----
 # Hand-ported hints for galaga rev. B (SPEC.md O12).
