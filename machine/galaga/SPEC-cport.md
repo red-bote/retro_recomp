@@ -95,6 +95,7 @@ Out of scope: hardware-accurate video/audio emulation beyond what the frontend n
 - Namco 06xx/51xx/05xx custom chips: input (51xx), starfield (05xx) are hardware behavior outside the Z80 code; the core needs minimal models of their register interface (MAME `namco06.cpp`, `namco51.cpp`, `starfield_05xx.cpp`).
 - Self-test paths (RAM/ROM tests) read hardware/ROM: the core supplies ROM images from `ref/` (git-ignored) at run time.
 - Reference reproducibility (observed 2026-12-09): 5 MAME runs of `make ramdump INPUTS=play SECS=40`; runs 2-5 byte-identical (2425 frames), run 1 diverged from frame 1202: the coin press (frames 1200-1205) was not registered (`IO51_BUF`, `GAME_MODE` unchanged; no game started). Cause not established (51xx LLE input sampling vs. the Lua frame notifier is a candidate). Open item CO1.
+- Reference timing with different taps (observed 2026-12-09, galaga SPEC.md change log `mcmd_f2_spawn`): the same `transform` input script gave the transform spawns at frames 3295/3305 (watch runs, few taps), 8733/8743 (watch run with all of 0x9100-0x91EF tapped) and a transform at 3187 (`ramdump`). Cause not established (tap side effects or CO1-type divergence). Consequence for the harness: reference dumps must come from one tool configuration (`ramdump`, `CHECK=1`), not be compared across trace modes.
 
 ## 7. Change Log
 
@@ -103,6 +104,7 @@ Out of scope: hardware-accurate video/audio emulation beyond what the frontend n
 - 2026-12-09: Section 4 detailed design draft: MAME timing reference, execution model, generated C form, hardware models, harness; C9-C12 proposed.
 - 2026-12-09: C9-C12 accepted as proposed (user).
 - 2026-12-09: Plan step 1 (harness, MAME side): `trace.lua` / `trace.py` mode `ramdump` (SPEC-trace.md T12), `machine.py` `RAMDUMP` (cpu0 0x8000-0x9FFF), `make ramdump [INPUTS=] [SECS=]`, `tooling/cport/ramcmp.py` (first differing frame/addresses with `ram.inc` names). Check: 40 s `play` run = 2425 contiguous frames (0-2424), 8 KB each. Run-to-run observation: CO1.
+- 2026-12-09: Section 6: reference timing differs between trace modes (galaga `mcmd_f2_spawn` trace).
 
 ## 8. Open Items
 

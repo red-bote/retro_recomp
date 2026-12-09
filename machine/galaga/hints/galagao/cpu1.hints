@@ -111,6 +111,10 @@ label 0x0942 mcmd_f5_flying
 label 0x0a53 mcmd_f4_aim
 label 0x0a01 mcmd_f3_dur_by_dx
 label 0x097b mcmd_f2_spawn
+comment 0x097b F2 w: spawn a copy of this object. Claim the first free aux slot 0x38-0x3E (OBJ_STATE bit 7, OBJST_INACTIVE), copy
+comment 0x097b the slot code bytes; claim the first free motion record from record 11 down (MR_FLAGS bit 0 clear); copy
+comment 0x097b MR_V_FRAC..MR_HEADING, MR_HEADING_DELTA..MR_FIRE_MASK and MR_FLAGS; MR_SCRIPT = w, speeds 1/2, MR_DURATION 1,
+comment 0x097b MR_SLOT, OBJ_STATE 9. spawn_fail (no slot / record) skips w (trace f2_spawn: busy-record step seen, spawn_fail not reached).
 label 0x0968 mcmd_f1_y_form
 label 0x0955 mcmd_f0_goto_fast_entry
 label 0x094e mcmd_ef_goto_fast_redive

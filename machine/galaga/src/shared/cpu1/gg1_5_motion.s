@@ -117,6 +117,10 @@ mcmd_f1_y_form:
 	add	a,#0x20
 	ld	(ix+MR_V),a
 	jp	mcmd_end_step
+;; F2 w: spawn a copy of this object. Claim the first free aux slot 0x38-0x3E (OBJ_STATE bit 7, OBJST_INACTIVE), copy
+;; the slot code bytes; claim the first free motion record from record 11 down (MR_FLAGS bit 0 clear); copy
+;; MR_V_FRAC..MR_HEADING, MR_HEADING_DELTA..MR_FIRE_MASK and MR_FLAGS; MR_SCRIPT = w, speeds 1/2, MR_DURATION 1,
+;; MR_SLOT, OBJ_STATE 9. spawn_fail (no slot / record) skips w (trace f2_spawn: busy-record step seen, spawn_fail not reached).
 mcmd_f2_spawn:
 	push	hl
 	ld	e,(ix+MR_SLOT)

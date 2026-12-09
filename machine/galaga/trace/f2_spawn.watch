@@ -1,0 +1,9 @@
+# O24 residue: mcmd_f2_spawn free-record scan (INPUTS=transform). Path execution (opcode fetch), then from frame 3280
+# all CPU1 accesses to the motion records (filter the log by PC 0x09A3 scan reads / 0x09AE.. init writes).
+after 3280
+cpu1 r 0x097b                  # mcmd_f2_spawn
+cpu1 r 0x098f                  # spawn_copy_code (free aux slot found)
+cpu1 r 0x09a3                  # spawn_find_rec (each scan step)
+cpu1 r 0x09ae                  # spawn_init_rec (free record found)
+cpu1 r 0x09fa                  # spawn_fail
+cpu1 rw 0x9100 0x91ef
