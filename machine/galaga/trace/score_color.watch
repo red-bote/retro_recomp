@@ -1,0 +1,3 @@
+# O10: score row color 0x4E (0x40|CS_CHR_SCORE) at COLOR_RAM 0x87E0-0x87FF (screen row 1): readers and writers
+cpu0 rw 0x87e0 0x87ff
+cpu1 rw 0x87e0 0x87ff

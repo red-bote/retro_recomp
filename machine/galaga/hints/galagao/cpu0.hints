@@ -62,7 +62,8 @@ sym 0x1184 CHR_SPACE   # rst 0x18 fill, HL=0x8002
 # Color sets (O10; trace colorsets)
 sym 0x0176 CS_CHR_TEXT_CYAN    # clear_screen color RAM
 sym 0x017a CS_CHR_TEXT_RED     # top row 1UP / HIGH SCORE
-sym 0x017f 0x40|CS_CHR_SCORE   # score digit row; bit 6 role unresolved (MAME masks 0x3f)
+sym 0x017f 0x40|CS_CHR_SCORE   # score digit row; bit 6 unused (MAME draws color & 0x3F; no reader, trace score_color)
+eol 0x017f score digit row (screen row 1); bit 6 unused: MAME draws color & 0x3F, no reader (trace score_color)
 sym 0x3191 CS_CHR_TEXT_YELLOW  # hs_row_color
 sym 0x2504 CS_SPR_SCORE_A      # obj_score_color (inc c: CS_SPR_SCORE_B)
 sym 0x3961 CHR_SPACE           # test_clear_screen
@@ -538,6 +539,8 @@ sym   0x09ef MODE_CREDIT
 sym   0x0a14 MODE_GAME
 label 0x0160 clear_screen
 comment 0x0160 clear_screen: tilemap codes 0x8040-0x83BF to CHR_SPACE, colors likewise.
+comment 0x0160 Then two rst 0x18 fills color screen rows 0 (CS_CHR_TEXT_RED) and 1 (score color), starting where ldir
+comment 0x0160 stopped (0x87BF, one byte early; the shifted bytes are off-screen cells).
 label 0x003c clear_sprite_bufs
 comment 0x003c clear_sprite_bufs: SPR_POSN_BUF, SPR_CTRL_BUF to 0; OBJ_STATE to 0x80 (0x80 bytes each).
 label 0x1230 init_tasks

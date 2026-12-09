@@ -45,6 +45,8 @@ formation_map:
 	.db	0x18,0x06,0x18,0x0c,0x1a,0x06,0x1a,0x0c
 	.db	0x18,0x08,0x18,0x0a,0x1a,0x08,0x1a,0x0a
 ;; clear_screen: tilemap codes 0x8040-0x83BF to CHR_SPACE, colors likewise.
+;; Then two rst 0x18 fills color screen rows 0 (CS_CHR_TEXT_RED) and 1 (score color), starting where ldir
+;; stopped (0x87BF, one byte early; the shifted bytes are off-screen cells).
 clear_screen:
 	ld	hl,#TILE_RAM+0x40
 	ld	de,#TILE_RAM+0x41
@@ -59,7 +61,7 @@ clear_screen:
 	ld	a,#CS_CHR_TEXT_RED
 	ld	b,#0x20
 	rst	0x18
-	ld	a,#(0x40|CS_CHR_SCORE)
+	ld	a,#(0x40|CS_CHR_SCORE)	; score digit row (screen row 1); bit 6 unused: MAME draws color & 0x3F, no reader (trace score_color)
 	ld	b,#0x20
 	rst	0x18
 	ret
