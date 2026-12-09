@@ -415,7 +415,10 @@ MOT_LOOP        = 0x9289        ; motion_task record loop counter (12)
 STAGE_HITS      = 0x9288        ; 0 at stage_init; +1 per enemy killed in flight (not OBJ_STATE 1/2), all stages (CPU1 hit_in_flight, with CHAL_GROUP_LEFT; trace hit_flag); "NUMBER OF HITS",
                                 ; 0x28 = perfect (resume_play); boot_exit: 3-byte 06xx read scratch
 ENEMIES_LOW     = 0x92AA        ; 1: ENEMIES_LEFT < ENEMIES_LOW_MAX and TASKEN_CHECK_FIRE (cpu1_task_scheduler); launch reloads 2,
-                                ; SND_DIVE (mcmd_f9), mcmd_fa condition
+                                ; SND_DIVE (mcmd_f9), mcmd_fa condition. Near stage end: repeat dives (FA: exit and re-enter at
+                                ; top instead of returning to formation), F9 SND_DIVE, launch reloads 2, SND_BREATHE 0. 0 while
+                                ; fire is disabled (fighter lost / captured); also 1 briefly at stage start during wave entry
+                                ; (trace enemies_low, boss_dive)
 LAUNCH_T_BOSS   = 0x92C0        ; launch countdowns, -1 every 16 frames (lq_timers); at 0 reload from +4 and launch:
 LAUNCH_T_BUTTERFLY = 0x92C1     ;   beam boss choice (lq_boss) / one dive from slots 0x40-0x5E (lq_butterflies) /
 LAUNCH_T_BEE    = 0x92C2        ;   one dive from slots 0x08-0x2E (lq_bees)

@@ -103,6 +103,8 @@ label 0x0b46 mcmd_fd_goto
 label 0x0b4e mcmd_fc_until_y
 label 0x0aa0 mcmd_fb_formation
 label 0x0bd1 mcmd_fa_goto_if
+comment 0x0bd1 FA w: ENEMIES_LOW and no rescue (TASKEN_29 0): no goto (dive continues: exit, re-enter at top = repeat dive);
+comment 0x0bd1 else goto w (scripts: return to formation). Trace enemies_low (boss_dive).
 label 0x0b5f mcmd_f9_x_form
 label 0x0b87 mcmd_f8_y_top
 label 0x0b98 mcmd_f7_goto_if_slot

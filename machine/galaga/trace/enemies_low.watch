@@ -1,0 +1,10 @@
+# O24 residue: ENEMIES_LOW near stage end (INPUTS=boss_dive: stage 4, wave 5 done, ~5716-7011 with 6 -> 3 enemies left).
+# Flag writes, consumers: diff_update launch reload / SND_BREATHE, F9 SND_DIVE, FA condition reads.
+after 5600
+cpu1 w ENEMIES_LOW
+cpu0 r ENEMIES_LOW
+cpu0 w LAUNCH_R_BOSS 0x92c6
+cpu0 w SND_BREATHE
+cpu1 w SND_DIVE
+cpu1 r 0x0bd1                  # mcmd_fa_goto_if
+cpu1 r TASKEN_29

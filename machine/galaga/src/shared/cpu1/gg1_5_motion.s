@@ -474,6 +474,8 @@ f6_set:
 	ld	a,(FIRE_MASK_DIFF)
 	ld	(ix+MR_FIRE_MASK),a
 	jp	mcmd_end_step
+;; FA w: ENEMIES_LOW and no rescue (TASKEN_29 0): no goto (dive continues: exit, re-enter at top = repeat dive);
+;; else goto w (scripts: return to formation). Trace enemies_low (boss_dive).
 mcmd_fa_goto_if:
 	ld	a,(ENEMIES_LOW)
 	ld	c,a
