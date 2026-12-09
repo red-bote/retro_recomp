@@ -160,6 +160,8 @@ class Hints:
                     self.addr[int(f[1], 0)] = expr
                 elif d == "num":
                     self.num.add(int(f[1], 0))
+                elif d == "module":
+                    pass                   # read by romset.modules (galaga SPEC D51)
                 elif d == "ref":
                     mt = re.match(r"^((?:cpu[0-9]+:)?[A-Za-z_][A-Za-z0-9_]*)(?:([+-])(0x[0-9A-Fa-f]+|[0-9]+))?$", f[2].split()[0])
                     if not mt:
@@ -201,6 +203,7 @@ class Cpu:
             self.lmap = {b: a for a, b in align.amap(sets, labelmap, setname, cpu).items()}
         self.show_bytes = show_bytes   # opcode bytes in instruction comments
         self.chips = sets.chips(setname, cpu)
+        self.mods = romset.modules(sets, setname, cpu)   # (chip, name, start, end), galaga SPEC D51
         self.mem = bytearray(0x10000)
         self.rom = bytearray(0x10000)  # 1 where ROM present
         for _, mod, romfile, base, size in self.chips:
@@ -219,9 +222,9 @@ class Cpu:
         self.xhints = {}           # cpu -> Hints of another CPU (cross-CPU symbols, galaga SPEC D48)
 
     def module_of(self, a):
-        for _, mod, _, base, size in self.chips:
-            if base <= a < base + size:
-                return mod
+        for _, name, start, end in self.mods:
+            if start <= a < end:
+                return name
         return None
 
     def add_label(self, a, kind):
@@ -416,7 +419,7 @@ class Cpu:
     def emit(self, outdir):
         os.makedirs(outdir, exist_ok=True)
         # symbol references per module for .globl
-        refs = {c[1]: set() for c in self.chips}
+        refs = {x[1]: set() for x in self.mods}
         for a, ins in self.insn.items():
             m = self.module_of(a)
             for o in ins.ops:
@@ -424,7 +427,7 @@ class Cpu:
                     s = self.sym(o, a)
                     if s and self.rom[o.value] and self.module_of(o.value) != m:
                         refs[m].add(o.value)
-        xnames = {c[1]: set() for c in self.chips}   # cross-CPU symbols per module (D48)
+        xnames = {x[1]: set() for x in self.mods}   # cross-CPU symbols per module (D48)
         for a in self.hints.refs:
             la, _, expr = self.ref_target(a)
             if la is None:
@@ -445,14 +448,16 @@ class Cpu:
         for m, targets in refs.items():
             for t in targets:
                 exported.setdefault(self.module_of(t), set()).add(t)
-        for _, mod, romfile, base, size in self.chips:
+        for (_, chipmod, romfile, _, _), mod, start, end in self.mods:
             path = os.path.join(outdir, mod + ".s")
             with open(path, "w") as f:
-                self.emit_chip(f, mod, romfile, base, size,
-                               sorted(refs[mod] | exported.get(mod, set())), sorted(xnames[mod]))
+                self.emit_chip(f, mod, romfile, start, end - start,
+                               sorted(refs[mod] | exported.get(mod, set())), sorted(xnames[mod]), chipmod)
             print("wrote %s" % os.path.relpath(path, ROOT))
 
-    def emit_chip(self, f, mod, romfile, base, size, globls, xnames=()):
+    def emit_chip(self, f, mod, romfile, base, size, globls, xnames=(), area=None):
+        """One source module: address range base..base+size-1 of a chip; area =
+        chip module name (all modules of a chip share its area, galaga SPEC D51)."""
         W = f.write
         W(";;=============================================================================\n")
         W(";; %s  %s (%s)  %s  0x%04x-0x%04x\n" % (self.setname, self.cpu,
@@ -464,7 +469,7 @@ class Cpu:
             W("\t.globl\t%s\n" % self.labels[t])
         for nm in xnames:
             W("\t.globl\t%s\n" % nm)
-        W("\n\t.area\t%s\t(REL,CON)\n\n" % mod.upper())
+        W("\n\t.area\t%s\t(REL,CON)\n\n" % (area or mod).upper())
         a, end = base, base + size
         while a < end:
             for c in self.hints.comments.get(a, []):

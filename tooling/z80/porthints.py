@@ -18,7 +18,7 @@ m = machine_loader.load()
 ADDR = re.compile(r"0x[0-9A-Fa-f]+$")
 # directive -> number of leading address fields after the directive
 NADDR = {"code": 1, "label": 1, "comment": 1, "eol": 1, "nofall": 1, "sym": 1, "sym16": 1,
-         "str": 1, "script": 1, "addr": 1, "ref": 1, "txy": 2, "num": 1, "byte": 2, "word": 2, "ptr": 2, "jtab": 2, "text": 2,
+         "str": 1, "script": 1, "addr": 1, "ref": 1, "txy": 2, "num": 1, "module": 1, "byte": 2, "word": 2, "ptr": 2, "jtab": 2, "text": 2,
          "ascii": 2, "dbsym": 2, "rec": 2}
 
 
@@ -77,6 +77,10 @@ def main(argv):
               os.path.relpath(os.path.join(outdir, cpu + ".hints"), m.ROOT), len(miss)))
         for n, v, l in miss:
             print("  UNMAPPED line %d (0x%04x): %s" % (n, v, l))
+            if l.split()[0] == "module":
+                rc = 1         # both sets need the same module list (galaga SPEC D51)
+    if rc:
+        sys.exit("porthints: unmapped module boundary")
     return rc
 
 

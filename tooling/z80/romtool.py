@@ -10,7 +10,8 @@
                                             CSUM_ADJUST, default last byte) to a valid sum
   romtool.py linkargs <set> <cpu> [<opt>]   print aslink area placement options (<opt>:
                                             -b for ASxxxx V05 (default), -a for V06; SPEC D45)
-  romtool.py modules <set> <cpu>            print module names for a CPU
+  romtool.py modules <set> <cpu>            print module names for a CPU in link order
+                                            (hint 'module', galaga SPEC D51)
   romtool.py stage <set> <romsdir> <stage> [<file>...]
                                             MAME rompath dir: built program chips (+ listed
                                             extra built files, e.g. gfx) + other zip members
@@ -137,7 +138,7 @@ if __name__ == "__main__":
         opt = a[3] if len(a) > 3 else "-b"
         print(" ".join("%s %s=0x%04x" % (opt, c[1].upper(), c[3]) for c in sets.chips(a[1], a[2])))
     elif a[0] == "modules":
-        print(" ".join(c[1] for c in sets.chips(a[1], a[2])))
+        print(" ".join(x[1] for x in romset.modules(sets, a[1], a[2])))
     elif a[0] == "fixsum":
         sys.exit(fixsum(a[1], a[2], a[3] if len(a) > 3 else None))
     elif a[0] == "stage":

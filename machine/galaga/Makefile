@@ -172,6 +172,7 @@ refs:
 	$(ROMTOOL) extract galaga
 
 gen: src/inc/gfx.inc | ref/galagao ref/galaga
+	rm -rf $(GEN)				# module files may be renamed (SPEC.md D51)
 	$(PYTHON) $(TOOLS)/porthints.py galagao galaga
 	$(PYTHON) $(TOOLS)/gen.py galagao --out $(GEN)/galagao $(GENOPT)
 	$(PYTHON) $(TOOLS)/gen.py galaga --labelmap galagao --out $(GEN)/galaga $(GENOPT)

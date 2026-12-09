@@ -140,3 +140,38 @@ def csum_addr(m, setname, chip):
     CSUM_ADJUST[set][module] if given, else the chip's last byte."""
     cpu, mod, _, base, size = chip
     return getattr(m, "CSUM_ADJUST", {}).get(setname, {}).get(mod, base + size - 1)
+
+
+def modules(m, setname, cpu):
+    """Source modules of one CPU in address (link) order (galaga SPEC D51):
+    [(chip, name, start, end)], chip = machine chip tuple, name = file/module
+    name, end exclusive. 'module <addr> <name>' lines in hints/<set>/<cpu>.hints
+    split a chip into <chip>_<name> modules; a chip with such lines needs one
+    at its base. A chip without them is one module named like the chip."""
+    bounds = {}
+    p = os.path.join(m.ROOT, "hints", setname, cpu + ".hints")
+    if os.path.exists(p):
+        for n, line in enumerate(open(p), 1):
+            f = line.split("#", 1)[0].split()
+            if f and f[0] == "module":
+                if len(f) != 3:
+                    sys.exit("%s:%d: expected 'module <addr> <name>'" % (p, n))
+                bounds[int(f[1], 0)] = f[2]
+    out = []
+    used = set()
+    for chip in m.chips(setname, cpu):
+        _, mod, _, base, size = chip
+        bs = sorted(a for a in bounds if base <= a < base + size)
+        if not bs:
+            out.append((chip, mod, base, base + size))
+            continue
+        if bs[0] != base:
+            sys.exit("%s: chip %s has module hints but none at its base 0x%04x" % (p, mod, base))
+        for i, a in enumerate(bs):
+            end = bs[i + 1] if i + 1 < len(bs) else base + size
+            out.append((chip, "%s_%s" % (mod, bounds[a]), a, end))
+        used.update(bs)
+    stray = sorted(set(bounds) - used)
+    if stray:
+        sys.exit("%s: module hint outside ROM chips: 0x%04x" % (p, stray[0]))
+    return out

@@ -27,7 +27,7 @@ import bisect, glob, os, re, shutil, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "common"))
 sys.path.insert(0, os.path.join(HERE, "..", "z80"))
-import machine_loader
+import machine_loader, romset
 m = machine_loader.load()
 
 
@@ -44,7 +44,10 @@ def equates():
 def labels(setname, cpu):
     """[(addr, name)] sorted, from the linked listings build/<set>/<cpu>/*.rst."""
     out = []
-    for p in glob.glob(os.path.join(m.ROOT, "build", setname, cpu, "*.rst")):
+    for p in [os.path.join(m.ROOT, "build", setname, cpu, x[1] + ".rst")
+              for x in romset.modules(m, setname, cpu)]:   # current modules only (D51)
+        if not os.path.exists(p):
+            continue
         for line in open(p, errors="replace"):
             mt = re.match(r"^\s*([0-9A-F]{6})\s+\d+\s+([A-Za-z_]\w*):", line)
             if mt:

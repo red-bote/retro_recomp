@@ -12,7 +12,7 @@ file is assembled and linked with the importing CPU, so its constants follow CPU
 """
 import glob, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
-import machine_loader
+import machine_loader, romset
 sets = machine_loader.load()
 
 LABEL = re.compile(r"^\s+([0-9A-F]{4,8})\s+(?:[0-9A-F]{2}\s+)*\d+\s+([A-Za-z_]\w*):")
@@ -26,7 +26,10 @@ def deps(cpu):
 def labels(blddir, cpu):
     """Label -> absolute address from the linked listings of one CPU."""
     out = {}
-    files = sorted(glob.glob(os.path.join(blddir, cpu, "*.rst")))
+    # listings of the current modules only (stale .rst of renamed modules ignored, D51)
+    setname = os.path.basename(os.path.normpath(blddir))
+    files = [os.path.join(blddir, cpu, x[1] + ".rst") for x in romset.modules(sets, setname, cpu)]
+    files = [f for f in files if os.path.exists(f)]
     if not files:
         sys.exit("xref: no linked listings %s/%s/*.rst" % (blddir, cpu))
     for f in files:
