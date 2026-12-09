@@ -172,7 +172,7 @@ CURRP_XFORM_PHASE       = 0x9841        ; transform: 0xC0 -> 0 flash; 0xE0 hold 
 CURRP_FIGHTER_IN_PLAY   = 0x9842        ; 1 from resume_play / attract_demo2; 0 at stage_init and on FIGHTER_LOST
                                         ; (rc_fighter_lost); wave_entry holds at a 0x7E wave break while 0
 CURRP_ENEMIES_SAVED     = 0x9843        ; ENEMIES_LEFT at the end of a life (re_timer); after the swap 0 = next stage,
-                                        ; else build_waves + READY. 0x29 seen (ship lost during entry, unconfirmed; O24)
+                                        ; else build_waves + READY. 0x29 = 40 enemies + captured fighter (trace enemies_saved, play2)
 CURRP_HITS              = 0x9844        ; 16-bit, results "NUMBER OF HITS" (0x0529)
 CURRP_SHOTS_FIRED       = 0x9846        ; 16-bit, incremented by fire_shot; results "SHOTS FIRED" (0x051d)
 CURRP_SND_BREATHE       = 0x9848        ; SND_BREATHE kept across swap_player_state
@@ -240,7 +240,8 @@ TASKEN_KEYPAD_MON       = 0x9027        ; CPU1 task 7 (keypad_monitor)
 ;; Tractor beam
 BEAM_STATE      = 0x928B        ; beam sequence state (beam_start clears; task_29)
 BEAM_COL        = 0x928A        ; beam column (aim target, mcmd_f4_aim; beam_colors)
-ENEMIES_LEFT    = 0x92A7        ; enemies remaining; 0 with wave_entry done ends the stage (round_check)
+ENEMIES_LEFT    = 0x92A7        ; active objects counted by object_states (ENEMIES_CNT), including a captured fighter
+                                ; in formation; 0 with wave_entry done ends the stage (round_check)
 
 ;; OBJ_STATE values (object_states, obj_state_tab)
 OBJST_FORMATION    = 0x01       ; in formation
