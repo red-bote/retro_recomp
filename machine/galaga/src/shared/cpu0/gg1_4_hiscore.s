@@ -417,21 +417,23 @@ str_table_header:
 	.db	14			; length
 	.db	CHR_S,CHR_C,CHR_O,CHR_R,CHR_E,CHR_SPACE,CHR_SPACE,CHR_SPACE	; "SCORE     NAME"
 	.db	CHR_SPACE,CHR_SPACE,CHR_N,CHR_A,CHR_M,CHR_E
+;; hs_display_tab: per rank [row tile address][rank suffix, 2 chars after the rank digit (put_char_next)]
+;; [last score digit in HS_SCORES][initials in HS_INITIALS]; read by hs_print_row.
 hs_display_tab:
-	.dw	TILE_PF-3*0x20+22
-	.db	0x1c,0x1d
+	.dw	TILE_PF-3*0x20+22	; rank 1 "1ST"
+	.db	CHR_S,CHR_T
 	.dw	HS_SCORES+0x05,HS_INITIALS
-	.dw	TILE_PF-3*0x20+24
-	.db	0x17,0x0d
+	.dw	TILE_PF-3*0x20+24	; rank 2 "2ND"
+	.db	CHR_N,CHR_D
 	.dw	HS_SCORES+1*HS_SCORE_LEN+0x05,HS_INITIALS+1*HS_INIT_LEN
-	.dw	TILE_PF-3*0x20+26
-	.db	0x1b,0x0d
+	.dw	TILE_PF-3*0x20+26	; rank 3 "3RD"
+	.db	CHR_R,CHR_D
 	.dw	HS_SCORES+2*HS_SCORE_LEN+0x05,HS_INITIALS+2*HS_INIT_LEN
-	.dw	TILE_PF-3*0x20+28
-	.db	0x1d,0x11
+	.dw	TILE_PF-3*0x20+28	; rank 4 "4TH"
+	.db	CHR_T,CHR_H
 	.dw	HS_SCORES+3*HS_SCORE_LEN+0x05,HS_INITIALS+3*HS_INIT_LEN
-	.dw	TILE_PF-3*0x20+30
-	.db	0x1d,0x11
+	.dw	TILE_PF-3*0x20+30	; rank 5 "5TH"
+	.db	CHR_T,CHR_H
 	.dw	HS_SCORES+4*HS_SCORE_LEN+0x05,HS_INITIALS+4*HS_INIT_LEN
 ;; Returns while timer 0x92AE runs; on timeout or credit change (IO51_BUF) drops the caller and finishes the entry.
 hs_entry_abort_check:

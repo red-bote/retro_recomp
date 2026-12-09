@@ -309,8 +309,10 @@ addr  0x31ef HS_SCORES+1*HS_SCORE_LEN+0x05
 addr  0x31f1 HS_SCORES+2*HS_SCORE_LEN+0x05
 addr  0x31f3 HS_SCORES+3*HS_SCORE_LEN+0x05
 addr  0x31f5 HS_SCORES+4*HS_SCORE_LEN+0x05
-# High score table display: 5 records [tilemap addr][2 bytes][RAM addr][RAM addr] (0x3236)
-rec   0x32c5 0x32ec w,b,b,w,w
+# High score table display: 5 records [tilemap addr][rank suffix 2 chars][score RAM addr][initials RAM addr] (0x3236)
+rec   0x32c5 0x32ec w,s:chars,s:chars,w,w
+comment 0x32c5 hs_display_tab: per rank [row tile address][rank suffix, 2 chars after the rank digit (put_char_next)]
+comment 0x32c5 [last score digit in HS_SCORES][initials in HS_INITIALS]; read by hs_print_row.
 label 0x32c5 hs_display_tab
 txy   0x32c5 0x32ec      # field 1: row tile address (SPEC D43)
 addr  0x32c9 HS_SCORES+0x05
@@ -1622,3 +1624,8 @@ addr  0x0884 SND_BREATHE        # du_launch: off
 addr  0x2ae2 SND_BREATHE        # sway_stop: on when breathing starts
 addr  0x05a7 SND_BREATHE        # pl_slide_wait: save
 addr  0x05c2 SND_BREATHE        # restore
+eol 0x32c5 rank 1 "1ST"
+eol 0x32cd rank 2 "2ND"
+eol 0x32d5 rank 3 "3RD"
+eol 0x32dd rank 4 "4TH"
+eol 0x32e5 rank 5 "5TH"
