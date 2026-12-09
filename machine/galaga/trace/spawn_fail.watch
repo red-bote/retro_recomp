@@ -1,0 +1,10 @@
+# spawn_fail (mcmd_f2_spawn, O24), INPUTS=spawn_fail: F2 paths, aux-slot OBJ_STATE writes other than the pokes,
+# and transform script byte reads (mscr_xform_*, continuation after spawn_fail).
+after 2600
+cpu1 r 0x097b                  # mcmd_f2_spawn
+cpu1 r 0x098f                  # spawn_copy_code
+cpu1 r 0x09ae                  # spawn_init_rec
+cpu1 r 0x09fa                  # spawn_fail
+cpu0 w 0x8838 0x883f
+cpu1 w 0x8838 0x883f
+cpu1 r 0x0473 0x0510           # mscr_xform_* script bytes
