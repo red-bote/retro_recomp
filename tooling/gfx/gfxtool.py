@@ -6,7 +6,9 @@
                                        assets/<prom>.txt (one-time; G1); --table: only
                                        the named PROM tables (X18)
   gfxtool.py build <set> <outdir>      assets/ sheets + tables -> gfx/PROM chip images (G2)
-  gfxtool.py verify <set> <dir>        SHA1 of built chips vs ref/<set>/
+  gfxtool.py verify <set> <dir> [--report]
+                                       SHA1 of built chips vs ref/<set>/; --report:
+                                       differences listed, not failing (SPEC D50)
   gfxtool.py chips <set>               print gfx/PROM chip file names
   gfxtool.py lint                      color-set mixing, names, machine gfx_lint(); exit 1 on warnings
   gfxtool.py inc                       assets/<sheet>.txt + assets/colorsets.txt names -> src/inc/gfx.inc (G3)
@@ -311,11 +313,11 @@ def cmd_build(setname, outdir):
     return 0
 
 
-def cmd_verify(setname, dirpath):
+def cmd_verify(setname, dirpath, report=False):
     for romfile, target, off, crc in gfx_items(setname):    # ref by CRC if renamed
         romset.read_ref(m, setname, romfile, crc)
     items = [(romfile, target, off, None) for romfile, target, off, crc in gfx_items(setname)]
-    return romset.verify(m, setname, dirpath, items)
+    return romset.verify(m, setname, dirpath, items, report)
 
 
 def colorsets_path():
@@ -440,7 +442,7 @@ if __name__ == "__main__":
         "extract": (2, lambda: cmd_extract(a[1], "--force" in a[2:],
                                            [a[i + 1] for i in range(2, len(a) - 1) if a[i] == "--table"])),
         "build": (3, lambda: cmd_build(a[1], a[2])),
-        "verify": (3, lambda: cmd_verify(a[1], a[2])),
+        "verify": (3, lambda: cmd_verify(a[1], a[2], "--report" in a[3:])),
         "chips": (2, lambda: cmd_chips(a[1])),
         "lint": (1, cmd_lint),
         "sheet": (1, cmd_sheet),

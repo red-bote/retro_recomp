@@ -73,7 +73,9 @@ make gen [ADDR=1|BYTES=1]    # (ADDR/BYTES: temporary address / opcode comments,
                              # regenerate src/shared: porthints galagao->galaga, gen both into build/gen/,
                              # merge with .if REVB (overwrites src/shared);
                              # BYTES=1 adds opcode bytes to instruction comments (default: address only)
-make -B FIXSUM=1             # after code edits: recompute checksum adjust bytes (machine.py CSUM_ADJUST, SPEC D34)
+make FIXSUM=1                # recompute checksum adjust bytes (machine.py CSUM_ADJUST, SPEC D34); strict SHA1 verify
+make CUSTOM=1                # customization branch build (SPEC D50): FIXSUM=1, SHA1 differences reported per chip,
+                             # not failing; bad checksum / missing chip fails; mode switch rebuilds chips (no -B)
 make coverage                # code/data/unknown bytes per chip
 make trace WATCH=tasks [INPUTS=play] [SECS=n]   # MAME watch log trace/tasks.watch -> build/<set>/trace/tasks.log
 make tracecov [INPUTS=play] [SECS=n]            # MAME fetch/read coverage vs. classification -> build/<set>/trace/cov.txt

@@ -2,8 +2,10 @@
 #
 #   make [SET=galagao|galaga]  assemble src/shared (REVB=0|1), link per CPU, split, build gfx/PROM
 #                        chips from gfx/, verify SHA1 of all
-#   make -B FIXSUM=1     after code edits: recompute checksum adjust bytes (SPEC.md D34);
-#                        SHA1 vs ref/ then differs, chip checksums must report csum-ok
+#   make FIXSUM=1        recompute checksum adjust bytes (SPEC.md D34); strict SHA1 verify
+#   make CUSTOM=1        customization build (SPEC.md D50): FIXSUM=1, SHA1 differences vs
+#                        ref/ reported per chip, not failing; bad checksum or missing chip fails
+#                        (a FIXSUM / CUSTOM change rebuilds the chips via $(ROMOUT)/.mode)
 #   make gen [ADDR=1|BYTES=1]  regenerate src/shared (address / opcode comments only on request): port hints galagao -> galaga, generate both
 #                        sets into build/gen/, merge with .if REVB (SPEC.md D25-D27);
 #                        BYTES=1 adds opcode bytes to instruction comments
@@ -68,6 +70,11 @@ BLD     := build/$(SET)
 ROMOUT  := $(BLD)/roms
 INC     := $(sort $(wildcard src/inc/*.inc) src/inc/gfx.inc)
 
+# Customization build (SPEC.md D50): CUSTOM=1 implies FIXSUM=1 and report-mode verify.
+FIXSUM  := $(if $(CUSTOM),1,$(FIXSUM))
+VERIFYOPT := $(if $(CUSTOM),--report)
+MODE    := FIXSUM=$(FIXSUM) CUSTOM=$(CUSTOM)
+
 ROMTOOL := $(PYTHON) $(TOOLS)/romtool.py
 XREFTOOL := $(PYTHON) $(TOOLS)/xref.py
 GFXTOOL := $(PYTHON) $(GFXTOOLS)/gfxtool.py
@@ -112,7 +119,7 @@ $(BLD)/$(1)/$(1).ihx: $$($(1)_OBJS) $$($(1)_XREL)
 		$$(foreach m,$$(shell $(ROMTOOL) modules $(SET) $(1)),$(BLD)/$(1)/$$(m).rel) $$($(1)_XREL)
 	@f=$$$$(ls -t $(BLD)/$(1)/$(1).i* | head -1); [ "$$$$f" = "$$@" ] || mv -f "$$$$f" $$@
 
-$(ROMOUT)/.$(1).stamp: $(BLD)/$(1)/$(1).ihx
+$(ROMOUT)/.$(1).stamp: $(BLD)/$(1)/$(1).ihx $(ROMOUT)/.mode
 	@mkdir -p $(ROMOUT)
 	$(ROMTOOL) split $(SET) $(1) $$< $(ROMOUT)
 	$(if $(FIXSUM),$(ROMTOOL) fixsum $(SET) $(ROMOUT) $(1))
@@ -122,18 +129,26 @@ $(foreach c,$(CPUS),$(eval $(call CPU_RULES,$(c))))
 
 roms: $(foreach c,$(CPUS),$(ROMOUT)/.$(c).stamp)
 
+# Build mode file (SPEC.md D50): rewritten only when FIXSUM / CUSTOM change, so
+# the chip stamps that depend on it rebuild on a mode switch.
+$(ROMOUT)/.mode: FORCE
+	@mkdir -p $(@D)
+	@[ "$$(cat $@ 2>/dev/null)" = "$(MODE)" ] || echo "$(MODE)" > $@
+.PHONY: FORCE
+FORCE:
+
 # Graphics and color PROM chips from assets/ (SPEC.md D20; tooling/gfx/SPEC.md).
-$(ROMOUT)/.gfx.stamp: $(GFXSRC)
+$(ROMOUT)/.gfx.stamp: $(GFXSRC) $(ROMOUT)/.mode
 	@mkdir -p $(ROMOUT)
 	$(GFXTOOL) build $(SET) $(ROMOUT)
 	@touch $@
 
 verify: roms $(ROMOUT)/.gfx.stamp | ref/$(SET)
-	$(ROMTOOL) verify $(SET) $(ROMOUT)
-	$(GFXTOOL) verify $(SET) $(ROMOUT)
+	$(ROMTOOL) verify $(SET) $(ROMOUT) $(VERIFYOPT)
+	$(GFXTOOL) verify $(SET) $(ROMOUT) $(VERIFYOPT)
 
 gfx: $(ROMOUT)/.gfx.stamp
-	$(GFXTOOL) verify $(SET) $(ROMOUT)
+	$(GFXTOOL) verify $(SET) $(ROMOUT) $(VERIFYOPT)
 
 # Graphics symbols (tooling/gfx/SPEC.md X10); modules depend on $(INC).
 src/inc/gfx.inc: $(wildcard assets/*.txt)

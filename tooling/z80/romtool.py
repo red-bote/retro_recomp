@@ -3,7 +3,9 @@
 
   romtool.py extract <set>                  ~/roms/<zip> -> ref/<set>/
   romtool.py split <set> <cpu> <ihx> <dir>  Intel HEX -> per-chip images
-  romtool.py verify <set> <dir>             SHA1 + checksum vs ref/<set>/
+  romtool.py verify <set> <dir> [--report]  SHA1 + checksum vs ref/<set>/; --report: SHA1
+                                            differences listed, not failing; bad checksum
+                                            still fails (customization build, SPEC D50)
   romtool.py fixsum <set> <dir> [cpu]       patch each chip's checksum adjust byte (machine.py
                                             CSUM_ADJUST, default last byte) to a valid sum
   romtool.py linkargs <set> <cpu> [<opt>]   print aslink area placement options (<opt>:
@@ -86,7 +88,7 @@ def checksum_ok(cpu, data):
     return s == (0x00 if sets.CPUS[cpu]["checksum"] == "sum00" else 0xFF)
 
 
-def verify(setname, dirpath):
+def verify(setname, dirpath, report=False):
     bad = []
 
     def csum(d, c, f):
@@ -96,7 +98,7 @@ def verify(setname, dirpath):
         return "CSUM-BAD"
     items = [(romfile, cpu, base, lambda d, c=cpu, f=romfile: csum(d, c, f))
              for cpu, mod, romfile, base, size in sets.chips(setname)]
-    rc = romset.verify(sets, setname, dirpath, items)
+    rc = romset.verify(sets, setname, dirpath, items, report)
     return rc or (1 if bad else 0)
 
 
@@ -130,7 +132,7 @@ if __name__ == "__main__":
     elif a[0] == "split":
         sys.exit(split(a[1], a[2], a[3], a[4]))
     elif a[0] == "verify":
-        sys.exit(verify(a[1], a[2]))
+        sys.exit(verify(a[1], a[2], "--report" in a[3:]))
     elif a[0] == "linkargs":
         opt = a[3] if len(a) > 3 else "-b"
         print(" ".join("%s %s=0x%04x" % (opt, c[1].upper(), c[3]) for c in sets.chips(a[1], a[2])))

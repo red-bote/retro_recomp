@@ -82,11 +82,13 @@ def read_ref(m, setname, name, crc=None):
     return d
 
 
-def verify(m, setname, dirpath, items):
+def verify(m, setname, dirpath, items, report=False):
     """SHA1-compare built files against ref/<set>/.
     items: list of (romfile, label, base, extra) where extra(data) -> str
-    or None. Returns 0 if all match."""
+    or None. Returns 0 if all match. report=True (customization build, D50):
+    a SHA1 mismatch is listed as DIFF and does not fail; a missing file fails."""
     rc = 0
+    ndiffer = 0
     for romfile, label, base, extra in items:
         p = os.path.join(dirpath, romfile)
         if not os.path.exists(p):
@@ -103,9 +105,13 @@ def verify(m, setname, dirpath, items):
         else:
             ndiff = sum(1 for a, b in zip(d, ref) if a != b) + abs(len(d) - len(ref))
             first = next((i for i, (a, b) in enumerate(zip(d, ref)) if a != b), min(len(d), len(ref)))
-            print("FAIL %-12s %s %s%s  %d bytes differ, first at 0x%04x"
-                  % (romfile, label, h, tail, ndiff, base + first))
-            rc = 1
+            print("%s %-12s %s %s%s  %d bytes differ, first at 0x%04x"
+                  % ("DIFF" if report else "FAIL", romfile, label, h, tail, ndiff, base + first))
+            ndiffer += 1
+            if not report:
+                rc = 1
+    if report:
+        print("%s: %d of %d chips differ from ref/%s" % (setname, ndiffer, len(items), setname))
     return rc
 
 
