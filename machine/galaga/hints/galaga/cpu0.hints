@@ -413,6 +413,8 @@ comment 0x1700 demo_step: run the attract demo control stream at DEMO_PTR. Eleme
 comment 0x1700 and, on entry, init handler (demo_init_tab): 0/1 DEMO_TARGET = (byte << 1) & 0x7E; 2 wait DEMO_COUNT x16 frames;
 comment 0x1700 3 message; 4 move (bit 0: follow DEMO_TARGET x, else direction bits), DEMO_COUNT x4 frames, then fire_shot;
 comment 0x1700 5 as 4 with fire_shot every frame; 0xC0 end. The first element after a DEMO_PTR load is skipped (trace ram92_demo).
+comment 0x1700 Not used by demo streams 0-2: op 1 (0x20-0x3F, target slots 0x40-0x7E), op 3 (message, rst 0x30); op 7 (0xE0-0xFF)
+comment 0x1700 would index past demo_init_tab into task_02.
 label 0x1eaa move_enemy_shots
 comment 0x1eaa move_enemy_shots: move the 8 enemy shot slots 0x68-0x76 (code SPR_SHOT_V). CPU0 task 13.
 label 0x1f19 fire_shot
@@ -811,7 +813,7 @@ comment 0x1d09 Next escort bit from C; append [slot | side flag][IY script word]
 label 0x1e49 breathe_cols
 comment 0x1e49 For IXL columns: rotate the pattern at (HL); on a set bit move FORM_DISP / FORM_COL_POS by B.
 label 0x1f9c move_fighter_dir
-comment 0x1f9c Entry with A = direction bits (0x02 / 0x08); demo_step passes synthetic directions.
+comment 0x1f9c Entry with A = 51xx joystick byte (JOY_DIR_R / JOY_DIR_L / JOY_HOLD, active low); demo_step passes synthetic values.
 label 0x2188 rotate_step
 comment 0x2188 Step sprite frame (code bits 0-2, 6 = upright) and flip bits of slot HL by one; B = 1 when upright.
 label 0x238a beam_tile_addr
@@ -1635,6 +1637,16 @@ eol 0x32cd rank 2 "2ND"
 eol 0x32d5 rank 3 "3RD"
 eol 0x32dd rank 4 "4TH"
 eol 0x32e5 rank 5 "5TH"
+
+# Joystick direction values (hw.inc JOY_*; SPEC.md change log 2026-12-09 D1)
+sym   0x1f9c JOY_DIR_R|JOY_DIR_L     # move_fighter_dir: mask both direction bits
+sym   0x1f9e JOY_HOLD
+sym   0x1fa9 JOY_DIR_R|JOY_DIR_L     # flipped screen: swap the directions
+sym   0x173d JOY_DIR_R|JOY_DIR_L     # demo_move: direction bits of the element
+sym   0x174b JOY_HOLD                # demo_track: at the target x
+sym   0x174f JOY_DIR_R               # fighter left of the target
+sym   0x1753 JOY_DIR_L
+
 
 # ---- hints/galaga/cpu0.extra.hints ----
 # Hand-ported hints for galaga rev. B (SPEC.md O12).

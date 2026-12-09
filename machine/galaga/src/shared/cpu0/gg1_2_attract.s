@@ -28,6 +28,8 @@
 ;; and, on entry, init handler (demo_init_tab): 0/1 DEMO_TARGET = (byte << 1) & 0x7E; 2 wait DEMO_COUNT x16 frames;
 ;; 3 message; 4 move (bit 0: follow DEMO_TARGET x, else direction bits), DEMO_COUNT x4 frames, then fire_shot;
 ;; 5 as 4 with fire_shot every frame; 0xC0 end. The first element after a DEMO_PTR load is skipped (trace ram92_demo).
+;; Not used by demo streams 0-2: op 1 (0x20-0x3F, target slots 0x40-0x7E), op 3 (message, rst 0x30); op 7 (0xE0-0xFF)
+;; would index past demo_init_tab into task_02.
 ;; CPU0 task 3.
 demo_step:
 	ld	de,(DEMO_PTR)
@@ -67,7 +69,7 @@ demo_move:
 	ld	e,(hl)
 	bit	0,a
 	jr	nz,demo_track
-	and	#0x0a
+	and	#(JOY_DIR_R|JOY_DIR_L)
 	jr	demo_dir
 demo_track:
 	ld	a,(DEMO_TARGET)
@@ -75,11 +77,11 @@ demo_track:
 	ld	h,#0x93
 	ld	a,(FIGHTER_POSN)
 	sub	(hl)
-	ld	a,#0x0a
+	ld	a,#JOY_HOLD
 	jr	z,demo_dir
-	ld	a,#0x08
+	ld	a,#JOY_DIR_R
 	jr	c,demo_dir
-	ld	a,#0x02
+	ld	a,#JOY_DIR_L
 demo_dir:
 	call	move_fighter_dir
 	ld	a,(FRAME_COUNT)
@@ -212,22 +214,22 @@ attract_demo1:
 demo_stream_1:
 	.db	0x08			; target slot 0x10
 	.db	0x18			; target slot 0x30
-	.db	0x8a,0x08		; move dir 0x0a, 0x08 x4 frames, fire
-	.db	0x88,0x06		; move dir 0x08, 0x06 x4 frames, fire
-	.db	0x81,0x28		; move track, 0x28 x4 frames, fire
-	.db	0x81,0x05		; move track, 0x05 x4 frames, fire
+	.db	0x8a,0x08		; move hold, 0x08 x4 frames, then fire
+	.db	0x88,0x06		; move right, 0x06 x4 frames, then fire
+	.db	0x81,0x28		; move toward DEMO_TARGET, 0x28 x4 frames, then fire
+	.db	0x81,0x05		; move toward DEMO_TARGET, 0x05 x4 frames, then fire
 	.db	0x54			; wait 20 x16 frames
 	.db	0x1a			; target slot 0x34
-	.db	0x88,0x12		; move dir 0x08, 0x12 x4 frames, fire
-	.db	0x81,0x0f		; move track, 0x0f x4 frames, fire
-	.db	0xa2,0x16		; fire+move dir 0x02, 0x16 x4 frames, fire
-	.db	0xaa,0x14		; fire+move dir 0x0a, 0x14 x4 frames, fire
-	.db	0x88,0x18		; move dir 0x08, 0x18 x4 frames, fire
-	.db	0x88,0x10		; move dir 0x08, 0x10 x4 frames, fire
+	.db	0x88,0x12		; move right, 0x12 x4 frames, then fire
+	.db	0x81,0x0f		; move toward DEMO_TARGET, 0x0f x4 frames, then fire
+	.db	0xa2,0x16		; move left firing each frame, 0x16 x4 frames, then fire
+	.db	0xaa,0x14		; move hold firing each frame, 0x14 x4 frames, then fire
+	.db	0x88,0x18		; move right, 0x18 x4 frames, then fire
+	.db	0x88,0x10		; move right, 0x10 x4 frames, then fire
 	.db	0x43			; wait 3 x16 frames
-	.db	0x82,0x10		; move dir 0x02, 0x10 x4 frames, fire
-	.db	0x88,0x06		; move dir 0x08, 0x06 x4 frames, fire
-	.db	0xa2,0x20		; fire+move dir 0x02, 0x20 x4 frames, fire
+	.db	0x82,0x10		; move left, 0x10 x4 frames, then fire
+	.db	0x88,0x06		; move right, 0x06 x4 frames, then fire
+	.db	0xa2,0x20		; move left firing each frame, 0x20 x4 frames, then fire
 	.db	0x56			; wait 22 x16 frames
 	.db	0xc0			; end
 ;; attract_reset: step 12: rst28_clear_motion, init_tasks.
@@ -264,23 +266,23 @@ attract_demo2:
 	jp	attract_next
 demo_stream_2:
 	.db	0x02			; target slot 0x04
-	.db	0x8a,0x04		; move dir 0x0a, 0x04 x4 frames, fire
-	.db	0x82,0x07		; move dir 0x02, 0x07 x4 frames, fire
-	.db	0xaa,0x28		; fire+move dir 0x0a, 0x28 x4 frames, fire
-	.db	0x88,0x10		; move dir 0x08, 0x10 x4 frames, fire
-	.db	0xaa,0x38		; fire+move dir 0x0a, 0x38 x4 frames, fire
-	.db	0x82,0x12		; move dir 0x02, 0x12 x4 frames, fire
-	.db	0xaa,0x20		; fire+move dir 0x0a, 0x20 x4 frames, fire
-	.db	0x88,0x14		; move dir 0x08, 0x14 x4 frames, fire
-	.db	0xaa,0x20		; fire+move dir 0x0a, 0x20 x4 frames, fire
-	.db	0x82,0x06		; move dir 0x02, 0x06 x4 frames, fire
-	.db	0xa8,0x0e		; fire+move dir 0x08, 0x0e x4 frames, fire
-	.db	0xa2,0x17		; fire+move dir 0x02, 0x17 x4 frames, fire
-	.db	0x88,0x12		; move dir 0x08, 0x12 x4 frames, fire
-	.db	0xa2,0x14		; fire+move dir 0x02, 0x14 x4 frames, fire
+	.db	0x8a,0x04		; move hold, 0x04 x4 frames, then fire
+	.db	0x82,0x07		; move left, 0x07 x4 frames, then fire
+	.db	0xaa,0x28		; move hold firing each frame, 0x28 x4 frames, then fire
+	.db	0x88,0x10		; move right, 0x10 x4 frames, then fire
+	.db	0xaa,0x38		; move hold firing each frame, 0x38 x4 frames, then fire
+	.db	0x82,0x12		; move left, 0x12 x4 frames, then fire
+	.db	0xaa,0x20		; move hold firing each frame, 0x20 x4 frames, then fire
+	.db	0x88,0x14		; move right, 0x14 x4 frames, then fire
+	.db	0xaa,0x20		; move hold firing each frame, 0x20 x4 frames, then fire
+	.db	0x82,0x06		; move left, 0x06 x4 frames, then fire
+	.db	0xa8,0x0e		; move right firing each frame, 0x0e x4 frames, then fire
+	.db	0xa2,0x17		; move left firing each frame, 0x17 x4 frames, then fire
+	.db	0x88,0x12		; move right, 0x12 x4 frames, then fire
+	.db	0xa2,0x14		; move left firing each frame, 0x14 x4 frames, then fire
 	.db	0x18			; target slot 0x30
-	.db	0x88,0x1b		; move dir 0x08, 0x1b x4 frames, fire
-	.db	0x81,0x2a		; move track, 0x2a x4 frames, fire
+	.db	0x88,0x1b		; move right, 0x1b x4 frames, then fire
+	.db	0x81,0x2a		; move toward DEMO_TARGET, 0x2a x4 frames, then fire
 	.db	0x5f			; wait 31 x16 frames
 	.db	0x4c			; wait 12 x16 frames
 	.db	0xc0			; end
@@ -353,18 +355,18 @@ spawn7_loop:
 demo_stream_0:
 	.db	0x08			; target slot 0x10
 	.db	0x1b			; target slot 0x36
-	.db	0x81,0x3d		; move track, 0x3d x4 frames, fire
-	.db	0x81,0x0a		; move track, 0x0a x4 frames, fire
+	.db	0x81,0x3d		; move toward DEMO_TARGET, 0x3d x4 frames, then fire
+	.db	0x81,0x0a		; move toward DEMO_TARGET, 0x0a x4 frames, then fire
 	.db	0x42			; wait 2 x16 frames
 	.db	0x19			; target slot 0x32
-	.db	0x81,0x28		; move track, 0x28 x4 frames, fire
-	.db	0x81,0x08		; move track, 0x08 x4 frames, fire
+	.db	0x81,0x28		; move toward DEMO_TARGET, 0x28 x4 frames, then fire
+	.db	0x81,0x08		; move toward DEMO_TARGET, 0x08 x4 frames, then fire
 	.db	0x18			; target slot 0x30
-	.db	0x81,0x2e		; move track, 0x2e x4 frames, fire
-	.db	0x81,0x03		; move track, 0x03 x4 frames, fire
+	.db	0x81,0x2e		; move toward DEMO_TARGET, 0x2e x4 frames, then fire
+	.db	0x81,0x03		; move toward DEMO_TARGET, 0x03 x4 frames, then fire
 	.db	0x1a			; target slot 0x34
-	.db	0x81,0x11		; move track, 0x11 x4 frames, fire
-	.db	0x81,0x05		; move track, 0x05 x4 frames, fire
+	.db	0x81,0x11		; move toward DEMO_TARGET, 0x11 x4 frames, then fire
+	.db	0x81,0x05		; move toward DEMO_TARGET, 0x05 x4 frames, then fire
 	.db	0x42			; wait 2 x16 frames
 	.db	0xc0			; end
 ;; attract_clear: attract steps 0, 6, 13: clear_screen, clear_sprite_bufs, next step.

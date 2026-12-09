@@ -263,8 +263,8 @@ def _demo(raw):
     if op == 3:
         return "message 0x%02x" % (b & 0x1F)
     if op in (4, 5) and len(raw) > 1:
-        how = "track" if b & 1 else "dir 0x%02x" % (b & 0x0A)
-        return "%smove %s, 0x%02x x4 frames, fire" % ("fire+" if op == 5 else "", how, raw[1])
+        how = "toward DEMO_TARGET" if b & 1 else {0x0A: "hold", 0x08: "right", 0x02: "left"}.get(b & 0x0A, "both")
+        return "move %s%s, 0x%02x x4 frames, then fire" % (how, " firing each frame" if op == 5 else "", raw[1])
     return "demo op %d arg 0x%02x" % (op, b & 0x1F)
 
 

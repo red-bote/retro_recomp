@@ -201,15 +201,15 @@ move_fighter:
 	ld	l,a
 	ld	h,#0x99
 	ld	a,(hl)
-;; Entry with A = direction bits (0x02 / 0x08); demo_step passes synthetic directions.
+;; Entry with A = 51xx joystick byte (JOY_DIR_R / JOY_DIR_L / JOY_HOLD, active low); demo_step passes synthetic values.
 move_fighter_dir:
-	and	#0x0a
-	cp	#0x0a
+	and	#(JOY_DIR_R|JOY_DIR_L)
+	cp	#JOY_HOLD
 	jr	z,mf_stop
 	ld	hl,#SCREEN_FLIPPED
 	bit	0,(hl)
 	jr	z,mf_step
-	xor	#0x0a
+	xor	#(JOY_DIR_R|JOY_DIR_L)
 mf_step:
 	ld	hl,#FIGHTER_STEP_ALT
 	ld	b,a

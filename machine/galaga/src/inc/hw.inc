@@ -20,6 +20,12 @@ LATCH_NMION     = 0x6822        ; CPU2 NMI enable
 LATCH_RESET     = 0x6823        ; 0 = hold CPU1, CPU2, 51xx, 54xx in reset
 WATCHDOG        = 0x6830        ; watchdog reset
 
+;; 51xx joystick byte as seen by move_fighter_dir (MAME galaga.cpp IN1: 0x02 right, 0x08 left, active low;
+;; SPEC.md change log 2026-12-09 D1): value with one direction pressed, or none
+JOY_HOLD        = 0x0A          ; no direction pressed (both bits high)
+JOY_DIR_R       = 0x08          ; right pressed (bit 1 low): FIGHTER_POSN increases (not flipped)
+JOY_DIR_L       = 0x02          ; left pressed (bit 3 low): FIGHTER_POSN decreases
+
 ;; Namco 06xx custom I/O interface
 IO_06XX_DATA    = 0x7000        ; 0x7000-0x70FF
 IO_06XX_CTRL    = 0x7100
