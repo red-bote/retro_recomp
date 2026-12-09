@@ -195,8 +195,9 @@ bw_wave_end:
 	inc	e
 	pop	hl
 	jp	bw_wave_loop
-;; Captured fighter carry-over (code only): if CURRP_BEAM_BUSY and not CURRP_DUAL_FIGHTER on a normal stage, append a wave
-;; entry for slot 0x04 (code 0x87) so the held fighter enters with the next stage.
+;; Captured fighter carry-over: if CURRP_BEAM_BUSY and not CURRP_DUAL_FIGHTER on a normal stage, append a wave
+;; entry for slot 0x04 (last path byte) and set its slot code byte (O20 format) so the held fighter enters with the
+;; next stage in CS_SPR_CAPTURED (trace bw_carry, altered run).
 bw_carry:
 	dec	e
 	ld	a,(CURRP_BEAM_BUSY)
@@ -218,7 +219,7 @@ bw_carry:
 	ld	a,#0x04
 	ld	(de),a
 	inc	e
-	ld	a,#(0x80|SPR_FIGHTER_7)
+	ld	a,#(0x80|SPR_FIGHTER_0|CS_SPR_CAPTURED)
 	ld	(SPR_CODE_BUF+0x04),a
 bw_done:
 	ld	a,#0x7f
@@ -579,7 +580,7 @@ we_slot_store:
 	ld	h,#0x8b
 	ld	a,(hl)
 	ld	d,a
-	and	#0x78			; code byte & 0x78 = sprite base -> +0; & 0x07 = color set -> +1; bit 7 -> +15 = WAVE_FIRE_MASK, else 0
+	and	#0x78			; code byte & 0x78 = sprite base -> +0; & 0x07 = color set -> +1; bit 7 -> MR_FIRE_MASK = WAVE_FIRE_MASK, else 0
 	ld	(hl),a
 	inc	l
 	ld	a,d

@@ -1,0 +1,10 @@
+# bw_carry (captured fighter carry-over, build_waves): altered run. CURRP_BEAM_BUSY poked to 1 (as after a
+# capture, no rescue) before the stage 1 build_waves (~1725), CURRP_DUAL_FIGHTER stays 0. Otherwise play.inputs.
+press 1200 6 IN1 0x10           # coin
+press 1400 6 IN1 0x04           # 1 player start
+poke 1650 cpu0 CURRP_BEAM_BUSY 0x01
+poke 1700 cpu0 CURRP_BEAM_BUSY 0x01
+poke 1720 cpu0 CURRP_BEAM_BUSY 0x01
+every 12 1600 12000 3 IN1 0x01   # fire
+every 240 1600 12000 60 IN0 0x08 # sweep left
+every 240 1720 12000 60 IN0 0x02 # sweep right

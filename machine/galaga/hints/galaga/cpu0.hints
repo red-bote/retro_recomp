@@ -85,7 +85,7 @@ sym 0x1a4e SPR_FIGHTER_6     # fc_leave: upright
 sym 0x1dcb OBJST_EXPLODE   # start_explosions
 sym 0x1dd2 CS_SPR_EXPL
 sym 0x2146 CS_SPR_CAPTURED   # pull_done: SLOT_FIGHTER color
-sym 0x269f 0x80|SPR_FIGHTER_7   # bw_carry; bit 7 software flag (MAME masks code & 0x7f), role unresolved
+sym 0x269f 0x80|SPR_FIGHTER_0|CS_SPR_CAPTURED   # bw_carry: slot code byte (O20): bit 7 fire mask during entry, base SPR_FIGHTER_0, color CS_SPR_CAPTURED
 sym 0x1345 CHR_SPACE   # cp after ld a,(0x8270) (tilemap read)
 sym 0x3895 CHR_SPACE   # ld (0x8208),a
 
@@ -885,13 +885,14 @@ eol   0x0218 CURRP_BOSS_KILL_SCORE: 4 bosses x 0x01, 0x80|SPR_SCORE_400 (no esco
 # ---- GAMEPLAY_ON 0x920B (user-accepted 2026-12-03; trace flag_920b) ----
 
 # ---- slot codes (user-accepted 2026-12-03; trace slot_codes with stage9) ----
-eol   0x299d code byte & 0x78 = sprite base -> +0; & 0x07 = color set -> +1; bit 7 -> +15 = WAVE_FIRE_MASK, else 0
+eol   0x299d code byte & 0x78 = sprite base -> +0; & 0x07 = color set -> +1; bit 7 -> MR_FIRE_MASK = WAVE_FIRE_MASK, else 0
 
 # ---- beam boss dive (user-accepted 2026-12-03; trace beam_dive) ----
 comment 0x1c07 Beam boss choice: if CURRP_BEAM_BUSY == 0 and CURRP_BEAM_TURN (incremented here) is even, queue a boss in formation
 comment 0x1c07 (slots 0x30-0x36) without escorts, script CPU1 mscr_boss_beam; CURRP_BEAM_BUSY = 1, CURRP_BEAM_BOSS_SLOT = boss.
-comment 0x2681 Captured fighter carry-over (code only): if CURRP_BEAM_BUSY and not CURRP_DUAL_FIGHTER on a normal stage, append a wave
-comment 0x2681 entry for slot 0x04 (code 0x87) so the held fighter enters with the next stage.
+comment 0x2681 Captured fighter carry-over: if CURRP_BEAM_BUSY and not CURRP_DUAL_FIGHTER on a normal stage, append a wave
+comment 0x2681 entry for slot 0x04 (last path byte) and set its slot code byte (O20 format) so the held fighter enters with the
+comment 0x2681 next stage in CS_SPR_CAPTURED (trace bw_carry, altered run).
 
 # ---- RAM map pass 0x92xx batch 3 (user-accepted 2026-12-04; trace ram92_demo) ----
 eol   0x18bd slot 0x34 (boss): score sprite at explosion end
