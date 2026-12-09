@@ -191,3 +191,5 @@ CS_SPR_ENEMY_SHOT       = 0x0b        ; sprites: enemy shot slots 0x68-0x76 (cpu
 CS_SPR_BOSS             = 0x00        ; sprites: spawn table 0x195c, SPR_BOSS_6 records
 CS_SPR_BUTTERFLY        = 0x02        ; sprites: spawn table 0x195c, SPR_BUTTERFLY_6 records
 CS_SPR_BEE              = 0x03        ; sprites: spawn table 0x195c, SPR_BEE_6 record
+CS_SPR_CAPTURED         = 0x07        ; sprites: captured fighter (fc_message, pull_done; trace spr_consts)
+CS_SPR_EXPL             = 0x0a        ; sprites: enemy explosion (expl_start; trace spr_consts)

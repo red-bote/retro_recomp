@@ -2,6 +2,7 @@
 # galagao 0x1184 'ld a,#CHR_SPACE; rst 0x18' became a loop that clears only
 # chars < 0x4a (cp #0x4a at 0x1185): ld (hl),#0x24 at 0x1189.
 sym 0x1189 CHR_SPACE   # ld (hl),#; HL=0x8002 loop, keeps chars >= 0x4a
+sym 0x19e9 CHR_SPACE   # fc_timer_end_b: message cell blank
 
 # 0x3FFE: lone 0xC9 before the checksum byte in fill; no reference found (SPEC.md D34).
 byte 0x3ffe 0x3ffe

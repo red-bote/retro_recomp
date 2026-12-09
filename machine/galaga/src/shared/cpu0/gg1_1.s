@@ -1075,7 +1075,7 @@ us_bonus_check:
 	add	a,#0x04
 	ld	l,a
 	ld	a,(hl)
-	cp	#0x24
+	cp	#CHR_SPACE
 	jr	nz,us_bonus_tens
 	xor	a
 us_bonus_tens:
@@ -1088,7 +1088,7 @@ us_bonus_tens:
 	ld	c,a
 	dec	l
 	ld	a,(hl)
-	cp	#0x24
+	cp	#CHR_SPACE
 	jr	nz,us_bonus_cmp
 	xor	a
 us_bonus_cmp:
@@ -1130,9 +1130,9 @@ add_score_digit:
 	and	a
 	ret	z
 	add	a,(hl)
-	cp	#0x24
+	cp	#CHR_SPACE
 	jr	c,asd_digit
-	sub	#0x24
+	sub	#CHR_SPACE
 asd_digit:
 	cp	#0x0a
 	jr	nc,asd_carry
@@ -1144,7 +1144,7 @@ asd_carry_loop:
 	ld	(hl),a
 	inc	l
 	ld	a,(hl)
-	cp	#0x24
+	cp	#CHR_SPACE
 	jr	nz,asd_next
 	xor	a
 asd_next:
@@ -1442,7 +1442,7 @@ add_score_total:
 ast_digit_loop:
 	ld	a,(de)
 	inc	e
-	cp	#0x24
+	cp	#CHR_SPACE
 	jr	nz,ast_digit
 	xor	a
 ast_digit:

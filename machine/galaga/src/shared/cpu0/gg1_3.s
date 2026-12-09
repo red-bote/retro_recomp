@@ -257,7 +257,7 @@ pull_done:
 	xor	a
 	ld	(PULL_ACTIVE),a
 	inc	a
-	ld	a,#0x07
+	ld	a,#CS_SPR_CAPTURED
 	ld	(SPR_CODE_BUF+SLOT_FIGHTER+1),a
 	ret
 pull_fire_off:
@@ -1137,7 +1137,7 @@ bw_carry:
 	ld	a,#0x04
 	ld	(de),a
 	inc	e
-	ld	a,#0x87
+	ld	a,#(0x80|SPR_FIGHTER_7)
 	ld	(SPR_CODE_BUF+0x04),a
 bw_done:
 	ld	a,#0x7f

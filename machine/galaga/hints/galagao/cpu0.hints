@@ -59,6 +59,21 @@ str 0x3b88 plain       # ROM  OK
 sym 0x0169 CHR_SPACE   # ld (hl),#; HL=0x8040, ldir: clear tilemap
 sym 0x02fd CHR_SPACE   # rst 0x18 fill, HL=0x83c0
 sym 0x1184 CHR_SPACE   # rst 0x18 fill, HL=0x8002
+# Blank score digit (CHR_SPACE) counts as 0 (score arithmetic)
+sym 0x0794 CHR_SPACE   # us_bonus_check
+sym 0x07a3 CHR_SPACE   # us_bonus_check tens
+sym 0x07db CHR_SPACE   # add_score_digit
+sym 0x07df CHR_SPACE   # add_score_digit wrap
+sym 0x07ec CHR_SPACE   # add_score_digit carry
+sym 0x0a2e CHR_SPACE   # add_score_total
+# Sprite constants (trace spr_consts, INPUTS=boss_dive)
+sym 0x19f4 CS_SPR_CAPTURED   # captured fighter color
+sym 0x19f7 SPR_FIGHTER_7     # captured fighter code
+sym 0x1a48 SPR_FIGHTER_6     # fc_leave: upright
+sym 0x1dc5 OBJST_EXPLODE   # start_explosions
+sym 0x1dcc CS_SPR_EXPL
+sym 0x2146 CS_SPR_CAPTURED   # pull_done: SLOT_FIGHTER color
+sym 0x269f 0x80|SPR_FIGHTER_7   # bw_carry; bit 7 software flag (MAME masks code & 0x7f), role unresolved
 sym 0x1333 CHR_SPACE   # cp after ld a,(0x8270) (tilemap read)
 sym 0x388b CHR_SPACE   # ld (0x8208),a
 

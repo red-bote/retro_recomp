@@ -1453,7 +1453,7 @@ fc_message:
 	ret
 fc_timer_end_b:
 	ld	a,(TILE_PF-7*0x20+19)
-	cp	#0x24
+	cp	#CHR_SPACE
 	jr	z,fc_move
 	.else					; galagao
 	.endif
@@ -1480,9 +1480,9 @@ fc_timer_end_b:
 	.endif
 	ld	h,#0x8b
 	ld	l,e
-	ld	(hl),#0x07
+	ld	(hl),#CS_SPR_CAPTURED
 	dec	l
-	ld	(hl),#0x07
+	ld	(hl),#SPR_FIGHTER_7
 	.if	REVB				; galaga
 	.else					; galagao
 	xor	a
@@ -1537,7 +1537,7 @@ fc_leave:
 	and	a
 	jr	nz,fc_leave_step
 	ld	d,#0x8b
-	ld	a,#0x06
+	ld	a,#SPR_FIGHTER_6
 	ld	(de),a
 fc_leave_step:
 	inc	(hl)
@@ -2155,11 +2155,11 @@ expl_next:
 expl_start:
 	res	7,(hl)
 	ld	h,#0x88
-	ld	(hl),#0x04
+	ld	(hl),#OBJST_EXPLODE
 	inc	l
 	ld	(hl),#0x40
 	ld	h,#0x8b
-	ld	(hl),#0x0a
+	ld	(hl),#CS_SPR_EXPL
 	ld	h,#0x92
 	jr	expl_next
 ;; dec_timers: CPU0 task 23; once every 32 frames (TICK32_PHASE bit 0 = 0) decrement the 4 nonzero timers

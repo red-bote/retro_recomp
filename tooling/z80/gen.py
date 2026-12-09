@@ -108,8 +108,9 @@ class Hints:
                     self.nofall.add(int(f[1], 0))
                 elif d == "sym":
                     name = f[2].split()[0]
-                    if name not in SYMS and name not in EQU:
-                        raise ValueError("symbol %s not in SYMBOL_FILES or EQUATE_FILES" % name)
+                    for t in name.split("|"):
+                        if t not in SYMS and t not in EQU and not re.fullmatch(r"0x[0-9a-fA-F]+", t):
+                            raise ValueError("symbol %s not in SYMBOL_FILES or EQUATE_FILES" % t)
                     self.sym[int(f[1], 0)] = name
                 elif d == "sym16":
                     parts = f[2].split()
@@ -540,8 +541,13 @@ class Cpu:
         return (self.pad(text, col) + "; " + "  ".join(parts) + "\n") if parts else text + "\n"
 
     def subst_imm8(self, line, ins, name):
-        """Replace the 8-bit immediate equal to SYMS[name] (hint 'sym')."""
-        v = SYMS[name] if name in SYMS else EQU[name]
+        """Replace the 8-bit immediate equal to SYMS[name] (hint 'sym'); name may be
+        '|'-joined terms (symbols or hex literals), value = OR of the terms."""
+        v = 0
+        for t in name.split("|"):
+            v |= SYMS[t] if t in SYMS else EQU[t] if t in EQU else int(t, 16)
+        if "|" in name:
+            name = "(" + name + ")"
         imm = "#0x%02x" % v
         hits = [o for o in ins.ops if isinstance(o, str) and o == imm]
         if len(hits) != 1:

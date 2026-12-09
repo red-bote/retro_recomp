@@ -62,6 +62,21 @@ sym 0x0169 CHR_SPACE   # ld (hl),#; HL=0x8040, ldir: clear tilemap
 sym 0x02fd CHR_SPACE   # rst 0x18 fill, HL=0x83c0
 # UNMAPPED: sym 0x1184 CHR_SPACE   # rst 0x18 fill, HL=0x8002
 
+# Blank score digit (CHR_SPACE) counts as 0 (score arithmetic)
+sym 0x0794 CHR_SPACE   # us_bonus_check
+sym 0x07a3 CHR_SPACE   # us_bonus_check tens
+sym 0x07db CHR_SPACE   # add_score_digit
+sym 0x07df CHR_SPACE   # add_score_digit wrap
+sym 0x07ec CHR_SPACE   # add_score_digit carry
+sym 0x0a2e CHR_SPACE   # add_score_total
+# Sprite constants (trace spr_consts, INPUTS=boss_dive)
+sym 0x1a09 CS_SPR_CAPTURED   # captured fighter color
+sym 0x1a0c SPR_FIGHTER_7     # captured fighter code
+sym 0x1a4e SPR_FIGHTER_6     # fc_leave: upright
+sym 0x1dcb OBJST_EXPLODE   # start_explosions
+sym 0x1dd2 CS_SPR_EXPL
+sym 0x2146 CS_SPR_CAPTURED   # pull_done: SLOT_FIGHTER color
+sym 0x269f 0x80|SPR_FIGHTER_7   # bw_carry; bit 7 software flag (MAME masks code & 0x7f), role unresolved
 sym 0x1345 CHR_SPACE   # cp after ld a,(0x8270) (tilemap read)
 sym 0x3895 CHR_SPACE   # ld (0x8208),a
 
@@ -1567,6 +1582,7 @@ addr  0x2a6a cpu1:mscr_chal3_1+0xa000
 # galagao 0x1184 'ld a,#CHR_SPACE; rst 0x18' became a loop that clears only
 # chars < 0x4a (cp #0x4a at 0x1185): ld (hl),#0x24 at 0x1189.
 sym 0x1189 CHR_SPACE   # ld (hl),#; HL=0x8002 loop, keeps chars >= 0x4a
+sym 0x19e9 CHR_SPACE   # fc_timer_end_b: message cell blank
 
 # 0x3FFE: lone 0xC9 before the checksum byte in fill; no reference found (SPEC.md D34).
 byte 0x3ffe 0x3ffe
