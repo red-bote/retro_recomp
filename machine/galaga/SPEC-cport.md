@@ -1,6 +1,6 @@
 # Galaga C Port (P5) Specification
 
-Status: 2026-12-09. Decisions C1-C8 accepted by the user (as proposed); detailed design (section 4) drafted; C9-C12 proposed, pending user acceptance. Parent spec: `SPEC.md` (P1-P4, D1-D51).
+Status: 2026-12-09. Decisions C1-C8 accepted by the user (as proposed); detailed design (section 4) and C9-C12 accepted by the user; implementation per section 5. Parent spec: `SPEC.md` (P1-P4, D1-D51).
 
 ## 1. Objective
 
@@ -28,7 +28,7 @@ Out of scope: hardware-accurate video/audio emulation beyond what the frontend n
 | C7 | Location and build | (a) `machine/galaga/c/` (`core/`, `gen/` generated, `test/`, later `sdl/`) on `master`, Makefile targets `make cport`, `make ctest INPUTS=<script>`; generated C under `build/`, not committed, like `build/gen`; (b) separate repository or branch | (a); generated register-level C is a build product of `gen.py`; lifted modules are committed source |
 | C8 | Revisions | (a) `galagao` first, rev. B by `#if REVB` from the same conditional source (D26); (b) both from the start | (a) |
 
-## 4. Detailed design (draft 2026-12-09; C9-C12 proposed)
+## 4. Detailed design (2026-12-09; C9-C12 accepted)
 
 ### 4.1 Timing reference (MAME `src/mame/namco/galaga.cpp`, clone newer than 0.242; to be rechecked against the 0.242 binary's behavior in the harness)
 
@@ -72,9 +72,9 @@ Out of scope: hardware-accurate video/audio emulation beyond what the frontend n
 - Tolerances recorded per address range when justified (e.g. RAM test residue before the first write, uninitialized RAM at power-on: both sides start with MAME's power-on RAM content, dumped at frame 0).
 - C12 proposed: compare at frame end only (not per slice); finer comparison only for diagnosis.
 
-### 4.6 Proposed open decisions
+### 4.6 Design decisions (accepted 2026-12-09)
 
-| ID | Topic | Proposed |
+| ID | Topic | Decision |
 |---|---|---|
 | C9 | Control-flow form of the generated baseline | `switch (pc)` with one `case` per instruction, Z80 stack in RAM (exact for computed jumps, inline data, interrupts between any two instructions); structured C only in lifted modules |
 | C10 | 51xx model | LLE MB8843 interpreter with `51xx.bin` from `$ROMDIR` at run time |
@@ -94,9 +94,16 @@ Out of scope: hardware-accurate video/audio emulation beyond what the frontend n
 - Interleave sensitivity: busy-wait loops (CPU0 main loop, CPU1/CPU2 boot handshakes, 06xx NMI I/O) may require cycle-level agreement with MAME's scheduler; mitigation: cycle counts in the generated baseline, compare at frame boundaries only.
 - Namco 06xx/51xx/05xx custom chips: input (51xx), starfield (05xx) are hardware behavior outside the Z80 code; the core needs minimal models of their register interface (MAME `namco06.cpp`, `namco51.cpp`, `starfield_05xx.cpp`).
 - Self-test paths (RAM/ROM tests) read hardware/ROM: the core supplies ROM images from `ref/` (git-ignored) at run time.
+- Reference reproducibility (observed 2026-12-09): 5 MAME runs of `make ramdump INPUTS=play SECS=40`; runs 2-5 byte-identical (2425 frames), run 1 diverged from frame 1202: the coin press (frames 1200-1205) was not registered (`IO51_BUF`, `GAME_MODE` unchanged; no game started). Cause not established (51xx LLE input sampling vs. the Lua frame notifier is a candidate). Open item CO1.
 
 ## 7. Change Log
 
 - 2026-12-09: Draft (decisions C1-C8 proposed).
 - 2026-12-09: C1-C8 accepted as proposed (user).
 - 2026-12-09: Section 4 detailed design draft: MAME timing reference, execution model, generated C form, hardware models, harness; C9-C12 proposed.
+- 2026-12-09: C9-C12 accepted as proposed (user).
+- 2026-12-09: Plan step 1 (harness, MAME side): `trace.lua` / `trace.py` mode `ramdump` (SPEC-trace.md T12), `machine.py` `RAMDUMP` (cpu0 0x8000-0x9FFF), `make ramdump [INPUTS=] [SECS=]`, `tooling/cport/ramcmp.py` (first differing frame/addresses with `ram.inc` names). Check: 40 s `play` run = 2425 contiguous frames (0-2424), 8 KB each. Run-to-run observation: CO1.
+
+## 8. Open Items
+
+- CO1: MAME reference run-to-run divergence (section 6): 1 of 5 runs with the same input script did not register the coin press. Pending: user decision on mitigation (proposed: `make ramdump CHECK=1` runs MAME twice and rejects the reference unless both dumps are identical; cause analysis with a watch trace on the 06xx/51xx exchange when it recurs).

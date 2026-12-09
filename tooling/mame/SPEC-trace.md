@@ -30,9 +30,11 @@ Observe the program at run time in MAME to (a) resolve roles of code and RAM tha
 | T9 | Inputs directive `poke <frame> <cpu> <addr> <byte> [<byte> ...]`: writes bytes to the CPU's program space at that frame (frame notifier, `write_u8`). Address hex or equate name. Altered runs are marked in the log header | Reaches states that scripted play does not (e.g. high score entry needs a score above the table); changes program state, so results describe the poked run only |
 | T11 | Inputs directive `read <frame> <frames> <cpu> <addr> <and> <or> [<toggle>]`: read tap returning `((data & and) \| or)`, XOR `toggle` on every second read, for frames [frame, frame+frames). Active lines for one address apply in file order (base line, then key-press lines). Installed before the watch taps. Log marker `O <cpu> <addr> <rules>`; altered runs are marked | Drives hardware MAME does not emulate (galaga: CPU1 keypad at 0x1000, DIP SWB:3) and DIP bits per CPU; uses the 0.242 tap return value (`docs/source/luascript/ref-mem.rst`) |
 
+| T12 | Mode `ramdump` (galaga `SPEC-cport.md` C6, C12): at every frame notifier, first the RAM range (machine `RAMDUMP`: CPU, start, end) is read from the CPU's program space and appended to `build/<set>/trace/<inputs>.ram` as a record `[frame u32 LE][bytes]`, then T7/T9 inputs and pokes for that frame are applied; the first record is the power-on state for the C core. `trace.py ramdump <set>`; `make ramdump [INPUTS=name] [SECS=n]` | Reference data for the C port equivalence harness |
+
 ## 4. Deliverables (done)
 
-- `tooling/mame/trace.lua`, `tooling/mame/trace.py` (`watch`, `cov`).
+- `tooling/mame/trace.lua`, `tooling/mame/trace.py` (`watch`, `cov`, `ramdump` T12).
 - Makefile targets: `make trace WATCH=<topic> [SECS=n] [INP=file] [INPUTS=name]`, `make tracecov [SECS=n] [INP=file] [INPUTS=name]`.
 - Coverage report `build/<set>/trace/cov.txt`: fetched non-code, code read as data (by PC), unclassified bytes read (by PC), static code never executed.
 
@@ -50,3 +52,4 @@ Observe the program at run time in MAME to (a) resolve roles of code and RAM tha
 - 2026-12-03: T11 `read` override directive (galaga CPU1 keypad monitor trace).
 - 2026-12-03: T10: per-run cfg/nvram reset (a test-mode run left the service switch on for the next run).
 - 2026-12-04: MAME binary: 0.242 source build replaces package 0.220 (incompatible Lua API); TO4 recorded.
+- 2026-12-09: T12 `ramdump` mode (C port equivalence harness reference).

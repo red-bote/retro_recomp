@@ -44,6 +44,10 @@ TEXT_SHEET = "chars"
 # (hint terms cpu<N>:<label>); its link then depends on those CPUs' links.
 XREF = {"cpu0": ("cpu1",)}
 
+# C port equivalence harness (SPEC-cport.md C6, C12; SPEC-trace.md T12): RAM
+# range dumped per frame, read through this CPU's program space (shared RAM).
+RAMDUMP = ("cpu0", 0x8000, 0x9FFF)
+
 CPUS = {
     "cpu0": {"tag": "maincpu", "checksum": "sum00"},
     "cpu1": {"tag": "sub", "checksum": "sumFF"},

@@ -80,7 +80,7 @@ XREFTOOL := $(PYTHON) $(TOOLS)/xref.py
 GFXTOOL := $(PYTHON) $(GFXTOOLS)/gfxtool.py
 GFXSRC  := $(wildcard assets/*.png assets/*.txt) machine.py $(wildcard $(GFXTOOLS)/*.py)
 
-.PHONY: all verify roms gen coverage refs selftest analyze ramrefs stage mamecheck mameverify mame clean gfxextract gfx gfxinc gfxlint gfxsheet trace tracecov
+.PHONY: all verify roms gen coverage refs selftest analyze ramrefs stage mamecheck mameverify mame clean gfxextract gfx gfxinc gfxlint gfxsheet trace tracecov ramdump
 # asez80 writes a .rel even when it reports errors; never keep it.
 .DELETE_ON_ERROR:
 .DEFAULT_GOAL := verify
@@ -230,6 +230,10 @@ trace: stage mamecheck
 
 tracecov: stage mamecheck
 	$(PYTHON) $(MAMETOOLS)/trace.py cov $(SET) $(TRACEOPT)
+
+# C port reference: per-frame RAM snapshots (SPEC-cport.md C6; tooling/mame/SPEC-trace.md T12)
+ramdump: stage mamecheck
+	$(PYTHON) $(MAMETOOLS)/trace.py ramdump $(SET) $(TRACEOPT)
 
 # One-time extraction (tooling/gfx/SPEC.md X12): refuses to overwrite assets/
 # unless FORCE=1.

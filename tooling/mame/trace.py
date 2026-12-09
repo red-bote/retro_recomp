@@ -3,11 +3,13 @@
 
   trace.py watch <set> <file.watch> [--secs N] [--inp FILE] [--inputs FILE] [--mame BIN]
   trace.py cov   <set>              [--secs N] [--inp FILE] [--inputs FILE] [--mame BIN]
+  trace.py ramdump <set>            [--secs N] [--inputs FILE] [--mame BIN]   (T12)
 
 Runs MAME headless on the staged set (build/<set>/mame, `make stage`) with
 trace.lua, then post-processes into build/<set>/trace/:
   watch: <topic>.log (annotated accesses), summary on stdout
   cov:   cov.txt (fetch/read coverage vs. gen.py classification), summary on stdout
+  ramdump: <inputs>.ram (per frame [frame u32 LE][machine.py RAMDUMP range]), T12
 
 Watch file lines (T2):  <cpu> r|w|rw <start> [<end>] [=<value>]   [# comment]
                         after <frame>   (log only from this frame on, e.g. after boot tests)
@@ -141,7 +143,7 @@ def parse_inputs(path):
     return ev
 
 
-def run_mame(setname, mode, outdir, logpath, opts, watch=()):
+def run_mame(setname, mode, outdir, logpath, opts, watch=(), ram=""):
     cfgp = os.path.join(outdir, "config.lua")
     cpus = ",\n".join('  {name="%s", tag="%s", rom={0x%04x,0x%04x}}'
                       % ((c, ":" + m.CPUS[c]["tag"]) + rom_range(c, setname)) for c in m.CPUS)
@@ -154,8 +156,8 @@ def run_mame(setname, mode, outdir, logpath, opts, watch=()):
     pokes = ",\n".join('  {cpu="%s", a=0x%04x, d={%s}, at=%d}' % (c, a, ",".join("0x%02x" % b for b in d), fr)
                         for _, c, a, d, fr in (e for e in evs if e[0] == "poke"))
     with open(cfgp, "w") as f:
-        f.write('return {\n after=%d, mode="%s", out="%s",\n cpus={\n%s\n },\n watch={\n%s\n },\n inputs={\n%s\n },\n pokes={\n%s\n },\n reads={\n%s\n }\n}\n'
-                % (getattr(watch, "after", 0), mode, logpath, cpus, ws, ins, pokes, ovr))
+        f.write('return {\n after=%d, mode="%s", out="%s",%s\n cpus={\n%s\n },\n watch={\n%s\n },\n inputs={\n%s\n },\n pokes={\n%s\n },\n reads={\n%s\n }\n}\n'
+                % (getattr(watch, "after", 0), mode, logpath, ram, cpus, ws, ins, pokes, ovr))
     stage = os.path.join(m.ROOT, "build", setname, "mame")
     if not os.path.isdir(stage):
         sys.exit("no staging dir %s: run make stage" % stage)
@@ -209,6 +211,25 @@ def do_watch(setname, path, opts, outdir):
     print("%-5s %-28s %-2s %-22s %-4s %7s %7s %7s" % ("cpu", "pc", "rw", "address", "data", "count", "first", "last"))
     for (cpu, pc, kind, addr, data), (n, f0, f1) in sorted(groups.items(), key=lambda kv: kv[1][1]):
         print("%-5s %-28s %-2s %-22s %-4s %7d %7d %7d" % (cpu, nm.code(cpu, pc), kind, nm.data(addr), data, n, f0, f1))
+    return 0
+
+
+def do_ramdump(setname, opts, outdir):
+    """T12: per-frame RAM snapshots for the C port equivalence harness."""
+    cpu, s, e = m.RAMDUMP
+    name = os.path.splitext(os.path.basename(opts["inputs"]))[0] if opts.get("inputs") else "attract"
+    path = os.path.join(outdir, name + ".ram")
+    run_mame(setname, "ramdump", outdir, path, opts,
+             ram='\n ram={cpu="%s", s=0x%04x, e=0x%04x},' % (cpu, s, e))
+    n = e - s + 1
+    size = os.path.getsize(path)
+    if size % (n + 4):
+        sys.exit("%s: size %d not a multiple of %d" % (path, size, n + 4))
+    for line in open(path + ".txt"):
+        if line.startswith(("P ", "O ")):
+            print("note: altered run (%s)" % line.strip())
+    print("%s: %d frames x 0x%04x bytes (%s 0x%04x-0x%04x)"
+          % (os.path.relpath(path, m.ROOT), size // (n + 4), n, cpu, s, e))
     return 0
 
 
@@ -312,7 +333,7 @@ def do_cov(setname, opts, outdir):
 
 
 def main(argv):
-    if len(argv) < 2 or argv[0] not in ("watch", "cov"):
+    if len(argv) < 2 or argv[0] not in ("watch", "cov", "ramdump"):
         sys.exit(__doc__)
     mode, setname = argv[0], argv[1]
     rest = argv[2:]
@@ -330,6 +351,8 @@ def main(argv):
         if not pos:
             sys.exit(__doc__)
         return do_watch(setname, pos[0], opts, outdir)
+    if mode == "ramdump":
+        return do_ramdump(setname, opts, outdir)
     return do_cov(setname, opts, outdir)
 
 

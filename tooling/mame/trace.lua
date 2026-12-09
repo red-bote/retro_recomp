@@ -1,7 +1,8 @@
 -- MAME runtime tracing (tooling/mame/SPEC-trace.md T1-T4). Loaded with
 -- -autoboot_script; configuration from the Lua file named by TRACE_CONFIG
 -- (written by trace.py):
---   return { mode = "watch"|"cov", out = "<log path>",
+--   return { mode = "watch"|"cov"|"ramdump", out = "<log path>",
+--            ram = {cpu="cpu0", s=0x8000, e=0x9fff},  (T12, mode ramdump)
 --            cpus = { {name="cpu0", tag=":maincpu", rom={0x0000,0x3fff}}, ... },
 --            watch = { {cpu="cpu0", rw="w", s=0x900e, e=0x900e, v=nil}, ... },
 --            inputs = { {port=":IN1", mask=0x10, on=300, off=305}, ... },  (T7)
@@ -13,10 +14,12 @@
 --   cov:   X <cpu> <addr> <pc>         (read within 4 bytes of the instruction start:
 --                                        fetch candidate; trace.py decides by instruction length)
 --          R <cpu> <addr> <pc> <count> (data read)
+--   ramdump (T12): binary file cfg.out: per frame [frame u32 LE][RAM bytes s..e];
+--          text lines (P/O) go to cfg.out .. ".txt"
 
 local cfg = dofile(os.getenv("TRACE_CONFIG"))
 local machine = manager.machine
-local out = assert(io.open(cfg.out, "w"))
+local out = assert(io.open(cfg.mode == "ramdump" and (cfg.out .. ".txt") or cfg.out, "w"))
 local taps = {}
 local screen = machine.screens[":screen"]
 
@@ -102,8 +105,27 @@ elseif cfg.mode == "cov" then
       end
     end
   end
+elseif cfg.mode == "ramdump" then
+  -- T12: RAM snapshot per frame, taken before this frame's inputs and pokes
+  local r = assert(cfg.ram, "ramdump needs cfg.ram")
+  local sp = assert(cpus[r.cpu], "unknown cpu " .. r.cpu).space
+  local bin = assert(io.open(cfg.out, "wb"))
+  local n = r.e - r.s + 1
+  cfg.dump = function(fr)
+    local data
+    if sp.read_range then
+      data = sp:read_range(r.s, r.e, 8)
+    end
+    if not data or #data ~= n then
+      local t = {}
+      for a = r.s, r.e do t[#t + 1] = string.char(sp:read_u8(a)) end
+      data = table.concat(t)
+    end
+    bin:write(string.pack("<I4", fr), data)
+  end
+  cfg.finish = function() bin:close() end
 else
-  error("TRACE mode must be watch or cov")
+  error("TRACE mode must be watch, cov or ramdump")
 end
 
 -- T7: scripted inputs, pressed for frames [on, off)
@@ -122,9 +144,10 @@ local pokes = {}
 for _, p in ipairs(cfg.pokes or {}) do
   pokes[#pokes + 1] = { space = assert(cpus[p.cpu], "unknown cpu " .. p.cpu).space, a = p.a, d = p.d, at = p.at, done = false }
 end
-if #presses > 0 or #pokes > 0 then
+if #presses > 0 or #pokes > 0 or cfg.dump then
   local function step()
     local fr = frame()
+    if cfg.dump then cfg.dump(fr) end
     for _, p in ipairs(pokes) do
       if not p.done and fr >= p.at then
         for i, b in ipairs(p.d) do p.space:write_u8(p.a + i - 1, b) end
