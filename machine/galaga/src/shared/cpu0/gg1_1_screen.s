@@ -54,12 +54,12 @@ clear_screen:
 	ld	hl,#COLOR_RAM+0x40
 	ld	de,#COLOR_RAM+0x41
 	ld	bc,#0x037f
-	ld	(hl),#0x00
+	ld	(hl),#CS_CHR_TEXT_CYAN
 	ldir
-	ld	a,#0x04
+	ld	a,#CS_CHR_TEXT_RED
 	ld	b,#0x20
 	rst	0x18
-	ld	a,#0x4e
+	ld	a,#(0x40|CS_CHR_SCORE)
 	ld	b,#0x20
 	rst	0x18
 	ret

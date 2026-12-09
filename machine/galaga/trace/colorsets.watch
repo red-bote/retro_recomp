@@ -1,0 +1,5 @@
+# O10: color set survey: char color RAM writes and sprite color byte writes (odd SPR_CODE_BUF offsets).
+after 470
+cpu0 w COLOR_RAM 0x87ff
+cpu0 w SPR_CODE_BUF 0x8b7f
+cpu1 w SPR_CODE_BUF 0x8b7f

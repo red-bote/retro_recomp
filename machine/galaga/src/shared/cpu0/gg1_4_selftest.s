@@ -856,9 +856,9 @@ test_clear_screen:
 	ld	hl,#TILE_RAM
 	ld	de,#TILE_RAM+1
 	ld	bc,#0x0400
-	ld	(hl),#0x24
+	ld	(hl),#CHR_SPACE
 	ldir
-	ld	(hl),#0x03
+	ld	(hl),#CS_CHR_TEXT_WHITE
 	ld	bc,#0x03ff
 	ldir
 	ld	a,#0x07

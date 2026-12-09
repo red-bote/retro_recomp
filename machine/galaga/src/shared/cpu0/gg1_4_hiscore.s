@@ -238,7 +238,7 @@ hs_row_color:
 	ld	b,#0x16
 	ld	de,#0xffe0
 hs_row_color_loop:
-	ld	(hl),#0x05
+	ld	(hl),#CS_CHR_TEXT_YELLOW
 	add	hl,de
 	djnz	hs_row_color_loop
 	ret

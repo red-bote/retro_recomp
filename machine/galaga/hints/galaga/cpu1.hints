@@ -428,3 +428,7 @@ module 0x0513 scheduler
 module 0x05ee collision
 module 0x08d3 motion
 module 0x0eca keypad
+
+# Color sets (O10; trace colorsets)
+sym 0x065b CS_SPR_ENEMY_SHOT
+eol  0x065b fighter explosion (OBJST_BIG_EXPLODE) shares set 0x0B

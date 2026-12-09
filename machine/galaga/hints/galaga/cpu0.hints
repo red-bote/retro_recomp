@@ -62,6 +62,14 @@ sym 0x0169 CHR_SPACE   # ld (hl),#; HL=0x8040, ldir: clear tilemap
 sym 0x02fd CHR_SPACE   # rst 0x18 fill, HL=0x83c0
 # UNMAPPED: sym 0x1184 CHR_SPACE   # rst 0x18 fill, HL=0x8002
 
+# Color sets (O10; trace colorsets)
+sym 0x0176 CS_CHR_TEXT_CYAN    # clear_screen color RAM
+sym 0x017a CS_CHR_TEXT_RED     # top row 1UP / HIGH SCORE
+sym 0x017f 0x40|CS_CHR_SCORE   # score digit row; bit 6 role unresolved (MAME masks 0x3f)
+sym 0x3191 CS_CHR_TEXT_YELLOW  # hs_row_color
+sym 0x2504 CS_SPR_SCORE_A      # obj_score_color (inc c: CS_SPR_SCORE_B)
+sym 0x396b CHR_SPACE           # test_clear_screen
+sym 0x396f CS_CHR_TEXT_WHITE   # test_clear_screen
 # Blank score digit (CHR_SPACE) counts as 0 (score arithmetic)
 sym 0x0794 CHR_SPACE   # us_bonus_check
 sym 0x07a3 CHR_SPACE   # us_bonus_check tens

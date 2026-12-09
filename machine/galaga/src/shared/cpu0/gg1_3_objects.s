@@ -231,7 +231,7 @@ obj_score_code:
 	ld	(hl),a
 	cp	#0x37
 	jr	c,obj_score_pos
-	ld	c,#0x0d
+	ld	c,#CS_SPR_SCORE_A
 	inc	l
 	cp	#0x3a
 	jr	c,obj_score_color

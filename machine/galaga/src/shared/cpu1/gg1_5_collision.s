@@ -76,7 +76,7 @@ explode_at:
 	sub	#0x08
 	ld	(hl),a
 	ld	h,#0x8b
-	ld	(hl),#0x0b
+	ld	(hl),#CS_SPR_ENEMY_SHOT	; fighter explosion (OBJST_BIG_EXPLODE) shares set 0x0B
 	dec	l
 	ld	(hl),#0x20
 	ld	h,#0x88

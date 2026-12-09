@@ -9,3 +9,19 @@ sprites  0x02  CS_SPR_BUTTERFLY     spawn table 0x195c, SPR_BUTTERFLY_6 records
 sprites  0x03  CS_SPR_BEE           spawn table 0x195c, SPR_BEE_6 record
 sprites  0x07  CS_SPR_CAPTURED      captured fighter (fc_message, pull_done; trace spr_consts)
 sprites  0x0a  CS_SPR_EXPL          enemy explosion (expl_start; trace spr_consts)
+sprites  0x01  CS_SPR_BOSS_HIT      boss after the first hit (CPU1 hit_boss_first; trace colorsets)
+sprites  0x04  CS_SPR_XFORM_4       transformed enemy type 4 (xf_color, CURRP_XFORM_TYPE); chal_enemy_codes
+sprites  0x05  CS_SPR_XFORM_5       transformed enemy type 5 (xf_color; trace colorsets, transform); chal_enemy_codes
+sprites  0x06  CS_SPR_XFORM_6       transformed enemy type 6 (xf_color); chal_enemy_codes
+sprites  0x0d  CS_SPR_SCORE_A       score sprites 0x37-0x39: 800 / 1000 / 1500 (obj_score_color; trace colorsets)
+sprites  0x0e  CS_SPR_SCORE_B       score sprites 0x3a and up: 1600 and up (obj_score_color; trace colorsets)
+chars    0x00  CS_CHR_TEXT_CYAN     default text, pen 3 cyan (clear_screen; messages PUSH START, READY, STAGE, ...)
+chars    0x01  CS_CHR_BADGE         stage badges (badge_color)
+chars    0x02  CS_CHR_TEXT_BLUE     text pen 3 blue: THE GALACTIC HEROES (print_text_color)
+chars    0x03  CS_CHR_TEXT_WHITE    text pen 3 white: copyright, HIT-MISS RATIO; test_clear_screen
+chars    0x04  CS_CHR_TEXT_RED      text pen 3 red: 1UP / HIGH SCORE row, FIGHTER CAPTURED, RESULTS, -- BEST 5 --
+chars    0x05  CS_CHR_TEXT_YELLOW   text pen 3 yellow: SPECIAL BONUS, SHOTS FIRED, bonus lines; hs_row_color
+chars    0x0e  CS_CHR_SCORE         score digit row (draw_score_header, written as 0x4e; MAME masks 0x3f)
+chars    0x18  CS_CHR_BEAM_0        tractor beam color cycle (beam_colors; trace colorsets, attract)
+chars    0x19  CS_CHR_BEAM_1        tractor beam color cycle (beam_colors)
+chars    0x1a  CS_CHR_BEAM_2        tractor beam color cycle (beam_colors)
