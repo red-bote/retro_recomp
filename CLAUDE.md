@@ -6,20 +6,40 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Reverse engineering of arcade machine program ROMs: commented assembly that rebuilds the ROMs byte-identically, as the basis for C ports. Target selection rationale: `SPEC-decompilation-candidates.md`.
 
+## Activities (concurrent, one session per worktree)
+
+Check `git branch --show-current` at session start.
+
+| Branch | Worktree | Activity | Owned paths |
+|---|---|---|---|
+| `master` | `~/Documents/recomp-retro/retro_recomp` | RE: byte-exact rebuildable assembly per machine (dkong, galaga, later machines) | `machine/<name>/` (except `machine/galaga/c/`), shared `tooling/`, this file |
+| `cport` | `~/Documents/recomp-retro/retro_recomp-cport` | Galaga C port: timing-equivalent C (`machine/galaga/SPEC-cport.md`) | `machine/galaga/c/`, `tooling/cport/`, `tooling/z80/cgen.py`, `machine/galaga/SPEC-cport.md` |
+
+- On `cport`: read `machine/galaga/c/CLAUDE.md` before any work; it adds the C port rules and lists the read-only paths there.
+- This file is edited on `master` only; C port rules go in `machine/galaga/c/CLAUDE.md`. Avoids merge conflicts when the user merges `master` into `cport`.
+- Shared tooling, hints, `src/shared` and `src/inc` change on `master` only. A change needed by `cport` is proposed as a `master` item and reaches `cport` through the user's merge.
+- `build/`, `ref/` and `local.mk` are git-ignored and exist per worktree: concurrent builds and MAME runs do not collide; a `local.mk` is created in each worktree separately.
+
 ## Workspace boundaries
 
 - Sandbox: `~/Documents/recomp-retro`. Read, search or act outside it only with explicit user approval per occasion; state the source path of any information used. Approval in one context does not carry to the next.
 - Approved outside paths (standing, confirmed 2026-11-10): the ROM directory `$ROMDIR` (default `~/roms`; D44; read-only, via Makefile/`romtool.py`/`gfxtool.py`), `/usr/local/bin/asez80`, `/usr/local/bin/aslink`, `/usr/games/mame` (execute only); `~/src/mame0242/galaga` (execute only, confirmed 2026-12-04).
 - Claude Code memory directory (`~/.claude/projects/...`) is not used; durable rules go in this file.
-- Write only inside `~/Documents/recomp-retro/retro_recomp` (git repo) and its sibling worktree `~/Documents/recomp-retro/retro_recomp-cport` (branch `cport`, Galaga C port, `machine/galaga/SPEC-cport.md` C14; user decision 2026-12-09). One session per worktree; machine RE work stays in `retro_recomp` (`master`), C port work in `retro_recomp-cport`.
-- `~/Documents/recomp-retro/mame/` (shallow MAME clone) is a read-only reference: free to read and search, write nothing there.
+- Write only inside `~/Documents/recomp-retro/retro_recomp` (git repo) and its sibling worktree `~/Documents/recomp-retro/retro_recomp-cport` (branch `cport`, Galaga C port, `machine/galaga/SPEC-cport.md` C14; user decision 2026-12-09). Session and ownership split: see Activities.
+- `~/Documents/recomp-retro/mame/` (shallow MAME clone, inside the sandbox; user decision 2026-12-10) is a read-only reference: free to read and search, write nothing there.
 - ROM sets: `$ROMDIR` (default `~/roms`; read-only input). Never commit ROMs or ROM-derived binaries (`ref/`, `build/` are git-ignored per machine).
 - Git: the user makes all commits and pushes. Do not run `git commit`/`git push`; give a suggested commit message (no Co-Authored-By line) at the end of each work item (user instruction 2026-12-02).
 - Each machine has a `SPEC.md`; create one before starting work on a new machine and keep it current (decisions table, status, change log).
 
 ## Fresh environment
 
-Not in git: ROM sets and everything derived from them (`ref/`, `build/`). A new machine needs a ROM directory with `galagao` and `galaga` zips, located by `ROMDIR` (default `~/roms`; set in git-ignored `local.mk` at the repository root from `local.mk.example`, in the environment, or as `make ROMDIR=<dir>`; missing zip: `romset.py` names the path) (`romset.py` matches zip members by name, then CRC32, and checks each against the known-good SHA1 in `machine.py` `ROM_SHA1`, from MAME `ROM_START`, SPEC.md D46; built chips are SHA1-compared with `ref/`), `asez80` and `aslink` (ASxxxx V05.40 or V06.10, SPEC.md D45; default `/usr/local/bin`, set `ASEZ80` / `ASLINK` per machine; no installer: build `asxv?pxx/asxmak/linux/build` with `make asez80 aslink`, binaries in `../exe`), MAME 0.242 or newer (0.242 and 0.285 verified, see Known environments; others untested; traces, `mame` and `mameverify`; make variable `MAME`, default `mame` on `PATH`; set per machine in `local.mk`; `make mamecheck` verifies path and version >= `MAME_MIN`, warns for versions not in `MAME_VERIFIED`; add a version there when an environment row verifies it), Python 3.10+ (3.8.10 verified for `make`, `make gen`, `make trace` on 2026-12-04).
+Not in git: ROM sets and everything derived from them (`ref/`, `build/`). A new development machine needs:
+
+- ROM directory with the zips of each machine's sets (`galagao`, `galaga`; `dkong`, `dkongo`), located by `ROMDIR` (default `~/roms`; set in git-ignored `local.mk` at the worktree root from `local.mk.example`, in the environment, or as `make ROMDIR=<dir>`; missing zip: `romset.py` names the path). `romset.py` matches zip members by name, then CRC32, and checks each against the known-good SHA1 in `machine.py` `ROM_SHA1` (from MAME `ROM_START`, SPEC.md D46); built chips are SHA1-compared with `ref/`.
+- `asez80` and `aslink`: ASxxxx V05.40 or V06.10 (SPEC.md D45); default `/usr/local/bin`, set `ASEZ80` / `ASLINK` per machine. No installer: build `asxv?pxx/asxmak/linux/build` with `make asez80 aslink`, binaries in `../exe`.
+- MAME 0.242 or newer (0.242 and 0.285 verified, see Known environments; others untested), for traces, `mame` and `mameverify`. Make variable `MAME`, default `mame` on `PATH`, set per machine in `local.mk`. `make mamecheck` verifies path and version >= `MAME_MIN` and warns for versions not in `MAME_VERIFIED`; add a version there when an environment row verifies it.
+- Python 3.10+ (3.8.10 verified for `make`, `make gen`, `make trace` on 2026-12-04).
+- `local.mk` per worktree: each worktree (Activities) needs its own copy.
 
 MAME source: distribution package if it ships 0.242 or newer (e.g. `/usr/games/mame`, 0.242, on one development machine), else a source build. The Ubuntu 20.04 package is 0.220; its Lua API is incompatible with `trace.lua` (`manager.machine` is a function there), and `make trace` then reports success with an empty log (`make mamecheck` now rejects it). Source build of 0.242 with only the Galaga driver:
 
@@ -29,7 +49,7 @@ cd ~/src/mame0242 && make -j$(nproc) OVERRIDE_CC=gcc-10 OVERRIDE_CXX=g++-10 SUBT
 export MAME=$HOME/src/mame0242/galaga   # or MAME=... per make call, or in local.mk
 ```
 
-Prerequisites: `gcc-10 g++-10 libsdl2-dev libsdl2-ttf-dev libfontconfig-dev libpulse-dev`. No Qt (`USE_QTDEBUG=0`). MAME run from a source directory may leave `history/` (plugin cache) in the working directory; delete it. Check with `make && make SET=galaga` (13/13 OK each). Resume point for P4: `machine/galaga/SPEC.md` O24 and section 8 (change log).
+Prerequisites: `gcc-10 g++-10 libsdl2-dev libsdl2-ttf-dev libfontconfig-dev libpulse-dev`. No Qt (`USE_QTDEBUG=0`). MAME run from a source directory may leave `history/` (plugin cache) in the working directory; delete it. Check with `make && make SET=galaga` in `machine/galaga` (13/13 OK each). Current status and resume points: each machine's `SPEC.md` (plan, open items, change log).
 
 Known environments (record each verified environment; tool paths go in its `local.mk`, not here):
 
@@ -63,13 +83,24 @@ Trace check: a watch log with a frame gate (`after N` in the `.watch` file) is e
 - `tooling/mame/rank_candidates.py`: ranks `~/roms` sets by MAME driver metadata.
 - `tooling/mame/trace.lua` + `trace.py` (spec `tooling/mame/SPEC-trace.md`): headless MAME runtime tracing via Lua memory taps: watch logs (`machine/<name>/trace/*.watch`), scripted inputs (`*.inputs`), ROM fetch/read coverage vs. `gen.py` classification. Output in `build/<set>/trace/` (not committed). Trace results are observations from the runs reached; roles inferred from them still need user confirmation.
 - `tooling/gfx/` (spec `tooling/gfx/SPEC.md`; G1-G3 done): graphics ROM / color PROM re-authoring. Sheets are 8-bit indexed PNG with index = `colorset * 2^bpp + pen`; build uses only `index & (2^bpp-1)`, so editors must stay in indexed mode. PNG palettes are generated from the PROM text tables (`gfxtool.py sheet`), never read as source. Entries are stored in screen orientation (`ORIENTATION` in `machine.py`, MAME ROT flags), not ROM orientation. `src/inc/gfx.inc` is generated from names in `assets/*.txt`: edit the `.txt`, not the `.inc`. `assets/waveforms.txt` (sound waveform PROM, row table X17: one line of 32 hex-digit samples per waveform) is built and verified with the PROMs. Names noted `proposed;` are unconfirmed by the user.
+- `tooling/cport/` (`ramcmp.py`) and `tooling/z80/cgen.py`: C port tooling, owned by `cport` (Activities).
+- Machines: `machine/galaga/` (3 Z80s; C port in `machine/galaga/c/` with `SPEC-cport.md`, branch `cport`), `machine/dkong/` (main Z80; MCS-48 sound CPU carried as typed `.db` data, `machine/dkong/SPEC.md` K3; tooling generalizations T-K*, K5).
 - `machine/<name>/`: `machine.py` (ROM sets, chips (chip/area names shared by all sets; source modules per chip from `module` hints, SPEC.md D51), CPUs, equate files, I/O ranges, gfx layouts/PROMs/palette decode), `assets/` (sheets + tables, committed), `hints/<set>/<cpu>.hints`, `src/shared/<cpu>/<chip>_<name>.s`, `src/inc/*.inc`, `Makefile`, `SPEC.md`.
 
-## Commands (run in `machine/galaga`)
+## Commands (run in `machine/<name>`)
+
+Targets come from `tooling/machine.mk` and apply to every machine; the machine `Makefile` sets:
+
+| Machine | `PRIMARY` (default `SET`) | `SECONDARY` | `COND` | `CPUS` | Verify |
+|---|---|---|---|---|---|
+| galaga | `galagao` | `galaga` | `REVB` | cpu0 cpu1 cpu2 | 13/13 OK each set |
+| dkong | `dkong` | `dkongo` | `DKONGO` | cpu0 cpu1 | per phase exit criterion, `machine/dkong/SPEC.md` section 1 |
+
+Examples below use Galaga names; substitute the table values for other machines.
 
 ```
 make [SET=galagao|galaga]    # assemble src/shared (REVB=0|1), link per CPU, split chips, build gfx/PROM
-                             # chips from gfx/, SHA1-verify all vs ref/ (default SET=galagao)
+                             # chips from gfx/, SHA1-verify all vs ref/ (default SET=PRIMARY)
 make gen [ADDR=1|BYTES=1]    # (ADDR/BYTES: temporary address / opcode comments, never commit; SPEC D32)
                              # regenerate src/shared: porthints galagao->galaga, gen both into build/gen/,
                              # merge with .if REVB (overwrites src/shared);
@@ -91,11 +122,11 @@ make gfxextract [FORCE=1]    # one-time gfx extraction to assets/ (refuses overw
 make gfx | gfxinc | gfxlint | gfxsheet   # gfx build+verify | regen gfx.inc | sheet/metadata checks | re-apply palette/colorsets after assets/*.txt edits
 ```
 
-After any hints or generator change: `make gen && make && make SET=galaga` must still report OK for every chip.
+After any hints or generator change: `make gen && make && make SET=<SECONDARY>` must still report OK for every chip. After a shared tooling change, also rebuild every other machine (Galaga: 13/13 OK each set; dkong SPEC.md K5).
 
 `master` is generator-based (SPEC.md D37): `src/shared` is never edited by hand; all changes go through hints and `make gen`. A hand-maintained branch is created only for program changes, from a tagged commit (D36). Content changes (graphics re-authoring, program changes) belong on customization branches; on `master`, `assets/` and `src/shared` stay byte-identical to the original sets (D38).
 
-Hints are edited for `galagao` only (`hints/galagao/`); `hints/galaga/*.hints` are generated by `porthints.py` (hand additions go in `hints/galaga/*.extra.hints`; alignment overrides in `hints/galaga/*.anchors`, SPEC.md D33). The source tree is `src/shared/` (conditional on `REVB`); per-set generated trees are intermediates in `build/gen/`.
+Hints are edited for the `PRIMARY` set only (`hints/<PRIMARY>/`); `hints/<SECONDARY>/*.hints` are generated by `porthints.py` (hand additions go in `hints/<SECONDARY>/*.extra.hints`; alignment overrides in `hints/<SECONDARY>/*.anchors`, SPEC.md D33; dkong K4). The source tree is `src/shared/` (conditional on `REVB`); per-set generated trees are intermediates in `build/gen/`.
 
 P4 (naming, SPEC.md D28-D31): names and comments also enter only through hints (`label`, `comment`, `eol`, `addr`, `ref`, `txy` for tile RAM cells and data word ranges, D43; `num` keeps a 16-bit constant numeric where it equals a labeled address, D47; `cpu<N>:<label>` in `ref` / `addr` for another CPU's label, D48); ROM address constants are written as label expressions (`ref`, D33), not per-set `.if REVB` constants; RAM variables live in `src/inc/ram.inc` (only verified roles); message numbers in `src/inc/msg.inc`; equate values must be written in hex (`0x..`) for `gen.py` to read them.
 
@@ -123,7 +154,7 @@ Graphics symbols enter the `.s` files only through hints (`sym`, `sym16`, `dbsym
 
 ## MAME reference (`~/Documents/recomp-retro/mame`)
 
-- Drivers: `src/mame/<manufacturer>/<driver>.cpp`; `ROM_START` gives chip names, load addresses, CRC/SHA1; `*_map()` functions give address maps; machine config gives CPUs, clocks, interrupt wiring. Galaga: `src/mame/namco/galaga.cpp`.
+- Drivers: `src/mame/<manufacturer>/<driver>.cpp`; `ROM_START` gives chip names, load addresses, CRC/SHA1; `*_map()` functions give address maps; machine config gives CPUs, clocks, interrupt wiring. Galaga: `src/mame/namco/galaga.cpp`. Donkey Kong: `src/mame/nintendo/dkong.cpp`, `dkong_a.cpp` (sound), `dkong_v.cpp` (video).
 - Driver-to-source index: `src/mame/mame.lst` (`@source:` lines).
 - Devices: `src/devices/` (CPU cores, sound, support chips); core: `src/emu/`.
 - Binary: MAME 0.242, location per machine (package `/usr/games/mame` or source build `~/src/mame0242/galaga`; make variable `MAME`, `local.mk`; see Fresh environment), used for `-verifyroms` and running built sets. The clone is a shallow clone of upstream master and is newer than the binary; `ROM_START`/address-map differences between the two are possible.
