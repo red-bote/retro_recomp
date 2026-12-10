@@ -61,13 +61,15 @@ Known environments (record each verified environment; tool paths go in its `loca
 
 Trace check: a watch log with a frame gate (`after N` in the `.watch` file) is empty when `SECS` ends before frame N; use `make tracecov` (fetch coverage, never empty when the Lua taps work) to tell this apart from a MAME Lua API mismatch.
 
-## Work item routine (P4 / D41 RAM map pass)
+## Work item routine: RAM map pass (P4, D41; any machine)
+
+Run in `machine/<name>`; set names and verify criterion per the Commands table.
 
 1. `make ramrefs RANGE="<lo> <hi>"` for the region; group addresses into batches.
-2. Read the code; write `trace/<name>.watch` (numeric addresses or equate names, no labels) and run `make trace WATCH=<name> INPUTS=<play|stage9|chal_stage|boss_dive|...>`.
+2. Read the code; write `trace/<name>.watch` (numeric addresses or equate names, no labels) and run `make trace WATCH=<name> INPUTS=<name>` (`trace/<name>.inputs`, e.g. galaga `play`, `stage9`, `chal_stage`, `boss_dive`).
 3. Present a proposal table (address, proposed name, code basis, trace observation) plus unconfirmed points; no edits before the user accepts.
 4. Apply: `src/inc/ram.inc` equates (hex values, traced role), hint comments/`addr` hints (`NAME+off` for structure offsets, D31), `machine.py` command texts where affected.
-5. `make gen && make && make SET=galaga`: 13/13 OK for both sets.
+5. `make gen && make && make SET=<SECONDARY>`: verify criterion met for both sets (galaga: 13/13 OK).
 6. `SPEC.md` change log entry (and O-items / decisions where affected).
 7. For the user to run: give commit steps as commands run from the repo root with full paths: `git add ...`, `git commit -m "..."` (no Co-Authored-By), `git status --short`, `git log --oneline -1`, `git push`. Before starting the next item, confirm with `git log` that the previous commit is in.
 
@@ -99,8 +101,9 @@ Targets come from `tooling/machine.mk` and apply to every machine; the machine `
 Examples below use Galaga names; substitute the table values for other machines.
 
 ```
-make [SET=galagao|galaga]    # assemble src/shared (REVB=0|1), link per CPU, split chips, build gfx/PROM
+make [SET=galagao|galaga]    # default goal verify (alias all); assemble src/shared (REVB=0|1), link per CPU, split chips, build gfx/PROM
                              # chips from gfx/, SHA1-verify all vs ref/ (default SET=PRIMARY)
+make roms                    # assemble, link, split CPU chips only; no gfx build, no SHA1 verify
 make gen [ADDR=1|BYTES=1]    # (ADDR/BYTES: temporary address / opcode comments, never commit; SPEC D32)
                              # regenerate src/shared: porthints galagao->galaga, gen both into build/gen/,
                              # merge with .if REVB (overwrites src/shared);
