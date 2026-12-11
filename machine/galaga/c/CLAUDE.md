@@ -1,6 +1,6 @@
 # CLAUDE.md (Galaga C port, P5)
 
-Loaded in addition to the repository `CLAUDE.md` when working under `machine/galaga/c/`. Spec: `machine/galaga/SPEC-cport.md` (decisions C1-C14, plan section 5, open items section 8).
+Loaded in addition to the repository `CLAUDE.md` when working under `machine/galaga/c/`. Spec: `machine/galaga/SPEC-cport.md` (decisions C1-C18, plan section 5, open items section 8).
 
 ## Work area
 
@@ -9,12 +9,18 @@ Loaded in addition to the repository `CLAUDE.md` when working under `machine/gal
 - Read-only here: `machine/galaga/src/shared`, `machine/galaga/hints/`, `machine/galaga/src/inc`, `tooling/z80/gen.py` and other shared tooling. A needed change there (label, comment, gen.py model access) is proposed to the user as a `master` item; `cport` then takes `master` in (user merges).
 - Git: the user commits, merges and pushes (repository rule). Give commit steps per item.
 
+## Build (scaffold, plan step 2a)
+
+- `make -C machine/galaga/c cport` builds the core objects (`cport`/`all` is the default). Objects and generated files go to `machine/galaga/build/<set>/c/` (git-ignored), never into `c/`.
+- `tooling/cport/machine_c.py` generates `galaga_machine.{h,c}` there from `machine.py` + `src/inc/hw.inc` (C16); never edit them by hand. It also converts `trace/<name>.inputs` to `build/<set>/c/<name>.ev` with the MAME run's parser (`trace.py` `parse_inputs`); read overrides are rejected. Core sources: `c/core/` (`machine.h`, `bus.c`, `sched.c`, `inputs.c`, `ramdump.c`); driver `c/test/ctest.c`.
+- Scaffold state: bus, scheduler events, scripted inputs and per-frame RAM dump run; CPU contexts execute no instructions yet (`c/core/sched.c` `cpu_run_slice`). `ctest` reports a `ramcmp` difference without failing until execution exists (C18). Instruction execution arrives with `tooling/z80/cgen.py` (plan step 2b/3).
+
 ## Routine per item
 
 1. SPEC-cport first: proposal (decision row or design text) before code; no edits before the user accepts.
 2. Implement in `machine/galaga/c/` or `tooling/`.
 3. Build in release mode (`-O2 -DNDEBUG`, C99, gcc); debug builds only for diagnosis.
-4. Equivalence check (C6, C12) with the input scripts relevant to the change: MAME reference `make ramdump INPUTS=<script> CHECK=1` (CO1), core run `make ctest INPUTS=<script>`, first difference from `tooling/cport/ramcmp.py`. Reference dumps come from one tool configuration only (section 6: trace modes shift event timing).
+4. Equivalence check (C6, C12) with the input scripts relevant to the change: MAME reference `make ramdump INPUTS=<script> CHECK=1` (CO1), core run `make -C machine/galaga/c ctest [SET=<set>] INPUTS=<script>`, first difference from `tooling/cport/ramcmp.py`. `ctest` seeds RAM from the MAME `build/<set>/trace/<script>.ram` frame 0 when present (plumbing check; with no CPU execution the first difference is frame 1). Reference dumps come from one tool configuration only (section 6: trace modes shift event timing).
 5. `make && make SET=galaga` still 13/13 OK when anything outside `c/` changed.
 6. SPEC-cport change log entry; open items updated.
 7. Commit steps from the worktree root: `git add ...`, `git commit -m "..."` (no Co-Authored-By), `git status --short`, `git log --oneline -1`, `git push origin cport`.
