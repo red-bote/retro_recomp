@@ -13,13 +13,6 @@
 
 #include "machine.h"
 
-/* DIP defaults: MAME galaga.cpp INPUT_PORTS_START(galaga) (used by galaga and
- * galagao); unused active-low switches read 1. DSWA 0xF7: difficulty 0x03,
- * demo sounds on (0x08 = 0), freeze off, rack test off, upright. DSWB 0x97:
- * coinage 0x07, bonus life 0x10, lives 0x80. Source of truth open (CO3). */
-#define DSWA_DEFAULT 0xF7u
-#define DSWB_DEFAULT 0x97u
-
 static void cpu_reset(Z80Ctx *z)
 {
     z->pc = 0;
@@ -31,7 +24,8 @@ static void cpu_reset(Z80Ctx *z)
 
 /* Power-on. LS259 latches clear all outputs at reset (MAME 74259.cpp
  * device_reset): IRQ enables 0, CPU2 NMI enabled (Q2 = 0), CPU1/CPU2 held in
- * reset (Q3 = 0). Inputs released. RAM 0x00 (ctest --seed replaces it). */
+ * reset (Q3 = 0). Inputs released. DIP switches at their defaults. RAM 0x00
+ * (ctest --seed replaces it). */
 void machine_init(Machine *m)
 {
     int c;
@@ -41,8 +35,8 @@ void machine_init(Machine *m)
         cpu_reset(&m->cpu[c]);
     m->cpu[1].in_reset = m->cpu[2].in_reset = 1;
     memset(m->in, 0xFF, sizeof(m->in));
-    m->dswa = DSWA_DEFAULT;
-    m->dswb = DSWB_DEFAULT;
+    m->dswa = GALAGA_DSWA_DEFAULT;          /* machine.py DIP_DEFAULTS (CO3) */
+    m->dswb = GALAGA_DSWB_DEFAULT;
 }
 
 int machine_load_roms(Machine *m, const char *refdir)

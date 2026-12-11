@@ -35,7 +35,7 @@ typedef struct {
     uint8_t ram[GALAGA_RAM_SIZE];      /* shared RAM, holes kept 0 */
     Z80Ctx cpu[GALAGA_NCPU];
     uint8_t in[GALAGA_NPORTS];         /* IN0, IN1: active-low, 1 = released (51xx input, C10) */
-    uint8_t dswa, dswb;                /* DIP switch banks (MAME defaults, bus.c; CO3) */
+    uint8_t dswa, dswb;                /* DIP switch banks (machine.py DIP_DEFAULTS) */
     uint8_t misclatch;                 /* LS259 3C Q0-Q7 (IRQ/NMI/reset) */
     uint8_t video_latch;               /* LS259 5K Q0-Q7 (starfield/flip) */
     uint8_t wsg[0x20];                 /* recorded WSG register writes */
