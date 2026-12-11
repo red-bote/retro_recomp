@@ -485,3 +485,4 @@ Findings (recorded 2026-11-10, names updated 2026-12-09 to current labels; detai
 - 2026-11-07: Added D19 (opcode bytes in comments optional, default off); both modes 6/6 SHA1-identical.
 - 2026-11-07: Relocated to `~/Documents/recomp-retro/retro_recomp/machine/galaga`; tools split to `tooling/z80` (D16-D18). Regenerated source identical; 6/6 chips SHA1-identical; `mameverify` good.
 - 2026-11-07: P1 complete; added D11-D15, `jtab auto`, `nofall`, analysis tool, MAME staging targets, status section 6a.
+- 2026-12-11: `machine.py` `DIP_DEFAULTS` (MAME `INPUT_PORTS_START(galaga)` defaults, `galaga.cpp:1089-1141`, both sets): DSWA 0xF7 (difficulty 0x03, unused SWB:3 0x04, demo sounds on 0x08 = 0, freeze off 0x10, rack test off 0x20, unused SWB:7 0x40, upright 0x80), DSWB 0x97 (coinage 1C_1C 0x07, bonus life 0x10, lives 3 0x80). C port power-on state (SPEC-cport.md CO3); no `master` tool reads it. Both sets 13/13 OK.
