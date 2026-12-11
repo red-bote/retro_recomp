@@ -48,6 +48,11 @@ XREF = {"cpu0": ("cpu1",)}
 # range dumped per frame, read through this CPU's program space (shared RAM).
 RAMDUMP = ("cpu0", 0x8000, 0x9FFF)
 
+# DIP switch defaults per MAME port tag (MAME src/mame/namco/galaga.cpp
+# INPUT_PORTS_START(galaga), used by galaga and galagao; unused active-low
+# switches read 1). C port power-on state (SPEC-cport.md CO3).
+DIP_DEFAULTS = {"DSWA": 0xF7, "DSWB": 0x97}
+
 CPUS = {
     "cpu0": {"tag": "maincpu", "checksum": "sum00"},
     "cpu1": {"tag": "sub", "checksum": "sumFF"},
