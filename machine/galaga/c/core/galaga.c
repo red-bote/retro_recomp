@@ -19,6 +19,7 @@
 #include <string.h>
 
 #include "machine.h"
+#include "lift.h"
 
 #define ASSERT_LINE 1
 #define CLEAR_LINE 0
@@ -464,6 +465,7 @@ void machine_init(Machine *m)
         m->zbus[c].user = &m->zctx[c];
         m->cpu[c].bus = &m->zbus[c];
         m->zrun[c] = galaga_cpugen[c].execute ? galaga_cpugen[c].execute : z80_execute;
+        m->cpu[c].lift_idx = NULL;
         m->zexec[c] = sched_add_exec(&m->sched, galaga_cpu_names[c], &m->cpu[c], &m->cpu[c].icount,
                                      z_run, z_set_input, z_reset, GALAGA_CPU_CLOCK, 1);
     }
@@ -509,6 +511,7 @@ void machine_start(Machine *m)
     /* device_start, configuration order */
     for (c = 0; c < GALAGA_NCPU; c++)
         z80_power_on(&m->cpu[c]);
+    lift_attach(m);                               /* lifted routines (C45); after power-on */
     mb88_power_on(&m->mcu51);
     m->serial51_timer = sched_timer_alloc(s, serial51_tick, m);
     mb88_power_on(&m->mcu54);

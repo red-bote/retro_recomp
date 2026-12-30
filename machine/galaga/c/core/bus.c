@@ -98,10 +98,51 @@ uint8_t bus_read(Machine *m, int cpu, uint16_t a)
 
 void bus_write(Machine *m, int cpu, uint16_t a, uint8_t v)
 {
-    int r;
-
     if (m->write_hook)
         m->write_hook(m, cpu, a, v, m->write_hook_ctx);
+    bus_lift_store(m, cpu, a, v);
+}
+
+/* Lifted-routine access (lift.c, C45). Reads: device reads (06xx) refused,
+ * everything else as bus_read (no side effects). */
+int bus_lift_read(Machine *m, int cpu, uint16_t a, uint8_t *v)
+{
+    if ((a >= IO_06XX_DATA && a < IO_06XX_DATA + 0x100u) || a == IO_06XX_CTRL)
+        return -1;
+    *v = bus_read(m, cpu, a);
+    return 0;
+}
+
+/* Writes: storage cell of a RAM or WSG write (undo log), NULL for an ignored
+ * write (ROM, RAM holes, unmapped); -1 for a device with side effects (latch,
+ * watchdog, 06xx, starfield / flip latch). */
+int bus_lift_cell(Machine *m, int cpu, uint16_t a, uint8_t **cell)
+{
+    int r;
+    (void)cpu;
+    *cell = NULL;
+    if (a < 0x4000u)
+        return 0;
+    if (a >= WSG_BASE && a < WSG_BASE + 0x20u) {
+        *cell = &m->wsg[a - WSG_BASE];
+        return 0;
+    }
+    if ((a >= LATCH_IRQ1 && a < LATCH_IRQ1 + 8u) || a == WATCHDOG
+        || (a >= IO_06XX_DATA && a < IO_06XX_DATA + 0x100u) || a == IO_06XX_CTRL
+        || (a >= STAR_CTRL && a < STAR_CTRL + 8u))
+        return -1;
+    r = ram_index(a);
+    if (r >= 0)
+        *cell = &m->ram[r];
+    return 0;
+}
+
+/* Store without the write hook (bus_write; lift.c after logging) */
+void bus_lift_store(Machine *m, int cpu, uint16_t a, uint8_t v)
+{
+    int r;
+
+    (void)cpu;
     if (a < 0x4000u)
         return;                                         /* nopw */
     if (a >= WSG_BASE && a < WSG_BASE + 0x20u) {

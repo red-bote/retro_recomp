@@ -52,6 +52,7 @@ struct Machine {
     Z80Bus zbus[GALAGA_NCPU];
     CpuCtx zctx[GALAGA_NCPU];
     void (*zrun[GALAGA_NCPU])(Z80 *z);    /* generated execute or z80_execute (C41) */
+    uint16_t lift_idx[GALAGA_NCPU][0x10000]; /* lifted routine per entry PC: registry index + 1 (C45) */
     SchedExec *zexec[GALAGA_NCPU];
     uint8_t rom[GALAGA_NCPU][GALAGA_ROM_SIZE];
     Mb88 mcu51, mcu54;
@@ -99,6 +100,9 @@ int machine_load_roms(Machine *m, const char *refdir); /* 0 on success */
 int machine_load_devroms(Machine *m, const char *dir); /* 51xx.bin, 54xx.bin; 0 on success */
 uint8_t bus_read(Machine *m, int cpu, uint16_t addr);
 void bus_write(Machine *m, int cpu, uint16_t addr, uint8_t val);
+int bus_lift_read(Machine *m, int cpu, uint16_t addr, uint8_t *val);      /* lift.c (C45) */
+int bus_lift_cell(Machine *m, int cpu, uint16_t addr, uint8_t **cell);
+void bus_lift_store(Machine *m, int cpu, uint16_t addr, uint8_t val);
 
 /* galaga.c: devices and timers on the scheduler */
 void machine_start(Machine *m);                      /* after ROM load: timers, reset */

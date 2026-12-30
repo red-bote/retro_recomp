@@ -29,6 +29,7 @@
 #include <string.h>
 
 #include "machine.h"
+#include "lift.h"
 
 typedef struct {
     int cpu;
@@ -97,7 +98,7 @@ static void usage(const char *prog)
 {
     fprintf(stderr,
             "usage: %s --set <set> --ref <refdir> --devroms <dir> [--inputs <events>]\n"
-            "          [--frames N] [--secs S] [--out <file>] [--watch <f> --log <f>] [--interp <cpu>]...\n",
+            "          [--frames N] [--secs S] [--out <file>] [--watch <f> --log <f>] [--interp <cpu>]... [--nolift]\n",
             prog);
 }
 
@@ -106,6 +107,7 @@ int main(int argc, char **argv)
     const char *set = NULL, *ref = NULL, *devroms = NULL, *inputs = NULL, *out = NULL;
     const char *watch = NULL, *logpath = NULL;
     int interp[GALAGA_NCPU] = {0};
+    int nolift = 0;
     static Watch w;
     long frames = -1, secs = -1;
     Machine *m;
@@ -141,6 +143,8 @@ int main(int argc, char **argv)
             }
             interp[c] = 1;
         }
+        else if (strcmp(argv[i], "--nolift") == 0)
+            nolift = 1;
         else {
             usage(argv[0]);
             return 2;
@@ -195,6 +199,9 @@ int main(int argc, char **argv)
     m->frame_hook = frame_hook;
     m->frame_hook_ctx = &run;
     machine_start(m);
+    if (nolift)
+        for (i = 0; i < GALAGA_NCPU; i++)
+            lift_detach(m, i);
     while (run.dumped < run.nframes && !m->error && !run.write_error)
         machine_run_timeslice(m);
     if (run.out && fclose(run.out) != 0)
@@ -209,7 +216,14 @@ int main(int argc, char **argv)
     fprintf(stderr, "ctest: set=%s frames=%ld -> %s; cpus:", set, run.nframes, out ? out : "(none)");
     for (i = 0; i < GALAGA_NCPU; i++)
         fprintf(stderr, " %s=%s", galaga_cpu_names[i], m->zrun[i] == z80_execute ? "interp" : "gen");
-    fprintf(stderr, "\n");
+    fprintf(stderr, "%s\n", nolift ? " (lifting off)" : "");
+    if (!nolift)
+        for (i = 0; i < (int)galaga_nlift; i++) {
+            const LiftCount *c = &galaga_lift_count[i];
+            fprintf(stderr, "ctest: lift %s %-14s completed %8lu, aborted slice %lu device %lu other %lu\n",
+                    galaga_cpu_names[galaga_lift[i].cpu], galaga_lift[i].name, c->done,
+                    c->aborted[LIFT_ABORT_SLICE], c->aborted[LIFT_ABORT_DEVICE], c->aborted[LIFT_ABORT_OTHER]);
+        }
     rc = 0;
     for (i = 0; i < GALAGA_NCPU; i++) {
         const Z80 *z = &m->cpu[i];

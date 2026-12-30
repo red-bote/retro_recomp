@@ -130,6 +130,13 @@ static inline void z80_halt_cycle(Z80 *z)
  * code's fallback for a PC outside its heads (C39). Defined in z80.c. */
 void z80_exec_insn(Z80 *z);
 
+/* Lifted routine at PC (lift.c, C45): 1 when it ran to its ret */
+int lift_run(Z80 *z);
+static inline int z80_lift_try(Z80 *z)
+{
+    return z->lift_idx && z->lift_idx[z->pc] && lift_run(z);
+}
+
 /* Fallback bookkeeping for generated code (C39) */
 static inline void z80_note_fallback(Z80 *z)
 {

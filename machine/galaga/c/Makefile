@@ -11,6 +11,9 @@
 #   make cgtest [CPU=cpuN] [CG_TRIALS=n]  generated code vs. interpreter per instruction (C40);
 #                                         default: every CPU in GEN_CPUS
 #   make ctest ... INTERP="cpu2"          force the interpreter for listed CPUs (C41)
+#   make ltest [LT_TRIALS=n] [LT_NAME=label]  lifted routines vs. generated code per routine
+#                                         from random states (4.12 C46)
+#   make ctest ... NOLIFT=1               lifted routines off (generated code only)
 #   make flagtest [FT_SECS=n]             Z80 flag test (SPEC-cport.md 4.7, C21-C24): generate,
 #        assemble, stage with CPU0 chips replaced, MAME watch run, digest check;
 #        C digests from flagtest-c; output build/<set>/c/flagtest/
@@ -42,9 +45,10 @@ GEN_C := $(OUT)/galaga_machine.c
 GEN_SRC := $(TOOLING)/cport/machine_c.py
 MACHINE_PY := $(MACHINE_DIR)/machine.py
 HW_INC := $(MACHINE_DIR)/src/inc/hw.inc
+RAM_INC := $(MACHINE_DIR)/src/inc/ram.inc
 
-CORE_SRCS := core/bus.c core/galaga.c core/sched.c core/inputs.c core/ramdump.c core/z80flags.c core/z80.c core/mb88.c
-HDRS := core/machine.h core/attotime.h core/sched.h core/mb88.h core/z80flags.h core/z80.h core/z80core.h core/cpugen.h $(GEN_H)
+CORE_SRCS := core/bus.c core/galaga.c core/sched.c core/inputs.c core/ramdump.c core/z80flags.c core/z80.c core/mb88.c core/lift.c
+HDRS := core/machine.h core/attotime.h core/sched.h core/mb88.h core/z80flags.h core/z80.h core/z80core.h core/cpugen.h core/lift.h $(GEN_H)
 CORE_OBJS := $(patsubst core/%.c,$(OUT)/%.o,$(CORE_SRCS))
 GEN_OBJ := $(OUT)/galaga_machine.o
 TEST_OBJ := $(OUT)/ctest.o
@@ -58,6 +62,9 @@ CGEN := $(TOOLING)/z80/cgen.py
 CGEN_DEPS := $(CGEN) $(TOOLING)/z80/gen.py $(TOOLING)/z80/z80dis.py core/z80.c $(MACHINE_PY) \
   $(wildcard $(MACHINE_DIR)/hints/$(SET)/*.hints) $(wildcard $(MACHINE_DIR)/src/inc/*.inc)
 CODE_OBJ := $(OUT)/gen_all.o
+# Lifted routines (4.12): c/lift/<cpu>/<module>.c in one unit with the
+# registry; ROM label headers <cpu>_labels.h from cgen.py.
+LIFT_OBJ := $(OUT)/lift_all.o
 # GEN_CPUS stamp (C43): rewritten only when the value changes, so a changed CPU
 # list regenerates the code and an unchanged one keeps it.
 GEN_STAMP := $(GDIR)/cpus.txt
@@ -69,16 +76,22 @@ endif
 comma := ,
 empty :=
 space := $(empty) $(empty)
-.PHONY: all cport ctest cgtest flagtest flagtest-c flagtest-diag flagtest-z80 clean
+.PHONY: all cport ctest cgtest ltest flagtest flagtest-c flagtest-diag flagtest-z80 clean
 all: cport
 
-cport: $(CORE_OBJS) $(GEN_OBJ) $(CODE_OBJ)
+cport: $(CORE_OBJS) $(GEN_OBJ) $(CODE_OBJ) $(LIFT_OBJ)
 
 $(OUT):
 	mkdir -p $@
 
-$(GEN_H) $(GEN_C): $(GEN_SRC) $(MACHINE_PY) $(HW_INC) | $(OUT)
-	$(PYTHON) $(GEN_SRC) --set $(SET) --out-dir $(OUT)
+# Conditional-assembly symbol of the set (C8, C47): COND / PRIMARY from the
+# machine Makefile; 0 for PRIMARY, 1 for the other set.
+MACH_COND := $(shell sed -n 's/^COND *:= *//p' $(MACHINE_DIR)/Makefile)
+MACH_PRIMARY := $(shell sed -n 's/^PRIMARY *:= *//p' $(MACHINE_DIR)/Makefile)
+COND_VAL := $(if $(filter $(MACH_PRIMARY),$(SET)),0,1)
+
+$(GEN_H) $(GEN_C): $(GEN_SRC) $(MACHINE_PY) $(HW_INC) $(RAM_INC) | $(OUT)
+	$(PYTHON) $(GEN_SRC) --set $(SET) --out-dir $(OUT) --cond $(MACH_COND)=$(COND_VAL)
 
 $(GEN_OBJ): $(GEN_C) $(GEN_H)
 	$(CC) $(CFLAGS) -c -o $@ $(GEN_C)
@@ -90,13 +103,16 @@ $(GDIR)/gen_all.c: $(CGEN_DEPS) $(GEN_STAMP) | $(OUT)
 $(CODE_OBJ): $(GDIR)/gen_all.c $(wildcard $(GDIR)/*.c) $(HDRS)
 	$(CC) $(CFLAGS) -I$(GDIR) -c -o $@ $<
 
+$(LIFT_OBJ): lift/lift_all.c $(wildcard lift/*/*.c) $(GDIR)/gen_all.c $(HDRS)
+	$(CC) $(CFLAGS) -I$(GDIR) -c -o $@ $<
+
 $(OUT)/%.o: core/%.c $(HDRS) | $(OUT)
 	$(CC) $(CFLAGS) -c -o $@ $<
 
 $(TEST_OBJ): test/ctest.c $(HDRS) | $(OUT)
 	$(CC) $(CFLAGS) -c -o $@ $<
 
-$(OUT)/ctest: $(CORE_OBJS) $(GEN_OBJ) $(CODE_OBJ) $(TEST_OBJ)
+$(OUT)/ctest: $(CORE_OBJS) $(GEN_OBJ) $(CODE_OBJ) $(LIFT_OBJ) $(TEST_OBJ)
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
 # Per-instruction differential test, generated code vs. interpreter (C40 (1))
@@ -105,8 +121,20 @@ CG_TRIALS ?= 256
 $(OUT)/cgtest.o: test/cgtest.c $(HDRS) | $(OUT)
 	$(CC) $(CFLAGS) -c -o $@ $<
 
-$(OUT)/cgtest: $(CORE_OBJS) $(GEN_OBJ) $(CODE_OBJ) $(OUT)/cgtest.o
+$(OUT)/cgtest: $(CORE_OBJS) $(GEN_OBJ) $(CODE_OBJ) $(LIFT_OBJ) $(OUT)/cgtest.o
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+
+# Routine-level differential test, lifted routines vs. generated code (4.12 C46)
+LT_TRIALS ?= 20000
+LT_NAME ?=
+$(OUT)/ltest.o: test/ltest.c $(HDRS) | $(OUT)
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+$(OUT)/ltest: $(CORE_OBJS) $(GEN_OBJ) $(CODE_OBJ) $(LIFT_OBJ) $(OUT)/ltest.o
+	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+
+ltest: $(OUT)/ltest
+	$(OUT)/ltest --set $(SET) --ref $(REF) --trials $(LT_TRIALS) $(if $(LT_NAME),--name $(LT_NAME))
 
 cgtest: $(OUT)/cgtest
 	@set -e; for c in $(patsubst cpu%,%,$(or $(CPU),$(GEN_CPUS))); do \
@@ -138,6 +166,7 @@ ctest: $(OUT)/ctest $(EVENTS) $(DEVROMS)/51xx.bin $(DEVROMS)/54xx.bin
 	  $(if $(FRAMES),--frames $(FRAMES)) \
 	  $(if $(SECS),--secs $(SECS)) \
 	  $(foreach c,$(INTERP),--interp $(patsubst cpu%,%,$(c))) \
+	  $(if $(NOLIFT),--nolift) \
 	  $(if $(or $(FRAMES),$(SECS)),,--frames $$(( $$(stat -c %s $(SEED)) / $(RAMREC) ))) \
 	  --out $(OUTFILE)
 	$(PYTHON) $(TOOLING)/cport/ramcmp.py $(SEED) $(OUTFILE)

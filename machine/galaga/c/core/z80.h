@@ -44,6 +44,7 @@ typedef struct {
     uint32_t fallbacks;                        /* generated code: instructions run on the interpreter (C39) */
     uint8_t n_fallback_pc;
     uint16_t fallback_pc[Z80_FALLBACK_PCS];    /* first distinct fallback PCs */
+    const uint16_t *lift_idx;                  /* lifted routine per entry PC (lift.c, C45); NULL: none */
     const Z80Bus *bus;
 } Z80;
 
