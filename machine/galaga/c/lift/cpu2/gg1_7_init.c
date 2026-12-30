@@ -5,7 +5,7 @@
 /* rst 0x10: HL += A (8-bit add into L, carry into H) */
 void l_rst10_add_a(Z80 *z)
 {
-    L_STEP(13, 3);
+    L_STEP(C2_rst10_add_a, 13, 3);
     z->a = z80_add8(z->a, z->l, &z->f);
     z->l = z->a;
     if (!L_CF) {
@@ -13,7 +13,7 @@ void l_rst10_add_a(Z80 *z)
         L_RET(C2_rst10_add_a + 2);
         return;
     }
-    L_STEP(14, 2);
+    L_STEP(C2_rst10_add_a + 3, 14, 2);
     z->h = z80_inc8(z->h, &z->f);
     L_RET(C2_rst10_add_a + 4);
 }
@@ -21,29 +21,29 @@ void l_rst10_add_a(Z80 *z)
 /* rst 0x08: HL += 2 * A */
 void l_rst08_add_2a(Z80 *z)
 {
-    L_STEP(11, 2);
+    L_STEP(C2_rst08_add_2a, 11, 2);
     z->a = z80_add8(z->a, z->a, &z->f);
     if (!L_CF) {
-        L_EX(5);
-        L_TAIL(l_rst10_add_a);
+        L_TAKEN(5, C2_rst10_add_a);
+        L_TAIL(l_rst10_add_a, C2_rst10_add_a);
         return;
     }
-    L_STEP(16, 2);
+    L_STEP(C2_rst08_add_2a + 3, 16, 2);
     z->h = z80_inc8(z->h, &z->f);
-    L_TAIL(l_rst10_add_a);
+    L_TAIL(l_rst10_add_a, C2_rst10_add_a);
 }
 
 /* rst 0x18: B bytes of A from HL */
 void l_rst18_fill(Z80 *z)
 {
     for (;;) {
-        L_STEP(21, 3);
+        L_STEP(C2_rst18_fill, 21, 3);
         L_WR(L_HL, z->a);
         L_SETHL(L_HL + 1);
         if (--z->b == 0)
             break;
-        L_EX(5);
+        L_TAKEN(5, C2_rst18_fill);
     }
-    L_STEP(10, 1);
+    L_STEP(C2_rst18_fill + 4, 10, 1);
     L_RET(C2_rst18_fill + 4);
 }

@@ -199,6 +199,8 @@ int main(int argc, char **argv)
     m->frame_hook = frame_hook;
     m->frame_hook_ctx = &run;
     machine_start(m);
+    if (watch)
+        nolift = 1;     /* write log PCs (PRVPC) are exact only without lifting (D-4a-5) */
     if (nolift)
         for (i = 0; i < GALAGA_NCPU; i++)
             lift_detach(m, i);
@@ -220,9 +222,9 @@ int main(int argc, char **argv)
     if (!nolift)
         for (i = 0; i < (int)galaga_nlift; i++) {
             const LiftCount *c = &galaga_lift_count[i];
-            fprintf(stderr, "ctest: lift %s %-14s completed %8lu, aborted slice %lu device %lu other %lu\n",
-                    galaga_cpu_names[galaga_lift[i].cpu], galaga_lift[i].name, c->done,
-                    c->aborted[LIFT_ABORT_SLICE], c->aborted[LIFT_ABORT_DEVICE], c->aborted[LIFT_ABORT_OTHER]);
+            fprintf(stderr, "ctest: lift %s %-14s completed %8lu, exited at slice end %8lu, deferred %lu, aborted device %lu other %lu, cycles %llu\n",
+                    galaga_cpu_names[galaga_lift[i].cpu], galaga_lift[i].name, c->done, c->exited, c->deferred,
+                    c->aborted[LIFT_ABORT_DEVICE], c->aborted[LIFT_ABORT_OTHER], c->cycles);
         }
     rc = 0;
     for (i = 0; i < GALAGA_NCPU; i++) {

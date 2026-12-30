@@ -28,6 +28,9 @@ static struct {
 } L;
 
 int lift_test_mode;
+int lift_slices = 1;
+int lift_steps, lift_depth;
+void (*lift_trace)(Z80 *z, uint16_t at, int line);
 LiftCount galaga_lift_count[256];
 
 void lift_push(Z80 *z, uint16_t v)
@@ -50,10 +53,22 @@ static void lift_abort(int reason)
     longjmp(L.jb, 1);
 }
 
-void lift_step_abort(Z80 *z)
+int lift_test_call(Z80 *z, LiftFn fn, int *depth)
 {
-    (void)z;
-    lift_abort(LIFT_ABORT_SLICE);
+    lift_depth = 0;
+    lift_steps = 0;
+    if (setjmp(L.jb)) {
+        *depth = lift_depth;
+        return 0;
+    }
+    fn(z);
+    return 1;
+}
+
+void lift_exit(Z80 *z, uint16_t at)
+{
+    z->pc = at;
+    longjmp(L.jb, 2);
 }
 
 void lift_abort_other(Z80 *z)
@@ -101,13 +116,14 @@ void lift_wr(Z80 *z, uint16_t a, uint8_t v)
 }
 
 /* ldir at `addr`: one instruction per byte as the generated code (16 T, R + 2;
- * repeat + 5 T, WZ = addr + 1) */
+ * repeat + 5 T, WZ = addr + 1). A slice exit between iterations leaves PC =
+ * addr with the registers of the repeat. */
 void lift_ldir(Z80 *z, uint16_t addr)
 {
     for (;;) {
         uint8_t io;
         uint16_t bc;
-        lift_step(z, z80_cc_ed[0xB0], 2);
+        lift_step(z, addr, z80_cc_ed[0xB0], 2, __LINE__);
         io = lift_rd(z, Z80_HL(z));
         bc = (uint16_t)(Z80_BC(z) - 1);
         lift_wr(z, Z80_DE(z), io);
@@ -142,7 +158,24 @@ int lift_run(Z80 *z)
     L.in_push = 0;
     L.n = 0;
     L.active = 1;
-    if (setjmp(L.jb)) {
+    lift_steps = 0;
+    lift_depth = 0;
+    switch (setjmp(L.jb)) {
+    case 0:
+        break;
+    case 2:                         /* slice end at a block start (C50) */
+        L.active = 0;
+        if (lift_steps == 0) {      /* before the first block: nothing changed */
+            galaga_lift_count[idx].deferred++;
+            return 0;
+        }
+        if (m->write_hook)
+            for (i = 0; i < L.n; i++)
+                m->write_hook(m, c->cpu, L.undo[i].addr, L.undo[i].val, m->write_hook_ctx);
+        galaga_lift_count[idx].exited++;
+        galaga_lift_count[idx].cycles += (unsigned long long)(L.saved.icount - z->icount);
+        return 1;
+    default:                        /* abort: undo */
         for (i = L.n - 1; i >= 0; i--)
             if (L.undo[i].cell)
                 *L.undo[i].cell = L.undo[i].old;
@@ -157,6 +190,7 @@ int lift_run(Z80 *z)
         for (i = 0; i < L.n; i++)
             m->write_hook(m, c->cpu, L.undo[i].addr, L.undo[i].val, m->write_hook_ctx);
     galaga_lift_count[idx].done++;
+    galaga_lift_count[idx].cycles += (unsigned long long)(L.saved.icount - z->icount);
     return 1;
 }
 

@@ -27,7 +27,8 @@ the gen.py labels of the set (ROM addresses for lifted code, 4.12 C44).
 
 --draft (lifting aid, 4.12): the routine from <label> (code reachable without
 following calls; a jump to another call / rst target is a tail jump) as basic
-blocks in address order, each with its L_STEP(cycles, M1) sum and the ASxxxx
+blocks in address order, each with its L_STEP(address, cycles, M1)
+(address as nearest label + offset, and as offset from the routine entry) and the ASxxxx
 text per instruction with cycles and the taken extra. Writing aid only; the
 lifted C is verified by ltest.
 
@@ -593,7 +594,8 @@ def draft(setname, spec, cc):
         cyc = sum(d.cyc for _, (_, d) in block)
         m1 = sum(d.m1 for _, (_, d) in block)
         a0 = block[0][0]
-        out.append("/* 0x%04x%s */ L_STEP(%d, %d);" % (a0, (" " + c.labels[a0]) if a0 in c.labels else "", cyc, m1))
+        out.append("/* 0x%04x%s */ L_STEP(%s, %d, %d);   /* %s+0x%x */"
+                   % (a0, (" " + c.labels[a0]) if a0 in c.labels else "", sym(a0), cyc, m1, label, a0 - entry))
         for a, (zi, d) in block:
             txt = (zi.text(lambda v: c.labels.get(v)) or "db").replace("\t", " ")
             op = c.mem[a] if c.mem[a] not in (0xDD, 0xFD, 0xED, 0xCB) else c.mem[a + 1]
