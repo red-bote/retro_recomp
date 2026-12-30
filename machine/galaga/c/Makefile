@@ -12,6 +12,8 @@
 #   make flagtest-c [FT_TEST=name]        C side only: digests per test (FT_TEST: one test, every case)
 #   make flagtest-diag FT_TEST=name       MAME diagnosis build of one test: every case compared
 #        with the C listing, first differing case reported; output build/<set>/c/flagtest/diag/
+#   make flagtest-z80                     flag test ROM on the interpreter (core/z80.c, 4.8 C26):
+#        digests compared with the MAME run of `make flagtest` (same program)
 #   make clean
 
 MACHINE_DIR := $(abspath ..)
@@ -36,14 +38,14 @@ GEN_SRC := $(TOOLING)/cport/machine_c.py
 MACHINE_PY := $(MACHINE_DIR)/machine.py
 HW_INC := $(MACHINE_DIR)/src/inc/hw.inc
 
-CORE_SRCS := core/bus.c core/sched.c core/inputs.c core/ramdump.c core/z80flags.c
-HDRS := core/machine.h core/z80flags.h $(GEN_H)
+CORE_SRCS := core/bus.c core/sched.c core/inputs.c core/ramdump.c core/z80flags.c core/z80.c
+HDRS := core/machine.h core/z80flags.h core/z80.h $(GEN_H)
 CORE_OBJS := $(patsubst core/%.c,$(OUT)/%.o,$(CORE_SRCS))
 GEN_OBJ := $(OUT)/galaga_machine.o
 TEST_OBJ := $(OUT)/ctest.o
 
 .DELETE_ON_ERROR:
-.PHONY: all cport ctest flagtest flagtest-c flagtest-diag clean
+.PHONY: all cport ctest flagtest flagtest-c flagtest-diag flagtest-z80 clean
 all: cport
 
 cport: $(CORE_OBJS) $(GEN_OBJ)
@@ -133,6 +135,16 @@ flagtest: $(FT)/flagtest.ihx $(FT)/flagtest.watch $(FT)/flagtest_c.txt
 	$(call ft_run,$(FT))
 	$(PYTHON) $(FT_GEN) check $(FT)/flagtest.raw $(FT)/flagtest_c.txt
 
+# Interpreter on the same test ROM (4.8, C26 (1)); needs the MAME raw log of
+# the current table (make flagtest)
+$(FT)/flagtest_z80: test/flagtest_z80.c core/z80.h core/z80flags.h $(OUT)/z80.o $(OUT)/z80flags.o
+	$(CC) $(CFLAGS) -o $@ test/flagtest_z80.c $(OUT)/z80.o $(OUT)/z80flags.o $(LDFLAGS)
+
+flagtest-z80: $(FT)/flagtest_z80 $(FT)/flagtest.ihx $(FT)/flagtest.watch
+	@test $(FT)/flagtest.raw -nt $(FT)/flagtest.ihx || { echo "flagtest-z80: MAME log older than the test ROM: make flagtest"; exit 2; }
+	$(FT)/flagtest_z80 $(FT)/flagtest.ihx $(FT)/flagtest.watch $(FT)/flagtest_z80.raw $(FT_SECS)
+	$(PYTHON) $(FT_GEN) checkraw $(FT)/flagtest.raw $(FT)/flagtest_z80.raw
+
 # Diagnosis build (4.7, C23): always regenerated (FT_TEST selects the test)
 FTD := $(FT)/diag
 flagtest-diag: $(FT)/flagtest
@@ -144,4 +156,4 @@ flagtest-diag: $(FT)/flagtest
 	$(PYTHON) $(FT_GEN) checkdiag $(FTD)/flagtest.raw $(FTD)/$(FT_TEST).txt $(FT_TEST)
 
 clean:
-	rm -f $(OUT)/*.o $(OUT)/*.ev $(OUT)/ctest $(FT)/flagtest $(FT)/flagtest_c.txt $(OUT)/galaga_machine.c $(OUT)/galaga_machine.h
+	rm -f $(OUT)/*.o $(OUT)/*.ev $(OUT)/ctest $(FT)/flagtest $(FT)/flagtest_c.txt $(FT)/flagtest_z80 $(FT)/flagtest_z80.raw $(OUT)/galaga_machine.c $(OUT)/galaga_machine.h

@@ -179,6 +179,13 @@ int main(int argc, char **argv)
         const FtCase *t = &ft_cases[i];
         if (only && strcmp(only, t->name) != 0)
             continue;
+        if (t->noc) {                   /* not modeled here (e.g. R, C27) */
+            if (only) {
+                fprintf(stderr, "flagtest: %s is not on the C side (noc)\n", t->name);
+                return 1;
+            }
+            continue;
+        }
         found = 1;
         for (unsigned d = 0; d < 256; d++) {
             uint16_t crc = 0xFFFF, sum = 0;
