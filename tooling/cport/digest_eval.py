@@ -2,92 +2,92 @@
 """Digest strength check for the Z80 flag test (galaga SPEC-cport.md 4.7).
 
   digest_eval.py <dir>      <dir>/case_<test>.txt: per-case listing of each test
-                            (`flagtest <name>` output, "D E A F" hex per line)
+                            (`flagtest <name>` output: "D E <captured bytes>" hex)
 
-Applies structured mutations to every test's (A, F) sequence (one bit of A or F
-flipped in the cases selected by a pattern: all, D = E, odd cases, D bit i,
-E bit j, D_i XOR E_j, D_i AND E_j, three random halves) and counts mutations each
-digest candidate leaves undetected. The flag test uses per-block CRC-16 + byte
-sum (row "blkcrc+sum16"); rerun after adding tests or changing the digest.
+Applies structured mutations to every test's captured bytes (one bit of one
+captured byte flipped in the cases selected by a pattern: all, D = E, odd cases,
+D bit i, E bit j, D_i XOR E_j, D_i AND E_j, three random halves) and counts the
+mutations the flag test digest leaves undetected: per D block (256 cases)
+CRC-16/CCITT (init 0xFFFF) and 16-bit byte sum, a mutation is detected if any
+block's CRC or sum changes. Rerun after adding tests or changing the digest.
+
+CRC part in closed form: the CRC is linear, a flipped bit with n bits after it
+in the block changes the CRC by x^(n+16) mod G; per block the changes XOR.
 Analysis tool: needs numpy (not used by the build or the test run).
 """
 import glob, os, sys
 import numpy as np
 
-D = sys.argv[1]
-tests = {os.path.basename(p)[5:-4]: p for p in sorted(glob.glob(os.path.join(D, "case_*.txt")))}
-c = np.arange(65536)
-d, e = c >> 8, c & 0xFF
-pats = {"all": np.ones(65536, bool), "d==e": d == e, "odd": (c & 1) == 1}
-for i in range(8):
-    pats["d%d" % i] = ((d >> i) & 1) == 1
-    pats["e%d" % i] = ((e >> i) & 1) == 1
-    for j in range(8):
-        pats["d%d^e%d" % (i, j)] = (((d >> i) ^ (e >> j)) & 1) == 1
-        pats["d%d&e%d" % (i, j)] = (((d >> i) & (e >> j)) & 1) == 1
-rng = np.random.default_rng(1)
-for s in range(3):
-    pats["rnd%d" % s] = rng.random(65536) < 0.5
-
-T = []
-for i in range(256):
-    x = i << 8
-    for _ in range(8):
-        x = ((x << 1) ^ (0x1021 if x & 0x8000 else 0)) & 0xFFFF
-    T.append(x)
+POLY = 0x11021
 
 
-def crc_err(err, block):
-    """CRC (init 0) of the error byte stream; per block of `block` cases if given.
-    Returns True if detected (any nonzero)."""
-    crc = 0
-    for n, b in enumerate(err):
-        crc = ((crc << 8) ^ T[(crc >> 8) ^ b]) & 0xFFFF
-        if block and (n + 1) % (2 * block) == 0:
-            if crc:
-                return True
-            crc = 0
-    return crc != 0
+def patterns():
+    c = np.arange(65536)
+    d, e = c >> 8, c & 0xFF
+    p = {"all": np.ones(65536, bool), "d==e": d == e, "odd": (c & 1) == 1}
+    for i in range(8):
+        p["d%d" % i] = ((d >> i) & 1) == 1
+        p["e%d" % i] = ((e >> i) & 1) == 1
+        for j in range(8):
+            p["d%d^e%d" % (i, j)] = (((d >> i) ^ (e >> j)) & 1) == 1
+            p["d%d&e%d" % (i, j)] = (((d >> i) & (e >> j)) & 1) == 1
+    rng = np.random.default_rng(1)
+    for s in range(3):
+        p["rnd%d" % s] = rng.random(65536) < 0.5
+    return {k: v.reshape(256, 256) for k, v in p.items()}
 
 
-# CRC detection depends only on the error pattern (linear): one pass per pattern/bit
-crc_full, crc_blk = {}, {}
-for pn, pm in pats.items():
-    for k in range(16):
-        err = np.zeros(131072, np.uint8)
-        err[(2 * c + (0 if k < 8 else 1))[pm]] = 1 << (k & 7)
-        eb = err.tobytes()
-        crc_full[pn, k] = crc_err(eb, 0)
-        crc_blk[pn, k] = crc_err(eb, 256)
-print("CRC full: undetected patterns %d of %d" % (sum(not v for v in crc_full.values()), len(crc_full)))
-print("CRC per block: undetected patterns %d of %d" % (sum(not v for v in crc_blk.values()), len(crc_blk)))
+def contrib(ncap):
+    """C[e, j, k]: CRC change for bit k of captured byte j of case e in a block."""
+    nbits = 256 * ncap * 8
+    pw = np.zeros(nbits, np.int64)
+    r = 0x1021                                   # x^16 mod G
+    for n in range(nbits):
+        pw[n] = r
+        r <<= 1
+        if r & 0x10000:
+            r ^= POLY
+    C = np.zeros((256, ncap, 8), np.int64)
+    for e in range(256):
+        for j in range(ncap):
+            for k in range(8):
+                p = (e * ncap + j) * 8 + (7 - k)  # MSB first
+                C[e, j, k] = pw[nbits - 1 - p]
+    return C
 
-N = 65536
-wt = (N - c).astype(np.int64)
-res = {"crc+sum16": 0, "blkcrc+sum16": 0, "fletcher32": 0, "crc+fletcher32": 0}
-tot = 0
-for tn, p in tests.items():
-    a = np.loadtxt(p, dtype=str, usecols=(2, 3))
-    A = np.array([int(x, 16) for x in a[:, 0]], np.int64)
-    F = np.array([int(x, 16) for x in a[:, 1]], np.int64)
 
-    def sums(A, F):
-        w = A * 256 + F
-        return int((A + F).sum() % 65536), (int(w.sum() % 65535), int((w * wt).sum() % 65535))
-    s0, f0 = sums(A, F)
-    for pn, pm in pats.items():
-        for k in range(16):
-            A2, F2 = A.copy(), F.copy()
-            if k < 8:
-                A2[pm] ^= 1 << k
-            else:
-                F2[pm] ^= 1 << (k - 8)
-            s1, f1 = sums(A2, F2)
-            tot += 1
-            res["crc+sum16"] += (not crc_full[pn, k]) and s1 == s0
-            res["blkcrc+sum16"] += (not crc_blk[pn, k]) and s1 == s0
-            res["fletcher32"] += f1 == f0
-            res["crc+fletcher32"] += (not crc_full[pn, k]) and f1 == f0
-print("mutations: %d (%d tests x %d patterns x 16 bits)" % (tot, len(tests), len(pats)))
-for k, v in res.items():
-    print("%-16s undetected %d" % (k, v))
+def main(argv):
+    if len(argv) != 1:
+        sys.exit(__doc__)
+    files = sorted(glob.glob(os.path.join(argv[0], "case_*.txt")))
+    pats = patterns()
+    cache, tot, und = {}, 0, []
+    for path in files:
+        name = os.path.basename(path)[5:-4]
+        rows = [l.split() for l in open(path)]
+        V = np.array([[int(x, 16) for x in r[2:]] for r in rows], np.int64).reshape(256, 256, -1)
+        ncap = V.shape[2]
+        if ncap not in cache:
+            cache[ncap] = contrib(ncap)
+        C = cache[ncap]
+        for j in range(ncap):
+            for k in range(8):
+                bits = [((C[:, j, k] >> b) & 1) for b in range(16)]
+                sign = np.where((V[:, :, j] >> k) & 1, -1, 1) << k
+                for pn, M in pats.items():
+                    Mi = M.astype(np.int64)
+                    crc_chg = np.zeros(256, bool)
+                    for b in range(16):
+                        crc_chg |= (Mi @ bits[b]) % 2 == 1
+                    sum_chg = (Mi * sign).sum(axis=1) % 65536 != 0
+                    tot += 1
+                    if not (crc_chg | sum_chg).any():
+                        und.append((name, j, k, pn))
+    print("tests %d, mutations %d, undetected %d" % (len(files), tot, len(und)))
+    for u in und[:20]:
+        print("undetected: %s byte %d bit %d pattern %s" % u)
+    return 1 if und else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

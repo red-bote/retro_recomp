@@ -200,6 +200,81 @@ static inline void z80_bit(int n, uint8_t v, uint8_t *f)
                    | (v & (Z80_YF | Z80_XF)));
 }
 
+/* BIT n,(hl) / BIT n,(ix+d): bits 5/3 from `yx` (WZ high byte for (hl), EA
+ * high byte for (ix+d); test `wz`); C preserved. */
+static inline void z80_bit_mem(int n, uint8_t v, uint8_t yx, uint8_t *f)
+{
+    *f = (uint8_t)((*f & Z80_CF) | Z80_HF | (z80_SZ_BIT[v & (1u << n)] & ~(Z80_YF | Z80_XF))
+                   | (yx & (Z80_YF | Z80_XF)));
+}
+
+/* 16-bit arithmetic: ADD keeps S, Z, P/V; bits 5/3 and H from the high byte. */
+static inline uint16_t z80_add16(uint16_t d, uint16_t s, uint8_t *f)
+{
+    uint32_t r = (uint32_t)d + s;
+    *f = (uint8_t)((*f & (Z80_SF | Z80_ZF | Z80_VF)) | (((d ^ r ^ s) >> 8) & Z80_HF)
+                   | ((r >> 16) & Z80_CF) | ((r >> 8) & (Z80_YF | Z80_XF)));
+    return (uint16_t)r;
+}
+
+static inline uint16_t z80_adc16(uint16_t hl, uint16_t v, uint8_t *f)
+{
+    uint32_t r = (uint32_t)hl + v + (*f & Z80_CF);
+    *f = (uint8_t)((((hl ^ r ^ v) >> 8) & Z80_HF) | ((r >> 16) & Z80_CF)
+                   | ((r >> 8) & (Z80_SF | Z80_YF | Z80_XF)) | ((r & 0xFFFF) ? 0 : Z80_ZF)
+                   | (((v ^ hl ^ 0x8000) & (v ^ r) & 0x8000) >> 13));
+    return (uint16_t)r;
+}
+
+static inline uint16_t z80_sbc16(uint16_t hl, uint16_t v, uint8_t *f)
+{
+    uint32_t r = (uint32_t)hl - v - (*f & Z80_CF);
+    *f = (uint8_t)((((hl ^ r ^ v) >> 8) & Z80_HF) | Z80_NF | ((r >> 16) & Z80_CF)
+                   | ((r >> 8) & (Z80_SF | Z80_YF | Z80_XF)) | ((r & 0xFFFF) ? 0 : Z80_ZF)
+                   | (((v ^ hl) & (hl ^ r) & 0x8000) >> 13));
+    return (uint16_t)r;
+}
+
+/* RLD / RRD: *m is (HL); C preserved. */
+static inline uint8_t z80_rld(uint8_t a, uint8_t *m, uint8_t *f)
+{
+    uint8_t n = *m;
+    *m = (uint8_t)((n << 4) | (a & 0x0F));
+    a = (uint8_t)((a & 0xF0) | (n >> 4));
+    *f = (uint8_t)((*f & Z80_CF) | z80_SZP[a]);
+    return a;
+}
+
+static inline uint8_t z80_rrd(uint8_t a, uint8_t *m, uint8_t *f)
+{
+    uint8_t n = *m;
+    *m = (uint8_t)((n >> 4) | (a << 4));
+    a = (uint8_t)((a & 0xF0) | (n & 0x0F));
+    *f = (uint8_t)((*f & Z80_CF) | z80_SZP[a]);
+    return a;
+}
+
+/* LDI / LDD flags: io = byte moved, bc = BC after the decrement; S, Z, C kept. */
+static inline void z80_ldi_flags(uint8_t a, uint8_t io, uint16_t bc, uint8_t *f)
+{
+    uint8_t n = (uint8_t)(a + io);
+    *f = (uint8_t)((*f & (Z80_SF | Z80_ZF | Z80_CF)) | ((n & 0x02) ? Z80_YF : 0) | ((n & 0x08) ? Z80_XF : 0)
+                   | (bc ? Z80_VF : 0));
+}
+
+/* CPI / CPD flags: val = (HL), bc = BC after the decrement; C kept. */
+static inline void z80_cpi_flags(uint8_t a, uint8_t val, uint16_t bc, uint8_t *f)
+{
+    uint8_t r = (uint8_t)(a - val);
+    uint8_t nf = (uint8_t)((*f & Z80_CF) | (z80_SZ[r] & ~(Z80_YF | Z80_XF)) | ((a ^ val ^ r) & Z80_HF) | Z80_NF);
+    if (nf & Z80_HF)
+        r--;
+    if (r & 0x02) nf |= Z80_YF;
+    if (r & 0x08) nf |= Z80_XF;
+    if (bc) nf |= Z80_VF;
+    *f = nf;
+}
+
 static inline uint8_t z80_daa(uint8_t a, uint8_t *f)
 {
     uint8_t r = a;

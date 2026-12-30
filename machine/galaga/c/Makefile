@@ -10,6 +10,8 @@
 #        assemble, stage with CPU0 chips replaced, MAME watch run, digest check;
 #        C digests from flagtest-c; output build/<set>/c/flagtest/
 #   make flagtest-c [FT_TEST=name]        C side only: digests per test (FT_TEST: one test, every case)
+#   make flagtest-diag FT_TEST=name       MAME diagnosis build of one test: every case compared
+#        with the C listing, first differing case reported; output build/<set>/c/flagtest/diag/
 #   make clean
 
 MACHINE_DIR := $(abspath ..)
@@ -41,7 +43,7 @@ GEN_OBJ := $(OUT)/galaga_machine.o
 TEST_OBJ := $(OUT)/ctest.o
 
 .DELETE_ON_ERROR:
-.PHONY: all cport ctest flagtest flagtest-c clean
+.PHONY: all cport ctest flagtest flagtest-c flagtest-diag clean
 all: cport
 
 cport: $(CORE_OBJS) $(GEN_OBJ)
@@ -91,16 +93,31 @@ ctest: $(OUT)/ctest $(EVENTS)
 # the CPU0 chips overwritten by the test ROM (romtool split; unused bytes 0xFF).
 FT := $(OUT)/flagtest
 FT_GEN := $(TOOLING)/cport/flagtest.py
-FT_SECS ?= 240
+FT_SECS ?= 2400
 BASE_STAGE := $(abspath $(MACHINE_DIR)/build)/$(SET)/mame
 
 $(FT)/flagtest.s $(FT)/flagtest.watch $(FT)/flagtest_cases.h: $(FT_GEN) $(HW_INC)
 	$(PYTHON) $(FT_GEN) gen --out-dir $(FT)
 
+# Assemble and link <dir>/flagtest.s; stage a copy of $(BASE_STAGE) with the
+# CPU0 chips replaced; MAME watch run into <dir> (shared by flagtest and
+# flagtest-diag).
+define ft_asm
+	cd $(1) && $(ASEZ80) -l -s -w $(call asx_obj,flagtest) flagtest.s
+	cd $(1) && $(ASLINK) $(call asx_ihx,flagtest.ihx) -m -u -w flagtest.rel
+	@f=$$(ls -t $(1)/flagtest.i* | head -1); [ "$$f" = "$(1)/flagtest.ihx" ] || mv -f "$$f" $(1)/flagtest.ihx
+endef
+define ft_run
+	$(MAKE) -C $(MACHINE_DIR) stage SET=$(SET)
+	mkdir -p $(1)/mame && cp -r $(BASE_STAGE)/. $(1)/mame/
+	$(PYTHON) $(TOOLING)/z80/romtool.py split $(SET) cpu0 $(1)/flagtest.ihx $(1)/chips
+	cp $(1)/chips/* $(1)/mame/$(SET)/
+	$(PYTHON) $(TOOLING)/mame/trace.py watch $(SET) $(1)/flagtest.watch --secs $(FT_SECS) \
+	  --mame $(MAME) --stage $(1)/mame --outdir $(1)
+endef
+
 $(FT)/flagtest.ihx: $(FT)/flagtest.s
-	cd $(FT) && $(ASEZ80) -l -s -w $(call asx_obj,flagtest) flagtest.s
-	cd $(FT) && $(ASLINK) $(call asx_ihx,flagtest.ihx) -m -u -w flagtest.rel
-	@f=$$(ls -t $(FT)/flagtest.i* | head -1); [ "$$f" = "$@" ] || mv -f "$$f" $@
+	$(call ft_asm,$(FT))
 
 # C side (C21): same table, helpers from core/z80flags.h
 $(FT)/flagtest: test/flagtest.c $(FT)/flagtest_cases.h core/z80flags.h $(OUT)/z80flags.o
@@ -113,13 +130,18 @@ flagtest-c: $(FT)/flagtest
 	$< $(FT_TEST)
 
 flagtest: $(FT)/flagtest.ihx $(FT)/flagtest.watch $(FT)/flagtest_c.txt
-	$(MAKE) -C $(MACHINE_DIR) stage SET=$(SET)
-	mkdir -p $(FT)/mame && cp -r $(BASE_STAGE)/. $(FT)/mame/
-	$(PYTHON) $(TOOLING)/z80/romtool.py split $(SET) cpu0 $(FT)/flagtest.ihx $(FT)/chips
-	cp $(FT)/chips/* $(FT)/mame/$(SET)/
-	$(PYTHON) $(TOOLING)/mame/trace.py watch $(SET) $(FT)/flagtest.watch --secs $(FT_SECS) \
-	  --mame $(MAME) --stage $(FT)/mame --outdir $(FT)
+	$(call ft_run,$(FT))
 	$(PYTHON) $(FT_GEN) check $(FT)/flagtest.raw $(FT)/flagtest_c.txt
+
+# Diagnosis build (4.7, C23): always regenerated (FT_TEST selects the test)
+FTD := $(FT)/diag
+flagtest-diag: $(FT)/flagtest
+	@test -n "$(FT_TEST)" || { echo "flagtest-diag: FT_TEST=<name> required"; exit 2; }
+	$(PYTHON) $(FT_GEN) gen --out-dir $(FTD) --diag $(FT_TEST)
+	$(call ft_asm,$(FTD))
+	$(call ft_run,$(FTD))
+	$(FT)/flagtest $(FT_TEST) > $(FTD)/$(FT_TEST).txt
+	$(PYTHON) $(FT_GEN) checkdiag $(FTD)/flagtest.raw $(FTD)/$(FT_TEST).txt $(FT_TEST)
 
 clean:
 	rm -f $(OUT)/*.o $(OUT)/*.ev $(OUT)/ctest $(FT)/flagtest $(FT)/flagtest_c.txt $(OUT)/galaga_machine.c $(OUT)/galaga_machine.h
