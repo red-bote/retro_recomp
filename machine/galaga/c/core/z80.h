@@ -16,6 +16,8 @@
 
 #include <stdint.h>
 
+#define Z80_FALLBACK_PCS 8
+
 typedef struct {
     uint8_t (*read)(void *user, uint16_t addr);            /* memory read (opcode fetch too) */
     void (*write)(void *user, uint16_t addr, uint8_t val);
@@ -39,6 +41,9 @@ typedef struct {
     uint8_t nmi_pending;                       /* NMI rising edge latched */
     uint8_t irq_vector;                        /* data bus on acknowledge (0xFF: open bus) */
     int icount;                                /* cycles left in the current run (MAME m_icount) */
+    uint32_t fallbacks;                        /* generated code: instructions run on the interpreter (C39) */
+    uint8_t n_fallback_pc;
+    uint16_t fallback_pc[Z80_FALLBACK_PCS];    /* first distinct fallback PCs */
     const Z80Bus *bus;
 } Z80;
 

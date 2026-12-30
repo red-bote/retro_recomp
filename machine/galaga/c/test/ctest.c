@@ -7,6 +7,11 @@
  *
  *   ctest --set galagao --ref <refdir> --devroms <dir> [--inputs <events>] \
  *         [--frames N] [--secs S] [--out <file>] [--watch <file.watch> --log <file>]
+ *         [--interp <cpu>]...
+ *
+ * CPUs with generated code (tooling/z80/cgen.py) run it unless --interp <n>
+ * selects the interpreter (C41). A generated-code PC outside its heads runs
+ * on the interpreter and is counted (C39); any such fallback fails the run.
  *
  * --watch (diagnosis): numeric lines "<cpuN> w <start> [<end>]" of a trace.py
  * watch file; CPU writes in those ranges are logged to --log in the trace.lua
@@ -92,7 +97,7 @@ static void usage(const char *prog)
 {
     fprintf(stderr,
             "usage: %s --set <set> --ref <refdir> --devroms <dir> [--inputs <events>]\n"
-            "          [--frames N] [--secs S] [--out <file>]\n",
+            "          [--frames N] [--secs S] [--out <file>] [--watch <f> --log <f>] [--interp <cpu>]...\n",
             prog);
 }
 
@@ -100,6 +105,7 @@ int main(int argc, char **argv)
 {
     const char *set = NULL, *ref = NULL, *devroms = NULL, *inputs = NULL, *out = NULL;
     const char *watch = NULL, *logpath = NULL;
+    int interp[GALAGA_NCPU] = {0};
     static Watch w;
     long frames = -1, secs = -1;
     Machine *m;
@@ -127,6 +133,14 @@ int main(int argc, char **argv)
             watch = argv[++i];
         else if (strcmp(argv[i], "--log") == 0 && i + 1 < argc)
             logpath = argv[++i];
+        else if (strcmp(argv[i], "--interp") == 0 && i + 1 < argc) {
+            int c = atoi(argv[++i]);
+            if (c < 0 || c >= GALAGA_NCPU) {
+                usage(argv[0]);
+                return 2;
+            }
+            interp[c] = 1;
+        }
         else {
             usage(argv[0]);
             return 2;
@@ -175,6 +189,9 @@ int main(int argc, char **argv)
         m->write_hook = write_hook;
         m->write_hook_ctx = &w;
     }
+    for (i = 0; i < GALAGA_NCPU; i++)
+        if (interp[i])
+            machine_use_interpreter(m, i);
     m->frame_hook = frame_hook;
     m->frame_hook_ctx = &run;
     machine_start(m);
@@ -189,8 +206,23 @@ int main(int argc, char **argv)
     }
     if (m->error)
         goto done;
-    fprintf(stderr, "ctest: set=%s frames=%ld -> %s\n", set, run.nframes, out ? out : "(none)");
+    fprintf(stderr, "ctest: set=%s frames=%ld -> %s; cpus:", set, run.nframes, out ? out : "(none)");
+    for (i = 0; i < GALAGA_NCPU; i++)
+        fprintf(stderr, " %s=%s", galaga_cpu_names[i], m->zrun[i] == z80_execute ? "interp" : "gen");
+    fprintf(stderr, "\n");
     rc = 0;
+    for (i = 0; i < GALAGA_NCPU; i++) {
+        const Z80 *z = &m->cpu[i];
+        unsigned k;
+        if (!z->fallbacks)
+            continue;
+        fprintf(stderr, "ctest: %s: %lu instructions outside the generated heads (C39), PCs:",
+                galaga_cpu_names[i], (unsigned long)z->fallbacks);
+        for (k = 0; k < z->n_fallback_pc; k++)
+            fprintf(stderr, " %04x", z->fallback_pc[k]);
+        fprintf(stderr, "\n");
+        rc = 3;
+    }
 done:
     if (w.log)
         fclose(w.log);

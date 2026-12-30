@@ -6,7 +6,10 @@
 #        with trace/<inputs>.inputs; write build/<set>/c/<inputs>.ram; compare
 #        with the MAME reference build/<set>/trace/<inputs>.ram (tooling/cport/
 #        ramcmp.py); a difference fails (C35)
-#   make cport                            build objects only (default)
+#   make cport                            build objects only (default); GEN_CPUS (default cpu2):
+#                                         CPUs with generated code (tooling/z80/cgen.py, 4.10)
+#   make cgtest [CPU=cpu2] [CG_TRIALS=n]  generated code vs. interpreter per instruction (C40)
+#   make ctest ... INTERP="cpu2"          force the interpreter for listed CPUs (C41)
 #   make flagtest [FT_SECS=n]             Z80 flag test (SPEC-cport.md 4.7, C21-C24): generate,
 #        assemble, stage with CPU0 chips replaced, MAME watch run, digest check;
 #        C digests from flagtest-c; output build/<set>/c/flagtest/
@@ -40,16 +43,29 @@ MACHINE_PY := $(MACHINE_DIR)/machine.py
 HW_INC := $(MACHINE_DIR)/src/inc/hw.inc
 
 CORE_SRCS := core/bus.c core/galaga.c core/sched.c core/inputs.c core/ramdump.c core/z80flags.c core/z80.c core/mb88.c
-HDRS := core/machine.h core/attotime.h core/sched.h core/mb88.h core/z80flags.h core/z80.h $(GEN_H)
+HDRS := core/machine.h core/attotime.h core/sched.h core/mb88.h core/z80flags.h core/z80.h core/z80core.h core/cpugen.h $(GEN_H)
 CORE_OBJS := $(patsubst core/%.c,$(OUT)/%.o,$(CORE_SRCS))
 GEN_OBJ := $(OUT)/galaga_machine.o
 TEST_OBJ := $(OUT)/ctest.o
 
+# Generated register-level C per CPU (4.10, C36-C41): tooling/z80/cgen.py on the
+# gen.py model, into build/<set>/c/gen/ (ROM-derived, not committed, C37).
+# GEN_CPUS empty: all CPUs on the interpreter.
+GEN_CPUS ?= cpu2
+GDIR := $(OUT)/gen
+CGEN := $(TOOLING)/z80/cgen.py
+CGEN_DEPS := $(CGEN) $(TOOLING)/z80/gen.py $(TOOLING)/z80/z80dis.py core/z80.c $(MACHINE_PY) \
+  $(wildcard $(MACHINE_DIR)/hints/$(SET)/*.hints) $(wildcard $(MACHINE_DIR)/src/inc/*.inc)
+CODE_OBJ := $(OUT)/gen_all.o
+
 .DELETE_ON_ERROR:
-.PHONY: all cport ctest flagtest flagtest-c flagtest-diag flagtest-z80 clean
+comma := ,
+empty :=
+space := $(empty) $(empty)
+.PHONY: all cport ctest cgtest flagtest flagtest-c flagtest-diag flagtest-z80 clean
 all: cport
 
-cport: $(CORE_OBJS) $(GEN_OBJ)
+cport: $(CORE_OBJS) $(GEN_OBJ) $(CODE_OBJ)
 
 $(OUT):
 	mkdir -p $@
@@ -60,14 +76,33 @@ $(GEN_H) $(GEN_C): $(GEN_SRC) $(MACHINE_PY) $(HW_INC) | $(OUT)
 $(GEN_OBJ): $(GEN_C) $(GEN_H)
 	$(CC) $(CFLAGS) -c -o $@ $(GEN_C)
 
+$(GDIR)/gen_all.c: $(CGEN_DEPS) | $(OUT)
+	cd $(MACHINE_DIR) && $(PYTHON) $(CGEN) $(SET) --cpus "$(subst $(space),$(comma),$(strip $(GEN_CPUS)))" \
+	  --z80c $(abspath core/z80.c) --out $(GDIR)
+
+$(CODE_OBJ): $(GDIR)/gen_all.c $(wildcard $(GDIR)/*.c) $(HDRS)
+	$(CC) $(CFLAGS) -I$(GDIR) -c -o $@ $<
+
 $(OUT)/%.o: core/%.c $(HDRS) | $(OUT)
 	$(CC) $(CFLAGS) -c -o $@ $<
 
 $(TEST_OBJ): test/ctest.c $(HDRS) | $(OUT)
 	$(CC) $(CFLAGS) -c -o $@ $<
 
-$(OUT)/ctest: $(CORE_OBJS) $(GEN_OBJ) $(TEST_OBJ)
+$(OUT)/ctest: $(CORE_OBJS) $(GEN_OBJ) $(CODE_OBJ) $(TEST_OBJ)
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+
+# Per-instruction differential test, generated code vs. interpreter (C40 (1))
+CPU ?= cpu2
+CG_TRIALS ?= 256
+$(OUT)/cgtest.o: test/cgtest.c $(HDRS) | $(OUT)
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+$(OUT)/cgtest: $(CORE_OBJS) $(GEN_OBJ) $(CODE_OBJ) $(OUT)/cgtest.o
+	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+
+cgtest: $(OUT)/cgtest
+	$(OUT)/cgtest --set $(SET) --ref $(REF) --cpu $(patsubst cpu%,%,$(CPU)) --trials $(CG_TRIALS)
 
 # Run the core from power-on and compare with the MAME reference (C35: a
 # difference fails). Custom-chip MCU programs from $(ROMDIR) (C34).
@@ -94,6 +129,7 @@ ctest: $(OUT)/ctest $(EVENTS) $(DEVROMS)/51xx.bin $(DEVROMS)/54xx.bin
 	$(OUT)/ctest --set $(SET) --ref $(REF) --devroms $(DEVROMS) $(if $(EVENTS),--inputs $(EVENTS)) \
 	  $(if $(FRAMES),--frames $(FRAMES)) \
 	  $(if $(SECS),--secs $(SECS)) \
+	  $(foreach c,$(INTERP),--interp $(patsubst cpu%,%,$(c))) \
 	  $(if $(or $(FRAMES),$(SECS)),,--frames $$(( $$(stat -c %s $(SEED)) / $(RAMREC) ))) \
 	  --out $(OUTFILE)
 	$(PYTHON) $(TOOLING)/cport/ramcmp.py $(SEED) $(OUTFILE)
@@ -163,4 +199,5 @@ flagtest-diag: $(FT)/flagtest
 	$(PYTHON) $(FT_GEN) checkdiag $(FTD)/flagtest.raw $(FTD)/$(FT_TEST).txt $(FT_TEST)
 
 clean:
-	rm -f $(OUT)/*.o $(OUT)/*.ev $(OUT)/ctest $(FT)/flagtest $(FT)/flagtest_c.txt $(FT)/flagtest_z80 $(FT)/flagtest_z80.raw $(OUT)/galaga_machine.c $(OUT)/galaga_machine.h
+	rm -rf $(GDIR)
+	rm -f $(OUT)/*.o $(OUT)/*.ev $(OUT)/ctest $(OUT)/cgtest $(FT)/flagtest $(FT)/flagtest_c.txt $(FT)/flagtest_z80 $(FT)/flagtest_z80.raw $(OUT)/galaga_machine.c $(OUT)/galaga_machine.h

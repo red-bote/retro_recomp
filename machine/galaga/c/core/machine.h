@@ -17,6 +17,7 @@
 #include "mb88.h"
 #include "sched.h"
 #include "z80.h"
+#include "cpugen.h"
 
 #define GALAGA_ROM_SIZE 0x10000 /* per-CPU program-space image (only chips loaded) */
 #define GALAGA_RAM_SIZE GALAGA_DUMP_SIZE /* shared RAM 0x8000-0x9FFF */
@@ -50,6 +51,7 @@ struct Machine {
     Z80 cpu[GALAGA_NCPU];
     Z80Bus zbus[GALAGA_NCPU];
     CpuCtx zctx[GALAGA_NCPU];
+    void (*zrun[GALAGA_NCPU])(Z80 *z);    /* generated execute or z80_execute (C41) */
     SchedExec *zexec[GALAGA_NCPU];
     uint8_t rom[GALAGA_NCPU][GALAGA_ROM_SIZE];
     Mb88 mcu51, mcu54;
@@ -100,6 +102,7 @@ void bus_write(Machine *m, int cpu, uint16_t addr, uint8_t val);
 
 /* galaga.c: devices and timers on the scheduler */
 void machine_start(Machine *m);                      /* after ROM load: timers, reset */
+void machine_use_interpreter(Machine *m, int cpu);   /* ctest --interp (C41) */
 void machine_run_timeslice(Machine *m);
 void latch_write(Machine *m, unsigned bit, unsigned d);
 uint8_t n06_data_r(Machine *m);

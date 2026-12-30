@@ -48,9 +48,17 @@ static void z_out(void *u, uint16_t p, uint8_t v)
     (void)u; (void)p; (void)v;
 }
 
+/* Generated code where cgen.py produced it, else the interpreter (C41) */
 static void z_run(void *dev)
 {
-    z80_execute((Z80 *)dev);
+    Z80 *z = dev;
+    const CpuCtx *c = z->bus->user;
+    c->m->zrun[c->cpu](z);
+}
+
+void machine_use_interpreter(Machine *m, int cpu)
+{
+    m->zrun[cpu] = z80_execute;
 }
 
 static void z_set_input(void *dev, int line, int state)
@@ -455,6 +463,7 @@ void machine_init(Machine *m)
         m->zbus[c].out = z_out;
         m->zbus[c].user = &m->zctx[c];
         m->cpu[c].bus = &m->zbus[c];
+        m->zrun[c] = galaga_cpugen[c].execute ? galaga_cpugen[c].execute : z80_execute;
         m->zexec[c] = sched_add_exec(&m->sched, galaga_cpu_names[c], &m->cpu[c], &m->cpu[c].icount,
                                      z_run, z_set_input, z_reset, GALAGA_CPU_CLOCK, 1);
     }

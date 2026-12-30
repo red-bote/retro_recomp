@@ -12,11 +12,10 @@
  * Interrupt acknowledge pushes before its cycles are counted. Block I/O flags
  * are not used by Galaga (4.7 scope) and remain unverified.
  */
-#include "z80.h"
-#include "z80flags.h"
+#include "z80core.h"
 
 /* MAME 0.242 cycle tables (cc_op, cc_cb, cc_ed, cc_xy, cc_xycb, cc_ex). */
-static const uint8_t cc_op[256] = {
+const uint8_t z80_cc_op[256] = {
 	4,10, 7, 6, 4, 4, 7, 4, 4,11, 7, 6, 4, 4, 7, 4,
 	8,10, 7, 6, 4, 4, 7, 4,12,11, 7, 6, 4, 4, 7, 4,
 	7,10,16, 6, 4, 4, 7, 4, 7,11,16, 6, 4, 4, 7, 4,
@@ -35,7 +34,7 @@ static const uint8_t cc_op[256] = {
 	5,10,10, 4,10,11, 7,11, 5, 6,10, 4,10, 0, 7,11  
 };
 
-static const uint8_t cc_cb[256] = {
+const uint8_t z80_cc_cb[256] = {
 	8, 8, 8, 8, 8, 8,15, 8, 8, 8, 8, 8, 8, 8,15, 8,
 	8, 8, 8, 8, 8, 8,15, 8, 8, 8, 8, 8, 8, 8,15, 8,
 	8, 8, 8, 8, 8, 8,15, 8, 8, 8, 8, 8, 8, 8,15, 8,
@@ -54,7 +53,7 @@ static const uint8_t cc_cb[256] = {
 	8, 8, 8, 8, 8, 8,15, 8, 8, 8, 8, 8, 8, 8,15, 8
 };
 
-static const uint8_t cc_ed[256] = {
+const uint8_t z80_cc_ed[256] = {
 	8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
 	8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
 	8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
@@ -73,7 +72,7 @@ static const uint8_t cc_ed[256] = {
 	8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8
 };
 
-static const uint8_t cc_xy[256] = {
+const uint8_t z80_cc_xy[256] = {
 	4+4,10+4, 7+4, 6+4, 4+4, 4+4, 7+4, 4+4, 4+4,11+4, 7+4, 6+4, 4+4, 4+4, 7+4, 4+4,
 	8+4,10+4, 7+4, 6+4, 4+4, 4+4, 7+4, 4+4,12+4,11+4, 7+4, 6+4, 4+4, 4+4, 7+4, 4+4,
 	7+4,10+4,16+4, 6+4, 4+4, 4+4, 7+4, 4+4, 7+4,11+4,16+4, 6+4, 4+4, 4+4, 7+4, 4+4,
@@ -92,7 +91,7 @@ static const uint8_t cc_xy[256] = {
 	5+4,10+4,10+4, 4+4,10+4,11+4, 7+4,11+4, 5+4, 6+4,10+4, 4+4,10+4, 4  , 7+4,11+4  
 };
 
-static const uint8_t cc_xycb[256] = {
+const uint8_t z80_cc_xycb[256] = {
 	23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,
 	23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,
 	23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,
@@ -111,7 +110,7 @@ static const uint8_t cc_xycb[256] = {
 	23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23
 };
 
-static const uint8_t cc_ex[256] = {
+const uint8_t z80_cc_ex[256] = {
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
 	5, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 
@@ -130,20 +129,17 @@ static const uint8_t cc_ex[256] = {
 	6, 0, 0, 0, 7, 0, 0, 2, 6, 0, 0, 0, 7, 0, 0, 2
 };
 
-#define CC(v) (z->icount -= (int)(v))
-
-
-#define RD(a) z->bus->read(z->bus->user, (uint16_t)(a))
-#define WR(a, v) z->bus->write(z->bus->user, (uint16_t)(a), (uint8_t)(v))
-
-static void r_inc(Z80 *z)
-{
-    z->r = (uint8_t)((z->r & 0x80) | ((z->r + 1) & 0x7F));
-}
+#define CC(v) Z80_CC(z, v)
+#define RD(a) Z80_RD(z, a)
+#define WR(a, v) Z80_WR(z, a, v)
+#define rd16 z80_rd16
+#define wr16 z80_wr16
+#define push z80_push
+#define pop z80_pop
 
 static uint8_t fetch_m1(Z80 *z)
 {
-    r_inc(z);
+    z80_r_add(z, 1);
     return RD(z->pc++);
 }
 
@@ -156,31 +152,6 @@ static uint16_t arg16(Z80 *z)
 {
     uint8_t lo = RD(z->pc++);
     return (uint16_t)(lo | RD(z->pc++) << 8);
-}
-
-static uint16_t rd16(Z80 *z, uint16_t a)
-{
-    return (uint16_t)(RD(a) | RD((uint16_t)(a + 1)) << 8);
-}
-
-static void wr16(Z80 *z, uint16_t a, uint16_t v)
-{
-    WR(a, v & 0xFF);
-    WR((uint16_t)(a + 1), v >> 8);
-}
-
-/* MAME 0.242 push: SP -= 2, then wm16 (low byte first) */
-static void push(Z80 *z, uint16_t v)
-{
-    z->sp = (uint16_t)(z->sp - 2);
-    wr16(z, z->sp, v);
-}
-
-static uint16_t pop(Z80 *z)
-{
-    uint16_t v = rd16(z, z->sp);
-    z->sp = (uint16_t)(z->sp + 2);
-    return v;
 }
 
 /* Index context: HL or IX or IY. */
@@ -300,11 +271,7 @@ static uint8_t rot(Z80 *z, int y, uint8_t v)
     case 3: return z80_rr(v, &z->f);
     case 4: return z80_sla(v, &z->f);
     case 5: return z80_sra(v, &z->f);
-    case 6: {                                    /* SLL (undocumented): shift in 1 */
-        uint8_t r = (uint8_t)((v << 1) | 1);
-        z->f = (uint8_t)(z80_SZP[r] | (v >> 7));
-        return r;
-    }
+    case 6: return z80_sll(v, &z->f);            /* SLL (undocumented) */
     default: return z80_srl(v, &z->f);
     }
 }
@@ -319,7 +286,7 @@ static void exec_cb(Z80 *z, const Idx *x, uint16_t ea)
     uint16_t a;
     uint8_t v, r;
 
-    CC(x->xy ? cc_xycb[op] : cc_cb[op]);
+    CC(x->xy ? z80_cc_xycb[op] : z80_cc_cb[op]);
     mem = x->xy || zz == 6;
     a = x->xy ? ea : Z80_HL(z);
     v = mem ? RD(a) : *r8(z, x, zz, 1);
@@ -348,78 +315,18 @@ static void exec_cb(Z80 *z, const Idx *x, uint16_t ea)
     }
 }
 
-static void block_ld(Z80 *z, int dir)
-{
-    uint8_t io = RD(Z80_HL(z));
-    uint16_t bc = (uint16_t)(Z80_BC(z) - 1);
-    WR(Z80_DE(z), io);
-    z80_ldi_flags(z->a, io, bc, &z->f);
-    {
-        uint16_t hl = (uint16_t)(Z80_HL(z) + dir), de = (uint16_t)(Z80_DE(z) + dir);
-        z->h = (uint8_t)(hl >> 8); z->l = (uint8_t)hl;
-        z->d = (uint8_t)(de >> 8); z->e = (uint8_t)de;
-    }
-    z->b = (uint8_t)(bc >> 8); z->c = (uint8_t)bc;
-}
-
-static void block_cp(Z80 *z, int dir)
-{
-    uint8_t val = RD(Z80_HL(z));
-    uint16_t bc = (uint16_t)(Z80_BC(z) - 1);
-    uint16_t hl = (uint16_t)(Z80_HL(z) + dir);
-    z80_cpi_flags(z->a, val, bc, &z->f);
-    z->wz = (uint16_t)(z->wz + dir);
-    z->h = (uint8_t)(hl >> 8); z->l = (uint8_t)hl;
-    z->b = (uint8_t)(bc >> 8); z->c = (uint8_t)bc;
-}
-
-/* Block I/O (not used by Galaga; MAME 0.242 formulas, unverified). */
-static void block_in(Z80 *z, int dir)
-{
-    uint8_t t = z->bus->in(z->bus->user, Z80_BC(z));
-    unsigned t2;
-    uint16_t hl;
-    z->wz = (uint16_t)(Z80_BC(z) + dir);
-    z->b--;
-    WR(Z80_HL(z), t);
-    hl = (uint16_t)(Z80_HL(z) + dir);
-    z->h = (uint8_t)(hl >> 8); z->l = (uint8_t)hl;
-    z->f = z80_SZ[z->b];
-    t2 = (unsigned)t + (uint8_t)(z->c + dir);
-    if (t & Z80_SF) z->f |= Z80_NF;
-    if (t2 & 0x100) z->f |= Z80_HF | Z80_CF;
-    z->f |= z80_SZP[(uint8_t)((t2 & 7) ^ z->b)] & Z80_PF;
-}
-
-static void block_out(Z80 *z, int dir)
-{
-    uint8_t t = RD(Z80_HL(z));
-    unsigned t2;
-    uint16_t hl;
-    z->b--;
-    z->wz = (uint16_t)(Z80_BC(z) + dir);
-    z->bus->out(z->bus->user, Z80_BC(z), t);
-    hl = (uint16_t)(Z80_HL(z) + dir);
-    z->h = (uint8_t)(hl >> 8); z->l = (uint8_t)hl;
-    z->f = z80_SZ[z->b];
-    t2 = (unsigned)t + z->l;
-    if (t & Z80_SF) z->f |= Z80_NF;
-    if (t2 & 0x100) z->f |= Z80_HF | Z80_CF;
-    z->f |= z80_SZP[(uint8_t)((t2 & 7) ^ z->b)] & Z80_PF;
-}
-
 static void exec_ed(Z80 *z)
 {
     uint8_t op = fetch_m1(z);
     int x = op >> 6, y = (op >> 3) & 7, zz = op & 7, p = y >> 1, q = y & 1;
     Idx hl = { &z->h, &z->l, 0 };
 
-    CC(cc_ed[op]);
+    CC(z80_cc_ed[op]);
 
     if (x == 1) {
         switch (zz) {
         case 0: {                                /* IN r,(C); y == 6: flags only */
-            uint8_t v = z->bus->in(z->bus->user, Z80_BC(z));
+            uint8_t v = Z80_IN(z, Z80_BC(z));
             z->wz = (uint16_t)(Z80_BC(z) + 1);
             z->f = (uint8_t)((z->f & Z80_CF) | z80_SZP[v]);
             if (y != 6)
@@ -427,7 +334,7 @@ static void exec_ed(Z80 *z)
             return;
         }
         case 1:                                  /* OUT (C),r; y == 6: OUT (C),0 */
-            z->bus->out(z->bus->user, Z80_BC(z), y == 6 ? 0 : *r8(z, &hl, y, 1));
+            Z80_OUT(z, Z80_BC(z), y == 6 ? 0 : *r8(z, &hl, y, 1));
             z->wz = (uint16_t)(Z80_BC(z) + 1);
             return;
         case 2: {                                /* SBC / ADC HL,rr */
@@ -488,10 +395,10 @@ static void exec_ed(Z80 *z)
     if (x == 2 && zz <= 3 && y >= 4) {           /* block instructions */
         int dir = (y & 1) ? -1 : 1, rep = y >= 6;
         switch (zz) {
-        case 0: block_ld(z, dir); break;
-        case 1: block_cp(z, dir); break;
-        case 2: block_in(z, dir); break;
-        default: block_out(z, dir); break;
+        case 0: z80_block_ld(z, dir); break;
+        case 1: z80_block_cp(z, dir); break;
+        case 2: z80_block_in(z, dir); break;
+        default: z80_block_out(z, dir); break;
         }
         if (rep) {
             int again;
@@ -505,7 +412,7 @@ static void exec_ed(Z80 *z)
                 z->pc = (uint16_t)(z->pc - 2);
                 if (zz <= 1)
                     z->wz = (uint16_t)(z->pc + 1);
-                CC(cc_ex[op]);
+                CC(z80_cc_ex[op]);
             }
         }
         return;
@@ -540,7 +447,7 @@ static void exec_main(Z80 *z, uint8_t op, int xy)
                 if (--z->b) {
                     z->pc = (uint16_t)(z->pc + d);
                     z->wz = z->pc;
-                    CC(cc_ex[op]);
+                    CC(z80_cc_ex[op]);
                 }
                 break;
             }
@@ -555,7 +462,7 @@ static void exec_main(Z80 *z, uint8_t op, int xy)
                 if (cond(z, y - 4)) {
                     z->pc = (uint16_t)(z->pc + d);
                     z->wz = z->pc;
-                    CC(cc_ex[op]);
+                    CC(z80_cc_ex[op]);
                 }
                 break;
             }
@@ -646,7 +553,7 @@ static void exec_main(Z80 *z, uint8_t op, int xy)
             if (cond(z, y)) {
                 z->pc = pop(z);
                 z->wz = z->pc;
-                CC(cc_ex[op]);
+                CC(z80_cc_ex[op]);
             }
             break;
         case 1:
@@ -685,14 +592,14 @@ static void exec_main(Z80 *z, uint8_t op, int xy)
                 break;
             case 2: {                                           /* OUT (n),A */
                 uint8_t n = arg8(z);
-                z->bus->out(z->bus->user, (uint16_t)(n | z->a << 8), z->a);
+                Z80_OUT(z, (uint16_t)(n | z->a << 8), z->a);
                 z->wz = (uint16_t)((z->a << 8) | ((n + 1) & 0xFF));
                 break;
             }
             case 3: {                                           /* IN A,(n) */
                 uint8_t n = arg8(z);
                 uint16_t port = (uint16_t)(n | z->a << 8);
-                z->a = z->bus->in(z->bus->user, port);
+                z->a = Z80_IN(z, port);
                 z->wz = (uint16_t)(port + 1);
                 break;
             }
@@ -718,7 +625,7 @@ static void exec_main(Z80 *z, uint8_t op, int xy)
             if (cond(z, y)) {
                 push(z, z->pc);
                 z->pc = nn;
-                CC(cc_ex[op]);
+                CC(z80_cc_ex[op]);
             }
             break;
         }
@@ -734,10 +641,10 @@ static void exec_main(Z80 *z, uint8_t op, int xy)
                     z->pc = nn;
                     break;
                 }
-                case 1:                                         /* DD (after DD/FD: cc_xy[DD] = 4 already counted) */
+                case 1:                                         /* DD (after DD/FD: z80_cc_xy[DD] = 4 already counted) */
                 case 3: {                                       /* FD */
                     uint8_t op2 = fetch_m1(z);
-                    CC(cc_xy[op2]);
+                    CC(z80_cc_xy[op2]);
                     exec_main(z, op2, p == 1 ? 1 : 2);
                     break;
                 }
@@ -820,40 +727,51 @@ static void take_irq(Z80 *z)
         uint16_t v = (uint16_t)(z->i << 8 | z->irq_vector);
         push(z, z->pc);
         z->pc = rd16(z, v);
-        CC(cc_op[0xCD] + cc_ex[0xFF]);
+        CC(z80_cc_op[0xCD] + z80_cc_ex[0xFF]);
     } else if (z->im == 1) {
         push(z, z->pc);
         z->pc = 0x0038;
-        CC(cc_op[0xFF] + cc_ex[0xFF]);
+        CC(z80_cc_op[0xFF] + z80_cc_ex[0xFF]);
     } else {
         if (z->irq_vector != 0x00) {     /* one-byte RST on the bus */
             push(z, z->pc);
             z->pc = (uint16_t)(z->irq_vector & 0x38);
-            CC(cc_op[0xFF]);
+            CC(z80_cc_op[0xFF]);
         }
-        CC(cc_ex[0xFF]);
+        CC(z80_cc_ex[0xFF]);
     }
     z->wz = z->pc;
 }
 
-/* MAME z80_device::execute_run: instructions until icount <= 0 */
+/* Loop head of MAME z80_device::execute_run */
+void z80_boundary(Z80 *z)
+{
+    if (z->nmi_pending)
+        take_nmi(z);
+    else if (z->irq && z->iff1 && !z->after_ei)
+        take_irq(z);
+    z->after_ei = 0;
+    z->prvpc = z->pc;
+}
+
+void z80_exec_insn(Z80 *z)
+{
+    uint8_t op = fetch_m1(z);
+    CC(z80_cc_op[op]);
+    exec_main(z, op, 0);
+}
+
+/* MAME z80_device::execute_run: instructions until icount <= 0. In HALT the
+ * fetched opcode is not executed (z80_halt_cycle: R + 1, NOP cycles; the
+ * opcode read has no side effect). */
 void z80_execute(Z80 *z)
 {
     do {
-        uint8_t op;
-        if (z->nmi_pending)
-            take_nmi(z);
-        else if (z->irq && z->iff1 && !z->after_ei)
-            take_irq(z);
-        z->after_ei = 0;
-        z->prvpc = z->pc;
-        op = fetch_m1(z);
-        if (z->halted) {                 /* HALT: the fetched opcode is not executed */
-            z->pc--;
-            op = 0x00;
-        }
-        CC(cc_op[op]);
-        exec_main(z, op, 0);
+        z80_boundary(z);
+        if (z->halted)
+            z80_halt_cycle(z);
+        else
+            z80_exec_insn(z);
     } while (z->icount > 0);
 }
 
