@@ -13,6 +13,7 @@ Loaded in addition to the repository `CLAUDE.md` when working under `machine/gal
 
 - `make -C machine/galaga/c cport` builds the core objects (`cport`/`all` is the default). Objects and generated files go to `machine/galaga/build/<set>/c/` (git-ignored), never into `c/`.
 - `tooling/cport/machine_c.py` generates `galaga_machine.{h,c}` there from `machine.py` + `src/inc/hw.inc` (C16); never edit them by hand. It also converts `trace/<name>.inputs` to `build/<set>/c/<name>.ev` with the MAME run's parser (`trace.py` `parse_inputs`); read overrides are rejected. Core sources: `c/core/` (`machine.h`, `bus.c`, `sched.c`, `inputs.c`, `ramdump.c`); driver `c/test/ctest.c`.
+- `make -C machine/galaga/c flagtest [FT_SECS=n]` (plan step 2b, 4.7): `tooling/cport/flagtest.py` generates the Z80 test ROM from its test table; the target assembles it (`tooling/asx.mk`), stages a copy of `build/<set>/mame` with the CPU0 chips replaced, runs `trace.py watch --stage --outdir` into `build/<set>/c/flagtest/` and checks the digests. Tests are added to the table only, never as hand-written assembly or C mirrors (C21).
 - Scaffold state: bus, scheduler events, scripted inputs and per-frame RAM dump run; CPU contexts execute no instructions yet (`c/core/sched.c` `cpu_run_slice`). `ctest` reports a `ramcmp` difference without failing until execution exists (C18). Instruction execution arrives with `tooling/z80/cgen.py` (plan step 2b/3).
 
 ## Routine per item

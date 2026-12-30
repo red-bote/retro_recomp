@@ -6,6 +6,9 @@
 #        seed RAM from the MAME reference build/<set>/trace/<inputs>.ram frame 0
 #        when present, then compare with tooling/cport/ramcmp.py
 #   make cport                            build objects only (default)
+#   make flagtest [FT_SECS=n]             Z80 flag test (SPEC-cport.md 4.7, C21-C24): generate,
+#        assemble, stage with CPU0 chips replaced, MAME watch run, digest check;
+#        output build/<set>/c/flagtest/ (C24 feasibility: test `and` only)
 #   make clean
 
 MACHINE_DIR := $(abspath ..)
@@ -15,6 +18,9 @@ export MACHINE_DIR
 SET ?= galagao
 OUT := $(abspath $(MACHINE_DIR)/build)/$(SET)/c
 TOOLING := $(abspath $(MACHINE_DIR)/../../tooling)
+# ASEZ80 / ASLINK and asx_obj / asx_ihx (M1; after local.mk)
+include $(TOOLING)/asx.mk
+MAME ?= mame
 
 PYTHON ?= python3 -I
 CC ?= cc
@@ -34,7 +40,7 @@ GEN_OBJ := $(OUT)/galaga_machine.o
 TEST_OBJ := $(OUT)/ctest.o
 
 .DELETE_ON_ERROR:
-.PHONY: all cport ctest clean
+.PHONY: all cport ctest flagtest clean
 all: cport
 
 cport: $(CORE_OBJS) $(GEN_OBJ)
@@ -79,6 +85,30 @@ ctest: $(OUT)/ctest $(EVENTS)
 	@if [ -f $(SEED) ]; then $(PYTHON) $(TOOLING)/cport/ramcmp.py $(SEED) $(OUTFILE) \
 	  || echo "ctest: differs from the MAME reference (expected in the scaffold, C18)"; \
 	  else echo "ctest: no MAME reference $(SEED) (make ramdump INPUTS=$(INPUTS) CHECK=1)"; fi
+
+# Z80 flag test (4.7). Stage C22: a copy of the `make stage` dir of $(SET) with
+# the CPU0 chips overwritten by the test ROM (romtool split; unused bytes 0xFF).
+FT := $(OUT)/flagtest
+FT_GEN := $(TOOLING)/cport/flagtest.py
+FT_SECS ?= 20
+BASE_STAGE := $(abspath $(MACHINE_DIR)/build)/$(SET)/mame
+
+$(FT)/flagtest.s $(FT)/flagtest.watch: $(FT_GEN) $(HW_INC)
+	$(PYTHON) $(FT_GEN) gen --out-dir $(FT)
+
+$(FT)/flagtest.ihx: $(FT)/flagtest.s
+	cd $(FT) && $(ASEZ80) -l -s -w $(call asx_obj,flagtest) flagtest.s
+	cd $(FT) && $(ASLINK) $(call asx_ihx,flagtest.ihx) -m -u -w flagtest.rel
+	@f=$$(ls -t $(FT)/flagtest.i* | head -1); [ "$$f" = "$@" ] || mv -f "$$f" $@
+
+flagtest: $(FT)/flagtest.ihx $(FT)/flagtest.watch
+	$(MAKE) -C $(MACHINE_DIR) stage SET=$(SET)
+	mkdir -p $(FT)/mame && cp -r $(BASE_STAGE)/. $(FT)/mame/
+	$(PYTHON) $(TOOLING)/z80/romtool.py split $(SET) cpu0 $(FT)/flagtest.ihx $(FT)/chips
+	cp $(FT)/chips/* $(FT)/mame/$(SET)/
+	$(PYTHON) $(TOOLING)/mame/trace.py watch $(SET) $(FT)/flagtest.watch --secs $(FT_SECS) \
+	  --mame $(MAME) --stage $(FT)/mame --outdir $(FT)
+	$(PYTHON) $(FT_GEN) check $(FT)/flagtest.raw
 
 clean:
 	rm -f $(OUT)/*.o $(OUT)/*.ev $(OUT)/ctest $(OUT)/galaga_machine.c $(OUT)/galaga_machine.h
