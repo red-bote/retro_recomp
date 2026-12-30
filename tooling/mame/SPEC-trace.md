@@ -1,6 +1,6 @@
 # SPEC: MAME runtime tracing (T-series)
 
-Status: T1-T8 implemented 2026-12-02; T9-T11 2026-12-03. Machine-agnostic tool; first user: `machine/galaga` (SPEC.md P4 open items).
+Status: T1-T8 implemented 2026-12-02; T9-T11 2026-12-03; T12 2026-12-09; T13 2026-12-30. Machine-agnostic tool; first user: `machine/galaga` (SPEC.md P4 open items).
 
 ## 1. Objective
 
@@ -31,10 +31,11 @@ Observe the program at run time in MAME to (a) resolve roles of code and RAM tha
 | T11 | Inputs directive `read <frame> <frames> <cpu> <addr> <and> <or> [<toggle>]`: read tap returning `((data & and) \| or)`, XOR `toggle` on every second read, for frames [frame, frame+frames). Active lines for one address apply in file order (base line, then key-press lines). Installed before the watch taps. Log marker `O <cpu> <addr> <rules>`; altered runs are marked | Drives hardware MAME does not emulate (galaga: CPU1 keypad at 0x1000, DIP SWB:3) and DIP bits per CPU; uses the 0.242 tap return value (`docs/source/luascript/ref-mem.rst`) |
 
 | T12 | Mode `ramdump` (galaga `SPEC-cport.md` C6, C12): at every frame notifier, first the RAM range (machine `RAMDUMP`: CPU, start, end) is read from the CPU's program space and appended to `build/<set>/trace/<inputs>.ram` as a record `[frame u32 LE][bytes]`, then T7/T9 inputs and pokes for that frame are applied; the first record is the power-on state for the C core. `trace.py ramdump <set> [--check]`; `make ramdump [INPUTS=name] [SECS=n] [CHECK=1]`; `--check`: two MAME runs, reference written only if identical (galaga SPEC-cport.md CO1) | Reference data for the C port equivalence harness |
+| T13 | Options `--stage <dir>` (MAME rompath holding `<set>/`; default `build/<set>/mame`) and `--outdir <dir>` (outputs, `config.lua`, `cfg/` / `nvram/` (T10), MAME working directory; default `build/<set>/trace`), all modes; relative paths taken from the caller's working directory. Make targets unchanged (defaults). Master item M2 for galaga `SPEC-cport.md` C22 | C port flag test ROM runs from its own stage and output directory (`build/<set>/c/flagtest/`) without touching the `make stage` / trace outputs |
 
 ## 4. Deliverables (done)
 
-- `tooling/mame/trace.lua`, `tooling/mame/trace.py` (`watch`, `cov`, `ramdump` T12).
+- `tooling/mame/trace.lua`, `tooling/mame/trace.py` (`watch`, `cov`, `ramdump` T12; `--stage`, `--outdir` T13).
 - Makefile targets: `make trace WATCH=<topic> [SECS=n] [INP=file] [INPUTS=name]`, `make tracecov [SECS=n] [INP=file] [INPUTS=name]`.
 - Coverage report `build/<set>/trace/cov.txt`: fetched non-code, code read as data (by PC), unclassified bytes read (by PC), static code never executed.
 
@@ -54,3 +55,4 @@ Observe the program at run time in MAME to (a) resolve roles of code and RAM tha
 - 2026-12-04: MAME binary: 0.242 source build replaces package 0.220 (incompatible Lua API); TO4 recorded.
 - 2026-12-09: T12 `ramdump` mode (C port equivalence harness reference).
 - 2026-12-09: MAME taps only for Z80 CPUs plus CPUs named by a watch / poke / read override (dkong: MCS-48 sound CPU, 12-bit program space; dkong SPEC.md T-K4).
+- 2026-12-30: T13 `--stage` / `--outdir` (master item M2, galaga SPEC-cport.md C22). Verified on galagao: `cov` (10 s) report identical between default dirs and `--stage` copy + `--outdir`; `watch tasks` run with the default stage absent read the `--stage` dir; default `make tracecov` / `make trace` unchanged.
