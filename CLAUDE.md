@@ -82,6 +82,7 @@ Run in `machine/<name>`; set names and verify criterion per the Commands table.
   - `ramrefs.py` raw RAM address references in `src/shared` (P4 RAM map pass, D41).
   - `xref.py` cross-CPU ROM symbols (SPEC.md D48): `build/<set>/<cpu>/xref.s` with `c<N>_<label> == addr` from CPU N's linked listings, for the CPUs in `machine.py` `XREF`; hint terms `cpu<N>:<label>` in `ref` / `addr`.
 - `tooling/machine.mk`: shared build rules included by each `machine/<name>/Makefile` (which sets `PRIMARY`, `SECONDARY`, `COND`, `CPUS`, `GFXINC`).
+- `tooling/asx.mk`: `ASEZ80` / `ASLINK` defaults and the ASxxxx V05/V06 invocation macros (`ASXV`, `asx_check`, `asx_obj`, `asx_ihx`, `asx_area`; SPEC.md D45); included by `machine.mk` and by `machine/galaga/c/Makefile` (SPEC-cport.md C22, M1). The includer includes `local.mk` first and includes `asx.mk` before any `export ASEZ80`.
 - `tooling/mame/rank_candidates.py`: ranks `~/roms` sets by MAME driver metadata.
 - `tooling/mame/trace.lua` + `trace.py` (spec `tooling/mame/SPEC-trace.md`): headless MAME runtime tracing via Lua memory taps: watch logs (`machine/<name>/trace/*.watch`), scripted inputs (`*.inputs`), ROM fetch/read coverage vs. `gen.py` classification. Output in `build/<set>/trace/` (not committed). Trace results are observations from the runs reached; roles inferred from them still need user confirmation.
 - `tooling/gfx/` (spec `tooling/gfx/SPEC.md`; G1-G3 done): graphics ROM / color PROM re-authoring. Sheets are 8-bit indexed PNG with index = `colorset * 2^bpp + pen`; build uses only `index & (2^bpp-1)`, so editors must stay in indexed mode. PNG palettes are generated from the PROM text tables (`gfxtool.py sheet`), never read as source. Entries are stored in screen orientation (`ORIENTATION` in `machine.py`, MAME ROT flags), not ROM orientation. `src/inc/gfx.inc` is generated from names in `assets/*.txt`: edit the `.txt`, not the `.inc`. `assets/waveforms.txt` (sound waveform PROM, row table X17: one line of 32 hex-digit samples per waveform) is built and verified with the PROMs. Names noted `proposed;` are unconfirmed by the user.
@@ -158,7 +159,7 @@ Graphics symbols enter the `.s` files only through hints (`sym`, `sym16`, `dbsym
 - `ld b,b`/`ld c,c`/`ld d,d`/`ld e,e` and undocumented forms are rejected or re-encoded: emit as `.db` with the mnemonic in a comment.
 - Immediates use `#`; index form `(ix+d)`.
 - One `aslink` run per CPU (separate 64K spaces); areas placed with `-b <AREA>=<addr>` (V05) or `-a <AREA>=<addr>` (V06) from `romtool.py linkargs`.
-- V05 and V06 differ in output naming (V05: first file argument; V06: `-o+<name>`, `-i+<name>.ihx`) and area-base option; the Makefile selects by the assembler banner (SPEC.md D45). New invocations must go through `asx_obj` / `asx_ihx` / `asx_area`.
+- V05 and V06 differ in output naming (V05: first file argument; V06: `-o+<name>`, `-i+<name>.ihx`) and area-base option; `tooling/asx.mk` selects by the assembler banner (SPEC.md D45). New invocations must go through `asx_obj` / `asx_ihx` / `asx_area`.
 
 ## MAME reference (`~/Documents/recomp-retro/mame`)
 

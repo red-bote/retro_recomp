@@ -13,6 +13,9 @@
 #   make gfxextract [FORCE=1] | gfx | gfxinc | gfxlint | gfxsheet | clean
 # Details: CLAUDE.md "Commands".
 
+# Directory of this file, taken before any further include.
+TOOLING := $(dir $(lastword $(MAKEFILE_LIST)))
+
 # Per-machine paths (ROMDIR, MAME, ASEZ80, ASLINK): optional, git-ignored
 # ../../local.mk (template ../../local.mk.example). Environment and command
 # line values take precedence when local.mk uses ?=.
@@ -20,8 +23,6 @@
 
 SET     ?= $(PRIMARY)
 ROMDIR  ?= $(HOME)/roms
-ASEZ80  ?= /usr/local/bin/asez80
-ASLINK  ?= /usr/local/bin/aslink
 MAME    ?= mame
 # Lowest MAME version verified with trace.lua (Lua API) and the sets; older
 # versions fail mamecheck; newer ones not in MAME_VERIFIED pass with an untested
@@ -33,21 +34,16 @@ TOOLS   ?= ../../tooling/z80
 GFXTOOLS ?= ../../tooling/gfx
 MAMETOOLS ?= ../../tooling/mame
 
+# ASEZ80 / ASLINK defaults and the version-dependent command-line forms
+# (asx_obj, asx_ihx, asx_area; SPEC.md D45). Before the export below:
+# export of an unset variable defines it, and ?= would then not apply.
+include $(TOOLING)asx.mk
+
 # Tools load ./machine.py via MACHINE_DIR; ROMDIR read by machine.py;
 # ASEZ80 read by selftest_dis.py.
 export MACHINE_DIR := $(CURDIR)
 export ROMDIR
 export ASEZ80
-
-# ASxxxx command-line form by major version (SPEC.md D45), read from the
-# assembler banner on first use. V05: output name is the first file argument,
-# -b sets area bases. V06: output names by -o+<name> / -i+<name>, -a sets area
-# bases (-b sets bank bases).
-ASXV = $(eval ASXV := $(shell $(ASEZ80) 2>&1 | sed -n 's/^ASxxxx Assembler V0*\([0-9]*\)\..*/\1/p' | head -1))$(ASXV)
-asx_check = $(if $(filter 5 6,$(ASXV)),,$(error ASxxxx version not recognized from $(ASEZ80) banner ('$(ASXV)'); supported: V05, V06 (SPEC.md D45)))
-asx_obj = $(asx_check)$(if $(filter 6,$(ASXV)),-o+$(1),-o $(1))
-asx_ihx = $(asx_check)$(if $(filter 6,$(ASXV)),-i+$(1),-i $(basename $(1)))
-asx_area = $(if $(filter 6,$(ASXV)),-a,-b)
 
 # Shared conditional source (galaga SPEC.md D26); $(COND) selects the set:
 # 0 for $(PRIMARY), 1 for $(SECONDARY). Command line override: make $(COND)=n.
