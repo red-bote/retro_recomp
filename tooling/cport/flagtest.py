@@ -1,24 +1,31 @@
 #!/usr/bin/env python3
 """Z80 flag test table (galaga SPEC-cport.md 4.7, C21-C24).
 
-  flagtest.py gen --out-dir <dir>      -> <dir>/flagtest.s, <dir>/flagtest.watch
-  flagtest.py check <dir>/flagtest.raw -> per-test digest from the MAME watch log;
-                                          exit 1 if the run did not finish or a
-                                          digest differs from the test's model
+  flagtest.py gen --out-dir <dir>
+        -> <dir>/flagtest.s (Z80 test program), <dir>/flagtest.watch (MAME watch),
+           <dir>/flagtest_cases.h (C test descriptors for c/test/flagtest.c)
+  flagtest.py check <dir>/flagtest.raw <dir>/flagtest_c.txt
+        -> per-test, per-block MAME digests (watch log) vs. C digests (flagtest.c
+           output); exit 1 if the run did not finish or any block differs
 
-One table (TESTS) is the single source of the Z80 test program and, from plan
-step 2b on, of the C test descriptors. Per test the program runs every
-(A, operand) case of the instruction under test and folds result and F into a
-digest: two 16-bit running sums, s1 += byte, s2 += s1, over (result, F) per
-case. Only the digest table and a done marker reach RAM (4.7).
+One table (TESTS) is the single source of both sides (C21). Per test the Z80
+program runs 65,536 cases, D (outer) and E (inner) each 0x00-0xFF, and folds
+(A, F) after the instruction into a 32-bit digest per D block (256 cases):
+CRC-16/CCITT (polynomial 0x1021, init 0xFFFF, table-driven, tables in the test
+ROM at CRC_PAGE) and a 16-bit byte sum, both reset per block; each block's
+digest is written to the test's 4-byte slot, so the watch log holds 256 digests
+per test (user decision 2026-12-30; whole-test digests cancelled for structured
+error patterns, tooling/cport/digest_eval.py). Only the digest table and a done
+marker reach RAM (4.7). The C side runs the same enumeration through the
+helpers in c/core/z80flags.h.
+
+Kinds (setup before the instruction under test):
+  alu  A = D, operand E, F-in = SZP(A) with C = `cin` (`or a` / `or a` + `scf`)
+  af   A = D, F = E (`push de` / `pop af`); instruction on A
 
 Program environment (4.7): replaces the CPU0 ROM; interrupts disabled, CPU1 and
 CPU2 left in reset (LATCH_RESET and LATCH_IRQ1 never written), watchdog written
 once per case. Hardware addresses from src/inc/hw.inc. Machine from MACHINE_DIR.
-
-C24 (feasibility): one test, `and e`. Its model is the MAME `and` flag rule
-(S, Z, P/V, bits 3/5 from the result; H set; N, C clear) and serves only to show
-that the watch log decodes; the reference for 2b is the MAME run (C20).
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -29,25 +36,48 @@ sys.path.insert(0, HERE)
 from machine_c import hw_equates
 
 DIGEST = 0x8800                 # shared RAM bank 0x8800-0x8BFF (SPEC-cport.md C17)
-DONE = 0x8BF0                   # done marker, 0xA5 after the last test
+DONE = 0x8BF0                   # done marker, DONE_VALUE after the last test
 DONE_VALUE = 0xA5
 STACK = 0x8C00                  # top of the 0x8800 bank, grows down below DONE
+CRC_PAGE = 0x3E                 # CRC table high bytes at 0x3E00, low bytes at 0x3F00
+CRC_INIT = 0xFFFF
 
 
-def parity_even(v):
-    return bin(v).count("1") % 2 == 0
+def crc_table():
+    t = []
+    for i in range(256):
+        c = i << 8
+        for _ in range(8):
+            c = ((c << 1) ^ (0x1021 if c & 0x8000 else 0)) & 0xFFFF
+        t.append(c)
+    return t
+
+# (name, kind, Z80 instruction, C op, param, cin)
+TESTS = [("%s_c%d" % (n, c) if n in ("adc", "sbc") else n, "alu", asm, cop, 0, c)
+         for n, asm, cop in (("add", "add a,e", "ADD"), ("adc", "adc a,e", "ADC"),
+                             ("sub", "sub e", "SUB"), ("sbc", "sbc a,e", "SBC"),
+                             ("and", "and e", "AND"), ("xor", "xor e", "XOR"),
+                             ("or", "or e", "OR"), ("cp", "cp e", "CP"))
+         for c in ((0, 1) if n in ("adc", "sbc") else (0,))]
+TESTS += [(n, "af", asm, cop, 0, 0)
+          for n, asm, cop in (("inc", "inc a", "INC"), ("dec", "dec a", "DEC"),
+                              ("rlca", "rlca", "RLCA"), ("rrca", "rrca", "RRCA"),
+                              ("rla", "rla", "RLA"), ("rra", "rra", "RRA"),
+                              ("rlc", "rlc a", "RLC"), ("rrc", "rrc a", "RRC"),
+                              ("rl", "rl a", "RL"), ("rr", "rr a", "RR"),
+                              ("sla", "sla a", "SLA"), ("sra", "sra a", "SRA"),
+                              ("srl", "srl a", "SRL"),
+                              ("daa", "daa", "DAA"), ("cpl", "cpl", "CPL"), ("neg", "neg", "NEG"),
+                              ("scf", "scf", "SCF"), ("ccf", "ccf", "CCF"))]
+TESTS += [("bit%d" % n, "af", "bit %d,a" % n, "BIT", n, 0) for n in range(8)]
 
 
-def f_logic(r, h):
-    """S, Z, bits 5/3, P/V (parity), H; N and C clear."""
-    return (r & 0xA8) | (0x40 if r == 0 else 0) | (0x10 if h else 0) | (0x04 if parity_even(r) else 0)
-
-
-# name: instruction under test with A = D (A-in) and the operand in E;
-# model(a, v) -> (result, F) or None (no model; MAME is the reference, C20).
-TESTS = [
-    {"name": "and", "op": "and e", "model": lambda a, v: (a & v, f_logic(a & v, True))},
-]
+def setup(kind, cin):
+    if kind == "alu":
+        return ["\tld\ta,d", "\tor\ta"] + (["\tscf"] if cin else [])
+    if kind == "af":
+        return ["\tpush\tde", "\tpop\taf\t\t\t; A = D, F = E"]
+    raise ValueError(kind)
 
 
 def gen(outdir):
@@ -62,98 +92,123 @@ def gen(outdir):
          "\t.org\t0x0000",
          "\tdi",
          "\tld\tsp,#0x%04X" % STACK]
-    for i, t in enumerate(TESTS):
+    for i, (name, kind, asm, _, _, cin) in enumerate(TESTS):
         L = "t%d" % i
-        s += ["; test %d: %s" % (i, t["name"]),
-              "\tld\tde,#0x0000\t\t; D = A-in, E = operand",
-              "\tld\thl,#0x0000\t\t; s1",
-              "\tld\tix,#0x0000\t\t; s2",
-              "%s_loop:" % L,
-              "\tld\ta,d",
-              "\t%s" % t["op"],
+        s += ["; test %d: %s" % (i, name),
+              "\tld\tde,#0x0000\t\t; D outer (block), E inner",
+              "%s_block:" % L,
+              "\tld\thl,#0x%04X\t\t; CRC" % CRC_INIT,
+              "\tld\tix,#0x0000\t\t; byte sum",
+              "%s_loop:" % L]
+        s += setup(kind, cin)
+        s += ["\t%s" % asm.replace(" ", "\t", 1),
               "\tpush\taf",
-              "\tpop\tbc\t\t\t; B = result, C = F",
+              "\tpop\tbc\t\t\t; B = A, C = F",
               "\tpush\tde",
-              "\tld\te,b",
+              "\tld\td,#0x%02X\t\t; CRC table page (high bytes)" % CRC_PAGE]
+        for r in ("b", "c"):
+            s += ["\tld\ta,h",
+                  "\txor\t%s" % r,
+                  "\tld\te,a\t\t\t; index (CRC >> 8) ^ byte",
+                  "\tld\ta,(de)",
+                  "\txor\tl",
+                  "\tld\th,a\t\t\t; CRC high = CRC low ^ T_hi",
+                  "\tinc\td",
+                  "\tld\ta,(de)",
+                  "\tld\tl,a\t\t\t; CRC low = T_lo",
+                  "\tdec\td"]
+        s += ["\tld\te,b",
               "\tld\td,#0x00",
-              "\tadd\thl,de\t\t\t; s1 += result",
-              "\tex\tde,hl",
-              "\tadd\tix,de\t\t\t; s2 += s1",
-              "\tex\tde,hl",
+              "\tadd\tix,de\t\t\t; sum += A",
               "\tld\te,c",
-              "\tadd\thl,de\t\t\t; s1 += F",
-              "\tex\tde,hl",
-              "\tadd\tix,de\t\t\t; s2 += s1",
-              "\tex\tde,hl",
+              "\tadd\tix,de\t\t\t; sum += F",
               "\tpop\tde",
               "\tld\t(WATCHDOG),a",
               "\tinc\te",
-              "\tjr\tnz,%s_loop" % L,
+              "\tjp\tnz,%s_loop" % L,
+              "\tld\t(DIGEST+%d),hl\t\t; block digest" % (4 * i),
+              "\tld\t(DIGEST+%d),ix" % (4 * i + 2),
               "\tinc\td",
-              "\tjr\tnz,%s_loop" % L,
-              "\tld\t(DIGEST+%d),hl" % (4 * i),
-              "\tld\t(DIGEST+%d),ix" % (4 * i + 2)]
+              "\tjp\tnz,%s_block" % L]
     s += ["\tld\ta,#0x%02X" % DONE_VALUE,
           "\tld\t(DONE),a",
           "idle:",
           "\tld\t(WATCHDOG),a",
           "\tjr\tidle",
-          ""]
+          "prog_end:",
+          "; CRC-16/CCITT table: high bytes, then low bytes (page-aligned). A program",
+          "; reaching past it overlaps the table; romtool.py split rejects overlaps.",
+          "\t.org\t0x%04X" % (CRC_PAGE << 8)]
+    t = crc_table()
+    for half in (lambda v: v >> 8, lambda v: v & 0xFF):
+        for k in range(0, 256, 16):
+            s.append("\t.db\t" + ",".join("0x%02X" % half(v) for v in t[k:k + 16]))
+    s += [""]
     with open(os.path.join(outdir, "flagtest.s"), "w") as f:
         f.write("\n".join(s))
     with open(os.path.join(outdir, "flagtest.watch"), "w") as f:
         f.write("# Generated by tooling/cport/flagtest.py. Digest table and done marker.\n"
                 "cpu0 w 0x%04X 0x%04X\ncpu0 w 0x%04X\n" % (DIGEST, DIGEST + 4 * len(TESTS) - 1, DONE))
+    ops = sorted({t[3] for t in TESTS})
+    h = ["/* Generated by tooling/cport/flagtest.py (SPEC-cport.md C21). Do not edit. */",
+         "enum { FT_ALU, FT_AF };",
+         "enum { %s };" % ", ".join("FT_%s" % o for o in ops),
+         "typedef struct { const char *name; int kind, op, param, cin; } FtCase;",
+         "static const FtCase ft_cases[] = {"]
+    h += ['    {"%s", FT_%s, FT_%s, %d, %d},' % (n, k.upper(), o, p, c) for n, k, _, o, p, c in TESTS]
+    h += ["};", "#define FT_NCASES %d" % len(TESTS), ""]
+    with open(os.path.join(outdir, "flagtest_cases.h"), "w") as f:
+        f.write("\n".join(h))
     print("flagtest: %d tests -> %s" % (len(TESTS), outdir))
     return 0
 
 
-def digest(model):
-    s1 = s2 = 0
-    for a in range(256):
-        for v in range(256):
-            for b in model(a, v):
-                s1 = (s1 + b) & 0xFFFF
-                s2 = (s2 + s1) & 0xFFFF
-    return s1, s2
-
-
-def check(raw):
-    mem, last = {}, {}
+def check(raw, ctxt):
+    seq, done = {}, None
     for line in open(raw):
         f = line.split()
         if f[0] != "W" or f[4] != "w":
             continue
-        a = int(f[5], 16)
-        mem[a] = int(f[6], 16)
-        last[a] = int(f[1])
-    if mem.get(DONE) != DONE_VALUE:
-        print("flagtest: done marker 0x%04X not written: run incomplete (raise SECS)" % DONE)
+        a, v = int(f[5], 16), int(f[6], 16)
+        if a == DONE and v == DONE_VALUE:
+            done = int(f[1])
+        else:
+            seq.setdefault(a, []).append(v)
+    if done is None:
+        print("flagtest: done marker 0x%04X not written: run incomplete (raise FT_SECS)" % DONE)
         return 1
-    print("flagtest: done at frame %d" % last[DONE])
-    rc = 0
+    cdig = {}
+    for line in open(ctxt):
+        n, blk, crc, sm = line.split()
+        cdig.setdefault(n, []).append((int(crc, 16), int(sm, 16)))
+    print("flagtest: MAME done at frame %d" % done)
+    bad = 0
     for i, t in enumerate(TESTS):
-        a = DIGEST + 4 * i
-        if any(x not in mem for x in range(a, a + 4)):
-            print("FAIL %-8s digest not written" % t["name"])
-            rc = 1
+        a, name = DIGEST + 4 * i, t[0]
+        w = [seq.get(a + k, []) for k in range(4)]
+        if any(len(x) != 256 for x in w) or len(cdig.get(name, [])) != 256:
+            print("FAIL %-8s block digests missing (MAME %s, C %d)"
+                  % (name, "/".join(str(len(x)) for x in w), len(cdig.get(name, []))))
+            bad += 1
             continue
-        got = (mem[a] | mem[a + 1] << 8, mem[a + 2] | mem[a + 3] << 8)
-        if t.get("model") is None:
-            print("MAME %-8s %04x %04x" % ((t["name"],) + got))
-            continue
-        exp = digest(t["model"])
-        ok = got == exp
-        rc |= 0 if ok else 1
-        print("%-4s %-8s MAME %04x %04x model %04x %04x" % (("OK" if ok else "DIFF", t["name"]) + got + exp))
-    return rc
+        got = [(w[0][b] | w[1][b] << 8, w[2][b] | w[3][b] << 8) for b in range(256)]
+        diff = [b for b in range(256) if got[b] != cdig[name][b]]
+        if diff:
+            bad += 1
+            b = diff[0]
+            print("DIFF %-8s %d of 256 blocks, first D=0x%02x: MAME crc %04x sum %04x, C crc %04x sum %04x"
+                  % ((name, len(diff), b) + got[b] + cdig[name][b]))
+        else:
+            print("OK   %-8s 256 blocks" % name)
+    print("flagtest: %d/%d OK" % (len(TESTS) - bad, len(TESTS)))
+    return 1 if bad else 0
 
 
 def main(argv):
     if len(argv) == 3 and argv[0] == "gen" and argv[1] == "--out-dir":
         return gen(argv[2])
-    if len(argv) == 2 and argv[0] == "check":
-        return check(argv[1])
+    if len(argv) == 3 and argv[0] == "check":
+        return check(argv[1], argv[2])
     sys.exit(__doc__)
 
 
