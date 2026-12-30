@@ -5,9 +5,12 @@
   trace.py cov   <set>              [--secs N] [--inp FILE] [--inputs FILE] [--mame BIN]
   trace.py ramdump <set>            [--secs N] [--inputs FILE] [--mame BIN] [--check]   (T12)
             --check: run MAME twice; reference rejected (exit 1) unless both dumps are identical
+  all modes: [--stage DIR] [--outdir DIR]   (T13)
+            --stage: MAME rompath holding <set>/ (default build/<set>/mame, `make stage`)
+            --outdir: output, cfg/nvram and MAME working dir (default build/<set>/trace)
 
-Runs MAME headless on the staged set (build/<set>/mame, `make stage`) with
-trace.lua, then post-processes into build/<set>/trace/:
+Runs MAME headless on the staged set (build/<set>/mame, `make stage`; --stage) with
+trace.lua, then post-processes into build/<set>/trace/ (--outdir):
   watch: <topic>.log (annotated accesses), summary on stdout
   cov:   cov.txt (fetch/read coverage vs. gen.py classification), summary on stdout
   ramdump: <inputs>.ram (per frame [frame u32 LE][machine.py RAMDUMP range]), T12
@@ -164,7 +167,7 @@ def run_mame(setname, mode, outdir, logpath, opts, watch=(), ram=""):
     with open(cfgp, "w") as f:
         f.write('return {\n after=%d, mode="%s", out="%s",%s\n cpus={\n%s\n },\n watch={\n%s\n },\n inputs={\n%s\n },\n pokes={\n%s\n },\n reads={\n%s\n }\n}\n'
                 % (getattr(watch, "after", 0), mode, logpath, ram, cpus, ws, ins, pokes, ovr))
-    stage = os.path.join(m.ROOT, "build", setname, "mame")
+    stage = opts["stage"]
     if not os.path.isdir(stage):
         sys.exit("no staging dir %s: run make stage" % stage)
     cmd = [opts["mame"], setname, "-rompath", stage, "-noreadconfig",
@@ -362,13 +365,15 @@ def main(argv):
     pos = []
     it = iter(rest)
     for x in it:
-        if x in ("--secs", "--inp", "--inputs", "--mame"):
+        if x in ("--secs", "--inp", "--inputs", "--mame", "--stage", "--outdir"):
             opts[x[2:]] = next(it)
         elif x == "--check":
             opts["check"] = True
         else:
             pos.append(x)
-    outdir = os.path.join(m.ROOT, "build", setname, "trace")
+    # T13: absolute paths; MAME runs with cwd = outdir
+    opts["stage"] = os.path.abspath(opts.get("stage") or os.path.join(m.ROOT, "build", setname, "mame"))
+    outdir = os.path.abspath(opts.get("outdir") or os.path.join(m.ROOT, "build", setname, "trace"))
     os.makedirs(outdir, exist_ok=True)
     if mode == "watch":
         if not pos:
