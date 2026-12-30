@@ -6,9 +6,10 @@
 #        with trace/<inputs>.inputs; write build/<set>/c/<inputs>.ram; compare
 #        with the MAME reference build/<set>/trace/<inputs>.ram (tooling/cport/
 #        ramcmp.py); a difference fails (C35)
-#   make cport                            build objects only (default); GEN_CPUS (default cpu2):
+#   make cport                            build objects only (default); GEN_CPUS (default cpu0 cpu1 cpu2):
 #                                         CPUs with generated code (tooling/z80/cgen.py, 4.10)
-#   make cgtest [CPU=cpu2] [CG_TRIALS=n]  generated code vs. interpreter per instruction (C40)
+#   make cgtest [CPU=cpuN] [CG_TRIALS=n]  generated code vs. interpreter per instruction (C40);
+#                                         default: every CPU in GEN_CPUS
 #   make ctest ... INTERP="cpu2"          force the interpreter for listed CPUs (C41)
 #   make flagtest [FT_SECS=n]             Z80 flag test (SPEC-cport.md 4.7, C21-C24): generate,
 #        assemble, stage with CPU0 chips replaced, MAME watch run, digest check;
@@ -51,12 +52,18 @@ TEST_OBJ := $(OUT)/ctest.o
 # Generated register-level C per CPU (4.10, C36-C41): tooling/z80/cgen.py on the
 # gen.py model, into build/<set>/c/gen/ (ROM-derived, not committed, C37).
 # GEN_CPUS empty: all CPUs on the interpreter.
-GEN_CPUS ?= cpu2
+GEN_CPUS ?= cpu0 cpu1 cpu2
 GDIR := $(OUT)/gen
 CGEN := $(TOOLING)/z80/cgen.py
 CGEN_DEPS := $(CGEN) $(TOOLING)/z80/gen.py $(TOOLING)/z80/z80dis.py core/z80.c $(MACHINE_PY) \
   $(wildcard $(MACHINE_DIR)/hints/$(SET)/*.hints) $(wildcard $(MACHINE_DIR)/src/inc/*.inc)
 CODE_OBJ := $(OUT)/gen_all.o
+# GEN_CPUS stamp (C43): rewritten only when the value changes, so a changed CPU
+# list regenerates the code and an unchanged one keeps it.
+GEN_STAMP := $(GDIR)/cpus.txt
+ifeq ($(filter clean,$(MAKECMDGOALS)),)
+$(shell mkdir -p $(GDIR) && { test "$$(cat $(GEN_STAMP) 2>/dev/null)" = "$(strip $(GEN_CPUS))" || echo "$(strip $(GEN_CPUS))" > $(GEN_STAMP); })
+endif
 
 .DELETE_ON_ERROR:
 comma := ,
@@ -76,7 +83,7 @@ $(GEN_H) $(GEN_C): $(GEN_SRC) $(MACHINE_PY) $(HW_INC) | $(OUT)
 $(GEN_OBJ): $(GEN_C) $(GEN_H)
 	$(CC) $(CFLAGS) -c -o $@ $(GEN_C)
 
-$(GDIR)/gen_all.c: $(CGEN_DEPS) | $(OUT)
+$(GDIR)/gen_all.c: $(CGEN_DEPS) $(GEN_STAMP) | $(OUT)
 	cd $(MACHINE_DIR) && $(PYTHON) $(CGEN) $(SET) --cpus "$(subst $(space),$(comma),$(strip $(GEN_CPUS)))" \
 	  --z80c $(abspath core/z80.c) --out $(GDIR)
 
@@ -93,7 +100,7 @@ $(OUT)/ctest: $(CORE_OBJS) $(GEN_OBJ) $(CODE_OBJ) $(TEST_OBJ)
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
 # Per-instruction differential test, generated code vs. interpreter (C40 (1))
-CPU ?= cpu2
+CPU ?=
 CG_TRIALS ?= 256
 $(OUT)/cgtest.o: test/cgtest.c $(HDRS) | $(OUT)
 	$(CC) $(CFLAGS) -c -o $@ $<
@@ -102,7 +109,8 @@ $(OUT)/cgtest: $(CORE_OBJS) $(GEN_OBJ) $(CODE_OBJ) $(OUT)/cgtest.o
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
 cgtest: $(OUT)/cgtest
-	$(OUT)/cgtest --set $(SET) --ref $(REF) --cpu $(patsubst cpu%,%,$(CPU)) --trials $(CG_TRIALS)
+	@set -e; for c in $(patsubst cpu%,%,$(or $(CPU),$(GEN_CPUS))); do \
+	  $(OUT)/cgtest --set $(SET) --ref $(REF) --cpu $$c --trials $(CG_TRIALS); done
 
 # Run the core from power-on and compare with the MAME reference (C35: a
 # difference fails). Custom-chip MCU programs from $(ROMDIR) (C34).

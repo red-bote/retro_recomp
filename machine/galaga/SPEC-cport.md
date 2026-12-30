@@ -1,6 +1,6 @@
 # Galaga C Port (P5) Specification
 
-Status: 2026-12-11. Decisions C1-C8 accepted by the user (as proposed); detailed design (section 4) and C9-C12 accepted by the user; C13 open (CO2); C14 accepted; C15-C18 accepted (user 2026-12-10); plan step 2a (scaffold) implemented 2026-12-11. Parent spec: `SPEC.md` (P1-P4, D1-D51). Plan step 2b design (4.7, C19-C24) accepted by the user 2026-12-11; `master` items M1, M2 merged 2026-12-30; C24 feasibility run passed 2026-12-30 (4.7 Feasibility result). 2b batch 1 (36 tests) passed 2026-12-30 (4.7 Batch 1 result); digest per D block (4.7). 2b batch 2 (93 tests) passed 2026-12-30 (4.7 Batch 2 result); C19 resolved; `ld a,r` moved to CO4 (user 2026-12-30); C23 met, plan step 2b complete 2026-12-30. Plan step 3 (4.8, C25-C29 accepted 2026-12-30): 3a interpreter done 2026-12-30 (95/95 vs. MAME, timing within 2 cycles; CO4, CO5 closed). 3b (4.9, C30-C35 accepted 2026-12-30) done 2026-12-30: all CPUs and both custom-chip MCUs interpreted on a MAME 0.242 scheduler model; `ctest` identical to MAME for `play` and `attract` (200 s each, `galagao`) and `play` 60 s (`galaga`). 3c (generated code, CPU2; 4.10, C36-C41 accepted 2026-12-30) done 2026-12-30: CPU2 runs generated C; `cgtest` 0 differences both sets; `ctest` identical to MAME on the 3b references with zero fallbacks. Next: 3d (CPU1).
+Status: 2026-12-11. Decisions C1-C8 accepted by the user (as proposed); detailed design (section 4) and C9-C12 accepted by the user; C13 open (CO2); C14 accepted; C15-C18 accepted (user 2026-12-10); plan step 2a (scaffold) implemented 2026-12-11. Parent spec: `SPEC.md` (P1-P4, D1-D51). Plan step 2b design (4.7, C19-C24) accepted by the user 2026-12-11; `master` items M1, M2 merged 2026-12-30; C24 feasibility run passed 2026-12-30 (4.7 Feasibility result). 2b batch 1 (36 tests) passed 2026-12-30 (4.7 Batch 1 result); digest per D block (4.7). 2b batch 2 (93 tests) passed 2026-12-30 (4.7 Batch 2 result); C19 resolved; `ld a,r` moved to CO4 (user 2026-12-30); C23 met, plan step 2b complete 2026-12-30. Plan step 3 (4.8, C25-C29 accepted 2026-12-30): 3a interpreter done 2026-12-30 (95/95 vs. MAME, timing within 2 cycles; CO4, CO5 closed). 3b (4.9, C30-C35 accepted 2026-12-30) done 2026-12-30: all CPUs and both custom-chip MCUs interpreted on a MAME 0.242 scheduler model; `ctest` identical to MAME for `play` and `attract` (200 s each, `galagao`) and `play` 60 s (`galaga`). 3c (generated code, CPU2; 4.10, C36-C41 accepted 2026-12-30) done 2026-12-30: CPU2 runs generated C; `cgtest` 0 differences both sets; `ctest` identical to MAME on the 3b references with zero fallbacks. 3d / 3e (4.11, C42-C43 accepted 2026-12-30) done 2026-12-30: all three CPUs run generated C, identical to MAME, `cgtest` clean; plan step 3 complete. Next: plan step 4 (lifting), proposal pending.
 
 ## 1. Objective
 
@@ -221,13 +221,44 @@ Survey (2026-12-30): CPU2 is one chip (`gg1-7.2c` / `gg1_7b.2c`, 4 KB) in three 
 
 Run time of `ctest` `play` 200 s: 3.3-4.8 s with CPU2 generated or interpreted (VM timing spread; no measurable difference, CPU2 is a small share of the cycles).
 
+### 4.11 Plan steps 3d / 3e: generated code for CPU1 and CPU0 (C42-C43 accepted by the user 2026-12-30; implemented 2026-12-30)
+
+Survey (2026-12-30, trial runs with `make GEN_CPUS="..."`; build output only, no source change):
+
+| Check | `galagao` | `galaga` |
+|---|---|---|
+| `cgen.py` cpu1 heads, decoder vs. `z80dis` | 1,516, no mismatch | 1,518, no mismatch |
+| `cgen.py` cpu0 heads, decoder vs. `z80dis` | 5,443, no mismatch | 5,465, no mismatch |
+| `cgtest` cpu1 (256 trials) | 388,096 cases, 0 differences | 388,608 cases, 0 differences |
+| `cgtest` cpu0 (256 trials) | 1,393,408 cases, 0 differences | 1,399,040 cases, 0 differences |
+| `ctest` cpu1 + cpu2 generated | `play` / `attract` 200 s identical | `play` 60 s identical |
+| `ctest` cpu0 + cpu1 + cpu2 generated | `play` / `attract` 200 s identical, 0 fallbacks | `play` 60 s identical, 0 fallbacks |
+| `ctest` `play` 200 s run time | 2.6 s all generated, 6.4 s all interpreted (same run, VM) | |
+
+The constructs C41 expected to need generator work (`RST_JTAB` inline jump tables, `jp (hl)` dispatch) need none: `gen.py` classifies the tables as data and their targets as heads, and a computed jump sets PC, which the per-instruction `switch (pc)` dispatch handles (C9). MAME fetch coverage (`play` 200 s) shows no fetches outside `gen.py` code for any CPU (4.10 survey), which is consistent with the zero fallbacks. `gen.py` prints its usual `jtab ... auto` notes for cpu0 (three tables; same as `make gen`).
+
+Defect found in the trial: the generated code (`gen/gen_all.c`) depends on the generator inputs but not on the `GEN_CPUS` value, so a build after changing `GEN_CPUS` reuses the previous CPU selection.
+
+| ID | Topic | Proposal |
+|---|---|---|
+| C42 | 3d and 3e in one item | `GEN_CPUS` default `cpu0 cpu1 cpu2`: all three CPUs run generated code; no `cgen.py` change. Exit as 3c (C41) for each CPU: `cgtest` 0 differences for cpu0, cpu1, cpu2 in both sets; `ctest` identical with zero fallbacks on the 3b references; `flagtest-z80` unchanged. The interpreter stays as the differential reference (`cgtest`, `INTERP`). Completes plan step 3. |
+| C43 | `GEN_CPUS` dependency | `c/Makefile` writes the `GEN_CPUS` value to `build/<set>/c/gen/cpus.txt` only when it differs from the stored value, and `gen_all.c` depends on that file, so changing the CPU list regenerates the code. `make cgtest` without `CPU` runs every CPU in `GEN_CPUS`. |
+
+3d / 3e result (2026-12-30): `c/Makefile` `GEN_CPUS ?= cpu0 cpu1 cpu2`; stamp `build/<set>/c/gen/cpus.txt` written at parse time when the value differs (not for `make clean`), `gen_all.c` depends on it; `make cgtest` loops over `CPU` or `GEN_CPUS`. Stamp behavior checked: a second build does not rerun `cgen.py`; `GEN_CPUS=cpu2` regenerates CPU2 only; the default again regenerates all three. No `cgen.py` or core change.
+
+| Check | `galagao` | `galaga` |
+|---|---|---|
+| `cgtest` cpu0 / cpu1 / cpu2, 256 trials | 1,393,408 / 388,096 / 207,360 cases, 0 differences | 1,399,040 / 388,608 / 215,296 cases, 0 differences |
+| `ctest`, all CPUs generated | `play` / `attract` 200 s identical (12,122 frames each), 0 fallbacks | `play` 60 s identical (3,637 frames), 0 fallbacks |
+| `flagtest-z80` | 95/95 OK | |
+
 ## 5. Plan
 
 1. Equivalence harness: MAME RAM dump per frame (`trace.lua` mode `ramdump`), core runner, `ramcmp.py` first-difference report.
 2. Core skeleton, in two items:
    - 2a (scaffold, C15-C18): build/work area (`machine/galaga/c/Makefile`), generated machine constants (`tooling/cport/machine_c.py`), shared-RAM model with `--seed` from MAME frame 0, CPU contexts, scheduler and event stubs (VBLANK IRQ, CPU2 NMI, 06xx/51xx register stubs), `.inputs` parser, per-frame dump writer, `ctest` runner. No instruction execution yet; verification is a clean build, core dump frame 0 identical to the seeded reference, and a clean end-to-end `ramcmp` run (first difference expected at frame 1).
    - 2b (flags): Z80 exact F-byte helpers including undocumented bits 3/5, validated against `asez80` test programs run under MAME (C11); design 4.7, C19-C24 (accepted 2026-12-11). Order: `master` items M1, M2 (user merges into `cport`); C24 feasibility run; test table and helpers by instruction class in order of use count; `wz` / `q` tests; exit per C23.
-3. Generated baseline (`cgen.py`, 4.3) for CPU2 (smallest, sound only), then CPU1, then CPU0; harness green per step (CPUs not yet generated run from an interim interpreter or are compared on their own RAM only; decided at that step). Proposal 4.8 (C25-C29, 2026-12-30): interpreter first (3a), hardware models with all CPUs interpreted (3b), then generated code per CPU (3c-3e). 3a, 3b and 3c done 2026-12-30 (4.8, 4.9, 4.10).
+3. Generated baseline (`cgen.py`, 4.3) for CPU2 (smallest, sound only), then CPU1, then CPU0; harness green per step (CPUs not yet generated run from an interim interpreter or are compared on their own RAM only; decided at that step). Proposal 4.8 (C25-C29, 2026-12-30): interpreter first (3a), hardware models with all CPUs interpreted (3b), then generated code per CPU (3c-3e). 3a, 3b, 3c, 3d and 3e done 2026-12-30 (4.8-4.11); plan step 3 complete.
 4. Lifting per module (D51 order), each step harness-verified.
 5. SDL2 frontend (C4).
 
@@ -272,6 +303,8 @@ Run time of `ctest` `play` 200 s: 3.3-4.8 s with CPU2 generated or interpreted (
 - 2026-12-30: Plan step 3c proposed (4.10, C36-C41; awaiting user acceptance): `cgen.py` on the `gen.py` model with its own field decoder cross-checked against `z80dis`; generated per set into `build/`; `switch (pc)` per module with MAME cycle constants and shared `z80core.h`; interpreter fallback counted; per-instruction differential test `cgtest` replacing the lockstep build; harness exit on the 3b references. Survey: CPU2 executes 1,165 of 1,625 code bytes in `play` 200 s, no unclassified fetches.
 - 2026-12-30: C36-C41 accepted (user); 3c started.
 - 2026-12-30: 3c implemented (4.10 implementation notes, result): `tooling/z80/cgen.py`; `c/core/z80core.h`, `c/core/cpugen.h` (new); `z80.{h,c}` refactored onto `z80core.h` (`z80_boundary`, `z80_exec_insn`, exported cycle tables, fallback fields); `galaga.c` / `machine.h` per-CPU run selection; `test/cgtest.c` (new); `test/ctest.c` `--interp`, execution-form and fallback report; `c/Makefile` `GEN_CPUS`, generated code build (`gen_all.o`), `cgtest`, `INTERP`. CPU2 generated, harness identical, `cgtest` clean with negative controls.
+- 2026-12-30: Plan steps 3d / 3e proposed together (4.11, C42-C43; awaiting user acceptance): trial with all CPUs generated is identical to MAME with zero fallbacks and `cgtest` clean, no `cgen.py` change needed; `GEN_CPUS` stamp for the Makefile.
+- 2026-12-30: C42-C43 accepted (user); 3d / 3e implemented (4.11 result): `GEN_CPUS` default all CPUs, `GEN_CPUS` stamp, `cgtest` over all generated CPUs. All CPUs generated: harness identical to MAME, zero fallbacks, `cgtest` clean, both sets. Plan step 3 complete.
 
 ## 8. Open Items
 
