@@ -1,18 +1,23 @@
-/* Galaga C port test driver (SPEC-cport.md C15, C17).
+/* Galaga C port test driver (SPEC-cport.md C15, 4.9 C35).
  *
- * Runs the scaffold for N frames and writes the same per-frame RAM dump format
- * as the MAME harness (tooling/mame trace.py), so tooling/cport/ramcmp.py can
- * diff the two directly.
+ * Runs the machine from power-on (RAM 0x00, MAME memory shares are zero
+ * filled) with all CPUs interpreted and writes the per-frame RAM dump in the
+ * MAME harness format (tooling/mame trace.py ramdump), so
+ * tooling/cport/ramcmp.py compares the two directly.
  *
- *   ctest --set galagao --ref <refdir> [--inputs <events>] \
- *         [--seed <mame.ram>] [--frames N] [--secs S] [--out <file>]
+ *   ctest --set galagao --ref <refdir> --devroms <dir> [--inputs <events>] \
+ *         [--frames N] [--secs S] [--out <file>] [--watch <file.watch> --log <file>]
  *
- * --inputs: event list from tooling/cport/machine_c.py --inputs (Makefile).
- * --seed copies MAME's frame-0 record into RAM before running (plumbing check
- * for the dump/bus path; with no CPU execution the first divergence is frame
- * 1). Without --seed, RAM starts at power-on (zeroed). Frame count: --frames,
- * else --secs as MAME -seconds_to_run records it (floor(secs * 60.606) + 1:
- * 40 s -> 2425 records), else the seed's frame count, else 300.
+ * --watch (diagnosis): numeric lines "<cpuN> w <start> [<end>]" of a trace.py
+ * watch file; CPU writes in those ranges are logged to --log in the trace.lua
+ * raw format "W <frame> <cpu> <pc> w <addr> <data>" (pc: instruction start).
+ *
+ * Dump points as in MAME 0.242 with trace.lua: the Lua frame hook runs in
+ * video_manager::frame_update at each VBLANK start (first at one frame period),
+ * with the screen frame number (incremented at VBLANK end); per hook: dump,
+ * presses, pokes (T12). The run ends after the last dump, as -seconds_to_run.
+ * Frame count: --frames, else --secs as MAME records it (floor(secs x
+ * 3,072,000 / 50,688) + 1), else 300.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,29 +25,87 @@
 
 #include "machine.h"
 
-static uint32_t rd_u32le(const unsigned char *b)
+typedef struct {
+    int cpu;
+    unsigned lo, hi;
+} WatchRange;
+
+typedef struct {
+    WatchRange r[64];
+    int n;
+    FILE *log;
+} Watch;
+
+static void write_hook(Machine *m, int cpu, uint16_t a, uint8_t v, void *ctx)
 {
-    return (uint32_t)b[0] | ((uint32_t)b[1] << 8) | ((uint32_t)b[2] << 16) | ((uint32_t)b[3] << 24);
+    Watch *w = ctx;
+    int i;
+    for (i = 0; i < w->n; i++)
+        if (w->r[i].cpu == cpu && a >= w->r[i].lo && a <= w->r[i].hi) {
+            fprintf(w->log, "W %u cpu%d %04x w %04x %02x\n", m->frame_number, cpu, m->cpu[cpu].prvpc, a, v);
+            return;
+        }
+}
+
+static int load_watch(const char *path, Watch *w)
+{
+    char line[256];
+    FILE *f = fopen(path, "r");
+    if (!f)
+        return -1;
+    while (fgets(line, sizeof line, f) && w->n < 64) {
+        int cpu;
+        char rw[8];
+        unsigned lo, hi;
+        int k = sscanf(line, "cpu%d %7s %x %x", &cpu, rw, &lo, &hi);
+        if (k < 3 || strchr(rw, 'w') == NULL)
+            continue;
+        w->r[w->n].cpu = cpu;
+        w->r[w->n].lo = lo;
+        w->r[w->n].hi = k == 4 ? hi : lo;
+        w->n++;
+    }
+    fclose(f);
+    return 0;
+}
+
+typedef struct {
+    FILE *out;
+    const InputEvent *ev;
+    size_t nev;
+    long nframes, dumped;
+    int write_error;
+} Run;
+
+static void frame_hook(Machine *m, void *ctx)
+{
+    Run *r = ctx;
+    if (r->dumped >= r->nframes)
+        return;
+    if (r->out && ramdump_write(r->out, m, m->frame_number) != 0)
+        r->write_error = 1;
+    inputs_apply(m, r->ev, r->nev, m->frame_number);
+    r->dumped++;
 }
 
 static void usage(const char *prog)
 {
     fprintf(stderr,
-            "usage: %s --set <set> --ref <refdir> [--inputs <events>] [--seed <mame.ram>]\n"
+            "usage: %s --set <set> --ref <refdir> --devroms <dir> [--inputs <events>]\n"
             "          [--frames N] [--secs S] [--out <file>]\n",
             prog);
 }
 
 int main(int argc, char **argv)
 {
-    const char *set = NULL, *ref = NULL, *inputs = NULL, *seed = NULL, *out = NULL;
+    const char *set = NULL, *ref = NULL, *devroms = NULL, *inputs = NULL, *out = NULL;
+    const char *watch = NULL, *logpath = NULL;
+    static Watch w;
     long frames = -1, secs = -1;
     Machine *m;
     InputEvent *ev = NULL;
     size_t nev = 0;
-    long ref_frames = 0, nframes;
-    FILE *of = NULL;
-    long f;
+    Run run;
     int i, rc = 1;
 
     for (i = 1; i < argc; i++) {
@@ -50,22 +113,26 @@ int main(int argc, char **argv)
             set = argv[++i];
         else if (strcmp(argv[i], "--ref") == 0 && i + 1 < argc)
             ref = argv[++i];
+        else if (strcmp(argv[i], "--devroms") == 0 && i + 1 < argc)
+            devroms = argv[++i];
         else if (strcmp(argv[i], "--inputs") == 0 && i + 1 < argc)
             inputs = argv[++i];
-        else if (strcmp(argv[i], "--seed") == 0 && i + 1 < argc)
-            seed = argv[++i];
         else if (strcmp(argv[i], "--frames") == 0 && i + 1 < argc)
             frames = strtol(argv[++i], NULL, 0);
         else if (strcmp(argv[i], "--secs") == 0 && i + 1 < argc)
             secs = strtol(argv[++i], NULL, 0);
         else if (strcmp(argv[i], "--out") == 0 && i + 1 < argc)
             out = argv[++i];
+        else if (strcmp(argv[i], "--watch") == 0 && i + 1 < argc)
+            watch = argv[++i];
+        else if (strcmp(argv[i], "--log") == 0 && i + 1 < argc)
+            logpath = argv[++i];
         else {
             usage(argv[0]);
             return 2;
         }
     }
-    if (!set || !ref) {
+    if (!set || !ref || !devroms) {
         usage(argv[0]);
         return 2;
     }
@@ -74,90 +141,61 @@ int main(int argc, char **argv)
                 GALAGA_SET, set, set);
         return 2;
     }
-
     m = malloc(sizeof(*m));
     if (!m) {
         fprintf(stderr, "out of memory\n");
         return 1;
     }
+    memset(&run, 0, sizeof(run));
     machine_init(m);
-
-    if (machine_load_roms(m, ref) != 0)
+    if (machine_load_roms(m, ref) != 0 || machine_load_devroms(m, devroms) != 0)
         goto done;
     if (inputs && inputs_load(inputs, &ev, &nev) != 0)
         goto done;
-
-    if (seed) {
-        FILE *sf = fopen(seed, "rb");
-        long sz, rec = 4 + GALAGA_DUMP_SIZE;
-        unsigned char *rec0;
-        if (!sf) {
-            fprintf(stderr, "cannot open seed %s\n", seed);
-            goto done;
-        }
-        fseek(sf, 0, SEEK_END);
-        sz = ftell(sf);
-        fseek(sf, 0, SEEK_SET);
-        if (sz < rec || sz % rec != 0) {
-            fprintf(stderr, "%s: not a frame dump (size %ld, record %ld)\n", seed, sz, rec);
-            fclose(sf);
-            goto done;
-        }
-        ref_frames = sz / rec;
-        rec0 = malloc((size_t)rec);
-        if (!rec0 || fread(rec0, 1, (size_t)rec, sf) != (size_t)rec) {
-            fprintf(stderr, "%s: cannot read frame 0\n", seed);
-            free(rec0);
-            fclose(sf);
-            goto done;
-        }
-        if (rd_u32le(rec0) != 0)
-            fprintf(stderr, "%s: warning: first record frame is %u, not 0\n", seed, rd_u32le(rec0));
-        memcpy(m->ram, rec0 + 4, GALAGA_DUMP_SIZE);
-        free(rec0);
-        fclose(sf);
-    }
-
     if (frames > 0)
-        nframes = frames;
-    else if (secs > 0)   /* cycles per second / cycles per frame, integer (4.1) */
-        nframes = (long)((uint64_t)secs * 3072000u / GALAGA_FRAME_CYCLES) + 1;
-    else if (ref_frames > 0)
-        nframes = ref_frames;
+        run.nframes = frames;
+    else if (secs > 0)
+        run.nframes = (long)((uint64_t)secs * GALAGA_CPU_CLOCK / GALAGA_FRAME_CYCLES) + 1;
     else
-        nframes = 300;
-
+        run.nframes = 300;
     if (out) {
-        of = fopen(out, "wb");
-        if (!of) {
+        run.out = fopen(out, "wb");
+        if (!run.out) {
             fprintf(stderr, "cannot create %s\n", out);
             goto done;
         }
     }
-
-    for (f = 0; f < nframes; f++) {
-        if (of && ramdump_write(of, m, (uint32_t)f) != 0) {
-            fprintf(stderr, "write error at frame %ld\n", f);
+    run.ev = ev;
+    run.nev = nev;
+    if (watch) {
+        if (!logpath || load_watch(watch, &w) != 0 || !(w.log = fopen(logpath, "w"))) {
+            fprintf(stderr, "ctest: --watch needs a readable watch file and --log\n");
             goto done;
         }
-        inputs_apply(m, ev, nev, (uint32_t)f);
-        if (f + 1 < nframes)
-            machine_run_frame(m);
+        m->write_hook = write_hook;
+        m->write_hook_ctx = &w;
     }
-
-    if (of && fclose(of) != 0) {
-        of = NULL;
-        fprintf(stderr, "write error closing %s\n", out);
+    m->frame_hook = frame_hook;
+    m->frame_hook_ctx = &run;
+    machine_start(m);
+    while (run.dumped < run.nframes && !m->error && !run.write_error)
+        machine_run_timeslice(m);
+    if (run.out && fclose(run.out) != 0)
+        run.write_error = 1;
+    run.out = NULL;
+    if (run.write_error) {
+        fprintf(stderr, "ctest: write error on %s\n", out);
         goto done;
     }
-    of = NULL;
-    fprintf(stderr, "ctest: set=%s frames=%ld seed=%s -> %s\n",
-            set, nframes, seed ? seed : "none", out ? out : "(none)");
+    if (m->error)
+        goto done;
+    fprintf(stderr, "ctest: set=%s frames=%ld -> %s\n", set, run.nframes, out ? out : "(none)");
     rc = 0;
-
 done:
-    if (of)
-        fclose(of);
+    if (w.log)
+        fclose(w.log);
+    if (run.out)
+        fclose(run.out);
     inputs_free(ev, nev);
     free(m);
     return rc;

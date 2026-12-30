@@ -2,9 +2,10 @@
 # directory, so it works from anywhere: make -C machine/galaga/c ctest
 #
 #   make ctest [SET=galagao] [INPUTS=play] [FRAMES=n | SECS=n]
-#        run the core with trace/<inputs>.inputs; write build/<set>/c/<inputs>.ram;
-#        seed RAM from the MAME reference build/<set>/trace/<inputs>.ram frame 0
-#        when present, then compare with tooling/cport/ramcmp.py
+#        run the core from power-on (all CPUs interpreted, 51xx / 54xx MCUs, 4.9)
+#        with trace/<inputs>.inputs; write build/<set>/c/<inputs>.ram; compare
+#        with the MAME reference build/<set>/trace/<inputs>.ram (tooling/cport/
+#        ramcmp.py); a difference fails (C35)
 #   make cport                            build objects only (default)
 #   make flagtest [FT_SECS=n]             Z80 flag test (SPEC-cport.md 4.7, C21-C24): generate,
 #        assemble, stage with CPU0 chips replaced, MAME watch run, digest check;
@@ -38,8 +39,8 @@ GEN_SRC := $(TOOLING)/cport/machine_c.py
 MACHINE_PY := $(MACHINE_DIR)/machine.py
 HW_INC := $(MACHINE_DIR)/src/inc/hw.inc
 
-CORE_SRCS := core/bus.c core/sched.c core/inputs.c core/ramdump.c core/z80flags.c core/z80.c
-HDRS := core/machine.h core/z80flags.h core/z80.h $(GEN_H)
+CORE_SRCS := core/bus.c core/galaga.c core/sched.c core/inputs.c core/ramdump.c core/z80flags.c core/z80.c core/mb88.c
+HDRS := core/machine.h core/attotime.h core/sched.h core/mb88.h core/z80flags.h core/z80.h $(GEN_H)
 CORE_OBJS := $(patsubst core/%.c,$(OUT)/%.o,$(CORE_SRCS))
 GEN_OBJ := $(OUT)/galaga_machine.o
 TEST_OBJ := $(OUT)/ctest.o
@@ -68,28 +69,34 @@ $(TEST_OBJ): test/ctest.c $(HDRS) | $(OUT)
 $(OUT)/ctest: $(CORE_OBJS) $(GEN_OBJ) $(TEST_OBJ)
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
-# Run the core seeded with the MAME reference dump when it exists (plumbing
-# check: frame 0 must match; with no execution the first divergence is frame 1),
-# then compare. Scaffold (C18): a ramcmp difference is reported, not failing.
+# Run the core from power-on and compare with the MAME reference (C35: a
+# difference fails). Custom-chip MCU programs from $(ROMDIR) (C34).
 INPUTS ?= play
 REF := $(abspath $(MACHINE_DIR)/ref)/$(SET)
 SEED := $(abspath $(MACHINE_DIR)/build)/$(SET)/trace/$(INPUTS).ram
+DEVROMS := $(OUT)/devrom
+
+$(DEVROMS)/51xx.bin $(DEVROMS)/54xx.bin: $(TOOLING)/cport/devrom.py | $(OUT)
+	$(if $(ROMDIR),ROMDIR=$(ROMDIR)) $(PYTHON) $(TOOLING)/cport/devrom.py --set $(SET) --out-dir $(DEVROMS)
 OUTFILE ?= $(OUT)/$(INPUTS).ram
-EVENTS := $(OUT)/$(INPUTS).ev
+# INPUTS=attract: no input script (trace.py ramdump without --inputs writes
+# attract.ram; reference: make ramdump INPUTS= CHECK=1).
+EVENTS := $(if $(filter attract,$(INPUTS)),,$(OUT)/$(INPUTS).ev)
+# Reference frame count: record = 4-byte frame number + 0x2000 RAM bytes (T12)
+RAMREC := 8196
 INPUTS_SRC := $(MACHINE_DIR)/trace/$(INPUTS).inputs
 
 $(EVENTS): $(INPUTS_SRC) $(GEN_SRC) | $(OUT)
 	$(PYTHON) $(GEN_SRC) --inputs $< --out $@
 
-ctest: $(OUT)/ctest $(EVENTS)
-	$(OUT)/ctest --set $(SET) --ref $(REF) --inputs $(EVENTS) \
-	  $(if $(wildcard $(SEED)),--seed $(SEED)) \
+ctest: $(OUT)/ctest $(EVENTS) $(DEVROMS)/51xx.bin $(DEVROMS)/54xx.bin
+	@test -f $(SEED) || { echo "ctest: no MAME reference $(SEED) (make ramdump INPUTS=$(if $(EVENTS),$(INPUTS)) CHECK=1)"; exit 2; }
+	$(OUT)/ctest --set $(SET) --ref $(REF) --devroms $(DEVROMS) $(if $(EVENTS),--inputs $(EVENTS)) \
 	  $(if $(FRAMES),--frames $(FRAMES)) \
 	  $(if $(SECS),--secs $(SECS)) \
+	  $(if $(or $(FRAMES),$(SECS)),,--frames $$(( $$(stat -c %s $(SEED)) / $(RAMREC) ))) \
 	  --out $(OUTFILE)
-	@if [ -f $(SEED) ]; then $(PYTHON) $(TOOLING)/cport/ramcmp.py $(SEED) $(OUTFILE) \
-	  || echo "ctest: differs from the MAME reference (expected in the scaffold, C18)"; \
-	  else echo "ctest: no MAME reference $(SEED) (make ramdump INPUTS=$(INPUTS) CHECK=1)"; fi
+	$(PYTHON) $(TOOLING)/cport/ramcmp.py $(SEED) $(OUTFILE)
 
 # Z80 flag test (4.7). Stage C22: a copy of the `make stage` dir of $(SET) with
 # the CPU0 chips overwritten by the test ROM (romtool split; unused bytes 0xFF).

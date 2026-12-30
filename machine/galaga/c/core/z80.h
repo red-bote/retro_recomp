@@ -3,8 +3,10 @@
  * Interim execution for CPUs without generated code and differential reference
  * for cgen.py output. Reference behavior: MAME 0.242 (C20). Flags from
  * z80flags.h (validated by the flag test, 4.7); exact R (C27); WZ tracked
- * (C28); T-states per instruction as MAME's cycle tables, including taken
- * branch / repeat extras; interrupt acknowledge IM 0/1 13 T, IM 2 19 T, NMI 11 T.
+ * (C28); cycle accounting as MAME's execute_run (cycle tables before the
+ * instruction body, taken branch / repeat extras at the branch point; interrupt
+ * acknowledge IM 0/1 13 T, IM 2 19 T, NMI 11 T, no R increment), so the
+ * scheduler (sched.c) sees the same elapsed cycles at every bus access.
  *
  * Registers are 8-bit fields (IX / IY as halves) so generated code and the
  * helpers address them directly; 16-bit pairs through the Z80_* macros.
@@ -32,10 +34,11 @@ typedef struct {
     uint8_t iff1, iff2, im;
     uint8_t halted;
     uint8_t after_ei;                          /* EI: no interrupt before the next instruction */
-    uint8_t after_ldair;                       /* LD A,I/R: P/V cleared if an IRQ is taken next */
     uint8_t irq;                               /* INT line level (1 = asserted) */
-    uint8_t nmi_pending;                       /* NMI edge latched */
+    uint8_t nmi_state;                         /* NMI line level */
+    uint8_t nmi_pending;                       /* NMI rising edge latched */
     uint8_t irq_vector;                        /* data bus on acknowledge (0xFF: open bus) */
+    int icount;                                /* cycles left in the current run (MAME m_icount) */
     const Z80Bus *bus;
 } Z80;
 
@@ -47,7 +50,11 @@ typedef struct {
 #define Z80_IY(z) ((uint16_t)((z)->iyh << 8 | (z)->iyl))
 
 void z80_init_tables(void);                /* once; also initializes z80flags */
-void z80_reset(Z80 *z);                    /* power-on / reset line */
-int z80_step(Z80 *z);                      /* one instruction or interrupt acknowledge; T-states */
+void z80_power_on(Z80 *z);                 /* device_start: all registers 0; keeps `bus` */
+void z80_reset(Z80 *z);                    /* device_reset (reset line released) */
+void z80_set_irq_line(Z80 *z, int state);  /* execute_set_input(IRQ0) */
+void z80_set_nmi_line(Z80 *z, int state);  /* execute_set_input(NMI): edge */
+void z80_execute(Z80 *z);                  /* execute_run: until icount <= 0 */
+int z80_step(Z80 *z);                      /* one instruction (with any interrupt acknowledge); T-states */
 
 #endif

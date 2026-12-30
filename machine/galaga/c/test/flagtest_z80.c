@@ -137,6 +137,7 @@ int main(int argc, char **argv)
     z80_init_tables();
     memset(&z, 0, sizeof z);
     z.bus = &bus;
+    z80_power_on(&z);
     z80_reset(&z);
     s.z = &z;
     while (!s.done && s.cycles < limit)
