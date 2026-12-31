@@ -14,10 +14,13 @@
  *   L_RD(a) / L_WR(a, v) / L_RD16 / L_WR16 / L_PUSH / L_POP   memory and stack
  *   L_TAKEN(c, t)   jr cc / djnz taken (extra cycles, WZ = t); L_JP(t) other
  *                   jumps; L_EX(c) ret cc taken
- *   L_LDA / L_STA / L_STDE / L_LD16 / L_ST16 / L_ADDHL   forms that set WZ
+ *   L_LDA / L_STA / L_LDDE / L_STDE / L_LD16 / L_ST16 / L_ADDHL   forms that set WZ
  *   L_CALL(fn, t, ret)  call / rst t: push ret, WZ = t, run fn (the call's
  *                   cycles belong to the caller's L_STEP)
- *   L_TAIL(fn, t)   jp / jr to another lifted routine
+ *   L_TAIL(fn, t)   jp / jr to another lifted routine; L_FALL(fn) fall-through
+ *                   into one (WZ unchanged)
+ *   L_SPIN(at, c, m1)  endless one-block loop (C52), O(1) per slice
+ *   L_RETN(at)      retn (C53)
  *   L_RET(at)       ret at address `at`: PRVPC, PC popped, WZ = PC
  *   L_LDIR(at)      ldir at address `at` (cycles and R per iteration)
  * Entry: any jump to the entry PC runs the routine from there to its ret at
@@ -30,8 +33,8 @@
  *   continues from there. PRVPC is not that of the generated code there
  *   (D-4a-5; read only by ctest --watch, which runs without lifting). An exit before the first block changes nothing and
  *   lets the generated code execute the entry instruction.
- * - abort (C45 (b), undo): any device access other than RAM, ROM, DSW reads
- *   and WSG writes, a write to a live return address of a nested call (not a
+ * - abort (C45 (b), undo): any device access other than RAM, ROM, DSW reads,
+ *   WSG writes and LATCH_NMION writes (C51: latch byte and NMI mask undone), a write to a live return address of a nested call (not a
  *   push), undo-log overflow; memory and the Z80 are restored and the
  *   generated code runs from the entry.
  * RAM / WSG writes are logged; write hooks (ctest --watch) are replayed in
@@ -54,6 +57,7 @@ typedef struct {
     uint16_t pc;                    /* entry address (cpuN_labels.h) */
     LiftFn fn;
     const char *name;
+    int noret;                      /* C52: never executes its final ret (ends by an exit only) */
 } LiftEntry;
 
 /* Registry: c/lift/lift_all.c */
@@ -99,6 +103,32 @@ static inline void lift_step(Z80 *z, uint16_t at, int c, int m1, int line)
     Z80_CC(z, c);
 }
 
+/* Endless one-block loop at `at` (C52, e.g. `idle: jr idle`): every
+ * iteration up to the slice end, charged at once: k = ceil(icount / c)
+ * iterations (cycles k * c, R + k * m1, WZ = at: the block ends with a jump to
+ * itself), then the exit at `at` with icount <= 0, the state of the generated
+ * code after its last iteration in the slice (D-4b-4). Requires slice exits
+ * (machine runs); without them one iteration per call. */
+static inline void lift_spin(Z80 *z, uint16_t at, int c, int m1, int line)
+{
+    long k;
+    if (!lift_slices) {
+        lift_step(z, at, c, m1, line);
+        z->wz = at;
+        return;
+    }
+    if (z->icount <= 0)
+        lift_exit(z, at);           /* nothing charged: deferred */
+    if (lift_trace)
+        lift_trace(z, at, line);
+    k = ((long)z->icount + c - 1) / c;
+    lift_steps += (int)k;
+    z80_r_add(z, (int)(k * m1 & 0x7F));
+    Z80_CC(z, k * c);
+    z->wz = at;
+    lift_exit(z, at);
+}
+
 static inline uint16_t lift_rd16(Z80 *z, uint16_t a)
 {
     uint8_t lo = lift_rd(z, a);
@@ -130,6 +160,7 @@ static inline uint16_t lift_pop(Z80 *z)
 /* Instruction forms with WZ effects (MAME 0.242) */
 #define L_LDA(nn) do { z->a = lift_rd(z, (uint16_t)(nn)); z->wz = (uint16_t)((nn) + 1); } while (0)          /* ld a,(nn) */
 #define L_STA(nn) do { lift_wr(z, (uint16_t)(nn), z->a); z->wz = (uint16_t)(z->a << 8 | (((nn) + 1) & 0xFF)); } while (0)  /* ld (nn),a */
+#define L_LDDE() do { z->a = lift_rd(z, Z80_DE(z)); z->wz = (uint16_t)(Z80_DE(z) + 1); } while (0)    /* ld a,(de) */
 #define L_STDE() do { lift_wr(z, Z80_DE(z), z->a); z->wz = (uint16_t)(z->a << 8 | ((Z80_DE(z) + 1) & 0xFF)); } while (0) /* ld (de),a */
 #define L_LD16(nn) (z->wz = (uint16_t)((nn) + 1), lift_rd16(z, (uint16_t)(nn)))      /* ld rr,(nn): value */
 #define L_ST16(nn, v) do { lift_wr16(z, (uint16_t)(nn), (uint16_t)(v)); z->wz = (uint16_t)((nn) + 1); } while (0) /* ld (nn),rr */
@@ -141,12 +172,20 @@ static inline uint16_t lift_pop(Z80 *z)
 #define L_PUSH(v) lift_push(z, (uint16_t)(v))
 #define L_POP() lift_pop(z)
 /* call / rst `target`: push the return address, WZ = target, run the lifted
- * callee to its ret */
-#define L_CALL(fn, target, ret) do { lift_push(z, (uint16_t)(ret)); z->wz = (uint16_t)(target); lift_depth++; fn(z); lift_depth--; } while (0)
+ * callee to its ret. A ret that popped another address (SP reloaded, e.g.
+ * sound_reset: ld sp,#STACK_CPU2; ret) leaves the structure: the state is that
+ * after the ret, and the run exits at the popped PC (D-4b-2). */
+#define L_CALL(fn, target, ret) do { lift_push(z, (uint16_t)(ret)); z->wz = (uint16_t)(target); lift_depth++; fn(z); lift_depth--; \
+                                     if (z->pc != (uint16_t)(ret)) lift_exit(z, z->pc); } while (0)
 /* jp / jr to another lifted routine (WZ = its address) */
 #define L_TAIL(fn, target) do { z->wz = (uint16_t)(target); fn(z); } while (0)
+/* fall-through into another lifted routine (no jump: WZ unchanged) */
+#define L_FALL(fn) fn(z)
 /* ret at instruction address `at` (PRVPC) */
 #define L_RET(at) do { z->prvpc = (uint16_t)(at); z->pc = lift_pop(z); z->wz = z->pc; } while (0)
+/* retn (C53): ret, IFF1 = IFF2 */
+#define L_RETN(at) do { L_RET(at); z->iff1 = z->iff2; } while (0)
+#define L_SPIN(at, c, m1) lift_spin(z, (uint16_t)(at), (c), (m1), __LINE__)
 #define L_LDIR(at) lift_ldir(z, (uint16_t)(at))
 
 #define L_HL Z80_HL(z)

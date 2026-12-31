@@ -101,7 +101,7 @@ int machine_load_devroms(Machine *m, const char *dir); /* 51xx.bin, 54xx.bin; 0 
 uint8_t bus_read(Machine *m, int cpu, uint16_t addr);
 void bus_write(Machine *m, int cpu, uint16_t addr, uint8_t val);
 int bus_lift_read(Machine *m, int cpu, uint16_t addr, uint8_t *val);      /* lift.c (C45) */
-int bus_lift_cell(Machine *m, int cpu, uint16_t addr, uint8_t **cell);
+int bus_lift_cell(Machine *m, int cpu, uint16_t addr, uint8_t **cell, uint8_t **cell2);
 void bus_lift_store(Machine *m, int cpu, uint16_t addr, uint8_t val);
 
 /* galaga.c: devices and timers on the scheduler */

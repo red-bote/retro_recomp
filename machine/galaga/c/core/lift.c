@@ -1,4 +1,5 @@
-/* Speculative execution of lifted routines with undo (SPEC-cport.md 4.12 C45).
+/* Speculative execution of lifted routines with undo (SPEC-cport.md 4.12 C45,
+ * C50 exits, C51 LATCH_NMION).
  * Single-threaded: one lifted run at a time (the scheduler runs one CPU at a
  * time). */
 #include <setjmp.h>
@@ -12,6 +13,7 @@
 typedef struct {
     uint8_t *cell;                  /* storage written (NULL: write ignored) */
     uint8_t old;
+    uint8_t hook;                   /* 1: a CPU write (write hook replay); 0: second cell of it */
     uint16_t addr;
     uint8_t val;
 } Undo;
@@ -93,25 +95,33 @@ uint8_t lift_rd(Z80 *z, uint16_t a)
 void lift_wr(Z80 *z, uint16_t a, uint8_t v)
 {
     const CpuCtx *c;
-    uint8_t *cell;
+    uint8_t *cell, *cell2;
     if (lift_test_mode) {
         Z80_WR(z, a, v);
         return;
     }
     c = z->bus->user;
-    if (bus_lift_cell(c->m, c->cpu, a, &cell) != 0)
+    if (bus_lift_cell(c->m, c->cpu, a, &cell, &cell2) != 0)
         lift_abort(LIFT_ABORT_DEVICE);
     /* A write to a live return address (not a push) would redirect a ret the
      * lifted code treats as structured: outside the model */
     if (!L.in_push && (uint16_t)(a - z->sp) < (uint16_t)(L.entry_sp - z->sp))
         lift_abort(LIFT_ABORT_OTHER);
-    if (L.n >= UNDO_MAX)
+    if (L.n + 2 > UNDO_MAX)
         lift_abort(LIFT_ABORT_OTHER);
     L.undo[L.n].cell = cell;
     L.undo[L.n].old = cell ? *cell : 0;
+    L.undo[L.n].hook = 1;
     L.undo[L.n].addr = a;
     L.undo[L.n].val = v;
     L.n++;
+    if (cell2) {
+        L.undo[L.n] = L.undo[L.n - 1];
+        L.undo[L.n].cell = cell2;
+        L.undo[L.n].old = *cell2;
+        L.undo[L.n].hook = 0;
+        L.n++;
+    }
     bus_lift_store(c->m, c->cpu, a, v);
 }
 
@@ -171,7 +181,8 @@ int lift_run(Z80 *z)
         }
         if (m->write_hook)
             for (i = 0; i < L.n; i++)
-                m->write_hook(m, c->cpu, L.undo[i].addr, L.undo[i].val, m->write_hook_ctx);
+                if (L.undo[i].hook)
+                    m->write_hook(m, c->cpu, L.undo[i].addr, L.undo[i].val, m->write_hook_ctx);
         galaga_lift_count[idx].exited++;
         galaga_lift_count[idx].cycles += (unsigned long long)(L.saved.icount - z->icount);
         return 1;
@@ -188,7 +199,8 @@ int lift_run(Z80 *z)
     L.active = 0;
     if (m->write_hook)
         for (i = 0; i < L.n; i++)
-            m->write_hook(m, c->cpu, L.undo[i].addr, L.undo[i].val, m->write_hook_ctx);
+            if (L.undo[i].hook)
+                m->write_hook(m, c->cpu, L.undo[i].addr, L.undo[i].val, m->write_hook_ctx);
     galaga_lift_count[idx].done++;
     galaga_lift_count[idx].cycles += (unsigned long long)(L.saved.icount - z->icount);
     return 1;

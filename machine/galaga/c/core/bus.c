@@ -115,12 +115,20 @@ int bus_lift_read(Machine *m, int cpu, uint16_t a, uint8_t *v)
 
 /* Writes: storage cell of a RAM or WSG write (undo log), NULL for an ignored
  * write (ROM, RAM holes, unmapped); -1 for a device with side effects (latch,
- * watchdog, 06xx, starfield / flip latch). */
-int bus_lift_cell(Machine *m, int cpu, uint16_t a, uint8_t **cell)
+ * watchdog, 06xx, starfield / flip latch). LATCH_NMION (C51): the latch byte
+ * and the NMI mask, which MAME nmion_w only sets (read by the scanline timer
+ * between slices), are the two cells; *cell2 is NULL for every other address. */
+int bus_lift_cell(Machine *m, int cpu, uint16_t a, uint8_t **cell, uint8_t **cell2)
 {
     int r;
     (void)cpu;
     *cell = NULL;
+    *cell2 = NULL;
+    if (a == LATCH_NMION) {
+        *cell = &m->misclatch;
+        *cell2 = &m->sub2_nmi_mask;
+        return 0;
+    }
     if (a < 0x4000u)
         return 0;
     if (a >= WSG_BASE && a < WSG_BASE + 0x20u) {

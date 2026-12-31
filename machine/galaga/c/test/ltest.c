@@ -25,9 +25,16 @@
  *     exits, then the generated code from the exit PC (call depth = open
  *     lifted calls) while icount > 0. PRVPC is not compared when the run
  *     ends at the exit itself (no instruction after it; D-4a-5).
+ * A non-returning entry (C52; registry noret) has no full run: its slice run
+ * uses icount 1..NORET_IC (cpu2_init ROM sum: about 106,000 cycles) with the
+ * block-start check of (1) active.
+ * A run that reaches a PC without a generated head (a ret through a reloaded
+ * SP into random memory) ends there on both sides and is compared there
+ * (counted as "left the code"; D-4b-3). Fallbacks of the machine run are
+ * checked by ctest (C39).
  * Compared after each run: all Z80 fields incl. PRVPC and icount, the memory
  * image, the write sequence (count and hash; first differing write). Exit 1 on
- * any difference or on a fallback to the interpreter (no generated head). A
+ * any difference. A
  * full side-A run over the step cap (random states where a loop counter is
  * overwritten by the loop body, e.g. SND_NSTREAMS = SND_WAVEFORM + 6) is not
  * comparable: counted as skipped.
@@ -41,6 +48,7 @@
 
 #define LOGN 4096
 #define STEP_CAP 2000000L
+#define NORET_IC 200000     /* slice length bound, non-returning entries (C52) */
 
 typedef struct {
     uint8_t mem[0x10000];
@@ -165,8 +173,10 @@ static void on_step(Z80 *z, uint16_t at, int line)
 }
 
 /* Side A: generated code from PC at call depth `depth` until a ret at depth 0
- * or, with `slice`, until icount <= 0 before an instruction. Returns the
- * instruction count, -1 on fallback, -2 over the cap. */
+ * or, with `slice`, until icount <= 0 before an instruction, or at a PC
+ * without a generated head (the run left the code, e.g. a ret through a
+ * reloaded SP: `left` set). Returns the instruction count, -2 over the cap. */
+static int left;
 static long run_gen(Z80 *z, const CpuGen *g, const uint8_t *rom, int depth, int slice)
 {
     long n = 0;
@@ -183,8 +193,10 @@ static long run_gen(Z80 *z, const CpuGen *g, const uint8_t *rom, int depth, int 
         if (trace_on && ntrace < STEP_CAP)
             snap(&trace[ntrace++], z, at);
         z80_boundary(z);
-        if (!g->exec_insn(z))
-            return -1;
+        if (!g->exec_insn(z)) {
+            left = 1;
+            return n;
+        }
         if (++n > STEP_CAP)
             return -2;
         /* taken: SP moved by the return address (PC alone is ambiguous when the
@@ -263,7 +275,7 @@ int main(int argc, char **argv)
     for (e = 0; e < galaga_nlift; e++) {
         const LiftEntry *le = &galaga_lift[e];
         const CpuGen *g = &galaga_cpugen[le->cpu];
-        long total = 0, maxn = 0, exits = 0, deferred = 0;
+        long total = 0, maxn = 0, exits = 0, deferred = 0, nleft = 0;
         int t, bad = 0, skipped = 0, nexit_pc = 0, k2;
         if (only && strcmp(only, le->name) != 0)
             continue;
@@ -289,7 +301,9 @@ int main(int argc, char **argv)
                     memcpy(&base[galaga_chips[k].base], &m.rom[le->cpu][galaga_chips[k].base], galaga_chips[k].size);
             memset(&zs, 0, sizeof zs);
             random_state(&zs, le->pc);
-            /* (1) full run */
+            /* (1) full run (not for a non-returning entry, C52) */
+            if (le->noret)
+                goto slice_run;
             za = zs; zb = zs;
             za.bus = &busa;
             zb.bus = &busb;
@@ -299,11 +313,11 @@ int main(int argc, char **argv)
             ba.hash = bb.hash = 0xCBF29CE484222325ull;
             ntrace = tpos = 0;
             trace_on = 1;
+            left = 0;
             n = run_gen(&za, g, m.rom[le->cpu], 0, 0);
+            nleft += left;
             trace_on = 0;
-            if (n == -1)
-                d = "fallback (no generated head)";
-            else if (n == -2)
+            if (n == -2)
                 skipped++;
             else {
                 total += n;
@@ -312,8 +326,10 @@ int main(int argc, char **argv)
                 tbad = NULL;
                 lift_slices = 0;
                 lift_trace = n < STEP_CAP ? on_step : NULL;
-                lift_test_call(&zb, le->fn, &depth);
+                k = lift_test_call(&zb, le->fn, &depth);
                 lift_trace = NULL;
+                if (!k && !tbad)        /* exit through a broken call structure (D-4b-2) */
+                    run_gen(&zb, g, m.rom[le->cpu], depth, 0);
                 if (tbad) {
                     fprintf(stderr, "  block state at lift/... line %d: %s; gen pc %04x af %04x bc %04x de %04x hl %04x sp %04x wz %04x r %02x icount %d;"
                             " lift at %04x af %04x bc %04x de %04x hl %04x sp %04x wz %04x r %02x icount %d\n",
@@ -323,9 +339,11 @@ int main(int argc, char **argv)
                 } else
                     d = compare(&za, &zb, &ba, &bb);
             }
-            /* (2) slice run (C50) */
+            /* (2) slice run (C50); for a non-returning entry with up to
+             * NORET_IC cycles and the block-start check */
+        slice_run:
             if (!d) {
-                int ic = (int)(1 + rnd() % 3000);
+                int ic = (int)(1 + rnd() % (le->noret ? NORET_IC : 3000));
                 za = zs; zb = zs;
                 za.icount = zb.icount = ic;
                 za.bus = &busa;
@@ -334,24 +352,39 @@ int main(int argc, char **argv)
                 memcpy(bb.mem, base, sizeof base);
                 ba.nlog = bb.nlog = 0;
                 ba.hash = bb.hash = 0xCBF29CE484222325ull;
-                if (run_gen(&za, g, m.rom[le->cpu], 0, 1) == -1)
-                    d = "fallback (no generated head)";
+                ntrace = tpos = 0;
+                trace_on = le->noret;
+                left = 0;
+                run_gen(&za, g, m.rom[le->cpu], 0, 1);
+                nleft += left;
+                trace_on = 0;
                 lift_slices = 1;
-                if (!d && !lift_test_call(&zb, le->fn, &depth)) {
+                tbad = NULL;
+                lift_trace = le->noret && ntrace < STEP_CAP ? on_step : NULL;
+                k = !d ? lift_test_call(&zb, le->fn, &depth) : 1;
+                lift_trace = NULL;
+                if (tbad) {
+                    fprintf(stderr, "  block state at lift/... line %d: %s; gen pc %04x af %04x bc %04x de %04x hl %04x sp %04x wz %04x r %02x icount %d;"
+                            " lift at %04x af %04x bc %04x de %04x hl %04x sp %04x wz %04x r %02x icount %d\n",
+                            tbad_line, tbad, tbad_a.pc, tbad_a.af, tbad_a.bc, tbad_a.de, tbad_a.hl, tbad_a.sp, tbad_a.wz, tbad_a.r, tbad_a.icount,
+                            tbad_b.pc, tbad_b.af, tbad_b.bc, tbad_b.de, tbad_b.hl, tbad_b.sp, tbad_b.wz, tbad_b.r, tbad_b.icount);
+                    d = "block start state";
+                }
+                if (!d && !k) {
                     if (lift_steps) {
                         exits++;
                         exit_pc[zb.pc] = 1;
                     } else
                         deferred++;
                     n = run_gen(&zb, g, m.rom[le->cpu], depth, 1);
-                    if (n == -1)
-                        d = "fallback (no generated head)";
-                    else if (n == 0)    /* run ended at the exit: PRVPC (debugger CURPC) not modelled there */
+                    if (n == 0)    /* run ended at the exit: PRVPC (debugger CURPC) not modelled there */
                         zb.prvpc = za.prvpc;
                 }
                 lift_slices = 0;
                 if (!d && (d = compare(&za, &zb, &ba, &bb)) != NULL)
                     fprintf(stderr, "  slice run: icount %d\n", ic);
+                if (d && le->noret)
+                    fprintf(stderr, "  slice run (non-returning entry): icount %d\n", ic);
             }
             if (d) {
                 fprintf(stderr, "ltest %s cpu%d %s (0x%04x) trial %d: %s differs "
@@ -367,9 +400,9 @@ int main(int argc, char **argv)
             nexit_pc += exit_pc[k2];
         memset(exit_pc, 0, sizeof exit_pc);
         printf("ltest: %s cpu%d %-14s 0x%04x: %d trials, %d skipped (step cap), %s (instructions mean %ld, max %ld;"
-               " slice runs: %ld exits at %d block addresses, %ld before the first block)\n",
+               " slice runs: %ld exits at %d block addresses, %ld before the first block; %ld runs left the code)\n",
                set, le->cpu, le->name, le->pc, t, skipped, bad ? "DIFFERS" : "identical",
-               t > skipped ? total / (t - skipped) : 0, maxn, exits, nexit_pc, deferred);
+               t > skipped ? total / (t - skipped) : 0, maxn, exits, nexit_pc, deferred, nleft);
         fails += (unsigned)bad;
         if (show_cover) {
             int a;
